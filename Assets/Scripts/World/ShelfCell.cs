@@ -86,7 +86,7 @@ namespace Gazon.World
 
             GameManager.Instance.EarnPay(10f);
             // MVP: помятая (fragile+dented) коробка при укладке — штраф 20₽ "спасибо курьеру".
-            if (box.IsDented)
+            if (box.IsDented && !GameManager.Instance.TryForgiveDent())
                 GameManager.Instance.Fine(20f, "Помятая коробка (спасибо курьеру)");
         }
     }

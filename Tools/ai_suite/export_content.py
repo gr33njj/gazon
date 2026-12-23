@@ -24,6 +24,14 @@ def rows(con, sql):
     return [dict(zip(cols, r)) for r in cur.fetchall()]
 
 
+def camel(row, flags=()):
+    """snake_case колонок -> camelCase полей C#; flags — колонки 0/1, которые в C# bool."""
+    def name(column):
+        head, *tail = column.split("_")
+        return head + "".join(w.capitalize() for w in tail)
+    return {name(k): bool(v) if k in flags else v for k, v in row.items() if k != "uuid"}
+
+
 def main():
     con = sqlite3.connect(DB)
     data = {
@@ -63,6 +71,8 @@ def main():
         "homeActivities": rows(con, """SELECT key, name, description, morning, speed_multiplier AS speedMultiplier,
             patience_multiplier AS patienceMultiplier, dopamine_seconds AS dopamineSeconds,
             shift_delta_seconds AS shiftDeltaSeconds FROM home_activities"""),
+        "characters": [camel(r, ("unpacks",)) for r in rows(con, "SELECT * FROM characters")],
+        "scanners": [camel(r, ("forgives_dent",)) for r in rows(con, "SELECT * FROM scanners")],
     }
     english = {"entries": rows(con, "SELECT ru, en FROM translations")}
     con.close()

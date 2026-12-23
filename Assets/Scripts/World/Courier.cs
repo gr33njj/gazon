@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Gazon.World
 {
     /// <summary>
-    /// Курьер с претензией по хрупкому товару. MVP: 55% — извинился, компенсация +100₽;
+    /// Курьер с претензией по хрупкому товару. MVP: 55% (у Марины 75%) — извинился, компенсация +100₽;
     /// 45% — штраф 150₽ и −0.1★. Если не подойти вовремя — сам уходит (см. CourierSpawner).
     /// </summary>
     public class Courier : MonoBehaviour, IInteractable
@@ -18,7 +18,7 @@ namespace Gazon.World
 
         public void Interact(PlayerInteraction player)
         {
-            if (Random.value < 0.55f)
+            if (Random.value < GameManager.Instance.Character.courierChance)
             {
                 GameManager.Instance.Earn(100f);
                 GameManager.Instance.Toast("🤝 «Извини, брат, спешил». Компенсация +100 ₽", "good");

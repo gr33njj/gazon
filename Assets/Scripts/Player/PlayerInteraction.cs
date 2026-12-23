@@ -142,17 +142,31 @@ namespace Gazon.Player
                 return;
             }
 
+            var character = GameManager.Instance.Character;
+            if (box.IsEmptied)
+            {
+                GameManager.Instance.Toast("Тут уже вскрывали. Вы же и вскрывали.", "warn");
+                return;
+            }
+
             int inHall = Customer.ActiveCount;
-            float catchChance = 0.18f + 0.06f * inHall;
+            float catchChance = (0.18f + 0.06f * inHall) * character.stealRisk;
             if (UnityEngine.Random.value < catchChance)
             {
                 GameManager.Instance.Fire("Служба безопасности видела, как вы «переставляли» коробку себе в рюкзак.");
                 return;
             }
 
+            GameManager.Instance.RecordStolenItem();
+            if (character.unpacks)
+            {
+                box.IsEmptied = true; // коробка остаётся на полке, её ещё можно выдать
+                GameManager.Instance.Toast("📱 Вскрыто и заклеено. Скотч ровнее заводского.", "good");
+                return;
+            }
+
             box.AssignedCell?.Release();
             Destroy(box.gameObject);
-            GameManager.Instance.RecordStolenItem();
             GameManager.Instance.Toast("🤫 Внутри был чехол на Poco X7 Pro Max 48px. Классика.", "good");
         }
     }

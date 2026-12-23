@@ -32,13 +32,15 @@ namespace Gazon.Core
         public WindowStation QteWindow { get; private set; }
         public string QteKey { get; private set; }
         public float QteElapsed { get; private set; }
-        public const float QteDuration = 1.15f;
+        /// <summary>Зависит от сканера.</summary>
+        public static float QteDuration => GameManager.Instance.Scanner.qteSeconds;
 
         // --- Тяжёлая коробка ---
         public Box LiftBox { get; private set; }
         public int LiftPresses { get; private set; }
         public float LiftElapsed { get; private set; }
-        public const int LiftPressesNeeded = 10;
+        /// <summary>Зависит от персонажа.</summary>
+        public static int LiftPressesNeeded => GameManager.Instance.Character.liftPresses;
         public const float LiftDuration = 3f;
 
         // Кто выдаёт и кто поднимает: коробка уходит из рук именно этого сотрудника.
@@ -102,7 +104,7 @@ namespace Gazon.Core
             }
 
             BabkaTarget.Wrongs++;
-            BabkaTarget.ApplyPatiencePenalty(6f);
+            BabkaTarget.ApplyPatiencePenalty(6f * GameManager.Instance.Character.mistakeMultiplier);
 
             if (BabkaTarget.Wrongs >= 2)
             {
@@ -132,7 +134,7 @@ namespace Gazon.Core
             EyeTarget = customer;
 
             var others = CustomerColors.Names.Where(c => c != customer.ColorName)
-                .OrderBy(_ => Random.value).Take(2).ToList();
+                .OrderBy(_ => Random.value).Take(GameManager.Instance.Character.eyeOptions - 1).ToList();
             var opts = new List<(string, bool)> { (customer.ColorName, true) };
             foreach (var o in others) opts.Add((o, false));
             Shuffle(opts);
@@ -145,6 +147,7 @@ namespace Gazon.Core
         {
             if (EyeTarget == null) return;
             if (EyeTarget.State != CustomerState.AtWindow) { CloseEye(); return; }
+            if (index < 0 || index >= EyeOptions.Count) return; // у Данила вариантов всего два
 
             if (EyeOptions[index].correct)
             {
@@ -154,7 +157,7 @@ namespace Gazon.Core
             }
             else
             {
-                EyeTarget.ApplyPatiencePenalty(5f);
+                EyeTarget.ApplyPatiencePenalty(5f * GameManager.Instance.Character.mistakeMultiplier);
                 GameManager.Instance.Toast("Не тот профиль. Очередь агрится.", "warn");
             }
         }
@@ -202,7 +205,7 @@ namespace Gazon.Core
             }
             else
             {
-                GameManager.Instance.Fine(30f, "Помятая коробка при выдаче");
+                GameManager.Instance.Fine(30f * GameManager.Instance.Character.mistakeMultiplier, "Помятая коробка при выдаче");
             }
             window.CompleteHandOver(box, player);
         }

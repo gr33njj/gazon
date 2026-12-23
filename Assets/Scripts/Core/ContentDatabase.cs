@@ -91,6 +91,49 @@ namespace Gazon.Core
         public float shiftDeltaSeconds;
     }
 
+    /// <summary>За кого играем. Что значит каждое число — Database/schema.sql, таблица characters.</summary>
+    [Serializable]
+    public struct CharacterData
+    {
+        public string key;
+        public string name;
+        public string title;
+        public string story;
+        public string skill;
+        public string plus;
+        public string minus;
+        public string quote;
+        public string goal;
+        public string ending;
+        public int liftPresses;
+        public float heavySpeed;
+        public float dockSeconds;
+        public float smileSeconds;
+        public float counterPatience;
+        public int eyeOptions;
+        public bool unpacks;
+        public float stealRisk;
+        public float depositShare;
+        public int camerasCrossed;
+        public int nightReward;
+        public float courierChance;
+        public float mistakeMultiplier;
+    }
+
+    [Serializable]
+    public struct ScannerData
+    {
+        public string key;
+        public string name;
+        public string description;
+        public string sound;
+        public int price;
+        public float returnSeconds;
+        public float qteSeconds;
+        public float patienceMultiplier;
+        public bool forgivesDent;
+    }
+
     [Serializable]
     internal class GameContentFile
     {
@@ -104,6 +147,8 @@ namespace Gazon.Core
         public CameraFrameData[] cameraFrames;
         public ConsumableData[] consumables;
         public HomeActivityData[] homeActivities;
+        public CharacterData[] characters;
+        public ScannerData[] scanners;
     }
 
     /// <summary>
@@ -135,6 +180,8 @@ namespace Gazon.Core
                     cameraFrames = Array.Empty<CameraFrameData>(),
                     consumables = Array.Empty<ConsumableData>(),
                     homeActivities = Array.Empty<HomeActivityData>(),
+                    characters = Array.Empty<CharacterData>(),
+                    scanners = Array.Empty<ScannerData>(),
                 };
                 return;
             }
@@ -169,6 +216,38 @@ namespace Gazon.Core
             foreach (var a in data.homeActivities)
                 if (a.key == key) return a;
             return new HomeActivityData { key = "", morning = "", speedMultiplier = 1f, patienceMultiplier = 1f };
+        }
+
+        public static IReadOnlyList<CharacterData> Characters
+        {
+            get { EnsureLoaded(); return data.characters; }
+        }
+
+        public static IReadOnlyList<ScannerData> Scanners
+        {
+            get { EnsureLoaded(); return data.scanners; }
+        }
+
+        /// <summary>Неизвестный или пустой ключ (старое сохранение) — первый в списке, Лёха.</summary>
+        public static CharacterData GetCharacter(string key)
+        {
+            EnsureLoaded();
+            foreach (var c in data.characters)
+                if (c.key == key) return c;
+            if (data.characters.Length > 0) return data.characters[0];
+            return new CharacterData
+            {
+                key = "", name = "", goal = "", ending = "", liftPresses = 10, heavySpeed = 0.75f, dockSeconds = 60f,
+                smileSeconds = 10f, counterPatience = 1f, eyeOptions = 3, stealRisk = 1f, nightReward = 50,
+                courierChance = 0.55f, mistakeMultiplier = 1f
+            };
+        }
+
+        public static ScannerData GetScanner(int level)
+        {
+            EnsureLoaded();
+            if (data.scanners.Length > 0) return data.scanners[Mathf.Clamp(level, 0, data.scanners.Length - 1)];
+            return new ScannerData { name = "", sound = "", returnSeconds = 1.3f, qteSeconds = 1.15f, patienceMultiplier = 1f };
         }
 
         public static ShopUpgradeData GetUpgrade(string key)

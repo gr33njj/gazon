@@ -43,7 +43,6 @@ namespace Gazon.World
         private float dockTimer;
         private bool dockFined;
 
-        private const float DockSeconds = 60f;
         private const float DockFineInterval = 20f;
         private static float nextDockFine;
 
@@ -54,6 +53,8 @@ namespace Gazon.World
         public bool IsDented => isDented;
         public bool IsReturn => isReturn;
         public bool IsHeavy => isHeavy;
+        /// <summary>Данил уже вынул чехол и заклеил обратно.</summary>
+        public bool IsEmptied { get; set; }
 
         private void OnEnable() => AllBoxes.Add(this);
         private void OnDisable() => AllBoxes.Remove(this);
@@ -77,12 +78,12 @@ namespace Gazon.World
             UpdateCancelledOrder();
 
             // «Просрочена приёмка»: в MVP 35 сек и штраф за каждую коробку, из-за чего с 7–10-го дня смена шла в минус.
-            // Теперь 60 сек, не чаще штрафа в 20 сек, а пока полки забиты, время стоит.
+            // Теперь 60 сек (у Лёхи 75), не чаще штрафа в 20 сек, а пока полки забиты, время стоит.
             // У поздней поставки свой срок — конец смены (см. GameManager.EndShift).
             if (state != BoxState.Dock || isLate) return;
             if (dockFined || ShelfCell.FindFreeCell() == null) return;
             dockTimer += Time.deltaTime;
-            if (dockTimer > DockSeconds)
+            if (dockTimer > GameManager.Instance.Character.dockSeconds)
             {
                 dockFined = true;
                 if (Time.time < nextDockFine) return;

@@ -15,6 +15,9 @@ namespace Gazon.Core
         public bool troika;
         public bool purple;
         public string home = ""; // чем занимался вечером перед этим днём (home_activities.key)
+        public string character = ""; // characters.key
+        public int scanner;           // уровень, индекс в scanners
+        public int gifts;             // сколько раз мама уже докладывала в чемодан
     }
 
     /// <summary>

@@ -38,7 +38,10 @@ namespace Gazon.Player
         public float Vape => vape;
 
         /// <summary>Множитель, с которым тает терпение клиентов: под чачу с сырком все люди братья.</summary>
-        public float PatienceMultiplier => chacha > 0f ? 0.6f : 1f;
+        public float PatienceMultiplier => Mathf.Min(chacha > 0f ? 0.6f : 1f, AtCounter ? GameManager.Instance.Character.counterPatience : 1f);
+
+        /// <summary>За стойкой, со стороны сотрудника.</summary>
+        private bool AtCounter => transform.position.x > RoomLayout.CounterX - 3f;
         public bool IsSmiling => smiling > 0f;
         public bool HasSpeedBuff => speedBuff > 0f;
 
@@ -56,11 +59,11 @@ namespace Gazon.Player
 
         public void GrantSpeedBuff(float seconds) => speedBuff = seconds;
 
-        /// <summary>MVP: клавиша R — улыбка держится 10 сек, доступна только пока есть дофамин.</summary>
+        /// <summary>MVP: клавиша R — улыбка держится 10 сек (зависит от персонажа), доступна только пока есть дофамин.</summary>
         public bool TrySmile()
         {
             if (dopamine <= 0f) return false;
-            smiling = 10f;
+            smiling = GameManager.Instance.Character.smileSeconds;
             return true;
         }
 

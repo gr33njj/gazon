@@ -132,7 +132,7 @@ namespace Gazon.Customers
             // То же, пока сотрудник сидит в туалете: табличка «закрыто» никого не успокаивает.
             float mult = Crew.AllAway ? 2f : 1f;
             mult *= GameManager.Instance.HomePatience;
-            mult *= Crew.PatienceMultiplier;
+            mult *= Crew.PatienceMultiplier * GameManager.Instance.Scanner.patienceMultiplier;
             Patience -= Time.deltaTime * mult;
             if (Patience <= 0f) LeaveAngry();
         }

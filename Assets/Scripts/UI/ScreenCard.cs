@@ -61,10 +61,10 @@ namespace Gazon.UI
         }
 
         public ScreenCard Button(string text, Action onClick, bool primary = true, float height = 50f,
-            TextAnchor align = TextAnchor.MiddleCenter)
+            TextAnchor align = TextAnchor.MiddleCenter, bool enabled = true)
         {
             UiKit.Button(Next("Button", height, 10f), text, primary ? 20 : 17, primary ? UiKit.Accent : UiKit.Soft,
-                primary ? Color.white : UiKit.Ink, onClick, align: align);
+                primary ? Color.white : UiKit.Ink, onClick, enabled: enabled, align: align);
             return this;
         }
 

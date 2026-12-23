@@ -92,6 +92,46 @@ CREATE TABLE home_activities (              -- чем заняться посл�
   shift_delta_seconds REAL NOT NULL DEFAULT 0
 );
 
+CREATE TABLE characters (                   -- за кого играем; числа — навыки, база для сравнения в комментариях
+  uuid               TEXT PRIMARY KEY REFERENCES entities(uuid),
+  key                TEXT NOT NULL UNIQUE,
+  name               TEXT NOT NULL,          -- с эмодзи, это иконка на экране выбора
+  title              TEXT NOT NULL,
+  story              TEXT NOT NULL,
+  skill              TEXT NOT NULL,          -- сильный навык словами
+  plus               TEXT NOT NULL,
+  minus              TEXT NOT NULL,
+  quote              TEXT NOT NULL,
+  goal               TEXT NOT NULL,          -- на что копит (кнопка дома)
+  ending             TEXT NOT NULL,          -- текст концовки
+  lift_presses       INTEGER NOT NULL DEFAULT 10,
+  heavy_speed        REAL NOT NULL DEFAULT 0.75,
+  dock_seconds       REAL NOT NULL DEFAULT 60,
+  smile_seconds      REAL NOT NULL DEFAULT 10,
+  counter_patience   REAL NOT NULL DEFAULT 1,    -- множитель, пока стоит у стойки
+  eye_options        INTEGER NOT NULL DEFAULT 3, -- вариантов в «Глазе Бога»
+  unpacks            INTEGER NOT NULL DEFAULT 0, -- 1 = крадёт чехол, а коробку оставляет
+  steal_risk         REAL NOT NULL DEFAULT 1,
+  deposit_share      REAL NOT NULL DEFAULT 0,    -- доля заработка смены, уходящая в казино
+  cameras_crossed    INTEGER NOT NULL DEFAULT 0, -- лишних ночных камер зачёркнуто
+  night_reward       INTEGER NOT NULL DEFAULT 50,
+  courier_chance     REAL NOT NULL DEFAULT 0.55,
+  mistake_multiplier REAL NOT NULL DEFAULT 1     -- цена ошибок в QTE и мини-играх
+);
+
+CREATE TABLE scanners (                     -- покупаются по очереди, порядок строк = уровень
+  uuid                TEXT PRIMARY KEY REFERENCES entities(uuid),
+  key                 TEXT NOT NULL UNIQUE,
+  name                TEXT NOT NULL,
+  description         TEXT NOT NULL,
+  sound               TEXT NOT NULL,         -- что говорит после возврата, '' = молчит
+  price               INTEGER NOT NULL,
+  return_seconds      REAL NOT NULL,
+  qte_seconds         REAL NOT NULL,
+  patience_multiplier REAL NOT NULL DEFAULT 1,
+  forgives_dent       INTEGER NOT NULL DEFAULT 0 -- 1 = первая помятая за смену без штрафа
+);
+
 CREATE TABLE translations (                 -- перевод любого текста игры: и контента из таблиц выше, и строк из C#
   uuid  TEXT PRIMARY KEY REFERENCES entities(uuid),
   ru    TEXT NOT NULL UNIQUE,               -- оригинал, он же ключ (Loc.T)

@@ -185,6 +185,290 @@
    "en": "🏪 Pickup point IRL — 400,000 ₽"
   },
   {
+   "ru": "Сканер",
+   "en": "Scanner"
+  },
+  {
+   "ru": "Сейчас в руке",
+   "en": "In your hand"
+  },
+  {
+   "ru": "Следующий",
+   "en": "Next one"
+  },
+  {
+   "ru": "Возврат: {0:0.0} сек",
+   "en": "Return: {0:0.0} s"
+  },
+  {
+   "ru": "Купить — {0} ₽",
+   "en": "Buy — {0} ₽"
+  },
+  {
+   "ru": "Лучше уже некуда. Дальше только MONDEO RGB3000, но его ещё везут.",
+   "en": "It doesn't get better than this. Only the MONDEO RGB3000, and it's still on its way."
+  },
+  {
+   "ru": "🎁 Новый сканер: {0}",
+   "en": "🎁 New scanner: {0}"
+  },
+  {
+   "ru": "📦 МЕРТВЕХ заметил вмятину раньше вас. Штрафа нет.",
+   "en": "📦 The scanner spotted the dent before you did. No fine."
+  },
+  {
+   "ru": "кто сегодня на смене?",
+   "en": "who's on shift today?"
+  },
+  {
+   "ru": "Уволить можно любого. Начни с того, кого не жалко.",
+   "en": "Anyone can be fired. Start with whoever you'd miss least."
+  },
+  {
+   "ru": "[{0}] Выбрать",
+   "en": "[{0}] Choose"
+  },
+  {
+   "ru": "← Назад",
+   "en": "← Back"
+  },
+  {
+   "ru": "🏋 Лёха, 23",
+   "en": "🏋 Lyokha, 23"
+  },
+  {
+   "ru": "Грузчик по жизни",
+   "en": "Loader by destiny"
+  },
+  {
+   "ru": "Копит на переезд к другу в Питер. Чемодан собран три года назад, бутерброд в нём уже можно прописать отдельно.",
+   "en": "Saving up to move in with a mate in Petersburg. His suitcase has been packed for three years. The sandwich inside now qualifies as a tenant."
+  },
+  {
+   "ru": "Тяжёлую коробку поднимает за 6 нажатий вместо 10 и не замедляется с ней",
+   "en": "Lifts heavy boxes in 6 presses instead of 10 and isn't slowed by them"
+  },
+  {
+   "ru": "Приёмка просрочивается позже",
+   "en": "Boxes at receiving go overdue later"
+  },
+  {
+   "ru": "Улыбка держится меньше: лицо не привыкло",
+   "en": "His smile lasts less: the face isn't used to it"
+  },
+  {
+   "ru": "«Я тут временно». Третий год",
+   "en": "“I'm only here temporarily.” Year three"
+  },
+  {
+   "ru": "Билет в Питер",
+   "en": "A ticket to Petersburg"
+  },
+  {
+   "ru": "Московский вокзал, дождь. Димон обнимает и ведёт показать, где работает. Вывеска: «gazon». «Я ж говорил, в логистике. Завтра твоя первая смена». На бейдже написано «Саша».",
+   "en": "Petersburg station, rain. Dimon hugs you and takes you to see where he works. The sign says “gazon”. “Told you, logistics. Your first shift is tomorrow.” The name tag says “Sasha”."
+  },
+  {
+   "ru": "😁 Диана, 22",
+   "en": "😁 Diana, 22"
+  },
+  {
+   "ru": "Голос поддержки",
+   "en": "Voice of Support"
+  },
+  {
+   "ru": "Работала в колл-центре. Клиент умер на линии, и ей снизили премию: разговор завершил он, а не она.",
+   "en": "Ex call centre. A customer died on the line and her bonus was cut: he ended the call, not her."
+  },
+  {
+   "ru": "Пока стоит у стойки, терпение у окон тает на четверть медленнее",
+   "en": "While she's at the counter, patience at the windows drains a quarter slower"
+  },
+  {
+   "ru": "Улыбка держится 15 секунд вместо 10",
+   "en": "Her smile lasts 15 seconds instead of 10"
+  },
+  {
+   "ru": "Тяжёлую коробку поднимает за 14 нажатий",
+   "en": "Needs 14 presses to lift a heavy box"
+  },
+  {
+   "ru": "«Я вас услышала». Не услышала",
+   "en": "“I hear you.” She doesn't"
+  },
+  {
+   "ru": "Салон, где молчат",
+   "en": "A salon where nobody talks"
+  },
+  {
+   "ru": "Диана открыла молчаливый маникюр. Клиентки плачут молча. Рейтинг 5,0. Бывший наконец исправил двойку на тройку.",
+   "en": "Diana opened a silent nail salon. Clients cry quietly. Rating: 5.0. Her ex finally changed his two stars to three."
+  },
+  {
+   "ru": "💸 Данил, 25",
+   "en": "💸 Danil, 25"
+  },
+  {
+   "ru": "20 микрозаймов, 21 депозит",
+   "en": "20 payday loans, 21 deposits"
+  },
+  {
+   "ru": "Первый займ взял на курс «Войти в IT». Остальные — чтобы отыграться. Система рабочая, просто казино её пока не поняло.",
+   "en": "Took the first loan for a “Get into IT” course. The rest were to win it back. The system works, the casino just hasn't understood it yet."
+  },
+  {
+   "ru": "Незаметно вскрывает упаковку [X]: чехол у него, а коробка остаётся на полке. Попадается вдвое реже",
+   "en": "Quietly opens parcels [X]: he gets the case, the box stays on the shelf. Gets caught half as often"
+  },
+  {
+   "ru": "В «Глазе Бога» два варианта вместо трёх",
+   "en": "Two options instead of three in the “Eye of God”"
+  },
+  {
+   "ru": "5% заработка за смену уходит на депозит",
+   "en": "5% of each shift's earnings goes into a deposit"
+  },
+  {
+   "ru": "«День в карете, два пешком»",
+   "en": "“One day in a carriage, two on foot”"
+  },
+  {
+   "ru": "Закрыть все займы",
+   "en": "Pay off every loan"
+  },
+  {
+   "ru": "Данил выиграл. Закрыл все 20 займов, вышел на улицу, вдохнул полной грудью и внёс 23-й депозит. День в карете.",
+   "en": "Danil won. He paid off all 20 loans, stepped outside, took a deep breath and made deposit number 23. One day in a carriage."
+  },
+  {
+   "ru": "📹 Марина, 27",
+   "en": "📹 Marina, 27"
+  },
+  {
+   "ru": "Бывшая охрана",
+   "en": "Ex-security"
+  },
+  {
+   "ru": "Пять лет ловила воришек в гипермаркете. Выносил директор: начал с сыра, закончил крышей. Крышу она ему придержала.",
+   "en": "Spent five years catching shoplifters at a hypermarket. It was the director: he started with cheese and finished with the roof. She held the roof for him."
+  },
+  {
+   "ru": "Ночью две лишние камеры зачёркнуты, а за находку платят вдвое больше",
+   "en": "At night two wrong cameras are crossed out and the find pays double"
+  },
+  {
+   "ru": "Курьер уступает в 75% случаев вместо 55%",
+   "en": "The courier backs down 75% of the time instead of 55%"
+  },
+  {
+   "ru": "Ошибки с клиентами обходятся в полтора раза дороже",
+   "en": "Mistakes with customers cost half as much again"
+  },
+  {
+   "ru": "«Пакет откройте». Вместо «здравствуйте»",
+   "en": "“Open the bag.” Instead of “hello”"
+  },
+  {
+   "ru": "Выкупить бабушкин дом",
+   "en": "Buy back grandma's house"
+  },
+  {
+   "ru": "Марина спасла бабушкин дом. В нём открыли пункт выдачи. Бабушка сидит на приёмке и штрафует. Рация теперь отвечает каждый день. Приём.",
+   "en": "Marina saved grandma's house. They opened a pickup point in it. Grandma works receiving and hands out fines. The radio now answers every day. Over."
+  },
+  {
+   "ru": "📱 Вскрыто и заклеено. Скотч ровнее заводского.",
+   "en": "📱 Opened and resealed. The tape is straighter than the factory's."
+  },
+  {
+   "ru": "Тут уже вскрывали. Вы же и вскрывали.",
+   "en": "This one's been opened already. By you."
+  },
+  {
+   "ru": "📦 Клиент открыл коробку, а там пусто. Возврат. «Шо, уже не подарок?»",
+   "en": "📦 The customer opened the box and it was empty. Return. “What, not a present any more?”"
+  },
+  {
+   "ru": "💸 Данил внёс депозит: −{0} ₽. День в карете.",
+   "en": "💸 Danil made a deposit: −{0} ₽. One day in a carriage."
+  },
+  {
+   "ru": "💰 {0}: {1} из {2} ₽",
+   "en": "💰 {0}: {1} of {2} ₽"
+  },
+  {
+   "ru": "🎁 {0} — {1} ₽",
+   "en": "🎁 {0} — {1} ₽"
+  },
+  {
+   "ru": "мечта сбылась",
+   "en": "dream achieved"
+  },
+  {
+   "ru": "На счёте осталось {0} ₽. Приложение уже придумывает, за что их списать.",
+   "en": "{0} ₽ left in the account. The app is already thinking of a reason to take it."
+  },
+  {
+   "ru": "🎁 Мама нашла в куртке {0} ₽ и доложила в чемодан. Записка: «4 звезды».",
+   "en": "🎁 Mum found {0} ₽ in a jacket and slipped it into your suitcase. The note says: “4 stars”."
+  },
+  {
+   "ru": "ШИФЕРЛАБ С-1",
+   "en": "SHIFTLAB S-1"
+  },
+  {
+   "ru": "Достался от Саши. Замотан скотчем. Иногда пикает ночью, сам.",
+   "en": "Inherited from Sasha. Held together with tape. Sometimes beeps at night, on its own."
+  },
+  {
+   "ru": "ДАТАЛОХ 200",
+   "en": "DATALOL 200"
+  },
+  {
+   "ru": "Чуть быстрее. После скана говорит «лох». Непонятно кому.",
+   "en": "Slightly faster. Says “lol” after each scan. Nobody knows at whom."
+  },
+  {
+   "ru": "ДАТАЛОХ: «Лох».",
+   "en": "DATALOL: “Lol.”"
+  },
+  {
+   "ru": "BEBRA ПГ-22",
+   "en": "BEBRA PG-22"
+  },
+  {
+   "ru": "Пахнет. Очередь держит дистанцию и злится чуть медленнее.",
+   "en": "It smells. The queue keeps its distance and gets angry a little slower."
+  },
+  {
+   "ru": "BEBRA пикнула. Запахло.",
+   "en": "The BEBRA beeped. Something smells."
+  },
+  {
+   "ru": "МЕРТВЕХ 610",
+   "en": "DEADTECH 610"
+  },
+  {
+   "ru": "Видит помятое заранее: первая помятая за смену без штрафа. Запах от BEBRA остался.",
+   "en": "Spots dents in advance: the first dented box each shift is free. The BEBRA smell stayed."
+  },
+  {
+   "ru": "МЕРТВЕХ: «Списано».",
+   "en": "DEADTECH: “Written off.”"
+  },
+  {
+   "ru": "ХАНА-ВЕЛЛ 1900",
+   "en": "HONEYWELP 1900"
+  },
+  {
+   "ru": "Военная серия. Выдержал падение с 5 этажа. Прошлый владелец проверял вместе с ним.",
+   "en": "Military grade. Survived a fall from the 5th floor. The previous owner tested it personally."
+  },
+  {
+   "ru": "ХАНА-ВЕЛЛ доложил о потерях.",
+   "en": "HONEYWELP has reported the losses."
+  },
+  {
    "ru": "«Ну это… {0}»",
    "en": "“Well, it's… {0}”"
   },
@@ -457,8 +741,8 @@
    "en": "🏋 Couldn't lift it. Your back sends its regards."
   },
   {
-   "ru": "📹 Товар найден в шкафчике Санька. Санёк говорит «это не то, чем кажется». +50 ₽",
-   "en": "📹 Found it in Sanyok's locker. Sanyok says “it's not what it looks like”. +50 ₽"
+   "ru": "📹 Товар найден в шкафчике Санька. Санёк говорит «это не то, чем кажется». +{0} ₽",
+   "en": "📹 Found it in Sanyok's locker. Sanyok says “it's not what it looks like”. +{0} ₽"
   },
   {
    "ru": "👗 Она пошла ВСЁ перемерять. Улыбайся [R], пока не поздно!",

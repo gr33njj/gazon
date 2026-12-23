@@ -10,6 +10,9 @@ namespace Gazon.Core
 
         public List<CameraFrameData> CurrentFrames { get; private set; }
 
+        /// <summary>Лишние кадры, которые Марина отбросила сама.</summary>
+        public HashSet<int> Crossed { get; } = new HashSet<int>();
+
         private void Awake()
         {
             Instance = this;
@@ -25,18 +28,22 @@ namespace Gazon.Core
         {
             // Набор каждый раз разный (таблица camera_frames) — иначе со второго дня ответ известен заранее.
             CurrentFrames = ContentDatabase.RandomCameraFrames(1, 3);
+            Crossed.Clear();
+            for (int i = 0; i < CurrentFrames.Count && Crossed.Count < GameManager.Instance.Character.camerasCrossed; i++)
+                if (!CurrentFrames[i].isCorrect) Crossed.Add(i);
         }
 
         public void Answer(int index)
         {
-            if (CurrentFrames == null || index < 0 || index >= CurrentFrames.Count) return;
+            if (CurrentFrames == null || index < 0 || index >= CurrentFrames.Count || Crossed.Contains(index)) return;
             bool correct = CurrentFrames[index].isCorrect;
             CurrentFrames = null;
 
             if (correct)
             {
-                GameManager.Instance.Earn(50f);
-                GameManager.Instance.Toast("📹 Товар найден в шкафчике Санька. Санёк говорит «это не то, чем кажется». +50 ₽", "good");
+                int reward = GameManager.Instance.Character.nightReward;
+                GameManager.Instance.Earn(reward);
+                GameManager.Instance.Toast(Loc.F("📹 Товар найден в шкафчике Санька. Санёк говорит «это не то, чем кажется». +{0} ₽", reward), "good");
             }
             else
             {

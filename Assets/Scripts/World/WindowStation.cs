@@ -110,12 +110,16 @@ namespace Gazon.World
         public void CompleteHandOver(Box box, PlayerInteraction player)
         {
             var customer = CurrentCustomer;
+            bool noticedEmpty = box.IsEmptied && Random.value < 0.15f;
             box.HandOver();
             player.DropCarriedBox(destroyBox: true);
             float pay = GameManager.Instance.EarnPay(45f);
             GameManager.Instance.RecordServed();
             GameManager.Instance.Toast(Loc.F("✅ Выдано! +{0} ₽", pay));
             customer?.CompleteOrderAndLeave();
+            if (!noticedEmpty) return;
+            ReturnSpawner.Instance.SpawnReturn();
+            GameManager.Instance.Toast("📦 Клиент открыл коробку, а там пусто. Возврат. «Шо, уже не подарок?»", "warn");
         }
     }
 }

@@ -141,7 +141,7 @@ namespace Gazon.Player
             float speed = walkSpeed;
             if (Input.GetKey(KeyCode.LeftShift)) speed *= runMultiplier;
             if (interaction != null && interaction.CarriedBox != null)
-                speed *= carrySpeedMultiplier * (interaction.CarriedBox.IsHeavy ? 0.75f : 1f);
+                speed *= carrySpeedMultiplier * (interaction.CarriedBox.IsHeavy ? GameManager.Instance.Character.heavySpeed : 1f);
             if (buffs != null && buffs.HasSpeedBuff) speed *= 1.25f;
             if (GameManager.Instance.MicUpgrade) speed *= 1.05f;
             speed *= GameManager.Instance.HomeSpeed;

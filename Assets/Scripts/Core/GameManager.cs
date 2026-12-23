@@ -16,7 +16,8 @@ namespace Gazon.Core
         Fired,
         IrlEnding,
         Paused,
-        Home
+        Home,
+        DreamEnding
     }
 
     // UnityEvent<T> сам по себе не показывается в инспекторе — нужен конкретный сериализуемый подкласс.
@@ -62,6 +63,11 @@ namespace Gazon.Core
         [SerializeField] private bool micUpgrade;
         [SerializeField] private bool troikaUpgrade;
 
+        [SerializeField] private int scannerLevel;
+        private CharacterData character;
+        private int gifts;
+        private bool dentForgiven;
+
         private HomeActivityData home; // вчерашний вечер, действует всю сегодняшнюю смену
 
         // MVP: G.fineT (16-30с, 35% шанс абсурдного штрафа) и G.phoneCheckT (раз в 1с, 10% шанс
@@ -96,6 +102,10 @@ namespace Gazon.Core
         public bool MatUpgrade => matUpgrade;
         public bool MicUpgrade => micUpgrade;
         public bool TroikaUpgrade => troikaUpgrade;
+        public CharacterData Character => character;
+        public ScannerData Scanner => ContentDatabase.GetScanner(scannerLevel);
+        public bool HasNextScanner => scannerLevel + 1 < ContentDatabase.Scanners.Count;
+        public ScannerData NextScanner => ContentDatabase.GetScanner(scannerLevel + 1);
         public float HomeSpeed => home.speedMultiplier;
         public float HomePatience => home.patienceMultiplier;
 
@@ -108,7 +118,9 @@ namespace Gazon.Core
             }
             Instance = this;
             Time.timeScale = 0f; // стартуем в меню
-            purple = SaveSystem.Load()?.purple ?? false; // чтобы меню сразу было нужного цвета
+            var save = SaveSystem.Load();
+            purple = save?.purple ?? false; // чтобы меню сразу было нужного цвета
+            character = ContentDatabase.GetCharacter(save?.character);
         }
 
         private void SetState(GameState s)
@@ -226,6 +238,55 @@ namespace Gazon.Core
             Toast("📱 Чехол ушёл за 150 ₽. Улицы помнят.", "good");
         }
 
+        /// <summary>Сканеры берутся только по очереди: продавец не уверен, что вы справитесь.</summary>
+        public bool BuyScanner()
+        {
+            if (!HasNextScanner || money < NextScanner.price) return false;
+            Spend(NextScanner.price);
+            scannerLevel++;
+            Toast(Loc.F("🎁 Новый сканер: {0}", Scanner.name), "good");
+            return true;
+        }
+
+        /// <summary>С МЕРТВЕХа и дальше первая помятая коробка за смену сходит с рук.</summary>
+        public bool TryForgiveDent()
+        {
+            if (dentForgiven || !Scanner.forgivesDent) return false;
+            dentForgiven = true;
+            Toast("📦 МЕРТВЕХ заметил вмятину раньше вас. Штрафа нет.", "good");
+            return true;
+        }
+
+        // ---------- Мечта ----------
+
+        /// <summary>Цель у каждого своя (characters.goal), цена одна — Design/Economy/upgrades.md.</summary>
+        public const float DreamPrice = 150000f;
+
+        private static readonly (float money, float gift)[] Gifts =
+        {
+            (10000f, 1000f), (25000f, 2000f), (50000f, 3000f), (75000f, 4000f)
+        };
+
+        public bool BuyDream()
+        {
+            if (state != GameState.Home || money < DreamPrice) return false;
+            Spend(DreamPrice);
+            SaveSystem.Clear();
+            SetState(GameState.DreamEnding);
+            return true;
+        }
+
+        private void GiveGifts()
+        {
+            while (gifts < Gifts.Length && money >= Gifts[gifts].money)
+            {
+                float gift = Gifts[gifts++].gift;
+                money += gift;
+                OnMoneyChanged?.Invoke(money);
+                Toast(Loc.F("🎁 Мама нашла в куртке {0} ₽ и доложила в чемодан. Записка: «4 звезды».", gift), "good");
+            }
+        }
+
         public const float IrlEndingPrice = 400000f;
 
         public bool BuyIrlEnding()
@@ -242,7 +303,7 @@ namespace Gazon.Core
         // ---------- Цикл смены/дня ----------
 
         /// <summary>"Новая игра" из меню — полностью с нуля, включая цвет работодателя.</summary>
-        public void StartNewGame() => StartFrom(new SaveData());
+        public void StartNewGame(string characterKey) => StartFrom(new SaveData { character = characterKey });
 
         /// <summary>"Продолжить" из меню — с начала дня, на котором остановились.</summary>
         public void ContinueGame() => StartFrom(SaveSystem.Load() ?? new SaveData());
@@ -257,13 +318,17 @@ namespace Gazon.Core
             troikaUpgrade = data.troika;
             purple = data.purple;
             home = ContentDatabase.GetHomeActivity(data.home);
+            character = ContentDatabase.GetCharacter(data.character);
+            scannerLevel = data.scanner;
+            gifts = data.gifts;
             StartShift(data.day, keepShelves: false);
         }
 
         private SaveData Snapshot(int forDay) => new SaveData
         {
             day = forDay, money = money, rating = rating, cases = casesInventory,
-            mat = matUpgrade, mic = micUpgrade, troika = troikaUpgrade, purple = purple, home = home.key
+            mat = matUpgrade, mic = micUpgrade, troika = troikaUpgrade, purple = purple, home = home.key,
+            character = character.key, scanner = scannerLevel, gifts = gifts
         };
 
         private void StartShift(int startDay, bool keepShelves)
@@ -280,6 +345,7 @@ namespace Gazon.Core
             angryCount = 0;
             returnsDone = 0;
             stolenCount = 0;
+            dentForgiven = false;
 
             OnMoneyChanged?.Invoke(money);
             OnRatingChanged?.Invoke(rating);
@@ -368,6 +434,14 @@ namespace Gazon.Core
             int late = Box.CountLateLeft();
             if (late > 0) Fine(LateBoxFine * late, Loc.F("Поздняя поставка не разложена: {0} шт.", late));
 
+            // Данил и двадцать второй депозит
+            float deposit = Mathf.Floor(dayEarned * character.depositShare);
+            if (deposit > 0f)
+            {
+                Spend(deposit);
+                Toast(Loc.F("💸 Данил внёс депозит: −{0} ₽. День в карете.", deposit), "warn");
+            }
+
             ShiftReset.CancelModals();
             Sfx.Play(Sound.ShiftEnd);
             OnShiftEnded?.Invoke(); // до смены состояния: экран ночи сразу рисует выбранные кадры
@@ -378,6 +452,7 @@ namespace Gazon.Core
         public void ShowDaySummary()
         {
             home = ContentDatabase.GetHomeActivity("");
+            GiveGifts();
             SaveSystem.Write(Snapshot(day + 1));
             SetState(GameState.DaySummary);
         }
@@ -413,7 +488,8 @@ namespace Gazon.Core
             // чехлы, апгрейды и товар на полках — нет. Долг VILBERIS не прощает.
             SaveSystem.Write(new SaveData
             {
-                day = day, money = money > 0f ? Mathf.Floor(money / 2f) : money, purple = true
+                day = day, money = money > 0f ? Mathf.Floor(money / 2f) : money, purple = true,
+                character = character.key, gifts = gifts
             });
             OnFired?.Invoke(reason); // до смены состояния: экран увольнения сразу рисует причину
             SetState(GameState.Fired);
@@ -421,15 +497,15 @@ namespace Gazon.Core
 
         public void RehireAtVilberis()
         {
-            StartFrom(SaveSystem.Load() ?? new SaveData { purple = true });
+            StartFrom(SaveSystem.Load() ?? new SaveData { purple = true, character = character.key });
         }
 
         public string CurrentRankTitle() => ContentDatabase.RankFor(dayEarned / PayMultiplierForDay(day), purple);
 
         // ---------- Формулы MVP (см. Docs/GDD.md) ----------
 
-        /// <summary>Разряд: +2% к сдельной оплате за день, потолок ×2.2 (см. Design/Economy/economy.md).</summary>
-        public static float PayMultiplierForDay(int forDay) => Mathf.Min(2.2f, 1f + 0.02f * (forDay - 1));
+        /// <summary>Разряд: +3,5% к сдельной оплате за день, потолок ×3.2 (см. Design/Economy/upgrades.md).</summary>
+        public static float PayMultiplierForDay(int forDay) => Mathf.Min(3.2f, 1f + 0.035f * (forDay - 1));
 
         /// <summary>MVP: Math.max(120, 180-(day-1)*5).</summary>
         public static float ShiftDurationForDay(int forDay) => Mathf.Max(120f, 180f - (forDay - 1) * 5f);
