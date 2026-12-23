@@ -39,7 +39,7 @@ EN = {
     "дома": "home",
     "Вечер. Единственные часы, за которые вас не штрафуют. Чем займёмся?": "Evening. The only hours nobody can fine you for. What's the plan?",
     "вы уволены": "you're fired",
-    "Единственная вакансия в городе — VILBERIS. Весь прогресс сброшен.": "The only job left in town is at VILBERIS. All progress is wiped.",
+    "Единственная вакансия в городе — VILBERIS. Ваш опыт оценили в 50% денег. Чехлы и апгрейды изъяты.": "The only job left in town is at VILBERIS. Your experience was valued at 50% of your cash. Cases and upgrades confiscated.",
     "Устроиться в Vilberis": "Get a job at Vilberis",
     "поздравляем": "congratulations",
     "Вы купили точку ПВЗ в своём городе. Ирл.": "You bought a pickup point in your own town. IRL.",
@@ -150,14 +150,14 @@ EN = {
     "📦🔥 Кажется, «хрупкое» летело особенно красиво. Курьер с вопросом.": "📦🔥 The “fragile” one flew beautifully. The courier wants a word.",
     "🚚 Поздняя поставка, {0} шт.! Разложи до конца смены, иначе −{1:0} ₽ за каждую.":
         "🚚 Late delivery, {0} boxes! Shelve them before closing or it's −{1:0} ₽ each.",
-    "↩️ Возврат обработан. +15 ₽": "↩️ Return processed. +15 ₽",
+    "↩️ Возврат обработан. +{0} ₽": "↩️ Return processed. +{0} ₽",
     "🚬 ПВЗ «закрыт». Очередь в ярости копится.": "🚬 We're “closed”. The queue grows, furiously.",
     "⚡ Энергетик + ашкудэ зашли идеально. Скорость и дофамин!": "⚡ Energy drink + vape hit just right. Speed and dopamine!",
     "🚽 ПВЗ «закрыт по техническим причинам». Можно полистать рилсы [Q].": "🚽 “Closed for technical reasons”. You may scroll reels [Q].",
     "🚽 Организм намекает. Туалет — рядом со служебным выходом.": "🚽 Nature is hinting. The toilet is next to the staff exit.",
     "⚡ За бачком нашёлся энергетик и ашкудэ. Скорость и дофамин!": "⚡ Found an energy drink and a vape behind the cistern. Speed and dopamine!",
     "🧻 Полегчало. Никто не заметил. Вроде.": "🧻 Relief. Nobody noticed. Probably.",
-    "✅ Выдано! +45 ₽": "✅ Handed over! +45 ₽",
+    "✅ Выдано! +{0} ₽": "✅ Handed over! +{0} ₽",
 
     # ---------- Штрафы ----------
     "Поздняя поставка не разложена: {0} шт.": "Late delivery left on the floor: {0} boxes",

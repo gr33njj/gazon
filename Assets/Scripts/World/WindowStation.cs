@@ -112,9 +112,9 @@ namespace Gazon.World
             var customer = CurrentCustomer;
             box.HandOver();
             player.DropCarriedBox(destroyBox: true);
-            GameManager.Instance.Earn(45f);
+            float pay = GameManager.Instance.EarnPay(45f);
             GameManager.Instance.RecordServed();
-            GameManager.Instance.Toast("✅ Выдано! +45 ₽");
+            GameManager.Instance.Toast(Loc.F("✅ Выдано! +{0} ₽", pay));
             customer?.CompleteOrderAndLeave();
         }
     }

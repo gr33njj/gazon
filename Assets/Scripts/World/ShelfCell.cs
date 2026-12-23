@@ -84,7 +84,7 @@ namespace Gazon.World
             // Вернул на место отменённый заказ — второй раз за приёмку не платят.
             if (!box.PlaceOnShelf(this)) return;
 
-            GameManager.Instance.Earn(10f);
+            GameManager.Instance.EarnPay(10f);
             // MVP: помятая (fragile+dented) коробка при укладке — штраф 20₽ "спасибо курьеру".
             if (box.IsDented)
                 GameManager.Instance.Fine(20f, "Помятая коробка (спасибо курьеру)");

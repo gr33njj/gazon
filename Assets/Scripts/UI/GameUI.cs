@@ -425,7 +425,7 @@ namespace Gazon.UI
             screen = new ScreenCard(canvas, 600f, 340f, dim: 0.85f)
                 .Title("вы уволены")
                 .Text(firedReason, 52f, 19, UiKit.Ink)
-                .Text("Единственная вакансия в городе — VILBERIS. Весь прогресс сброшен.", 52f)
+                .Text("Единственная вакансия в городе — VILBERIS. Ваш опыт оценили в 50% денег. Чехлы и апгрейды изъяты.", 52f)
                 .Button("Устроиться в Vilberis", GameManager.Instance.RehireAtVilberis)
                 .Root;
             primaryAction = GameManager.Instance.RehireAtVilberis;

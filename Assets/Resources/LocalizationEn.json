@@ -121,8 +121,8 @@
    "en": "you're fired"
   },
   {
-   "ru": "Единственная вакансия в городе — VILBERIS. Весь прогресс сброшен.",
-   "en": "The only job left in town is at VILBERIS. All progress is wiped."
+   "ru": "Единственная вакансия в городе — VILBERIS. Ваш опыт оценили в 50% денег. Чехлы и апгрейды изъяты.",
+   "en": "The only job left in town is at VILBERIS. Your experience was valued at 50% of your cash. Cases and upgrades confiscated."
   },
   {
    "ru": "Устроиться в Vilberis",
@@ -533,8 +533,8 @@
    "en": "🚚 Late delivery, {0} boxes! Shelve them before closing or it's −{1:0} ₽ each."
   },
   {
-   "ru": "↩️ Возврат обработан. +15 ₽",
-   "en": "↩️ Return processed. +15 ₽"
+   "ru": "↩️ Возврат обработан. +{0} ₽",
+   "en": "↩️ Return processed. +{0} ₽"
   },
   {
    "ru": "🚬 ПВЗ «закрыт». Очередь в ярости копится.",
@@ -561,8 +561,8 @@
    "en": "🧻 Relief. Nobody noticed. Probably."
   },
   {
-   "ru": "✅ Выдано! +45 ₽",
-   "en": "✅ Handed over! +45 ₽"
+   "ru": "✅ Выдано! +{0} ₽",
+   "en": "✅ Handed over! +{0} ₽"
   },
   {
    "ru": "Поздняя поставка не разложена: {0} шт.",

@@ -56,7 +56,7 @@ namespace Gazon.Core
         [SerializeField] private int returnsDone;
         [SerializeField] private int stolenCount;
 
-        [Header("Персистентно между днями (сбрасывается только в VILBERIS)")]
+        [Header("Персистентно между днями (чехлы и апгрейды сгорают при увольнении)")]
         [SerializeField] private int casesInventory;
         [SerializeField] private bool matUpgrade;
         [SerializeField] private bool micUpgrade;
@@ -134,6 +134,14 @@ namespace Gazon.Core
             dayEarned += amount;
             OnMoneyChanged?.Invoke(money);
             Sfx.Play(Sound.Cash);
+        }
+
+        /// <summary>Сдельная оплата (приёмка, выдача, возврат): растёт с разрядом. Возвращает сумму для тоста.</summary>
+        public float EarnPay(float baseAmount)
+        {
+            float amount = Mathf.Round(baseAmount * PayMultiplierForDay(day));
+            Earn(amount);
+            return amount;
         }
 
         /// <summary>Трата (покупка апгрейда/ирл-концовки) — НЕ считается заработком дня.</summary>
@@ -401,19 +409,27 @@ namespace Gazon.Core
         {
             ShiftReset.CancelModals();
             Sfx.Play(Sound.Angry);
-            SaveSystem.Write(new SaveData { purple = true }); // перезаход в игру от увольнения не спасает
+            // Пишем сразу: перезаход в игру от увольнения не спасает. День и половина денег остаются,
+            // чехлы, апгрейды и товар на полках — нет. Долг VILBERIS не прощает.
+            SaveSystem.Write(new SaveData
+            {
+                day = day, money = money > 0f ? Mathf.Floor(money / 2f) : money, purple = true
+            });
             OnFired?.Invoke(reason); // до смены состояния: экран увольнения сразу рисует причину
             SetState(GameState.Fired);
         }
 
         public void RehireAtVilberis()
         {
-            StartFrom(new SaveData { purple = true });
+            StartFrom(SaveSystem.Load() ?? new SaveData { purple = true });
         }
 
-        public string CurrentRankTitle() => ContentDatabase.RankFor(dayEarned, purple);
+        public string CurrentRankTitle() => ContentDatabase.RankFor(dayEarned / PayMultiplierForDay(day), purple);
 
         // ---------- Формулы MVP (см. Docs/GDD.md) ----------
+
+        /// <summary>Разряд: +2% к сдельной оплате за день, потолок ×2.2 (см. Design/Economy/economy.md).</summary>
+        public static float PayMultiplierForDay(int forDay) => Mathf.Min(2.2f, 1f + 0.02f * (forDay - 1));
 
         /// <summary>MVP: Math.max(120, 180-(day-1)*5).</summary>
         public static float ShiftDurationForDay(int forDay) => Mathf.Max(120f, 180f - (forDay - 1) * 5f);
