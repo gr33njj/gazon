@@ -254,7 +254,7 @@ namespace Gazon.World
                     GameManager.Instance.Toast("Стеллажи забиты! Освободи ячейки.", "warn");
                 return;
             }
-            if (isHeavy) MinigameController.Instance.StartLift(this);
+            if (isHeavy) MinigameController.Instance.StartLift(this, player);
             else Take(player);
         }
 

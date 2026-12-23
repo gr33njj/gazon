@@ -338,7 +338,7 @@ namespace Gazon.Core
         /// <summary>MVP: пока открыт телефон, раз в секунду 10% шанс штрафа, если кто-то ждёт у окна.</summary>
         private void UpdatePhoneRisk()
         {
-            if (!InputLock.PhoneOpen) return;
+            if (!Crew.AnyOnPhone) return;
 
             phoneCheckTimer -= Time.deltaTime;
             if (phoneCheckTimer > 0f) return;

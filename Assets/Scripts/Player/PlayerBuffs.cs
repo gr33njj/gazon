@@ -1,3 +1,4 @@
+using Gazon.Core;
 using UnityEngine;
 
 namespace Gazon.Player
@@ -7,7 +8,7 @@ namespace Gazon.Player
     /// дофамин от рилсов открывает улыбку [R] на 10 сек; спидбуст — награда за удачный перекур;
     /// кулдаун перекура — 45 сек после выхода.
     /// </summary>
-    public class PlayerBuffs : MonoBehaviour
+    public class PlayerBuffs : MonoBehaviour, ICrewMember
     {
         public static PlayerBuffs Instance { get; private set; }
 
@@ -22,6 +23,12 @@ namespace Gazon.Player
         {
             Instance = this;
         }
+
+        private void OnEnable() => Crew.Join(this);
+        private void OnDisable() => Crew.Leave(this);
+
+        public bool IsAway => InputLock.SmokeActive || InputLock.ToiletActive;
+        public bool IsOnPhone => InputLock.PhoneOpen;
 
         public float Dopamine => dopamine;
         public float SpeedBuff => speedBuff;

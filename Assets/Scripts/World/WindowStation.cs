@@ -98,20 +98,20 @@ namespace Gazon.World
 
             // MVP: attemptHandOver — 30% шанс QTE перед выдачей.
             if (Random.value < 0.3f)
-                MinigameController.Instance.StartQte(this, CurrentCustomer, box);
+                MinigameController.Instance.StartQte(this, CurrentCustomer, box, player);
             else
-                CompleteHandOver(box);
+                CompleteHandOver(box, player);
         }
 
         /// <summary>
         /// Вызывается напрямую (мгновенная выдача) либо из MinigameController после QTE
         /// (штраф за помятость при провале QTE уже применён вызывающей стороной).
         /// </summary>
-        public void CompleteHandOver(Box box)
+        public void CompleteHandOver(Box box, PlayerInteraction player)
         {
             var customer = CurrentCustomer;
             box.HandOver();
-            PlayerInteraction.Instance.DropCarriedBox(destroyBox: true);
+            player.DropCarriedBox(destroyBox: true);
             GameManager.Instance.Earn(45f);
             GameManager.Instance.RecordServed();
             GameManager.Instance.Toast("✅ Выдано! +45 ₽");

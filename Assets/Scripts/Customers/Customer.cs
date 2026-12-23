@@ -130,9 +130,9 @@ namespace Gazon.Customers
             // MVP: во время перекура терпение всех клиентов у окна тает вдвое быстрее.
             if (!Arrived(0.6f)) return; // пока идёт к окну — не злится
             // То же, пока сотрудник сидит в туалете: табличка «закрыто» никого не успокаивает.
-            float mult = InputLock.SmokeActive || InputLock.ToiletActive ? 2f : 1f;
+            float mult = Crew.AllAway ? 2f : 1f;
             mult *= GameManager.Instance.HomePatience;
-            if (PlayerBuffs.Instance != null) mult *= PlayerBuffs.Instance.PatienceMultiplier;
+            mult *= Crew.PatienceMultiplier;
             Patience -= Time.deltaTime * mult;
             if (Patience <= 0f) LeaveAngry();
         }
@@ -229,7 +229,7 @@ namespace Gazon.Customers
 
         private void ResolveFitting()
         {
-            bool playerSmiling = PlayerBuffs.Instance != null && PlayerBuffs.Instance.IsSmiling;
+            bool playerSmiling = Crew.AnySmiling;
 
             if (Archetype == CustomerArchetype.Shopaholic)
             {

@@ -41,6 +41,10 @@ namespace Gazon.Core
         public const int LiftPressesNeeded = 10;
         public const float LiftDuration = 3f;
 
+        // Кто выдаёт и кто поднимает: коробка уходит из рук именно этого сотрудника.
+        private PlayerInteraction qtePlayer;
+        private PlayerInteraction liftPlayer;
+
         private void Awake()
         {
             Instance = this;
@@ -166,11 +170,12 @@ namespace Gazon.Core
 
         private static readonly string[] QteKeys = { "f", "g", "h", "j", "k", "l" };
 
-        public void StartQte(WindowStation window, Customer customer, Box box)
+        public void StartQte(WindowStation window, Customer customer, Box box, PlayerInteraction player)
         {
             QteWindow = window;
             QteTarget = customer;
             QteBox = box;
+            qtePlayer = player;
             QteElapsed = 0f;
             QteKey = QteKeys[Random.Range(0, QteKeys.Length)];
             Sfx.Play(Sound.QteStart);
@@ -182,6 +187,7 @@ namespace Gazon.Core
             var window = QteWindow;
             var customer = QteTarget;
             var box = QteBox;
+            var player = qtePlayer;
             CancelQte();
 
             if (customer == null || customer.State != CustomerState.AtWindow)
@@ -198,7 +204,7 @@ namespace Gazon.Core
             {
                 GameManager.Instance.Fine(30f, "Помятая коробка при выдаче");
             }
-            window.CompleteHandOver(box);
+            window.CompleteHandOver(box, player);
         }
 
         private void CancelQte()
@@ -206,14 +212,16 @@ namespace Gazon.Core
             QteWindow = null;
             QteTarget = null;
             QteBox = null;
+            qtePlayer = null;
             InputLock.QteOpen = false;
         }
 
         // ---------- Тяжёлая коробка ----------
 
-        public void StartLift(Box box)
+        public void StartLift(Box box, PlayerInteraction player)
         {
             LiftBox = box;
+            liftPlayer = player;
             LiftPresses = 0;
             LiftElapsed = 0f;
             Sfx.Play(Sound.QteStart);
@@ -228,8 +236,9 @@ namespace Gazon.Core
             if (LiftPresses < LiftPressesNeeded) return;
 
             var box = LiftBox;
+            var player = liftPlayer;
             CancelLift();
-            box.Take(PlayerInteraction.Instance);
+            box.Take(player);
         }
 
         private void UpdateLift()
@@ -248,6 +257,7 @@ namespace Gazon.Core
         private void CancelLift()
         {
             LiftBox = null;
+            liftPlayer = null;
             InputLock.LiftOpen = false;
         }
 
