@@ -549,7 +549,15 @@ namespace Gazon.EditorTools
 
             Sign(root, "toilet", new Vector3(cx, 2.55f, 0.03f), Vector3.forward, 1.2f, 0.3f);
             // Квадратный постер — заглушка: замените файл Assets/Art/Signs/toilet_poster.png своим (квадрат, например 1024×1024).
-            Sign(root, "toilet_poster", new Vector3(cx, 1.7f, -d + 0.03f), Vector3.forward, 1f, 1f);
+            // Висит на двери изнутри: сидя игрок смотрит прямо на него.
+            float leaf = RoomLayout.ToiletDoorX1 - RoomLayout.ToiletDoorX0;
+            var door = Group("ToiletDoor", root);
+            door.localPosition = new Vector3(RoomLayout.ToiletDoorX0, 0f, -t + 0.03f);
+            door.localRotation = Quaternion.Euler(0f, 90f, 0f); // открыта внутрь
+            Panel(door, "Leaf", CreateMaterial("ToiletDoor", HexColor(0xF2F4F7)),
+                new Vector3(leaf / 2f, 1.1f, 0f), new Vector3(leaf - 0.02f, 2.18f, 0.05f), collider: false);
+            Sign(door, "toilet_poster", new Vector3(leaf / 2f, RoomLayout.ToiletEyeHeight, -0.03f), Vector3.back, 0.9f, 0.9f);
+            door.gameObject.AddComponent<ToiletDoor>();
 
             Prop(root, Furniture + "toilet.obj", new Vector3(cx, 0f, -d + 0.45f), 0.85f, 180f);
             Prop(root, Furniture + "bathroomSink.obj", new Vector3(x1 - 0.35f, 0f, -1.1f), 0.95f, 90f);

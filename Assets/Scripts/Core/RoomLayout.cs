@@ -44,6 +44,9 @@ namespace Gazon.Core
         public const float SmokeDoorX = 1.4f, SmokeDoorZ = 0f;
         /// <summary>Туалет — отдельная комнатка за задней стеной (Z от −ToiletD до 0).</summary>
         public const float ToiletX0 = 2.6f, ToiletX1 = 5.2f, ToiletD = 2.4f, ToiletDoorX0 = 3.4f, ToiletDoorX1 = 4.4f;
+        /// <summary>Где сидит игрок: спиной к задней стене, лицом к двери с постером.</summary>
+        public static Vector3 ToiletSeat => new Vector3((ToiletX0 + ToiletX1) / 2f, 0f, -ToiletD + 0.55f);
+        public const float ToiletEyeHeight = 1.2f;
         public const float ReturnsX = 0.8f, ReturnsZ = 11.0f, ReturnsW = 2.2f, ReturnsD = 1.1f;
         public const float CounterX = 16.0f, CounterZ = 2.0f, CounterW = 0.6f, CounterD = 9.0f;
         public static readonly float[] WindowZ = { 4.5f, 8.5f };

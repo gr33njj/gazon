@@ -43,6 +43,7 @@ namespace Gazon.World
             IsActive = true;
             elapsed = 0f;
             InputLock.ToiletActive = true;
+            PlayerController.Instance.Sit(RoomLayout.ToiletSeat, 0f, RoomLayout.ToiletEyeHeight);
             GameManager.Instance.Toast("🚽 ПВЗ «закрыт по техническим причинам». Можно полистать рилсы [Q].", "warn");
         }
 
@@ -51,6 +52,7 @@ namespace Gazon.World
         {
             IsActive = false;
             InputLock.ToiletActive = false;
+            if (PlayerController.Instance != null) PlayerController.Instance.StandUp();
         }
 
         private void Update()

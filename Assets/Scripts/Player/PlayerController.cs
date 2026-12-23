@@ -27,6 +27,8 @@ namespace Gazon.Player
         private float stepDistance;
         private float sensitivityScale = 1f;
         private bool cursorWasLocked;
+        private bool seated;
+        private Vector3 standPosition;
         private PlayerInteraction interaction;
         private PlayerBuffs buffs;
         private CharacterController controller;
@@ -78,6 +80,30 @@ namespace Gazon.Player
             if (Cursor.lockState != mode) Cursor.lockState = mode;
             if (Cursor.visible == wantLock) Cursor.visible = !wantLock;
             cursorWasLocked = wantLock && Cursor.lockState == CursorLockMode.Locked;
+        }
+
+        /// <summary>Посадить игрока (туалет). Ходить нельзя, вертеть головой можно.</summary>
+        public void Sit(Vector3 position, float yaw, float eyeHeight)
+        {
+            if (seated) return;
+            seated = true;
+            standPosition = transform.position;
+            controller.enabled = false; // унитаз — препятствие, капсулу из него вытолкнуло бы
+            transform.position = position;
+            transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            pitch = 0f;
+            playerCamera.transform.localPosition = new Vector3(0f, eyeHeight, 0f);
+            playerCamera.transform.localEulerAngles = Vector3.zero;
+        }
+
+        /// <summary>Встать туда, откуда сел. Если не сидел — ничего не делает.</summary>
+        public void StandUp()
+        {
+            if (!seated) return;
+            seated = false;
+            transform.position = standPosition;
+            playerCamera.transform.localPosition = new Vector3(0f, RoomLayout.EyeHeight, 0f);
+            controller.enabled = true;
         }
 
         /// <summary>Возврат на рабочее место в начале смены.</summary>
