@@ -127,7 +127,7 @@ namespace Gazon.UI
             time.text = $"{seconds / 60}:{seconds % 60:00}";
             timePill.color = seconds <= LowTime ? UiKit.Bad : UiKit.Glass;
             money.text = Mathf.RoundToInt(gm.Money) + " ₽";
-            rating.text = gm.Rating.ToString("0.0");
+            rating.text = Loc.Rating(gm.Rating);
             dock.text = Box.CountOnDock().ToString();
             hall.text = Customer.CountNotLeaving().ToString();
             cases.text = gm.CasesInventory.ToString();
@@ -164,7 +164,14 @@ namespace Gazon.UI
             if (b.HasSpeedBuff) SetBuff(used++, "26a1", Loc.F("Энергетик {0}с", Mathf.CeilToInt(b.SpeedBuff)));
             if (b.Chacha > 0f) SetBuff(used++, "1f9c0", Loc.F("Чача с сырком {0}с", Mathf.CeilToInt(b.Chacha)));
             if (b.Vape > 0f) SetBuff(used++, "1f33f", Loc.F("Одноразка {0}с", Mathf.CeilToInt(b.Vape)));
-            for (int i = 0; i < buffs.Count; i++) buffs[i].root.gameObject.SetActive(i < used);
+            for (int i = 0; i < buffs.Count; i++)
+            {
+                buffs[i].root.gameObject.SetActive(i < used);
+                // Телефон занимает правый край — список уезжает левее и ниже верхних плашек.
+                buffs[i].root.anchoredPosition = InputLock.PhoneOpen
+                    ? new Vector2(-390f, -62f - i * 42f)
+                    : new Vector2(-16f, -16f - i * 42f);
+            }
         }
 
         private void SetBuff(int index, string icon, string text)

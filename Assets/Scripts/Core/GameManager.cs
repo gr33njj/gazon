@@ -149,7 +149,8 @@ namespace Gazon.Core
             finesTotal += amount;
             OnMoneyChanged?.Invoke(money);
             Sfx.Play(Sound.Fine);
-            Toast($"⚠ {Loc.T(reason)}. −{amount:0} ₽", "bad");
+            string text = Loc.T(reason);
+            Toast($"⚠ {text}{(text.EndsWith(".") ? "" : ".")} −{amount:0} ₽", "bad");
         }
 
         public void AddRating(float delta)

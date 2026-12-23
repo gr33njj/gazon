@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using UnityEngine;
 
 namespace Gazon.Core
@@ -66,6 +67,13 @@ namespace Gazon.Core
             for (int i = 0; i < args.Length; i++)
                 if (args[i] is string s) args[i] = T(s);
             return string.Format(T(ru), args);
+        }
+
+        /// <summary>Рейтинг: 4,5 по-русски, 4.5 по-английски — независимо от языка системы.</summary>
+        public static string Rating(float value)
+        {
+            string text = value.ToString("0.0", CultureInfo.InvariantCulture);
+            return English ? text : text.Replace('.', ',');
         }
 
         /// <summary>Метка ячейки: А1/Б1/В1 по-русски, A1/B1/C1 по-английски (как на английских ценниках).</summary>

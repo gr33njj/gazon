@@ -392,7 +392,7 @@ namespace Gazon.UI
                 .Row("📱 Спижжено", gm.StolenCount.ToString())
                 .Row("💸 Штрафы", $"−{Mathf.RoundToInt(gm.FinesTotal)} ₽", UiKit.Bad)
                 .Row("💰 Заработано за день", $"{Mathf.RoundToInt(gm.DayEarned)} ₽", UiKit.Good)
-                .Row("⭐ Рейтинг", gm.Rating.ToString("0.0"))
+                .Row("⭐ Рейтинг", Loc.Rating(gm.Rating))
                 .Space(6f)
                 .Text(Loc.F("Звание дня: {0}", EmojiText.Split(gm.CurrentRankTitle(), out _)), 28f, 20, UiKit.Accent, UiKit.Style.Bold)
                 .Button("Домой →", gm.GoHome)

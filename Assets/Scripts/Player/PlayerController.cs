@@ -37,6 +37,8 @@ namespace Gazon.Player
             interaction = GetComponent<PlayerInteraction>();
             buffs = GetComponent<PlayerBuffs>();
             controller = GetComponent<CharacterController>();
+            // Иначе при взгляде вниз луч взаимодействия упирается в капсулу самого игрока.
+            gameObject.layer = LayerMask.NameToLayer("Ignore Raycast");
             ReloadSettings();
         }
 

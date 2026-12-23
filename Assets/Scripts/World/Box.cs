@@ -59,7 +59,7 @@ namespace Gazon.World
         /// <summary>Перед сменой: приёмка, возвраты и коробка в руках пропадают; полки — по желанию.</summary>
         public static void ResetForShift(bool keepShelves)
         {
-            foreach (var box in AllBoxes)
+            foreach (var box in AllBoxes.ToArray()) // копия: Destroy сразу убирает коробку из AllBoxes (OnDisable)
             {
                 box.OrderedBy = null;
                 if (!keepShelves || box.state != BoxState.OnShelf) Destroy(box.gameObject);
