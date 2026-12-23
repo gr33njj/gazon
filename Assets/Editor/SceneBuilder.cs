@@ -32,6 +32,7 @@ namespace Gazon.EditorTools
         private const string PrefabFolder = "Assets/Prefabs";
         private const string MaterialFolder = "Assets/Materials";
         private const string SignFolder = "Assets/Art/Signs";
+        private const string TextureFolder = "Assets/Art/Textures"; // Tools/art/make_textures.py
         private const string OutfitFolder = "Assets/Art/Characters";
 
         private const string ThirdParty = "Assets/ThirdPatry/";
@@ -69,7 +70,6 @@ namespace Gazon.EditorTools
 
             var player = BuildPlayer();
             BuildManagers();
-            BuildLighting();
             BuildRoom();
             BuildDecor();
             BuildShelves();
@@ -82,6 +82,7 @@ namespace Gazon.EditorTools
             BuildCustomerSpawner(malePrefab, femalePrefab);
             BuildCellHighlight();
             BuildStreet();
+            BuildLighting();
 
             EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
             Debug.Log("Сцена собрана. Сохрани её (Ctrl+S) и нажми Play.");
@@ -148,18 +149,54 @@ namespace Gazon.EditorTools
             var sunObject = new GameObject("Sun");
             var sun = sunObject.AddComponent<Light>();
             sun.type = LightType.Directional;
-            sun.color = HexColor(0xFFF6E8);
-            sun.intensity = 0.8f;
             sun.shadows = LightShadows.Soft;
-            sun.shadowStrength = 0.55f;
+            sun.shadowStrength = 0.75f;
             sunObject.transform.rotation = Quaternion.Euler(62f, -28f, 0f);
 
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = HexColor(0xA9B2C2);
-            RenderSettings.ambientEquatorColor = HexColor(0xB4B7BE);
-            RenderSettings.ambientGroundColor = HexColor(0xC4BFB5);
+
+            // Восемь ламп, а не пятнадцать по числу светильников: в веб-сборке на один предмет (на весь пол)
+            // приходится не больше восьми источников, с девятой на полу появились бы пятна. Теней у них нет, тени от солнца.
+            var lights = Group("Lights");
+            for (int x = 0; x < 4; x++)
+                for (int z = 0; z < 2; z++)
+                    CeilingLight(lights, new Vector3(2.75f + x * 5.5f, RoomLayout.RoomHeight - 0.1f, 3.25f + z * 5.4f), 8.5f, 7f);
+            CeilingLight(lights, new Vector3((RoomLayout.ToiletX0 + RoomLayout.ToiletX1) / 2f, 2.5f, -1.3f), 3.5f, 1.5f);
+            var streetLight = CeilingLight(lights, new Vector3(25.2f, 3.9f, 3.6f), 8f, 0f);
+
+            // Отражения комнаты на плитке и стойке. Снимает их DayLight, пока вечереет.
+            var probe = Group("RoomReflections").gameObject.AddComponent<ReflectionProbe>();
+            probe.transform.position = new Vector3(RoomLayout.RoomWidth / 2f, 1.6f, RoomLayout.RoomDepth / 2f);
+            probe.size = new Vector3(RoomLayout.RoomWidth, RoomLayout.RoomHeight, RoomLayout.RoomDepth);
+            probe.boxProjection = true;
+            probe.resolution = 128;
+            probe.mode = ReflectionProbeMode.Realtime;
+            probe.refreshMode = ReflectionProbeRefreshMode.ViaScripting;
+            probe.timeSlicingMode = ReflectionProbeTimeSlicingMode.IndividualFaces;
+
+            var day = new GameObject("DayLight").AddComponent<DayLight>();
+            SetPrivateField(day, "sun", sun);
+            SetPrivateField(day, "streetLight", streetLight);
+            SetPrivateField(day, "reflections", probe);
+            day.Apply(0f); // в редакторе сцена стоит в утреннем свете
 
             BuildPostProcessing();
+        }
+
+        /// <summary>Свет вниз широким конусом: сам потолок он не задевает, иначе вокруг ламп были бы белые круги.</summary>
+        private static Light CeilingLight(Transform parent, Vector3 position, float range, float intensity)
+        {
+            var light = Group("CeilingLight", parent).gameObject.AddComponent<Light>();
+            light.transform.position = position;
+            light.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+            light.type = LightType.Spot;
+            light.spotAngle = 165f;
+            light.innerSpotAngle = 90f;
+            light.range = range;
+            light.intensity = intensity;
+            light.color = HexColor(0xFFEFD8);
+            light.shadows = LightShadows.None;
+            return light;
         }
 
         /// <summary>Global Volume с Color Adjustments/Bloom/Tonemapping — направленный свет + flat
@@ -183,6 +220,8 @@ namespace Gazon.EditorTools
             colorAdjustments.postExposure.value = 0f;
             colorAdjustments.saturation.overrideState = true;
             colorAdjustments.saturation.value = 8f;
+            colorAdjustments.contrast.overrideState = true;
+            colorAdjustments.contrast.value = 10f;
 
             var bloom = GetOrAddOverride<Bloom>(profile);
             bloom.threshold.overrideState = true;
@@ -195,6 +234,12 @@ namespace Gazon.EditorTools
             var tonemapping = GetOrAddOverride<Tonemapping>(profile);
             tonemapping.mode.overrideState = true;
             tonemapping.mode.value = TonemappingMode.Neutral;
+
+            var vignette = GetOrAddOverride<Vignette>(profile);
+            vignette.intensity.overrideState = true;
+            vignette.intensity.value = 0.2f;
+            vignette.smoothness.overrideState = true;
+            vignette.smoothness.value = 0.5f;
 
             EditorUtility.SetDirty(profile);
 
@@ -226,15 +271,17 @@ namespace Gazon.EditorTools
         private static void BuildRoom()
         {
             var root = Group("Room");
-            var wall = CreateMaterial("Wall", HexColor(0xF0EEE7));
-            var lamp = CreateMaterial("Lamp", Color.white, emission: Color.white * 1.4f);
-            var stripe = CreateMaterial("WallStripe", HexColor(0x005BFF));
+            var wall = HexColor(0xF0EEE7);
+            var lamp = CreateMaterial("Lamp", Color.white, emission: HexColor(0xFFF3E0) * 2.2f);
+            var stripe = CreateMaterial("WallStripe", HexColor(0x005BFF), smoothness: 0.45f);
+            var paint = CreateMaterial("WallPaint", HexColor(0xAFC0CF), smoothness: 0.45f);
+            var skirting = CreateMaterial("Skirting", HexColor(0x4A4F59), smoothness: 0.35f);
             float w = RoomLayout.RoomWidth, d = RoomLayout.RoomDepth, h = RoomLayout.RoomHeight;
             const float t = 0.2f; // толщина стен
 
-            // Верх пола ровно на y=0. Плитка: одна текстура (2×2 клетки) на 1.6 м.
-            var floor = Panel(root, "Floor", CreateMaterial("Floor", Color.white, SignFolder + "/floor.png",
-                new Vector2(w / 1.6f, d / 1.6f)), new Vector3(w / 2f, -0.05f, d / 2f), new Vector3(w, 0.1f, d));
+            // Верх пола ровно на y=0. Плитка: одна текстура (8×8 клеток) на 6.4 м.
+            var floor = Panel(root, "Floor", CreateMaterial("Floor", Color.white, TextureFolder + "/floor.png",
+                new Vector2(w / 6.4f, d / 6.4f), smoothnessInAlpha: true), new Vector3(w / 2f, -0.05f, d / 2f), new Vector3(w, 0.1f, d));
             floor.isStatic = true;
 
             // Стены: сплошные куски вокруг проёмов + перемычки над ними.
@@ -252,9 +299,24 @@ namespace Gazon.EditorTools
             WallBox(root, wall, w, 0f, w + t, h, RoomLayout.EntranceZ1, d);
             WallBox(root, wall, w, 2.4f, w + t, h, RoomLayout.EntranceZ0, RoomLayout.EntranceZ1);
 
-            WallBox(root, stripe, smoke1, 1.02f, RoomLayout.ToiletDoorX0, 1.12f, 0f, 0.02f);
-            WallBox(root, stripe, RoomLayout.ToiletDoorX1, 1.02f, w, 1.12f, 0f, 0.02f);
-            WallBox(root, stripe, 0f, 1.02f, w, 1.12f, d - 0.02f, d);
+            // Низ стен крашеный, как в любом честном подъезде: краска, синяя полоса, плинтус.
+            void Trim(float x0, float x1, float z0, float z1, float nx, float nz)
+            {
+                void Band(Material material, float y0, float y1, float depth) => WallBox(root, material,
+                    x0 + Mathf.Min(nx * depth, 0f), y0, x1 + Mathf.Max(nx * depth, 0f), y1,
+                    z0 + Mathf.Min(nz * depth, 0f), z1 + Mathf.Max(nz * depth, 0f), collider: false);
+                Band(paint, 0.1f, 1.02f, 0.01f);
+                Band(stripe, 1.02f, 1.12f, 0.02f);
+                Band(skirting, 0f, 0.1f, 0.03f);
+            }
+            Trim(0f, smoke0, 0f, 0f, 0f, 1f);
+            Trim(smoke1, RoomLayout.ToiletDoorX0, 0f, 0f, 0f, 1f);
+            Trim(RoomLayout.ToiletDoorX1, w, 0f, 0f, 0f, 1f);
+            Trim(0f, w, d, d, 0f, -1f);
+            Trim(0f, 0f, 0f, RoomLayout.DoorZ0, 1f, 0f);
+            Trim(0f, 0f, RoomLayout.DoorZ1, d, 1f, 0f);
+            Trim(w, w, 0f, RoomLayout.EntranceZ0, -1f, 0f);
+            Trim(w, w, RoomLayout.EntranceZ1, d, -1f, 0f);
 
             // Из проёмов наружу не выйти: у игрока смена, а у клиентов нет коллайдеров.
             Blocker(root, new Vector3(-0.1f, 1.2f, (RoomLayout.DoorZ0 + RoomLayout.DoorZ1) / 2f),
@@ -262,7 +324,8 @@ namespace Gazon.EditorTools
             Blocker(root, new Vector3(w + 0.1f, 1.2f, (RoomLayout.EntranceZ0 + RoomLayout.EntranceZ1) / 2f),
                 new Vector3(0.2f, 2.4f, RoomLayout.EntranceZ1 - RoomLayout.EntranceZ0));
 
-            var ceiling = Panel(root, "Ceiling", CreateMaterial("Ceiling", HexColor(0xD8DCE4)),
+            var ceiling = Panel(root, "Ceiling", CreateMaterial("Ceiling", HexColor(0xE6E8EC), TextureFolder + "/ceiling.png",
+                new Vector2(w / 1.2f, d / 1.2f)),
                 new Vector3(w / 2f, h + 0.05f, d / 2f), new Vector3(w, 0.1f, d));
             ceiling.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
             for (float x = 3f; x < w; x += 4f)
@@ -272,10 +335,21 @@ namespace Gazon.EditorTools
         }
 
         /// <summary>Коробка по границам min/max — стены так читаются проще, чем через центр и размер.</summary>
-        private static void WallBox(Transform root, Material material, float x0, float y0, float x1, float y1, float z0, float z1)
+        private static void WallBox(Transform root, Material material, float x0, float y0, float x1, float y1, float z0, float z1,
+            bool collider = true)
         {
             Panel(root, "Wall", material, new Vector3((x0 + x1) / 2f, (y0 + y1) / 2f, (z0 + z1) / 2f),
-                new Vector3(x1 - x0, y1 - y0, z1 - z0));
+                new Vector3(x1 - x0, y1 - y0, z1 - z0), collider);
+        }
+
+        /// <summary>Оштукатуренная стена. Развёртка куба тянется на всю грань, поэтому у каждого размера свой материал
+        /// со своим повтором, иначе зерно на длинных стенах размазало бы.</summary>
+        private static void WallBox(Transform root, Color color, float x0, float y0, float x1, float y1, float z0, float z1)
+        {
+            float length = Mathf.Max(x1 - x0, z1 - z0), height = y1 - y0;
+            var material = CreateMaterial($"Wall_{Mathf.RoundToInt(length * 100f)}x{Mathf.RoundToInt(height * 100f)}", color,
+                TextureFolder + "/wall.png", new Vector2(length / 2f, height / 2f));
+            WallBox(root, material, x0, y0, x1, y1, z0, z1);
         }
 
         private static void BuildDecor()
@@ -454,11 +528,17 @@ namespace Gazon.EditorTools
             float x = RoomLayout.CounterX + RoomLayout.CounterW / 2f;
             float z = RoomLayout.CounterZ + RoomLayout.CounterD / 2f;
 
-            Panel(root, "Counter", CreateMaterial("Counter", HexColor(0x005BFF)),
+            Panel(root, "Counter", CreateMaterial("Counter", HexColor(0x005BFF), smoothness: 0.5f),
                 new Vector3(x, 0.525f, z), new Vector3(RoomLayout.CounterW, 1.05f, RoomLayout.CounterD));
-            Panel(root, "CounterTop", CreateMaterial("CounterTrim", HexColor(0xF4F6FA), smoothness: 0.6f),
+            Panel(root, "CounterTop", CreateMaterial("CounterTrim", HexColor(0xF4F6FA), smoothness: 0.75f),
                 new Vector3(x, RoomLayout.CounterTopY - 0.03f, z),
                 new Vector3(RoomLayout.CounterW + 0.2f, 0.06f, RoomLayout.CounterD + 0.2f));
+            // Подсветка под столешницей со стороны клиентов и тёмный цоколь.
+            Panel(root, "CounterLed", CreateMaterial("CounterLed", Color.white, emission: HexColor(0x7FB4FF) * 2f),
+                new Vector3(x + RoomLayout.CounterW / 2f + 0.03f, RoomLayout.CounterTopY - 0.075f, z),
+                new Vector3(0.03f, 0.02f, RoomLayout.CounterD), collider: false);
+            Panel(root, "CounterBase", CreateMaterial("Skirting", HexColor(0x4A4F59), smoothness: 0.35f),
+                new Vector3(x, 0.05f, z), new Vector3(RoomLayout.CounterW + 0.02f, 0.1f, RoomLayout.CounterD + 0.02f), collider: false);
             // Вывеска на стойке остаётся gazon и после ребрендинга — «ребрендинг не завезли», шутка из MVP.
             Sign(root, "logo", new Vector3(x + RoomLayout.CounterW / 2f + 0.01f, 0.55f, 6.5f), Vector3.right, 2.4f, 0.6f);
 
@@ -534,16 +614,19 @@ namespace Gazon.EditorTools
         private static void BuildToilet()
         {
             var root = Group("ToiletRoom");
-            var tiles = CreateMaterial("ToiletWall", HexColor(0xCFE6EA));
+            var tiles = CreateMaterial("ToiletWall", HexColor(0xCFE6EA), smoothness: 0.5f);
             const float t = 0.2f, h = 2.6f;
             float x0 = RoomLayout.ToiletX0, x1 = RoomLayout.ToiletX1, d = RoomLayout.ToiletD, cx = (x0 + x1) / 2f;
 
-            Panel(root, "Floor", CreateMaterial("ToiletFloor", Color.white, SignFolder + "/floor.png", new Vector2(3f, 3f)),
+            Panel(root, "Floor", CreateMaterial("ToiletFloor", Color.white, TextureFolder + "/floor.png",
+                new Vector2((x1 - x0) / 6.4f, d / 6.4f), smoothnessInAlpha: true),
                 new Vector3(cx, -0.05f, -d / 2f), new Vector3(x1 - x0, 0.1f, d));
             WallBox(root, tiles, x0 - t, 0f, x0, h, -d - t, -t);
             WallBox(root, tiles, x1, 0f, x1 + t, h, -d - t, -t);
             WallBox(root, tiles, x0 - t, 0f, x1 + t, h, -d - t, -d);
-            var ceiling = Panel(root, "Ceiling", CreateMaterial("Ceiling", HexColor(0xD8DCE4)),
+            Panel(root, "Lamp", CreateMaterial("Lamp", Color.white, emission: HexColor(0xFFF3E0) * 2.2f), new Vector3(cx, h - 0.02f, -1.3f),
+                new Vector3(0.6f, 0.06f, 0.2f), collider: false).GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+            var ceiling = Panel(root, "Ceiling", CreateMaterial("ToiletCeiling", HexColor(0xD8DCE4)),
                 new Vector3(cx, h + 0.05f, -d / 2f - t / 2f), new Vector3(x1 - x0, 0.1f, d - t));
             ceiling.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
 
@@ -639,7 +722,7 @@ namespace Gazon.EditorTools
         private static void BuildStreet()
         {
             var root = Group("Street");
-            Panel(root, "Ground", CreateMaterial("Asphalt", HexColor(0x7C828C)),
+            Panel(root, "Ground", CreateMaterial("Asphalt", HexColor(0x8E949E), TextureFolder + "/asphalt.png", new Vector2(30f, 30f)),
                 new Vector3(12f, -0.1f, 6f), new Vector3(90f, 0.1f, 90f), collider: false);
 
             const float roadX = 28.5f, tile = 6f;
@@ -911,7 +994,7 @@ namespace Gazon.EditorTools
 
         /// <summary>Материал-ассет; если уже есть — обновляет параметры, а не оставляет старые.</summary>
         private static Material CreateMaterial(string name, Color color, string texturePath = null,
-            Vector2? tiling = null, float smoothness = 0.15f, Color? emission = null)
+            Vector2? tiling = null, float smoothness = 0.15f, Color? emission = null, bool smoothnessInAlpha = false)
         {
             var path = $"{MaterialFolder}/{name}.mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -923,7 +1006,12 @@ namespace Gazon.EditorTools
             }
 
             material.color = color;
-            material.SetFloat("_Smoothness", smoothness);
+            material.SetFloat("_Smoothness", smoothnessInAlpha ? 1f : smoothness); // с картой это множитель
+            if (smoothnessInAlpha)
+            {
+                material.SetFloat("_SmoothnessTextureChannel", 1f);
+                material.EnableKeyword("_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A");
+            }
             if (texturePath != null)
             {
                 var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
