@@ -11,16 +11,22 @@ namespace Gazon.Customers
     /// </summary>
     public class CustomerSpawner : MonoBehaviour
     {
-        private static readonly string[] ColorNames =
-        {
-            "красной", "синей", "зелёной", "жёлтой", "розовой", "фиолетовой"
-        };
+        public static CustomerSpawner Instance { get; private set; }
 
-        [SerializeField] private Customer customerPrefab;
+        [SerializeField] private Customer malePrefab;
+        [SerializeField] private Customer femalePrefab;
         [SerializeField] private Transform entryPoint;
         [SerializeField] private int maxActiveCustomers = 8;
 
-        private float spawnTimer = 5f; // MVP: G.custT стартует с 5
+        private float spawnTimer;
+
+        private void Awake()
+        {
+            Instance = this;
+            ResetForShift();
+        }
+
+        public void ResetForShift() => spawnTimer = 5f; // MVP: G.custT стартует с 5
 
         private void Update()
         {
@@ -43,18 +49,21 @@ namespace Gazon.Customers
             if (box == null) return;
 
             var archetype = RollArchetype();
-            string colorName = ColorNames[Random.Range(0, ColorNames.Length)];
+            int color = Random.Range(0, CustomerColors.Names.Length);
             bool needsCode = archetype == CustomerArchetype.Normal && Random.value < 0.22f;
             var item = archetype == CustomerArchetype.Babka ? ContentDatabase.RandomBabkaItem() : default;
             float basePatience = ArchetypeBasePatience(archetype) - Mathf.Min(GameManager.Instance.Day * 1.5f, 10f);
 
-            var customer = Instantiate(customerPrefab, entryPoint.position, Quaternion.identity);
+            bool female = archetype != CustomerArchetype.Normal || Random.value < 0.5f;
+            var customer = Instantiate(female ? femalePrefab : malePrefab, entryPoint.position,
+                Quaternion.Euler(0f, -90f, 0f));
+            Sfx.Play(Sound.Bell, 0.5f);
 
             int queueIndex = 0;
             foreach (var c in Customer.Active)
                 if (c != customer && c.State == CustomerState.Queue) queueIndex++;
 
-            customer.Initialize(box, archetype, basePatience, colorName, needsCode, item, queueIndex);
+            customer.Initialize(box, archetype, basePatience, color, needsCode, item, queueIndex);
         }
 
         private static CustomerArchetype RollArchetype()

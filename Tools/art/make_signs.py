@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""Рисует вывески, плакаты, ценники ячеек и плитку пола в Assets/Art/Signs.
+
+Запуск: python3 Tools/art/make_signs.py   (нужен pillow). Стороны — степени двойки,
+чтобы Unity не пережимала текстуры при импорте.
+"""
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "Assets/Art/Signs"
+FONTS = ROOT / "Assets/Resources/Fonts"
+BLUE, PINK, WHITE, DARK = (0, 91, 255), (255, 59, 141), (255, 255, 255), (28, 32, 44)
+ORANGE, PURPLE = (255, 160, 20), (140, 40, 190)
+
+
+def font(size, title=True):
+    return ImageFont.truetype(str(FONTS / ("RussoOne-Regular.ttf" if title else "FiraSans-Bold.ttf")), size)
+
+
+def text(d, xy, s, size, fill, max_w, title=True):
+    """Текст по центру точки xy, ужимается под max_w."""
+    while True:
+        f = font(size, title)
+        box = d.multiline_textbbox((0, 0), s, font=f, align="center", spacing=size * 0.25)
+        if box[2] - box[0] <= max_w or size < 10:
+            break
+        size -= 2
+    d.multiline_text(xy, s, font=f, fill=fill, anchor="mm", align="center", spacing=size * 0.25)
+
+
+def sign(name, size, bg, s, fs, fg=WHITE, sub=None, border=None):
+    w, h = size
+    im = Image.new("RGB", size, bg)
+    d = ImageDraw.Draw(im)
+    if border:
+        b = max(6, h // 40)
+        d.rectangle((b, b, w - b, h - b), outline=border, width=b)
+    text(d, (w / 2, h * (0.42 if sub else 0.5)), s, fs, fg, w * 0.88)
+    if sub:
+        text(d, (w / 2, h * 0.8), sub, int(fs * 0.36), fg, w * 0.88, title=False)
+    im.save(OUT / f"{name}.png", optimize=True)
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    for i, letter in enumerate("АБВ"):
+        sign(f"rack_{i}", (256, 256), BLUE, letter, 200)
+        for side, order in (("front", range(1, 9)), ("back", range(8, 0, -1))):  # с изнанки нумерация зеркальна
+            strip = Image.new("RGB", (2048, 64), DARK)
+            d = ImageDraw.Draw(strip)
+            for c, number in enumerate(order):
+                d.rounded_rectangle((c * 256 + 58, 3, c * 256 + 198, 61), 8, fill=WHITE)
+                text(d, (c * 256 + 128, 32), f"{letter}{number}", 54, BLUE, 130)
+            strip.save(OUT / f"cells_{i}_{side}.png", optimize=True)
+
+    sign("logo", (1024, 256), BLUE, "gazon", 200)
+    sign("dock", (512, 128), (30, 140, 70), "ПРИЁМКА", 84)
+    sign("returns", (512, 128), ORANGE, "ВОЗВРАТЫ", 84, DARK)
+    sign("exit", (512, 128), (0, 120, 60), "СЛУЖЕБНЫЙ ВЫХОД", 60)
+    sign("fitting", (512, 128), (142, 127, 201), "ПРИМЕРОЧНАЯ", 70)
+    sign("window_0", (256, 128), PINK, "ОКНО 1", 60)
+    sign("window_1", (256, 128), PINK, "ОКНО 2", 60)
+    sign("van", (1024, 512), WHITE, "gazon", 220, BLUE, "доставим. может быть.")
+    sign("billboard", (1024, 512), PURPLE, "VILBERIS", 170, WHITE, "нам всё равно, кто вы. приходите работать")
+    sign("poster_smile", (512, 512), (255, 214, 60), "УЛЫБАЙСЯ!", 90, DARK, "это в брендбуке, п. 14.8", DARK)
+    sign("poster_fine", (512, 512), WHITE, "ШТРАФОВ\nНЕТ?", 100, (215, 40, 40), "Штраф.", (215, 40, 40))
+    sign("poster_fragile", (512, 512), (240, 235, 225), "ХРУПКОЕ", 96, (190, 60, 30), "бросать нежно", (190, 60, 30))
+    sign("poster_team", (512, 512), BLUE, "МЫ — СЕМЬЯ", 80, WHITE, "поэтому без отпускных", WHITE)
+    sign("poster_wanted", (512, 512), (232, 214, 170), "РОЗЫСК", 110, DARK, "чехол Poco X7 Pro Max 48px", DARK)
+    sign("poster_tears", (512, 512), (200, 225, 245), "МЕСТО\nДЛЯ СЛЁЗ", 96, (40, 80, 140), "не более 2 минут", (40, 80, 140))
+
+    tile = Image.new("RGB", (256, 256), (226, 220, 206))
+    d = ImageDraw.Draw(tile)
+    d.rectangle((0, 0, 127, 127), fill=(206, 199, 184))
+    d.rectangle((128, 128, 255, 255), fill=(206, 199, 184))
+    for p in (0, 128):
+        d.line((p, 0, p, 255), fill=(188, 181, 166), width=2)
+        d.line((0, p, 255, p), fill=(188, 181, 166), width=2)
+    tile.save(OUT / "floor.png", optimize=True)
+
+    stripes = Image.new("RGB", (128, 128), (250, 205, 20))
+    d = ImageDraw.Draw(stripes)
+    for k in range(-128, 256, 64):
+        d.polygon([(k, 128), (k + 32, 128), (k + 160, 0), (k + 128, 0)], fill=DARK)
+    stripes.save(OUT / "hazard.png", optimize=True)
+
+
+if __name__ == "__main__":
+    main()

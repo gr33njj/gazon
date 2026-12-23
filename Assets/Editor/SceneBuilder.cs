@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Gazon.Core;
 using Gazon.Customers;
 using Gazon.Player;
@@ -13,73 +15,72 @@ using UnityEngine.Rendering.Universal;
 namespace Gazon.EditorTools
 {
     /// <summary>
-    /// Собирает полную комнату 1:1 из gamedev/pvz_simulator_mvp.html (координаты см. Core/RoomLayout.cs)
-    /// кодом через UnityEditor API. Запускать на ПУСТОЙ новой сцене (File → New Scene) — CI это делает
-    /// сама (см. Assets/Editor/BuildScript.cs, RegenerateScene). Меню: Gazon → Собрать сцену вертикального среза.
+    /// Собирает всю сцену ПВЗ кодом через UnityEditor API (координаты — Core/RoomLayout.cs).
+    /// Запускать на ПУСТОЙ новой сцене (File → New Scene) — CI это делает сама
+    /// (см. Assets/Editor/BuildScript.cs, RegenerateScene). Меню: Gazon → Собрать сцену.
     ///
-    /// Сознательные упрощения относительно MVP (см. Docs/Decisions.md, порт 2026-07-20):
-    /// не портированы декоративные мелочи (текстуры вывесок, шашечный пол, конус/куст, анимация
-    /// подъезжающей газели и "полёта" коробок с неё) — вся функциональная геометрия (стены, проёмы,
-    /// стойка, окна, стеллажи, примерочная, курилка, стол возвратов, точки входа/выхода) 1:1.
-    /// Столкновения со стенами/стеллажами/стойкой берёт на себя CharacterController + BoxCollider —
-    /// собственный AABB-движок коллизий из MVP не нужен.
+    /// Соглашения:
+    /// - любая сторонняя модель инстанцируется внутрь пустой обёртки (Model), масштабируется и
+    ///   двигается обёртка — собственный поворот корня FBX (−90° по X у Blender-экспортов) не теряется;
+    /// - вывески, плакаты и ценники — картинки на квадах (Tools/art/make_signs.py), а не TextMeshPro:
+    ///   кириллицы в стандартном атласе TMP нет;
+    /// - всё, на что наводится игрок, — триггеры; ходить сквозь мебель не дают отдельные
+    ///   блокеры на слое Ignore Raycast.
     /// </summary>
     public static class SceneBuilder
     {
         private const string PrefabFolder = "Assets/Prefabs";
         private const string MaterialFolder = "Assets/Materials";
+        private const string SignFolder = "Assets/Art/Signs";
+        private const string OutfitFolder = "Assets/Art/Characters";
 
-        // Пути к сторонним ассетам из Assets/ThirdPatry (см. Docs/Decisions.md, визуальный
-        // проход 2026-07-20). Не понравится результат — меняется одной строкой здесь.
-        private const string BoxModelPath = "Assets/ThirdPatry/Box by Kenney - HvjissDrdr/box.obj";
-        private const string ShelfModelPath = "Assets/ThirdPatry/Shelves by J-Toastie - OD78iJOQoN/WarehouseShelving.obj";
-        private const string CustomerModelPath = "Assets/ThirdPatry/Universal Base Characters[Standard]/Universal Base Characters[Standard]/Base Characters/Unity/Superhero_Male_FullBody.fbx";
+        private const string ThirdParty = "Assets/ThirdPatry/";
+        private const string BoxModel = ThirdParty + "Box by Kenney - HvjissDrdr/box.obj";
+        private const string ShelfModel = ThirdParty + "Shelves by J-Toastie - OD78iJOQoN/WarehouseShelving.obj";
+        private const string PalletTruckModel = ThirdParty + "Pallet Truck by KolosStudios - snDq7v3GRO/PalletTruck.fbx";
+        private const string PalletModel = ThirdParty + "Wood Floor 3 by CircuitZ - fpWAat5elu/WoodFloor4.fbx";
+        private const string ScannerModel = ThirdParty + "Biometric Scanner by Wesley Thompson - 9Ot6R8BQdXg/model.obj";
+        private const string Furniture = ThirdParty + "kenney_furniture-kit/Models/OBJ format/";
+        private const string City = ThirdParty + "KayKit_City_Builder_Bits_1.0_FREE/KayKit_City_Builder_Bits_1.0_FREE/Assets/gltf/";
+        private const string People = ThirdParty + "Universal Base Characters[Standard]/Universal Base Characters[Standard]/";
 
-        // KayKit City Builder Bits — целиком .gltf, нужен пакет glTFast (Package Manager →
-        // Unity Registry → "glTFast"), иначе LoadModel просто залогирует ошибку и пропустит пропы.
-        private const string KayKitCityFolder = "Assets/ThirdPatry/KayKit_City_Builder_Bits_1.0_FREE/KayKit_City_Builder_Bits_1.0_FREE/Assets/gltf";
+        private const int IgnoreRaycastLayer = 2;
 
-        // Data-driven предположение по замеру Bounds WarehouseShelving.obj (см. BuildShelfUnit) —
-        // не проверено вживую. local Y модели (самая большая измеренная ось) → мировой X (длина),
-        // local Z (средняя) → мировой Y (высота). Если криво — крутить это значение.
-        private static readonly Quaternion ShelfModelRotation = Quaternion.LookRotation(Vector3.up, Vector3.right);
+        // Порядок первых шести = CustomerColors.Names.
+        private static readonly string[] OutfitKeys = { "red", "blue", "green", "yellow", "pink", "purple" };
 
-        private const int CellsPerShelf = RoomLayout.CellsPerRack;
-        private const float ShelfLength = RoomLayout.RackLength;
-        private const float ShelfDepth = RoomLayout.RackDepth;
-        private const float ShelfCellHeight = 0.8f;
-        private const float ShelfBottomY = 0.9f;
-
-        [MenuItem("Gazon/Собрать сцену вертикального среза")]
+        [MenuItem("Gazon/Собрать сцену")]
         public static void BuildScene()
         {
-            if (GameObject.Find("GameManager") != null)
+            if (GameObject.Find("Managers") != null)
             {
-                Debug.LogError("Объект 'GameManager' уже есть на сцене. Запустите это на новой пустой " +
-                                "сцене (File → New Scene), иначе всё задвоится.");
+                Debug.LogError("Сцена уже собрана. Запустите это на новой пустой сцене " +
+                               "(File → New Scene), иначе всё задвоится.");
                 return;
             }
 
             EnsureFolder(PrefabFolder);
+            EnsureFolder(MaterialFolder);
 
             var boxPrefab = CreateBoxPrefab();
-            var customerPrefab = CreateCustomerPrefab();
+            var malePrefab = CreateCustomerPrefab("CustomerMale", male: true);
+            var femalePrefab = CreateCustomerPrefab("CustomerFemale", male: false);
             var courierPrefab = CreateCourierPrefab();
 
             var player = BuildPlayer();
             BuildManagers();
             BuildLighting();
             BuildRoom();
+            BuildDecor();
             BuildShelves();
-            var courierSpawner = BuildCourierSpawner(courierPrefab);
-            BuildDock(boxPrefab, courierSpawner);
+            BuildDock(boxPrefab, BuildCourierSpawner(courierPrefab), BuildVan());
             BuildCounterAndWindows();
             BuildReturnsTable(boxPrefab);
             BuildFittingRoom();
             BuildSmokeDoor(player.GetComponent<PlayerBuffs>());
-            BuildCustomerSpawner(customerPrefab);
+            BuildCustomerSpawner(malePrefab, femalePrefab);
             BuildCellHighlight();
-            BuildStreetDressing();
+            BuildStreet();
 
             EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
             Debug.Log("Сцена собрана. Сохрани её (Ctrl+S) и нажми Play.");
@@ -90,56 +91,40 @@ namespace Gazon.EditorTools
         private static GameObject BuildPlayer()
         {
             var player = new GameObject("Player");
-            // Y=0 (пол) — низ CharacterController (см. явный center ниже) ровно на полу.
-            // Раньше здесь стоял y=1 при неявном (предполагаемом) center CharacterController,
-            // из-за чего игрок висел над полом, а камера оказывалась выше, чем задумано.
-            player.transform.position = new Vector3(13f, 0f, 11.5f); // MVP: P.x=13,z=11.5
+            player.transform.position = RoomLayout.PlayerSpawn;
+            player.transform.rotation = Quaternion.Euler(0f, RoomLayout.PlayerSpawnYaw, 0f);
 
-            // Явно задаём center/height, а не полагаемся на дефолты CharacterController —
-            // раньше эта логика опиралась на предположение "center=(0,1,0) по умолчанию",
-            // которое не проверялось вживую в Editor. Так центр гарантированно совпадает
-            // с половиной высоты — низ капсулы точно на полу (root.y=0), без гаданий.
-            var cc = player.AddComponent<CharacterController>();
-            cc.height = 1.8f;
-            cc.radius = 0.35f;
-            cc.center = new Vector3(0f, cc.height / 2f, 0f);
+            // Низ капсулы ровно на полу: center = половина высоты.
+            var body = player.AddComponent<CharacterController>();
+            body.height = 1.8f;
+            body.radius = 0.35f;
+            body.center = new Vector3(0f, body.height / 2f, 0f);
             var interaction = player.AddComponent<PlayerInteraction>();
             var controller = player.AddComponent<PlayerController>();
             player.AddComponent<PlayerBuffs>();
 
-            var camera = Camera.main;
-            GameObject camGO;
-            if (camera != null)
-            {
-                camGO = camera.gameObject;
-                camGO.transform.SetParent(player.transform);
-            }
-            else
-            {
-                camGO = new GameObject("Main Camera");
-                camGO.AddComponent<Camera>();
-                camGO.AddComponent<AudioListener>();
-                camGO.tag = "MainCamera";
-                camGO.transform.SetParent(player.transform);
-            }
-            camGO.transform.localPosition = new Vector3(0f, RoomLayout.EyeHeight, 0f); // MVP: EYE=1.7
-            camGO.transform.localRotation = Quaternion.identity;
+            var cameraObject = new GameObject("Main Camera") { tag = "MainCamera" };
+            cameraObject.transform.SetParent(player.transform, false);
+            cameraObject.transform.localPosition = new Vector3(0f, RoomLayout.EyeHeight, 0f);
+            cameraObject.AddComponent<AudioListener>();
+            var camera = cameraObject.AddComponent<Camera>();
+            camera.fieldOfView = 72f; // как в MVP
+            camera.nearClipPlane = 0.05f;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = HexColor(0xA9CBE8);
 
-            // URP выключает пост-обработку на камере по умолчанию (UniversalAdditionalCameraData.
-            // m_RenderPostProcessing = false) — без этого Volume ниже (BuildLighting →
-            // BuildPostProcessing) физически не применяется, сколько бы оверрайдов в нём ни было.
-            var camData = camGO.GetComponent<UniversalAdditionalCameraData>();
-            if (camData == null) camData = camGO.AddComponent<UniversalAdditionalCameraData>();
-            camData.renderPostProcessing = true;
+            // Без этого флага URP не применяет Volume из BuildPostProcessing().
+            var cameraData = cameraObject.GetComponent<UniversalAdditionalCameraData>();
+            if (cameraData == null) cameraData = cameraObject.AddComponent<UniversalAdditionalCameraData>();
+            cameraData.renderPostProcessing = true;
 
-            var handAnchor = new GameObject("HandAnchor");
-            handAnchor.transform.SetParent(camGO.transform);
-            handAnchor.transform.localPosition = new Vector3(0.3f, -0.3f, 0.7f);
+            var hand = new GameObject("HandAnchor");
+            hand.transform.SetParent(cameraObject.transform, false);
+            hand.transform.localPosition = new Vector3(0.42f, -0.56f, 1.05f);
 
-            SetPrivateField(controller, "playerCamera", camGO.GetComponent<Camera>());
-            SetPrivateField(interaction, "playerCamera", camGO.GetComponent<Camera>());
-            SetPrivateField(interaction, "handAnchor", handAnchor.transform);
-
+            SetPrivateField(controller, "playerCamera", camera);
+            SetPrivateField(interaction, "playerCamera", camera);
+            SetPrivateField(interaction, "handAnchor", hand.transform);
             return player;
         }
 
@@ -154,22 +139,23 @@ namespace Gazon.EditorTools
 
         // ---------- Освещение ----------
 
-        /// <summary>BuildScene() стартует с EditorSceneManager.NewScene(EmptyScene) — а это
-        /// значит НИ ОДНОГО источника света на сцене (ни направленного, ни ambient-настроек).
-        /// Без этого весь URP-рендер держится на нулевой ambient-подсветке по умолчанию —
-        /// отсюда и "цвета не прям красочные": материалы физически не освещены.</summary>
         private static void BuildLighting()
         {
-            var sunGO = new GameObject("Sun");
-            var sun = sunGO.AddComponent<Light>();
+            // Солнце светит сквозь потолок (он не отбрасывает тень, см. BuildRoom): в закрытой
+            // коробке направленный свет иначе не попадал внутрь вообще — отсюда была мрачная картинка.
+            var sunObject = new GameObject("Sun");
+            var sun = sunObject.AddComponent<Light>();
             sun.type = LightType.Directional;
-            sun.color = Color.white;
-            sun.intensity = 1.3f;
+            sun.color = HexColor(0xFFF6E8);
+            sun.intensity = 0.8f;
             sun.shadows = LightShadows.Soft;
-            sunGO.transform.rotation = Quaternion.Euler(55f, -25f, 0f);
+            sun.shadowStrength = 0.55f;
+            sunObject.transform.rotation = Quaternion.Euler(62f, -28f, 0f);
 
-            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.5f, 0.52f, 0.58f);
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = HexColor(0xA9B2C2);
+            RenderSettings.ambientEquatorColor = HexColor(0xB4B7BE);
+            RenderSettings.ambientGroundColor = HexColor(0xC4BFB5);
 
             BuildPostProcessing();
         }
@@ -190,13 +176,13 @@ namespace Gazon.EditorTools
                 AssetDatabase.CreateAsset(profile, profilePath);
             }
 
-            var colorAdjustments = profile.Has<ColorAdjustments>() ? GetOverride<ColorAdjustments>(profile) : profile.Add<ColorAdjustments>(true);
+            var colorAdjustments = GetOrAddOverride<ColorAdjustments>(profile);
             colorAdjustments.postExposure.overrideState = true;
-            colorAdjustments.postExposure.value = 0.3f;
+            colorAdjustments.postExposure.value = 0f;
             colorAdjustments.saturation.overrideState = true;
-            colorAdjustments.saturation.value = 15f;
+            colorAdjustments.saturation.value = 8f;
 
-            var bloom = profile.Has<Bloom>() ? GetOverride<Bloom>(profile) : profile.Add<Bloom>(true);
+            var bloom = GetOrAddOverride<Bloom>(profile);
             bloom.threshold.overrideState = true;
             bloom.threshold.value = 1.1f;
             bloom.intensity.overrideState = true;
@@ -204,9 +190,9 @@ namespace Gazon.EditorTools
             bloom.scatter.overrideState = true;
             bloom.scatter.value = 0.6f;
 
-            var tonemapping = profile.Has<Tonemapping>() ? GetOverride<Tonemapping>(profile) : profile.Add<Tonemapping>(true);
+            var tonemapping = GetOrAddOverride<Tonemapping>(profile);
             tonemapping.mode.overrideState = true;
-            tonemapping.mode.value = TonemappingMode.ACES;
+            tonemapping.mode.value = TonemappingMode.Neutral;
 
             EditorUtility.SetDirty(profile);
 
@@ -221,9 +207,15 @@ namespace Gazon.EditorTools
             volume.sharedProfile = profile;
         }
 
-        private static T GetOverride<T>(VolumeProfile profile) where T : VolumeComponent
+        /// <summary>Компонент профиля — отдельный объект: без AddObjectToAsset он живёт только в памяти,
+        /// в сохранённом ассете остаётся пустая ссылка и в сборке пост-обработки нет.</summary>
+        private static T GetOrAddOverride<T>(VolumeProfile profile) where T : VolumeComponent
         {
-            profile.TryGet(out T component);
+            if (profile.TryGet(out T component) && component != null) return component;
+            profile.components.RemoveAll(c => c == null);
+            component = profile.Add<T>(true);
+            component.name = typeof(T).Name;
+            AssetDatabase.AddObjectToAsset(component, profile);
             return component;
         }
 
@@ -231,233 +223,261 @@ namespace Gazon.EditorTools
 
         private static void BuildRoom()
         {
-            var floorMat = CreateMaterial("Floor", HexColor(0xE9E3D5));
-            var wallMat = CreateMaterial("Wall", HexColor(0xF0EEE7));
-            var ceilingMat = CreateMaterial("Ceiling", HexColor(0xD8DCE4));
-            var dockMat = CreateMaterial("DockFloor", HexColor(0xC8E2CF));
-            var lampMat = CreateMaterial("Lamp", Color.white);
-
+            var root = Group("Room");
+            var wall = CreateMaterial("Wall", HexColor(0xF0EEE7));
+            var lamp = CreateMaterial("Lamp", Color.white, emission: Color.white * 1.4f);
+            var stripe = CreateMaterial("WallStripe", HexColor(0x005BFF));
             float w = RoomLayout.RoomWidth, d = RoomLayout.RoomDepth, h = RoomLayout.RoomHeight;
+            const float t = 0.2f; // толщина стен
 
-            var floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
-            floor.name = "Floor";
-            floor.transform.position = new Vector3(w / 2f, 0f, d / 2f);
-            floor.transform.localScale = new Vector3(w / 10f, 1f, d / 10f);
-            floor.GetComponent<Renderer>().sharedMaterial = floorMat;
+            // Верх пола ровно на y=0. Плитка: одна текстура (2×2 клетки) на 1.6 м.
+            var floor = Panel(root, "Floor", CreateMaterial("Floor", Color.white, SignFolder + "/floor.png",
+                new Vector2(w / 1.6f, d / 1.6f)), new Vector3(w / 2f, -0.05f, d / 2f), new Vector3(w, 0.1f, d));
+            floor.isStatic = true;
 
-            CreatePanel(null, "DockFloor", dockMat,
-                new Vector3(RoomLayout.DockX + RoomLayout.DockW / 2f, 0.01f, RoomLayout.DockZ + RoomLayout.DockD / 2f),
-                new Vector3(RoomLayout.DockW, 0.02f, RoomLayout.DockD));
+            // Стены: сплошные куски вокруг проёмов + перемычки над ними.
+            float smoke0 = RoomLayout.SmokeDoorX - 0.5f, smoke1 = RoomLayout.SmokeDoorX + 0.5f;
+            WallBox(root, wall, -t, 0f, smoke0, h, -t, 0f);
+            WallBox(root, wall, smoke1, 0f, w + t, h, -t, 0f);
+            WallBox(root, wall, smoke0, 2.3f, smoke1, h, -t, 0f);
+            WallBox(root, wall, -t, 0f, w + t, h, d, d + t);
+            WallBox(root, wall, -t, 0f, 0f, h, 0f, RoomLayout.DoorZ0);
+            WallBox(root, wall, -t, 0f, 0f, h, RoomLayout.DoorZ1, d);
+            WallBox(root, wall, -t, 2.4f, 0f, h, RoomLayout.DoorZ0, RoomLayout.DoorZ1);
+            WallBox(root, wall, w, 0f, w + t, h, 0f, RoomLayout.EntranceZ0);
+            WallBox(root, wall, w, 0f, w + t, h, RoomLayout.EntranceZ1, d);
+            WallBox(root, wall, w, 2.4f, w + t, h, RoomLayout.EntranceZ0, RoomLayout.EntranceZ1);
 
-            // Задняя стена (Z=0) с проёмом под курилку (SMOKE_DOOR).
-            CreatePanel(null, "Wall_Back_Left", wallMat,
-                new Vector3((RoomLayout.SmokeDoorX - 0.5f) / 2f, h / 2f, -0.1f),
-                new Vector3(RoomLayout.SmokeDoorX - 0.5f + 0.2f, h, 0.2f));
-            CreatePanel(null, "Wall_Back_Right", wallMat,
-                new Vector3((RoomLayout.SmokeDoorX + 0.5f + w) / 2f, h / 2f, -0.1f),
-                new Vector3(w - (RoomLayout.SmokeDoorX + 0.5f), h, 0.2f));
-            CreatePanel(null, "Wall_Back_Lintel", wallMat,
-                new Vector3(RoomLayout.SmokeDoorX, h - 0.45f, -0.1f),
-                new Vector3(1.0f, 0.9f, 0.2f));
+            WallBox(root, stripe, smoke1, 1.02f, w, 1.12f, 0f, 0.02f);
+            WallBox(root, stripe, 0f, 1.02f, w, 1.12f, d - 0.02f, d);
 
-            // Дальняя глухая стена (Z=d).
-            CreatePanel(null, "Wall_Far", wallMat, new Vector3(w / 2f, h / 2f, d + 0.1f), new Vector3(w + 0.4f, h, 0.2f));
+            // Из проёмов наружу не выйти: у игрока смена, а у клиентов нет коллайдеров.
+            Blocker(root, new Vector3(-0.1f, 1.2f, (RoomLayout.DoorZ0 + RoomLayout.DoorZ1) / 2f),
+                new Vector3(0.2f, 2.4f, RoomLayout.DoorZ1 - RoomLayout.DoorZ0));
+            Blocker(root, new Vector3(w + 0.1f, 1.2f, (RoomLayout.EntranceZ0 + RoomLayout.EntranceZ1) / 2f),
+                new Vector3(0.2f, 2.4f, RoomLayout.EntranceZ1 - RoomLayout.EntranceZ0));
 
-            // Левая стена (X=0) с проёмом под докстанцию (DOOR).
-            CreatePanel(null, "Wall_Left_Lower", wallMat,
-                new Vector3(-0.1f, h / 2f, RoomLayout.DoorZ0 / 2f), new Vector3(0.2f, h, RoomLayout.DoorZ0));
-            CreatePanel(null, "Wall_Left_Upper", wallMat,
-                new Vector3(-0.1f, h / 2f, (RoomLayout.DoorZ1 + d) / 2f), new Vector3(0.2f, h, d - RoomLayout.DoorZ1));
-            CreatePanel(null, "Wall_Left_Lintel", wallMat,
-                new Vector3(-0.1f, h - 0.4f, (RoomLayout.DoorZ0 + RoomLayout.DoorZ1) / 2f),
-                new Vector3(0.2f, 0.8f, RoomLayout.DoorZ1 - RoomLayout.DoorZ0));
+            var ceiling = Panel(root, "Ceiling", CreateMaterial("Ceiling", HexColor(0xD8DCE4)),
+                new Vector3(w / 2f, h + 0.05f, d / 2f), new Vector3(w, 0.1f, d));
+            ceiling.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+            for (float x = 3f; x < w; x += 4f)
+                for (float z = 2.2f; z < d; z += 4.3f)
+                    Panel(root, "Lamp", lamp, new Vector3(x, h - 0.02f, z), new Vector3(1.4f, 0.06f, 0.3f))
+                        .GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+        }
 
-            // Правая стена (X=w) с проёмом под вход клиентов (ENTR).
-            CreatePanel(null, "Wall_Right_Lower", wallMat,
-                new Vector3(w + 0.1f, h / 2f, RoomLayout.EntranceZ0 / 2f), new Vector3(0.2f, h, RoomLayout.EntranceZ0));
-            CreatePanel(null, "Wall_Right_Upper", wallMat,
-                new Vector3(w + 0.1f, h / 2f, (RoomLayout.EntranceZ1 + d) / 2f), new Vector3(0.2f, h, d - RoomLayout.EntranceZ1));
-            CreatePanel(null, "Wall_Right_Lintel", wallMat,
-                new Vector3(w + 0.1f, h - 0.4f, (RoomLayout.EntranceZ0 + RoomLayout.EntranceZ1) / 2f),
-                new Vector3(0.2f, 0.8f, RoomLayout.EntranceZ1 - RoomLayout.EntranceZ0));
+        /// <summary>Коробка по границам min/max — стены так читаются проще, чем через центр и размер.</summary>
+        private static void WallBox(Transform root, Material material, float x0, float y0, float x1, float y1, float z0, float z1)
+        {
+            Panel(root, "Wall", material, new Vector3((x0 + x1) / 2f, (y0 + y1) / 2f, (z0 + z1) / 2f),
+                new Vector3(x1 - x0, y1 - y0, z1 - z0));
+        }
 
-            CreatePanel(null, "Ceiling", ceilingMat, new Vector3(w / 2f, h + 0.05f, d / 2f), new Vector3(w, 0.1f, d));
+        private static void BuildDecor()
+        {
+            var root = Group("Decor");
+            float w = RoomLayout.RoomWidth, d = RoomLayout.RoomDepth;
+            float doorZ = (RoomLayout.EntranceZ0 + RoomLayout.EntranceZ1) / 2f;
 
-            for (float lx = 3f; lx < w; lx += 4f)
-                for (float lz = 3f; lz < d; lz += 4f)
-                    CreatePanel(null, "Lamp", lampMat, new Vector3(lx, h - 0.02f, lz), new Vector3(1.4f, 0.06f, 0.5f));
+            // Плакаты: задняя стена смотрит в +Z, дальняя — в −Z.
+            string[] back = { "poster_team", "poster_fine", "poster_tears" };
+            for (int i = 0; i < back.Length; i++)
+                Sign(root, back[i], new Vector3(5.2f + i * 4.2f, 2f, 0.03f), Vector3.forward, 1.1f, 1.1f);
+            string[] far = { "poster_fragile", "poster_smile", "poster_wanted" };
+            for (int i = 0; i < far.Length; i++)
+                Sign(root, far[i], new Vector3(5.6f + i * 4.2f, 2f, d - 0.03f), Vector3.back, 1.1f, 1.1f);
+
+            Sign(root, "logo", new Vector3(w - 0.02f, 2.8f, doorZ), Vector3.left, 2.4f, 0.6f);
+            Sign(root, "logo", new Vector3(w + 0.22f, 2.8f, doorZ), Vector3.right, 2.4f, 0.6f);
+
+            // Зал для клиентов.
+            Prop(root, Furniture + "loungeSofa.obj", new Vector3(21.4f, 0f, 2.6f), 1.9f, -90f);
+            Prop(root, Furniture + "pottedPlant.obj", new Vector3(21.5f, 0f, 4.6f), 1.3f);
+            Prop(root, Furniture + "pottedPlant.obj", new Vector3(21.5f, 0f, 8.5f), 1.3f);
+            Prop(root, Furniture + "trashcan.obj", new Vector3(21.5f, 0f, 9.4f), 0.75f);
+            Prop(root, Furniture + "coatRackStanding.obj", new Vector3(18.3f, 0f, 12.4f), 1.7f);
+            Prop(root, Furniture + "rugDoormat.obj", new Vector3(21.1f, 0.002f, doorZ), 1.7f, 90f);
+            Blocker(root, new Vector3(21.4f, 0.5f, 2.6f), new Vector3(0.9f, 1f, 1.9f));
+
+            // Угол сотрудника.
+            Prop(root, Furniture + "desk.obj", new Vector3(14.6f, 0f, 0.55f), 1.6f, 180f);
+            Prop(root, Furniture + "kitchenCoffeeMachine.obj", new Vector3(14.3f, 0.84f, 0.5f), 0.4f, 180f);
+            Prop(root, Furniture + "radio.obj", new Vector3(14.95f, 0.84f, 0.5f), 0.42f, 180f);
+            Prop(root, Furniture + "chairDesk.obj", new Vector3(14.6f, 0f, 1.5f), 1.05f, 20f);
+            Blocker(root, new Vector3(14.6f, 0.5f, 0.55f), new Vector3(1.6f, 1f, 0.9f));
         }
 
         // ---------- Стеллажи (24 ячейки: А1-8, Б1-8, В1-8) ----------
 
         private static void BuildShelves()
         {
-            var shelvesRoot = new GameObject("Shelves");
-
-            foreach (var rack in RoomLayout.Racks)
+            var root = Group("Shelves");
+            for (int i = 0; i < RoomLayout.Racks.Length; i++)
             {
-                var center = new Vector3(rack.X0 + ShelfLength / 2f, 0f, rack.Z + ShelfDepth / 2f);
-                BuildShelfUnit(shelvesRoot.transform, rack.Label, center);
+                var rack = RoomLayout.Racks[i];
+                var center = new Vector3(rack.X0 + RoomLayout.RackLength / 2f, 0f, rack.Z + RoomLayout.RackDepth / 2f);
+                BuildRack(root, i, rack.Label, center);
             }
         }
 
-        private static void BuildShelfUnit(Transform parent, string letter, Vector3 position)
+        private static void BuildRack(Transform parent, int index, string letter, Vector3 position)
         {
-            var shelfRoot = new GameObject($"Shelf_{letter}");
-            shelfRoot.transform.SetParent(parent);
-            shelfRoot.transform.position = position;
+            var rack = Group($"Shelf_{letter}", parent);
+            rack.position = position;
 
-            var cellWidth = ShelfLength / CellsPerShelf;
-            var halfLength = ShelfLength / 2f;
-            var topY = ShelfBottomY + ShelfCellHeight;
-            var midY = (ShelfBottomY + topY) / 2f;
-
-            // Визуал — один готовый WarehouseShelving.obj вместо процедурных досок/стоек.
-            // ShelfCell-объекты ниже остаются логикой поверх него без изменений.
-            var visual = InstantiateModel(ShelfModelPath, shelfRoot.transform);
-            if (visual != null)
+            // WarehouseShelving.obj: высота — по Y, длинная сторона — по Z, поэтому секции развёрнуты
+            // на 90° вокруг вертикали. Раньше высоту приняли за длину, и стеллаж лежал на боку.
+            const int sections = 3;
+            float sectionLength = RoomLayout.RackLength / sections;
+            for (int s = 0; s < sections; s++)
             {
-                // Диагностика по логу CI (2026-07-20): необращённый замер модели дал
-                // (0.87, 2.44, 2.13) — по рангу размеров "родная" длинная ось модели —
-                // её local Y (2.44, самая большая), высота — local Z (2.13), глубина —
-                // local X (0.87, самая маленькая). ВАЖНО: сначала растягиваем МОДЕЛЬ В ЕЁ
-                // РОДНОЙ (неповёрнутой) системе координат по этим самым осям, и только
-                // ПОТОМ поворачиваем — localScale растягивает вдоль СОБСТВЕННЫХ локальных
-                // осей объекта; если сделать наоборот (сначала повернуть, потом растянуть,
-                // как было раньше), растяжение уходит не в мировые X/Y/Z, а в уже повёрнутые
-                // локальные — стеллаж в итоге "ложится горизонтально". Порядок здесь и есть
-                // сам фикс, ротация (ShelfModelRotation) как гипотеза не менялась.
-                FitToSizeStretch(visual, new Vector3(ShelfDepth, ShelfLength, topY));
-                visual.transform.localRotation = ShelfModelRotation;
-                GroundAt(visual, 0f);
+                var section = Model(ShelfModel, rack, 90f);
+                if (section == null) break;
+                FitToSize(section, new Vector3(sectionLength, RoomLayout.RackHeight, RoomLayout.RackDepth));
+                PlaceOnGround(section, position + new Vector3((s - 1) * sectionLength, 0f, 0f));
             }
 
-            BuildShelfSign(shelfRoot.transform, letter, topY);
+            // Боковины модели тонкие, а лучу игрока нужны только ячейки — поэтому блокер, а не MeshCollider.
+            Blocker(rack, new Vector3(0f, RoomLayout.RackHeight / 2f, 0f),
+                new Vector3(RoomLayout.RackLength, RoomLayout.RackHeight, RoomLayout.RackDepth));
 
-            for (int i = 0; i < CellsPerShelf; i++)
+            float half = RoomLayout.RackDepth / 2f, end = RoomLayout.RackLength / 2f;
+            float signY = RoomLayout.RackHeight + 0.3f;
+            Sign(rack, $"rack_{index}", new Vector3(0f, signY, half), Vector3.forward, 0.5f, 0.5f);
+            Sign(rack, $"rack_{index}", new Vector3(0f, signY, -half), Vector3.back, 0.5f, 0.5f);
+            Sign(rack, $"rack_{index}", new Vector3(end + 0.03f, 1.75f, 0f), Vector3.right, 0.5f, 0.5f);
+            Sign(rack, $"rack_{index}", new Vector3(-end - 0.03f, 1.75f, 0f), Vector3.left, 0.5f, 0.5f);
+
+            // Ценники ячеек на торце полки. С изнанки порядок зеркальный, для него своя картинка.
+            float labelY = RoomLayout.ShelfBoardY - 0.05f;
+            Sign(rack, $"cells_{index}_front", new Vector3(0f, labelY, -half - 0.02f), Vector3.back, RoomLayout.RackLength, 0.14f);
+            Sign(rack, $"cells_{index}_back", new Vector3(0f, labelY, half + 0.02f), Vector3.forward, RoomLayout.RackLength, 0.14f);
+
+            for (int i = 0; i < RoomLayout.CellsPerRack; i++)
             {
-                var cellX = -halfLength + cellWidth * (i + 0.5f);
-                var go = new GameObject($"ShelfCell_{letter}{i + 1}");
-                go.transform.SetParent(shelfRoot.transform);
-                go.transform.localPosition = new Vector3(cellX, midY, 0f);
+                var cellObject = new GameObject($"ShelfCell_{letter}{i + 1}");
+                cellObject.transform.SetParent(rack, false);
+                cellObject.transform.localPosition = new Vector3(
+                    -end + RoomLayout.CellWidth * (i + 0.5f), RoomLayout.ShelfBoardY + RoomLayout.ShelfCellHeight / 2f, 0f);
 
-                var collider = go.AddComponent<BoxCollider>();
-                collider.size = new Vector3(cellWidth * 0.9f, ShelfCellHeight * 0.9f, ShelfDepth * 0.9f);
+                var collider = cellObject.AddComponent<BoxCollider>();
+                collider.isTrigger = true;
+                collider.size = new Vector3(RoomLayout.CellWidth * 0.96f, RoomLayout.ShelfCellHeight, RoomLayout.RackDepth);
 
-                var cell = go.AddComponent<ShelfCell>();
-                SetPrivateField(cell, "label", $"{letter}{i + 1}");
+                SetPrivateField(cellObject.AddComponent<ShelfCell>(), "label", $"{letter}{i + 1}");
             }
         }
 
-        private static void BuildShelfSign(Transform parent, string letter, float topY)
-        {
-            // TextMesh (legacy) использует "GUI/Text Shader" — Built-in-only, под URP не
-            // рендерится (отсюда "не подписанные ячейки"/невидимая табличка). TextMeshPro
-            // рендерится корректно в обоих пайплайнах — НО только если в проекте хоть раз
-            // импортировали TMP Essential Resources (Window → TextMeshPro → Import TMP
-            // Essential Resources). Без этого TMP_Settings.defaultFontAsset == null, новый
-            // TextMeshPro остаётся без шрифта и не рисует ни одного глифа. ВАЖНО: если TMP
-            // Settings вообще не существует как asset в проекте, сам геттер defaultFontAsset
-            // бросает NullReferenceException (проверено логом CI от 2026-07-20) — это раньше
-            // ронял ВСЮ сборку сцены целиком, а не только таблички. Оборачиваем в try/catch.
-            try
-            {
-                if (TMPro.TMP_Settings.defaultFontAsset == null)
-                    Debug.LogError("TMP_Settings.defaultFontAsset == null — таблички стеллажей не будут видны.");
-            }
-            catch (System.Exception)
-            {
-                Debug.LogError("TMP Settings asset отсутствует в проекте — таблички стеллажей не будут " +
-                    "видны. Открой Window → TextMeshPro → Import TMP Essential Resources один раз в " +
-                    "этом проекте, закоммить появившиеся файлы и запусти сборку сцены заново.");
-            }
-
-            // WarehouseShelving.obj после FitToSizeStretch не даёт гарантии, какая сторона по Z —
-            // видимый "перёд" (raw-модель симметрична по Z: -1.06..1.06, перёд неотличим по
-            // bounding box). Вешаем табличку на обе стороны, чтобы не зависеть от этого.
-            BuildShelfSignFace(parent, letter, topY, ShelfDepth / 2f + 0.03f, flipped: false);
-            BuildShelfSignFace(parent, letter, topY, -(ShelfDepth / 2f + 0.03f), flipped: true);
-        }
-
-        private static void BuildShelfSignFace(Transform parent, string letter, float topY, float localZ, bool flipped)
-        {
-            var go = new GameObject($"Sign_{letter}{(flipped ? "_Back" : "_Front")}");
-            go.transform.SetParent(parent);
-            go.transform.localPosition = new Vector3(0f, topY + 0.3f, localZ);
-            go.transform.localRotation = flipped ? Quaternion.Euler(0f, 180f, 0f) : Quaternion.identity;
-
-            var text = go.AddComponent<TMPro.TextMeshPro>();
-            text.text = letter;
-            text.color = Color.white;
-            text.alignment = TMPro.TextAlignmentOptions.Center;
-            text.fontSize = 24;
-            text.enableAutoSizing = true;
-            // fontSizeMin был 4 — если auto-sizing когда-нибудь упрётся в этот пол, буква станет
-            // микроскопической. Не даём ему опускаться ниже базового fontSize.
-            text.fontSizeMin = 24f;
-            text.fontSizeMax = 72f;
-            var rect = go.GetComponent<RectTransform>();
-            rect.sizeDelta = new Vector2(1f, 0.5f);
-        }
-
-        // ---------- Докстанция + курьер ----------
+        // ---------- Приёмка, газель, курьер ----------
 
         private static CourierSpawner BuildCourierSpawner(GameObject courierPrefab)
         {
-            var go = new GameObject("CourierSpawner");
-            var spawner = go.AddComponent<CourierSpawner>();
-
-            var spawnPoint = new GameObject("CourierSpawnPoint");
-            spawnPoint.transform.SetParent(go.transform);
-            spawnPoint.transform.position = new Vector3(1.0f, 0f, (RoomLayout.DoorZ0 + RoomLayout.DoorZ1) / 2f);
+            var spawner = new GameObject("CourierSpawner").AddComponent<CourierSpawner>();
+            var point = Group("CourierSpawnPoint", spawner.transform);
+            point.position = new Vector3(0.7f, 0f, RoomLayout.DoorZ1 + 0.6f);
+            point.rotation = Quaternion.Euler(0f, 90f, 0f); // лицом в зал
 
             SetPrivateField(spawner, "courierPrefab", courierPrefab.GetComponent<Courier>());
-            SetPrivateField(spawner, "spawnPoint", spawnPoint.transform);
+            SetPrivateField(spawner, "spawnPoint", point);
             return spawner;
         }
 
-        private static void BuildDock(GameObject boxPrefab, CourierSpawner courierSpawner)
+        private static void BuildDock(GameObject boxPrefab, CourierSpawner courierSpawner, DeliveryVan van)
         {
-            var dock = new GameObject("Dock");
-            dock.transform.position = new Vector3(RoomLayout.DockX, 0f, RoomLayout.DockZ);
-            var spawner = dock.AddComponent<DockSpawner>();
+            var dock = Group("Dock");
+            dock.position = new Vector3(RoomLayout.DockX, 0f, RoomLayout.DockZ);
+            float w = RoomLayout.DockW, d = RoomLayout.DockD;
+
+            Panel(dock, "DockFloor", CreateMaterial("DockFloor", HexColor(0xC8E2CF)),
+                new Vector3(w / 2f, 0.005f, d / 2f), new Vector3(w, 0.01f, d), collider: false);
+            var hazardX = CreateMaterial("HazardX", Color.white, SignFolder + "/hazard.png", new Vector2(w / 0.4f, 0.4f));
+            var hazardZ = CreateMaterial("HazardZ", Color.white, SignFolder + "/hazard.png", new Vector2(0.4f, d / 0.4f));
+            Panel(dock, "Hazard", hazardX, new Vector3(w / 2f, 0.008f, 0f), new Vector3(w, 0.016f, 0.16f), collider: false);
+            Panel(dock, "Hazard", hazardX, new Vector3(w / 2f, 0.008f, d), new Vector3(w, 0.016f, 0.16f), collider: false);
+            Panel(dock, "Hazard", hazardZ, new Vector3(w, 0.008f, d / 2f), new Vector3(0.16f, 0.016f, d), collider: false);
+
+            Sign(dock, "dock", new Vector3(0.02f - RoomLayout.DockX, 2.78f,
+                (RoomLayout.DoorZ0 + RoomLayout.DoorZ1) / 2f - RoomLayout.DockZ), Vector3.right, 2.4f, 0.6f);
+            Prop(dock, PalletTruckModel, new Vector3(3.4f, 0f, 1f), 1.5f, 115f);
+            Prop(dock, PalletModel, new Vector3(0.75f, 0f, 9.1f), 1.2f);
+
+            var spawner = dock.gameObject.AddComponent<DockSpawner>();
             SetPrivateField(spawner, "boxPrefab", boxPrefab.GetComponent<Box>());
             SetPrivateField(spawner, "courierSpawner", courierSpawner);
+            SetPrivateField(spawner, "van", van);
+        }
+
+        /// <summary>Газель из примитивов: в паках нет фургона, а силуэт «кабина + будка» узнаётся и так.</summary>
+        private static DeliveryVan BuildVan()
+        {
+            var root = Group("DeliveryVan");
+            root.position = new Vector3(-1.75f, 0f, (RoomLayout.DoorZ0 + RoomLayout.DoorZ1) / 2f);
+            var white = CreateMaterial("VanBody", HexColor(0xF4F6FA));
+            var glass = CreateMaterial("VanGlass", HexColor(0x1F2A3C), smoothness: 0.9f);
+            var dark = CreateMaterial("VanDark", HexColor(0x22242A));
+
+            Panel(root, "Cargo", white, new Vector3(0f, 1.5f, -0.7f), new Vector3(2f, 2.1f, 3.6f), collider: false);
+            Panel(root, "Cab", white, new Vector3(0f, 1.05f, 1.9f), new Vector3(1.9f, 1.2f, 1.5f), collider: false);
+            Panel(root, "Windshield", glass, new Vector3(0f, 1.85f, 1.6f), new Vector3(1.7f, 0.6f, 0.9f), collider: false);
+            Panel(root, "Chassis", dark, new Vector3(0f, 0.38f, 0.1f), new Vector3(1.8f, 0.2f, 5f), collider: false);
+            foreach (float z in new[] { 1.8f, -1.6f })
+                foreach (float x in new[] { -0.9f, 0.9f })
+                {
+                    var wheel = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                    Object.DestroyImmediate(wheel.GetComponent<Collider>());
+                    wheel.name = "Wheel";
+                    wheel.transform.SetParent(root, false);
+                    wheel.transform.localPosition = new Vector3(x, 0.36f, z);
+                    wheel.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                    wheel.transform.localScale = new Vector3(0.72f, 0.12f, 0.72f);
+                    wheel.GetComponent<Renderer>().sharedMaterial = dark;
+                }
+            Sign(root, "van", new Vector3(1.01f, 1.6f, -0.7f), Vector3.right, 3.2f, 1.6f);
+            Sign(root, "van", new Vector3(-1.01f, 1.6f, -0.7f), Vector3.left, 3.2f, 1.6f);
+
+            var van = root.gameObject.AddComponent<DeliveryVan>();
+            SetPrivateField(van, "parkedPosition", root.position);
+            return van;
         }
 
         // ---------- Стойка + 2 окна выдачи ----------
 
         private static void BuildCounterAndWindows()
         {
-            var counterMat = CreateMaterial("Counter", HexColor(0x005BFF));
-            var counterTrimMat = CreateMaterial("CounterTrim", HexColor(0x0040B8));
-            var windowMat = CreateMaterial("WindowLedge", HexColor(0xFF3B8D));
+            var root = Group("Counter");
+            var ledge = CreateMaterial("WindowLedge", HexColor(0xFF3B8D));
+            float x = RoomLayout.CounterX + RoomLayout.CounterW / 2f;
+            float z = RoomLayout.CounterZ + RoomLayout.CounterD / 2f;
 
-            CreatePanel(null, "Counter", counterMat,
-                new Vector3(RoomLayout.CounterX + RoomLayout.CounterW / 2f, 0.525f, RoomLayout.CounterZ + RoomLayout.CounterD / 2f),
-                new Vector3(RoomLayout.CounterW, 1.05f, RoomLayout.CounterD));
-            CreatePanel(null, "CounterTrim", counterTrimMat,
-                new Vector3(RoomLayout.CounterX + RoomLayout.CounterW / 2f, 1.08f, RoomLayout.CounterZ + RoomLayout.CounterD / 2f),
+            Panel(root, "Counter", CreateMaterial("Counter", HexColor(0x005BFF)),
+                new Vector3(x, 0.525f, z), new Vector3(RoomLayout.CounterW, 1.05f, RoomLayout.CounterD));
+            Panel(root, "CounterTop", CreateMaterial("CounterTrim", HexColor(0xF4F6FA), smoothness: 0.6f),
+                new Vector3(x, RoomLayout.CounterTopY - 0.03f, z),
                 new Vector3(RoomLayout.CounterW + 0.2f, 0.06f, RoomLayout.CounterD + 0.2f));
+            // Вывеска на стойке остаётся gazon и после ребрендинга — «ребрендинг не завезли», шутка из MVP.
+            Sign(root, "logo", new Vector3(x + RoomLayout.CounterW / 2f + 0.01f, 0.55f, 6.5f), Vector3.right, 2.4f, 0.6f);
 
-            foreach (var wz in RoomLayout.WindowZ)
+            for (int i = 0; i < RoomLayout.WindowZ.Length; i++)
             {
-                var go = new GameObject($"Window_{wz}");
-                go.transform.position = new Vector3(RoomLayout.CounterX + RoomLayout.CounterW / 2f, 1.25f, wz);
-                var collider = go.AddComponent<BoxCollider>();
-                collider.size = new Vector3(0.9f, 0.5f, 1.2f);
-                var window = go.AddComponent<WindowStation>();
+                var windowObject = new GameObject($"Window_{i + 1}");
+                var window = windowObject.transform;
+                window.SetParent(root, false);
+                window.position = new Vector3(x, 1.4f, RoomLayout.WindowZ[i]);
+                var collider = windowObject.AddComponent<BoxCollider>();
+                collider.isTrigger = true;
+                collider.size = new Vector3(0.9f, 0.8f, 1.2f);
 
-                CreatePanel(go.transform, "Ledge", windowMat,
-                    new Vector3(0f, -0.13f, 0f), new Vector3(RoomLayout.CounterW + 0.24f, 0.02f, 1.2f));
+                Panel(window, "Ledge", ledge, new Vector3(0f, RoomLayout.CounterTopY + 0.01f - 1.4f, 0f),
+                    new Vector3(RoomLayout.CounterW + 0.24f, 0.02f, 1.2f), collider: false);
+                // Монитор и сканер — по краям окна, чтобы между ними было видно клиента.
+                Prop(window, Furniture + "computerScreen.obj", new Vector3(-0.1f, RoomLayout.CounterTopY + 0.02f - 1.4f, -0.5f), 0.42f, -60f);
+                Prop(window, ScannerModel, new Vector3(0.05f, RoomLayout.CounterTopY + 0.02f - 1.4f, 0.52f), 0.34f, -90f);
+                Sign(window, $"window_{i}", new Vector3(-0.02f, 1.28f, 0f), Vector3.left, 0.9f, 0.45f);
+                Sign(window, $"window_{i}", new Vector3(0.02f, 1.28f, 0f), Vector3.right, 0.9f, 0.45f);
 
-                var stand = new GameObject("StandPoint");
-                stand.transform.SetParent(go.transform);
-                // MVP: c.tx=COUNTER.x+COUNTER.w+0.55 (мировая X); окно стоит в COUNTER.x+COUNTER.w/2,
-                // отсюда локальный офсет = COUNTER.w/2+0.55. Y=-1.25, чтобы клиент стоял на полу (y=0).
-                stand.transform.localPosition = new Vector3(RoomLayout.CounterW / 2f + 0.55f, -1.25f, 0f);
-
-                SetPrivateField(window, "customerStandPoint", stand.transform);
+                var stand = Group("StandPoint", window);
+                stand.position = new Vector3(RoomLayout.CounterX + RoomLayout.CounterW + 0.55f, 0f, RoomLayout.WindowZ[i]);
+                SetPrivateField(windowObject.AddComponent<WindowStation>(), "customerStandPoint", stand);
             }
         }
 
@@ -465,14 +485,18 @@ namespace Gazon.EditorTools
 
         private static void BuildReturnsTable(GameObject boxPrefab)
         {
-            var mat = CreateMaterial("Returns", HexColor(0xFFB020));
-            var go = CreatePanel(null, "ReturnsTable", mat,
+            var table = Panel(null, "ReturnsTable", CreateMaterial("Returns", HexColor(0xFFA014)),
                 new Vector3(RoomLayout.ReturnsX + RoomLayout.ReturnsW / 2f, 0.45f, RoomLayout.ReturnsZ + RoomLayout.ReturnsD / 2f),
                 new Vector3(RoomLayout.ReturnsW, 0.9f, RoomLayout.ReturnsD));
-            go.AddComponent<ReturnsTable>();
+            table.AddComponent<ReturnsTable>();
 
-            var spawnerGO = new GameObject("ReturnSpawner");
-            var spawner = spawnerGO.AddComponent<ReturnSpawner>();
+            var decor = Group("ReturnsDecor");
+            float x = RoomLayout.ReturnsX + RoomLayout.ReturnsW / 2f;
+            Sign(decor, "returns", new Vector3(x, 1.9f, RoomLayout.RoomDepth - 0.03f), Vector3.back, 1.8f, 0.45f);
+            Prop(decor, Furniture + "laptop.obj", new Vector3(x - 0.5f, 0.9f, RoomLayout.ReturnsZ + 0.6f), 0.45f, 180f);
+            Prop(decor, Furniture + "cardboardBoxOpen.obj", new Vector3(x + 0.6f, 0.9f, RoomLayout.ReturnsZ + 0.6f), 0.55f, 25f);
+
+            var spawner = new GameObject("ReturnSpawner").AddComponent<ReturnSpawner>();
             SetPrivateField(spawner, "boxPrefab", boxPrefab.GetComponent<Box>());
         }
 
@@ -480,37 +504,40 @@ namespace Gazon.EditorTools
 
         private static void BuildFittingRoom()
         {
+            var root = Group("FittingRoom");
             var mat = CreateMaterial("Fitting", HexColor(0x8E7FC9));
-            var root = new GameObject("FittingRoom");
+            float x0 = RoomLayout.FittingX, x1 = x0 + RoomLayout.FittingW, cx = (x0 + x1) / 2f;
+            float z0 = RoomLayout.FittingZ, z1 = z0 + RoomLayout.FittingD, cz = (z0 + z1) / 2f;
 
-            CreatePanel(root.transform, "Wall_Left", mat,
-                new Vector3(RoomLayout.FittingX, 1.1f, RoomLayout.FittingZ + RoomLayout.FittingD / 2f),
-                new Vector3(0.06f, 2.2f, RoomLayout.FittingD));
-            CreatePanel(root.transform, "Wall_Right", mat,
-                new Vector3(RoomLayout.FittingX + RoomLayout.FittingW, 1.1f, RoomLayout.FittingZ + RoomLayout.FittingD / 2f),
-                new Vector3(0.06f, 2.2f, RoomLayout.FittingD));
-            CreatePanel(root.transform, "Wall_Back", mat,
-                new Vector3(RoomLayout.FittingX + RoomLayout.FittingW / 2f, 1.1f, RoomLayout.FittingZ + RoomLayout.FittingD),
-                new Vector3(RoomLayout.FittingW, 2.2f, 0.06f));
+            Panel(root, "Side", mat, new Vector3(x0, 1.1f, cz), new Vector3(0.06f, 2.2f, RoomLayout.FittingD));
+            Panel(root, "Side", mat, new Vector3(x1, 1.1f, cz), new Vector3(0.06f, 2.2f, RoomLayout.FittingD));
+            Panel(root, "Back", mat, new Vector3(cx, 1.1f, z1), new Vector3(RoomLayout.FittingW, 2.2f, 0.06f));
+            Panel(root, "Beam", mat, new Vector3(cx, 2.2f, z0), new Vector3(RoomLayout.FittingW, 0.08f, 0.08f), collider: false);
+            // Штора сдвинута: пока в кабинке клиент, виден силуэт и всё, что он там вытворяет.
+            Panel(root, "Curtain", CreateMaterial("Curtain", HexColor(0xFF3B8D)),
+                new Vector3(x0 + 0.4f, 1.15f, z0), new Vector3(0.7f, 2f, 0.05f), collider: false);
+            Sign(root, "fitting", new Vector3(cx, 2.48f, z0 - 0.05f), Vector3.back, 1.9f, 0.475f);
+            Prop(root, Furniture + "bathroomMirror.obj", new Vector3(cx, 0.6f, z1 - 0.14f), 1.3f, 180f);
 
-            var fittingRoom = root.AddComponent<FittingRoom>();
-            var stand = new GameObject("StandPoint");
-            stand.transform.SetParent(root.transform);
-            stand.transform.position = RoomLayout.FittingStandPosition;
-            SetPrivateField(fittingRoom, "standPoint", stand.transform);
+            var stand = Group("StandPoint", root);
+            stand.position = RoomLayout.FittingStandPosition;
+            SetPrivateField(root.gameObject.AddComponent<FittingRoom>(), "standPoint", stand);
         }
 
         // ---------- Курилка ----------
 
         private static void BuildSmokeDoor(PlayerBuffs playerBuffs)
         {
-            var mat = CreateMaterial("SmokeDoor", HexColor(0x3A4150));
-            var go = CreatePanel(null, "SmokeDoor", mat,
-                new Vector3(RoomLayout.SmokeDoorX, 1.15f, -0.06f), new Vector3(0.96f, 2.3f, 0.12f));
-            go.AddComponent<SmokeDoor>();
+            var door = Panel(null, "SmokeDoor", CreateMaterial("SmokeDoor", HexColor(0x3A4150)),
+                new Vector3(RoomLayout.SmokeDoorX, 1.15f, -0.06f), new Vector3(0.98f, 2.3f, 0.12f));
+            door.AddComponent<SmokeDoor>();
 
-            var controllerGO = new GameObject("SmokeBreakController");
-            var controller = controllerGO.AddComponent<SmokeBreakController>();
+            var decor = Group("SmokeDoorDecor");
+            Panel(decor, "Handle", CreateMaterial("Metal", HexColor(0xC9CED8), smoothness: 0.8f),
+                new Vector3(RoomLayout.SmokeDoorX + 0.36f, 1.05f, 0.03f), new Vector3(0.14f, 0.04f, 0.05f), collider: false);
+            Sign(decor, "exit", new Vector3(RoomLayout.SmokeDoorX, 2.62f, 0.03f), Vector3.forward, 1.5f, 0.375f);
+
+            var controller = new GameObject("SmokeBreakController").AddComponent<SmokeBreakController>();
             SetPrivateField(controller, "playerBuffs", playerBuffs);
         }
 
@@ -528,7 +555,7 @@ namespace Gazon.EditorTools
             var marker = GameObject.CreatePrimitive(PrimitiveType.Cube);
             marker.name = "Marker";
             marker.transform.SetParent(root.transform);
-            marker.transform.localScale = new Vector3(ShelfLength / CellsPerShelf * 0.9f, 0.06f, ShelfDepth * 0.95f);
+            marker.transform.localScale = new Vector3(RoomLayout.CellWidth * 0.9f, 0.02f, RoomLayout.RackDepth * 0.9f);
             Object.DestroyImmediate(marker.GetComponent<BoxCollider>());
             marker.GetComponent<Renderer>().sharedMaterial = mat;
             marker.SetActive(false);
@@ -548,219 +575,302 @@ namespace Gazon.EditorTools
 
         // ---------- Клиенты ----------
 
-        private static void BuildCustomerSpawner(GameObject customerPrefab)
+        private static void BuildCustomerSpawner(GameObject malePrefab, GameObject femalePrefab)
         {
-            var go = new GameObject("CustomerSpawner");
-            var spawner = go.AddComponent<CustomerSpawner>();
+            var spawner = new GameObject("CustomerSpawner").AddComponent<CustomerSpawner>();
+            var entry = Group("EntryPoint", spawner.transform);
+            entry.position = new Vector3(RoomLayout.EnterX, 0f, (RoomLayout.EntranceZ0 + RoomLayout.EntranceZ1) / 2f);
 
-            var entry = new GameObject("EntryPoint");
-            entry.transform.SetParent(go.transform);
-            entry.transform.position = new Vector3(RoomLayout.EnterX, 0f, (RoomLayout.EntranceZ0 + RoomLayout.EntranceZ1) / 2f);
-
-            SetPrivateField(spawner, "customerPrefab", customerPrefab.GetComponent<Customer>());
-            SetPrivateField(spawner, "entryPoint", entry.transform);
+            SetPrivateField(spawner, "malePrefab", malePrefab.GetComponent<Customer>());
+            SetPrivateField(spawner, "femalePrefab", femalePrefab.GetComponent<Customer>());
+            SetPrivateField(spawner, "entryPoint", entry);
         }
 
-        // ---------- Уличный декор за входом (KayKit City Builder Bits) ----------
+        // ---------- Улица ----------
 
-        /// <summary>Немного уличного декора снаружи проёма для клиентов — видно через дверной
-        /// проём, ощущение "снаружи есть город", а не голая пустота. Требует glTFast — без
-        /// него пропы молча пропускаются (см. LoadModel), сборка не ломается.</summary>
-        private static void BuildStreetDressing()
+        private static void BuildStreet()
         {
-            var root = new GameObject("StreetDressing");
-            float doorZ = (RoomLayout.EntranceZ0 + RoomLayout.EntranceZ1) / 2f;
-            float outsideX = RoomLayout.RoomWidth + 1.5f;
+            var root = Group("Street");
+            Panel(root, "Ground", CreateMaterial("Asphalt", HexColor(0x7C828C)),
+                new Vector3(12f, -0.1f, 6f), new Vector3(90f, 0.1f, 90f), collider: false);
 
-            PlaceStreetProp(root.transform, $"{KayKitCityFolder}/road_straight.gltf",
-                new Vector3(RoomLayout.RoomWidth + 2.5f, 0f, doorZ), new Vector3(4f, 0.1f, 4f));
-            PlaceStreetProp(root.transform, $"{KayKitCityFolder}/streetlight.gltf",
-                new Vector3(outsideX, 0f, RoomLayout.EntranceZ0 - 1f), new Vector3(0.4f, 3f, 0.4f));
-            PlaceStreetProp(root.transform, $"{KayKitCityFolder}/bench.gltf",
-                new Vector3(outsideX, 0f, doorZ), new Vector3(1.4f, 0.8f, 0.6f));
-            PlaceStreetProp(root.transform, $"{KayKitCityFolder}/trash_A.gltf",
-                new Vector3(outsideX - 0.6f, 0f, RoomLayout.EntranceZ1 + 0.8f), new Vector3(0.5f, 0.7f, 0.5f));
-        }
+            const float roadX = 28.5f, tile = 6f;
+            for (float z = -21f; z <= 33f; z += tile)
+                Prop(root, City + "road_straight.gltf", new Vector3(roadX, -0.05f, z), tile);
 
-        private static void PlaceStreetProp(Transform parent, string modelPath, Vector3 groundPosition, Vector3 targetSize)
-        {
-            var visual = InstantiateModel(modelPath, parent);
-            if (visual == null) return;
+            string[] buildings = { "building_A", "building_C", "building_B", "building_D", "building_F" };
+            for (int i = 0; i < buildings.Length; i++)
+                Prop(root, City + buildings[i] + ".gltf", new Vector3(37f, -0.05f, -13f + i * 9.5f), 9f, -90f);
 
-            visual.transform.position += new Vector3(groundPosition.x, 0f, groundPosition.z);
-            FitToSizeStretch(visual, targetSize);
-            GroundAt(visual, groundPosition.y);
+            // Конкурент через дорогу. Видно из-за стойки через дверь — как и задумано отделом кадров.
+            Sign(root, "billboard", new Vector3(31.9f, 1.75f, 6.5f), Vector3.left, 4.4f, 2.2f);
+
+            Prop(root, City + "car_taxi.gltf", new Vector3(27.2f, 0f, 1f), 3.8f);
+            Prop(root, City + "car_hatchback.gltf", new Vector3(29.8f, 0f, 12.5f), 3.8f, 180f);
+            Prop(root, City + "streetlight.gltf", new Vector3(24.6f, 0f, 3.6f), 4.2f);
+            Prop(root, City + "bench.gltf", new Vector3(23.2f, 0f, 9.4f), 1.8f, 90f);
+            Prop(root, City + "bush.gltf", new Vector3(23f, 0f, 4.2f), 1.1f);
+            Prop(root, City + "firehydrant.gltf", new Vector3(24.8f, 0f, 9.6f), 0.8f);
+            Prop(root, City + "dumpster.gltf", new Vector3(-4.6f, 0f, 9.5f), 2f, 90f);
+            Prop(root, City + "building_E.gltf", new Vector3(-13f, -0.05f, 4.5f), 11f, 90f);
         }
 
         // ---------- Префабы ----------
 
         private static GameObject CreateBoxPrefab()
         {
-            // Корень — пустой объект с коллайдером под логику (Box.cs требует BoxCollider на
-            // себе для Physics.Raycast из PlayerInteraction); визуал — отдельный дочерний
-            // объект, чтобы смена модели никогда не задевала коллайдер/логику.
-            var go = new GameObject("Box");
-            var boxSize = new Vector3(0.4f, 0.3f, 0.4f);
-            var collider = go.AddComponent<BoxCollider>();
-            collider.size = boxSize;
-            go.AddComponent<Box>();
+            // Корень — коллайдер и логика; визуал — дочерний объект, чтобы смена модели их не задевала.
+            var root = new GameObject("Box");
+            var collider = root.AddComponent<BoxCollider>();
+            collider.isTrigger = true; // иначе игрок карабкается по коробкам на приёмке
+            collider.size = RoomLayout.BoxSize;
+            var box = root.AddComponent<Box>();
 
-            var visual = InstantiateModel(BoxModelPath, go.transform);
+            var visual = Model(BoxModel, root.transform);
             if (visual != null)
             {
-                FitToSizeStretch(visual, boxSize);
-                CenterAt(visual, Vector3.zero);
+                FitToSize(visual, RoomLayout.BoxSize);
+                visual.position += root.transform.position - MeasureBounds(visual).center;
+                SetPrivateField(box, "visual", visual);
             }
 
-            var prefab = PrefabUtility.SaveAsPrefabAsset(go, $"{PrefabFolder}/Box.prefab");
-            Object.DestroyImmediate(go);
-            return prefab;
+            float side = RoomLayout.BoxSize.x / 2f + 0.004f;
+            var sticker = Group("FragileSticker", root.transform);
+            Sign(sticker, "poster_fragile", new Vector3(0f, 0f, -side), Vector3.back, 0.2f, 0.2f);
+            Sign(sticker, "poster_fragile", new Vector3(0f, 0f, side), Vector3.forward, 0.2f, 0.2f);
+            Sign(sticker, "poster_fragile", new Vector3(side, 0f, 0f), Vector3.right, 0.2f, 0.2f);
+            sticker.gameObject.SetActive(false);
+            SetPrivateField(box, "fragileSticker", sticker.gameObject);
+
+            return SavePrefab(root, "Box");
         }
 
-        private static GameObject CreateCustomerPrefab()
+        /// <summary>Причёска из папки "Origin at 0": где она должна оказаться на голове модели в T-позе.</summary>
+        private struct Hair
         {
-            var go = new GameObject("Customer");
-            go.AddComponent<Customer>();
+            public string file;
+            public Vector3 center, size;
+            public Hair(string file, Vector3 center, Vector3 size) { this.file = file; this.center = center; this.size = size; }
+        }
 
-            // Без анимаций (Mixamo-проход ещё впереди) — просто статичный меш, который
-            // едет за transform.position клиента; поворот к цели см. Customer.MoveTowards.
-            var visual = InstantiateModel(CustomerModelPath, go.transform);
-            if (visual != null)
-            {
-                FitToHeight(visual, 1.75f);
-                GroundAt(visual, 0f);
-            }
+        private static readonly Hair[] MaleHair =
+        {
+            new Hair("Hair_SimpleParted", new Vector3(0f, 1.7501f, -0.0147f), new Vector3(0.1754f, 0.1792f, 0.1869f)),
+            new Hair("Hair_Buzzed", new Vector3(0f, 1.7288f, -0.0125f), new Vector3(0.1546f, 0.1694f, 0.1909f)),
+        };
 
-            var prefab = PrefabUtility.SaveAsPrefabAsset(go, $"{PrefabFolder}/Customer.prefab");
-            Object.DestroyImmediate(go);
-            return prefab;
+        private static readonly Hair[] FemaleHair =
+        {
+            new Hair("Hair_Long", new Vector3(0f, 1.6390f, -0.0264f), new Vector3(0.2447f, 0.2764f, 0.2704f)),
+            new Hair("Hair_Buns", new Vector3(0f, 1.6546f, -0.0157f), new Vector3(0.3015f, 0.2491f, 0.2368f)),
+        };
+
+        private static GameObject CreateCustomerPrefab(string name, bool male)
+        {
+            var root = new GameObject(name);
+            root.AddComponent<Customer>();
+            BuildCharacter(root, male, OutfitKeys);
+            return SavePrefab(root, name);
         }
 
         private static GameObject CreateCourierPrefab()
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            go.name = "Courier";
-            var renderer = go.GetComponent<Renderer>();
-            renderer.sharedMaterial = CreateMaterial("CourierBody", HexColor(0xF7D046));
-            go.AddComponent<Courier>();
+            var root = new GameObject("Courier");
+            BuildCharacter(root, true, new[] { "courier" });
+            var collider = root.AddComponent<BoxCollider>();
+            collider.isTrigger = true;
+            collider.center = new Vector3(0f, 0.9f, 0f);
+            collider.size = new Vector3(0.7f, 1.8f, 0.6f);
+            root.AddComponent<Courier>();
+            return SavePrefab(root, "Courier");
+        }
 
-            var prefab = PrefabUtility.SaveAsPrefabAsset(go, $"{PrefabFolder}/Courier.prefab");
-            Object.DestroyImmediate(go);
+        private static void BuildCharacter(GameObject root, bool male, string[] outfits)
+        {
+            string sex = male ? "M" : "F";
+            var visual = Model(People + $"Base Characters/Unity/Superhero_{(male ? "Male" : "Female")}_FullBody.fbx", root.transform);
+            if (visual == null) return;
+
+            // Масштаб — по кости головы, а не по Renderer.bounds: у скиннед-мешей границы приблизительные.
+            var head = visual.GetComponentsInChildren<Transform>().FirstOrDefault(t => t.name == "Head");
+            float authoredHead = male ? 1.6f : 1.55f;
+            float imported = head != null ? (head.position.y - root.transform.position.y) / authoredHead : 1f;
+
+            var hairColors = new[] { 0x2B1B12, 0x5A3A22, 0xC9A05A, 0x8C3B1E }
+                .Select((hex, i) => CreateMaterial($"Hair_{i}", HexColor(hex))).ToArray();
+            var materials = outfits.Select(key =>
+                CreateMaterial($"Outfit_{sex}_{key}", Color.white, $"{OutfitFolder}/{sex}_{key}.png")).ToArray();
+            var eyes = CreateMaterial("Eyes", Color.white, People + "Base Characters/Textures/T_Eye_Brown.png");
+
+            Renderer body = null;
+            foreach (var renderer in visual.GetComponentsInChildren<Renderer>())
+            {
+                bool isEyes = renderer.name == "Eyes", isBrows = renderer.name == "Eyebrows";
+                if (!isEyes && !isBrows) body = renderer;
+                var material = isEyes ? eyes : isBrows ? hairColors[0] : materials[0];
+                renderer.sharedMaterials = Enumerable.Repeat(material, renderer.sharedMaterials.Length).ToArray();
+            }
+
+            var hairs = new List<Object>();
+            foreach (var hair in male ? MaleHair : FemaleHair)
+            {
+                var wig = Model(People + $"Hairstyles/Origin at 0/FBX (Unity)/{hair.file}.fbx", root.transform);
+                if (wig == null || head == null) continue;
+                FitToSize(wig, hair.size * imported);
+                wig.position += root.transform.position + hair.center * imported - MeasureBounds(wig).center;
+                wig.SetParent(head, true); // дальше ездит вместе с головой
+                foreach (var renderer in wig.GetComponentsInChildren<Renderer>()) renderer.sharedMaterial = hairColors[0];
+                wig.gameObject.SetActive(hairs.Count == 0);
+                hairs.Add(wig.gameObject);
+            }
+
+            visual.localScale *= (male ? 1.78f / 1.82f : 1.7f / 1.775f) / Mathf.Max(imported, 0.0001f);
+
+            root.AddComponent<CharacterAnimator>();
+            var look = root.AddComponent<CharacterLook>();
+            SetPrivateField(look, "body", body);
+            SetPrivateField(look, "outfits", materials);
+            SetPrivateField(look, "hairs", hairs.ToArray());
+            SetPrivateField(look, "hairMaterials", hairColors);
+            SetPrivateField(look, "greyHair", CreateMaterial("Hair_Grey", HexColor(0xD5D5DA)));
+        }
+
+        private static GameObject SavePrefab(GameObject instance, string name)
+        {
+            var prefab = PrefabUtility.SaveAsPrefabAsset(instance, $"{PrefabFolder}/{name}.prefab");
+            Object.DestroyImmediate(instance);
             return prefab;
         }
 
-        // ---------- Сторонние модели (Assets/ThirdPatry) ----------
+        // ---------- Модели ----------
 
-        /// <summary>Грузит GameObject-ассет модели (FBX/OBJ). Логирует ошибку, если путь битый
-        /// (ассет переименовали/удалили) — иначе сцена молча соберётся без части геометрии.</summary>
-        private static GameObject LoadModel(string path)
+        /// <summary>Модель внутри пустой обёртки в нуле родителя, повёрнутая на yaw. null — файла нет:
+        /// ошибка в логе, сборка сцены продолжается без этого пропа.</summary>
+        private static Transform Model(string path, Transform parent, float yaw = 0f)
         {
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>(path);
             if (asset == null)
-                Debug.LogError($"Не найдена модель по пути '{path}' — проверь, что ассет всё ещё лежит там же.");
-            return asset;
-        }
-
-        /// <summary>Инстанцирует модель как дочерний объект в (0,0,0)/identity/scale=1 —
-        /// дальше вызывающий код сам подгоняет масштаб и позицию под нужный footprint.</summary>
-        private static GameObject InstantiateModel(string modelPath, Transform parent)
-        {
-            var model = LoadModel(modelPath);
-            if (model == null) return null;
-
-            var instance = (GameObject)PrefabUtility.InstantiatePrefab(model, parent);
-            instance.transform.localPosition = Vector3.zero;
-            instance.transform.localRotation = Quaternion.identity;
-            instance.transform.localScale = Vector3.one;
-            return instance;
-        }
-
-        private static Vector3 MeasureBoundsSize(GameObject instance, out Bounds bounds)
-        {
-            var renderers = instance.GetComponentsInChildren<Renderer>();
-            if (renderers.Length == 0)
             {
-                bounds = new Bounds(instance.transform.position, Vector3.zero);
-                return Vector3.zero;
+                Debug.LogError($"Не найдена модель '{path}' — проверь, что ассет лежит там же и импортировался.");
+                return null;
             }
-            bounds = renderers[0].bounds;
-            for (int i = 1; i < renderers.Length; i++) bounds.Encapsulate(renderers[i].bounds);
-            return bounds.size;
+            var wrapper = Group(Path.GetFileNameWithoutExtension(path), parent);
+            var instance = (GameObject)PrefabUtility.InstantiatePrefab(asset, wrapper);
+            instance.transform.localPosition = Vector3.zero;
+            instance.transform.localRotation = Quaternion.Euler(0f, yaw, 0f) * asset.transform.localRotation;
+            return wrapper;
         }
 
-        /// <summary>Растягивает модель по каждой оси независимо, чтобы точно попасть в
-        /// targetSize — годится для пропов (коробка/стеллаж), где важен игровой footprint,
-        /// а не оригинальные пропорции ассета. Снимает необходимость знать заранее, в каких
-        /// единицах измерения экспортирован конкретный ассет-пак.</summary>
-        private static void FitToSizeStretch(GameObject instance, Vector3 targetSize)
+        /// <summary>Проп на своём месте: ground — точка под центром модели (в координатах родителя),
+        /// longest — длина самой большой стороны в метрах, пропорции сохраняются.</summary>
+        private static void Prop(Transform parent, string path, Vector3 ground, float longest, float yaw = 0f)
         {
-            var size = MeasureBoundsSize(instance, out _);
-            // Диагностика для CI-лога: без Editor'а под рукой это единственный способ увидеть
-            // реальные измеренные размеры моделей вместо гадания про масштаб (см. Docs/Decisions.md).
-            Debug.Log($"[FitToSizeStretch] {instance.name}: измерено={size}, цель={targetSize}");
-            var scale = instance.transform.localScale;
-            instance.transform.localScale = new Vector3(
-                size.x > 0.0001f ? scale.x * targetSize.x / size.x : scale.x,
-                size.y > 0.0001f ? scale.y * targetSize.y / size.y : scale.y,
-                size.z > 0.0001f ? scale.z * targetSize.z / size.z : scale.z);
+            var model = Model(path, parent, yaw);
+            if (model == null) return;
+            var size = MeasureBounds(model).size;
+            model.localScale = Vector3.one * (longest / Mathf.Max(size.x, size.y, size.z, 0.0001f));
+            PlaceOnGround(model, parent.TransformPoint(ground));
         }
 
-        /// <summary>Равномерно масштабирует модель так, чтобы её высота совпала с targetHeight,
-        /// сохраняя пропорции — обязательно для персонажей, иначе гуманоид расплющится.</summary>
-        private static void FitToHeight(GameObject instance, float targetHeight)
+        private static Bounds MeasureBounds(Transform model)
         {
-            var size = MeasureBoundsSize(instance, out _);
-            Debug.Log($"[FitToHeight] {instance.name}: измеренная высота={size.y}, цель={targetHeight}");
-            if (size.y <= 0.0001f) return;
-            instance.transform.localScale *= targetHeight / size.y;
+            var renderers = model.GetComponentsInChildren<Renderer>();
+            if (renderers.Length == 0) return new Bounds(model.position, Vector3.zero);
+            var bounds = renderers[0].bounds;
+            foreach (var renderer in renderers) bounds.Encapsulate(renderer.bounds);
+            return bounds;
         }
 
-        /// <summary>Сдвигает инстанс по мировой Y так, чтобы низ его фактического Bounds лёг
-        /// на floorLocalY — не важно, где у исходной модели пивот (пол/центр/что угодно).</summary>
-        private static void GroundAt(GameObject instance, float floorLocalY)
+        /// <summary>Растягивает по осям независимо — для вещей, у которых важен точный игровой размер.</summary>
+        private static void FitToSize(Transform model, Vector3 target)
         {
-            MeasureBoundsSize(instance, out var bounds);
-            instance.transform.position += new Vector3(0f, floorLocalY - bounds.min.y, 0f);
+            var size = MeasureBounds(model).size;
+            model.localScale = new Vector3(
+                target.x / Mathf.Max(size.x, 0.0001f),
+                target.y / Mathf.Max(size.y, 0.0001f),
+                target.z / Mathf.Max(size.z, 0.0001f));
         }
 
-        /// <summary>Центрирует Bounds инстанса на заданной локальной точке родителя — годится
-        /// для пропов вроде коробки, чей коллайдер тоже стоит центром в (0,0,0).</summary>
-        private static void CenterAt(GameObject instance, Vector3 parentLocalPoint)
+        private static void PlaceOnGround(Transform model, Vector3 ground)
         {
-            MeasureBoundsSize(instance, out var bounds);
-            var worldTarget = instance.transform.parent != null
-                ? instance.transform.parent.TransformPoint(parentLocalPoint)
-                : parentLocalPoint;
-            instance.transform.position += worldTarget - bounds.center;
+            var bounds = MeasureBounds(model);
+            model.position += ground - new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
         }
 
         // ---------- Утилиты ----------
 
-        private static GameObject CreatePanel(Transform parent, string name, Material material, Vector3 localPosition, Vector3 size)
+        private static Transform Group(string name, Transform parent = null)
+        {
+            var group = new GameObject(name).transform;
+            group.SetParent(parent, false);
+            return group;
+        }
+
+        private static GameObject Panel(Transform parent, string name, Material material, Vector3 localPosition,
+            Vector3 size, bool collider = true)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = name;
-            go.transform.SetParent(parent);
+            go.transform.SetParent(parent, false);
             go.transform.localPosition = localPosition;
             go.transform.localScale = size;
-
-            var renderer = go.GetComponent<Renderer>();
-            if (material != null) renderer.sharedMaterial = material;
-
+            go.GetComponent<Renderer>().sharedMaterial = material;
+            if (!collider) Object.DestroyImmediate(go.GetComponent<BoxCollider>());
             return go;
         }
 
-        private static Material CreateMaterial(string name, Color color)
+        /// <summary>Невидимая стена: не пускает игрока, но пропускает луч взаимодействия.</summary>
+        private static void Blocker(Transform parent, Vector3 localPosition, Vector3 size)
         {
-            EnsureFolder(MaterialFolder);
+            var go = new GameObject("Blocker") { layer = IgnoreRaycastLayer };
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPosition;
+            go.AddComponent<BoxCollider>().size = size;
+        }
 
+        /// <summary>Картинка из Assets/Art/Signs на квадре. facing — куда смотрит лицевая сторона.</summary>
+        private static void Sign(Transform parent, string image, Vector3 localPosition, Vector3 facing, float width, float height)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            Object.DestroyImmediate(go.GetComponent<Collider>());
+            go.name = "Sign_" + image;
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPosition;
+            go.transform.localRotation = Quaternion.LookRotation(-facing); // лицо квада — его −Z
+            go.transform.localScale = new Vector3(width, height, 1f);
+            var renderer = go.GetComponent<Renderer>();
+            renderer.sharedMaterial = CreateMaterial("Sign_" + image, Color.white, $"{SignFolder}/{image}.png");
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+        }
+
+        /// <summary>Материал-ассет; если уже есть — обновляет параметры, а не оставляет старые.</summary>
+        private static Material CreateMaterial(string name, Color color, string texturePath = null,
+            Vector2? tiling = null, float smoothness = 0.15f, Color? emission = null)
+        {
             var path = $"{MaterialFolder}/{name}.mat";
-            var existing = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (existing != null) return existing;
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+                material = new Material(shader) { name = name };
+                AssetDatabase.CreateAsset(material, path);
+            }
 
-            var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
-            var material = new Material(shader) { name = name, color = color };
-            AssetDatabase.CreateAsset(material, path);
+            material.color = color;
+            material.SetFloat("_Smoothness", smoothness);
+            if (texturePath != null)
+            {
+                var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
+                if (texture == null) Debug.LogError($"Не найдена текстура '{texturePath}'.");
+                material.mainTexture = texture;
+                material.mainTextureScale = tiling ?? Vector2.one;
+            }
+            if (emission.HasValue)
+            {
+                material.EnableKeyword("_EMISSION");
+                material.SetColor("_EmissionColor", emission.Value);
+            }
+            EditorUtility.SetDirty(material);
             return material;
         }
 
@@ -799,6 +909,14 @@ namespace Gazon.EditorTools
                     break;
                 case float f:
                     prop.floatValue = f;
+                    break;
+                case Vector3 v:
+                    prop.vector3Value = v;
+                    break;
+                case Object[] items:
+                    prop.arraySize = items.Length;
+                    for (int n = 0; n < items.Length; n++)
+                        prop.GetArrayElementAtIndex(n).objectReferenceValue = items[n];
                     break;
                 case string s:
                     prop.stringValue = s;

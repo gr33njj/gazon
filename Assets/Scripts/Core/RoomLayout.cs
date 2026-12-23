@@ -33,7 +33,11 @@ namespace Gazon.Core
         public const float RackDepth = 0.7f;
         public const int CellsPerRack = 8;
         public const float CellWidth = RackLength / CellsPerRack;
-        public const float ShelfY = 1.15f;
+        /// <summary>Верх второй полки WarehouseShelving.obj при родной высоте 2.44 м — на ней стоят коробки.</summary>
+        public const float ShelfBoardY = 0.97f;
+        public const float ShelfCellHeight = 0.64f; // до низа следующей полки
+        public const float RackHeight = 2.44f;
+        public static readonly Vector3 BoxSize = new Vector3(0.4f, 0.3f, 0.4f);
 
         public const float DockX = 0.5f, DockZ = 2.0f, DockW = 3.8f, DockD = 6.0f;
         public const float DoorZ0 = 3.0f, DoorZ1 = 6.0f;
@@ -44,6 +48,15 @@ namespace Gazon.Core
         public const float EntranceZ0 = 5.2f, EntranceZ1 = 7.8f;
         public const float FittingX = 18.8f, FittingZ = 10.6f, FittingW = 2.4f, FittingD = 1.9f;
         public const float EnterX = 23.5f, ExitX = 24.5f;
+        public const float CounterTopY = 1.11f;
+
+        public static readonly Vector3 PlayerSpawn = new Vector3(13f, 0f, 11.5f);
+
+        public const float PlayerSpawnYaw = 245f; // видно стеллажи и приёмку — первое, куда надо идти
+
+        /// <summary>Точка сразу за дверью клиентов: через неё идут все маршруты в зал и из зала,
+        /// чтобы не срезать путь сквозь стену.</summary>
+        public static Vector3 DoorWaypoint => new Vector3(RoomWidth - 0.7f, 0f, (EntranceZ0 + EntranceZ1) / 2f);
 
         /// <summary>MVP: queuePos(i) — сетка мест в очереди перед стойкой (3 в ряд).</summary>
         public static Vector3 QueueSlot(int index)
@@ -53,6 +66,6 @@ namespace Gazon.Core
             return new Vector3(x, 0f, z);
         }
 
-        public static Vector3 FittingStandPosition => new Vector3(FittingX + FittingW / 2f, 0f, FittingZ - 0.5f);
+        public static Vector3 FittingStandPosition => new Vector3(FittingX + FittingW / 2f, 0f, FittingZ + 0.8f);
     }
 }

@@ -1,4 +1,4 @@
-# Assets/Scripts — полный порт MVP (2026-07-20)
+# Assets/Scripts — порт MVP
 
 Портирует `gamedev/pvz_simulator_mvp.html` (см. `Docs/GDD.md`) целиком: докстанция → стеллажи →
 окно выдачи → таймер смены, плюс архетипы клиентов, телефон/донат-магазин, три мини-игры
@@ -28,9 +28,44 @@
 - `Player/` — `PlayerController` (WASD/мышь/бег), `PlayerInteraction` (raycast+E, удержание E для
   стола возвратов, кража по X), `PlayerBuffs` (дофамин/спидбуст/улыбка/кулдаун перекура).
 - `Interaction/` — `IInteractable`, `IHoldInteractable`.
-- `UI/GameUI.cs` — весь интерфейс на OnGUI (в проекте нет TextMeshPro/uGUI): HUD, телефон/магазин,
-  панели мини-игр, экраны меню/паузы/итогов дня/увольнения/ирл-концовки, роутинг клавиш верхнего
-  уровня (Q/R/X/Esc/1-3/f-g-h-j-k-l) — аналог единого `keydown`-обработчика из MVP.
+- `UI/` — интерфейс на Canvas, целиком из кода: `GameUI` (экраны, телефон, мини-игры, клавиши), `Hud`
+  (то, что видно в смене), `ScreenCard` и `UiKit` (кирпичики), `EmojiText` (эмодзи → картинки).
+
+Ещё в `Core/`: `SaveSystem`, `ShiftReset` (уборка зала перед сменой), `GameSettings`, `Sfx` (синтез звуков).
+Внешность людей — `Customers/CharacterLook` и `CharacterAnimator`, газель — `World/DeliveryVan`.
+
+## Как собрать сцену
+
+`Assets/Editor/SceneBuilder.cs` строит всю комнату (стены, стойка, 2 окна, 24 ячейки на 3 стеллажах,
+докстанция, примерочная, курилка, стол возвратов, вход/выход) кодом через `UnityEditor` API:
+
+1. **Gazon → Пересобрать и сохранить сцену игры** — соберёт сцену заново и запишет в `Assets/aih.unity`.
+2. Нажмите **Play**.
+
+Делайте это после каждого `git pull`, где менялся `SceneBuilder.cs`: сама сцена и префабы в репозитории
+могут отставать от кода. Собрать в отдельной пустой сцене — **Gazon → Собрать сцену**.
+
+CI (`webgl-build.yml`),
+но фактическую играбельность/баланс должен проверить человек в Editor или через WebGL-превью.
+
+## Структура
+
+- `Core/` — `GameManager` (состояние/экономика/статистика/звания/VILBERIS), `ContentDatabase`
+  (загрузчик GameContent.json), `RoomLayout` (координаты комнаты — общий источник для SceneBuilder
+  и рантайм-скриптов), `InputLock` (флаги открытых модальных панелей), `MinigameController`
+  (крокодил/«Глаз Бога»/QTE), `NightInventoryController` (ночная инвентаризация).
+- `World/` — `Box`, `ShelfCell`, `DockSpawner`, `WindowStation`, `Courier`+`CourierSpawner`,
+  `SmokeDoor`+`SmokeBreakController`, `ReturnsTable`+`ReturnSpawner`, `FittingRoom`.
+- `Customers/` — `Customer` (архетипы Normal/Babka/Shopaholic, очередь, примерочная, терпение),
+  `CustomerSpawner` (взвешенный ролл архетипа по весам из БД), `CustomerArchetype`, `CustomerState`.
+- `Player/` — `PlayerController` (WASD/мышь/бег), `PlayerInteraction` (raycast+E, удержание E для
+  стола возвратов, кража по X), `PlayerBuffs` (дофамин/спидбуст/улыбка/кулдаун перекура).
+- `Interaction/` — `IInteractable`, `IHoldInteractable`.
+- `UI/` — интерфейс на Canvas, целиком из кода: `GameUI` (экраны, телефон, мини-игры, клавиши), `Hud`
+  (то, что видно в смене), `ScreenCard` и `UiKit` (кирпичики), `EmojiText` (эмодзи → картинки).
+
+Ещё в `Core/`: `SaveSystem`, `ShiftReset` (уборка зала перед сменой), `GameSettings`, `Sfx` (синтез звуков).
+Внешность людей — `Customers/CharacterLook` и `CharacterAnimator`, газель — `World/DeliveryVan`.
 
 ## Как собрать сцену
 

@@ -1,7 +1,7 @@
 # Tools/ai_suite
 
 Здесь будут жить Python MCP-серверы (Unity bridge, project_db, doc_search, git_guard) —
-см. `AI/MCP.md` и `Docs/Architecture.md` (фаза 2). Пока в этой папке только один рабочий скрипт:
+см. `AI/MCP.md` и `Docs/Architecture.md` (фаза 2). Пока в этой папке два рабочих скрипта:
 
 - **`init_db.py`** — пересобирает `Database/project.sqlite` из `Database/schema.sql` и сид-данных,
   извлечённых из HTML MVP (реплики клиентов, штрафы, мемы, апгрейды донат-магазина, товары бабушки,
@@ -12,3 +12,7 @@
 Project MCP), `init_db.py` перестанет быть источником истины по данным — тогда сид нужно будет вынести
 в отдельный экспорт из живой БД, а не наоборот. Отметить это решение в `Docs/Decisions.md`, когда до
 этого дойдёт.
+
+- **`export_content.py`** — выгружает контент из `project.sqlite` в `Assets/Resources/GameContent.json`,
+  который читает игра. Запускать после `init_db.py`; если в тексты добавились новые эмодзи — ещё и
+  `python3 Tools/art/fetch_emoji.py`.

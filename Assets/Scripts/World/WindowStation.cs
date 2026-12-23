@@ -19,6 +19,8 @@ namespace Gazon.World
 
         [SerializeField] private Transform customerStandPoint;
 
+        public static IReadOnlyList<WindowStation> All => AllWindows;
+
         public Customer CurrentCustomer { get; private set; }
         public Transform CustomerStandPoint => customerStandPoint != null ? customerStandPoint : transform;
         public bool IsFree => CurrentCustomer == null;

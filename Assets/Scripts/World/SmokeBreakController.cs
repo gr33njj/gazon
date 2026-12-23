@@ -35,6 +35,13 @@ namespace Gazon.World
             GameManager.Instance.Toast("🚬 ПВЗ «закрыт». Очередь в ярости копится.", "warn");
         }
 
+        /// <summary>Смена кончилась или началась новая — докурить не дали.</summary>
+        public void Cancel()
+        {
+            IsActive = false;
+            InputLock.SmokeActive = false;
+        }
+
         private void Update()
         {
             if (!IsActive) return;

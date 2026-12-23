@@ -15,11 +15,6 @@ namespace Gazon.Core
     {
         public static MinigameController Instance { get; private set; }
 
-        private static readonly string[] ColorNames =
-        {
-            "красной", "синей", "зелёной", "жёлтой", "розовой", "фиолетовой"
-        };
-
         // --- Крокодил ---
         public Customer BabkaTarget { get; private set; }
         public List<BabkaItemData> BabkaOptions { get; private set; }
@@ -122,7 +117,7 @@ namespace Gazon.Core
             if (EyeTarget != null) return;
             EyeTarget = customer;
 
-            var others = ColorNames.Where(c => c != customer.ColorName)
+            var others = CustomerColors.Names.Where(c => c != customer.ColorName)
                 .OrderBy(_ => Random.value).Take(2).ToList();
             var opts = new List<(string, bool)> { (customer.ColorName, true) };
             foreach (var o in others) opts.Add((o, false));
@@ -168,6 +163,7 @@ namespace Gazon.Core
             QteBox = box;
             QteElapsed = 0f;
             QteKey = QteKeys[Random.Range(0, QteKeys.Length)];
+            Sfx.Play(Sound.QteStart);
             InputLock.QteOpen = true;
         }
 
@@ -201,6 +197,13 @@ namespace Gazon.Core
             QteTarget = null;
             QteBox = null;
             InputLock.QteOpen = false;
+        }
+
+        public void CancelAll()
+        {
+            CloseBabka();
+            CloseEye();
+            CancelQte();
         }
 
         private static void Shuffle<T>(IList<T> list)

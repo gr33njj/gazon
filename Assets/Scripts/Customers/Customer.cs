@@ -44,38 +44,38 @@ namespace Gazon.Customers
         private string overridePhrase = "";
         private float overridePhraseTimer;
         private Vector3 target;
+        private bool passedDoor;
+        private string noCodePhrase = "";
+        private string babkaPhrase = "";
 
         private void OnEnable() => ActiveList.Add(this);
         private void OnDisable() => ActiveList.Remove(this);
 
         public void Initialize(Box orderBox, CustomerArchetype archetype, float basePatience,
-            string colorName, bool needsCode, BabkaItemData item, int queueIndex)
+            int color, bool needsCode, BabkaItemData item, int queueIndex)
         {
             OrderBox = orderBox;
             orderBox.OrderedBy = this;
             Archetype = archetype;
             Patience = basePatience;
             MaxPatience = basePatience;
-            ColorName = colorName;
+            ColorName = CustomerColors.Names[color];
             NeedsCode = needsCode;
             Item = item;
             Guessed = archetype != CustomerArchetype.Babka;
 
             State = CustomerState.Queue;
             target = RoomLayout.QueueSlot(queueIndex);
+            noCodePhrase = needsCode ? ContentDatabase.RandomDialogueLine("nocode", "normal") : "";
 
-            switch (archetype)
-            {
-                case CustomerArchetype.Babka:
-                    SetPhrase("Внученька, я заказала… что-то…", 4f);
-                    break;
-                case CustomerArchetype.Shopaholic:
-                    SetPhrase("Я на минуточку. Всё перемеряю.", 4f);
-                    break;
-                default:
-                    SetPhrase(ContentDatabase.RandomDialogueLine("spawn", "normal"), 4f);
-                    break;
-            }
+            if (archetype == CustomerArchetype.Babka)
+                babkaPhrase = ContentDatabase.RandomDialogueLine("babka_wait", "babka");
+
+            string spawnCategory = archetype == CustomerArchetype.Normal ? "spawn" : archetype.ToDbName() + "_spawn";
+            SetPhrase(ContentDatabase.RandomDialogueLine(spawnCategory, archetype.ToDbName()), 4f);
+
+            var look = GetComponent<CharacterLook>();
+            if (look != null) look.Dress(color, elderly: archetype == CustomerArchetype.Babka);
         }
 
         private void SetPhrase(string phrase, float seconds)
@@ -128,6 +128,7 @@ namespace Gazon.Customers
         private void UpdateAtWindow()
         {
             // MVP: во время перекура терпение всех клиентов у окна тает вдвое быстрее.
+            if (!Arrived(0.6f)) return; // пока идёт к окну — не злится
             float mult = SmokeBreakController.Instance != null && SmokeBreakController.Instance.IsActive ? 2f : 1f;
             Patience -= Time.deltaTime * mult;
             if (Patience <= 0f) LeaveAngry();
@@ -135,26 +136,36 @@ namespace Gazon.Customers
 
         private void UpdateFitting()
         {
-            if (Vector3.Distance(transform.position, target) > 0.2f) return;
+            if (!Arrived(0.2f)) return;
             fitTimer -= Time.deltaTime;
             if (fitTimer <= 0f) ResolveFitting();
         }
 
         private void UpdateLeaving()
         {
-            if (Vector3.Distance(transform.position, target) < 0.15f)
+            if (Arrived(0.15f))
                 Destroy(gameObject);
         }
 
+        private bool Arrived(float distance) => passedDoor && Vector3.Distance(transform.position, target) < distance;
+
         private void MoveTowards(Vector3 targetPos)
         {
+            if (!passedDoor)
+            {
+                targetPos = RoomLayout.DoorWaypoint;
+                if (Vector3.Distance(transform.position, targetPos) < 0.3f) passedDoor = true;
+            }
+
             // Раньше клиент двигался без поворота модели — с капсулой это было незаметно,
             // но с реальным гуманоидом (см. SceneBuilder.CreateCustomerPrefab) он бы скользил
             // лицом в одну сторону при любом направлении движения.
             var direction = targetPos - transform.position;
             direction.y = 0f;
-            if (direction.sqrMagnitude > 0.0004f)
-                transform.rotation = Quaternion.LookRotation(direction.normalized);
+            // Дошёл — разворачивается к стойке, а не стоит боком в сторону движения.
+            var facing = direction.sqrMagnitude > 0.0004f ? direction.normalized : Vector3.left;
+            transform.rotation = Quaternion.RotateTowards(transform.rotation,
+                Quaternion.LookRotation(facing), 480f * Time.deltaTime);
 
             transform.position = Vector3.MoveTowards(transform.position, targetPos, moveSpeed * Time.deltaTime);
         }
@@ -170,7 +181,7 @@ namespace Gazon.Customers
         {
             if (OrderBox != null) OrderBox.OrderedBy = null;
             AssignedWindow?.ClearCustomer(this);
-            SetPhrase("Ай, сама вспомню. Завтра.", 2.5f);
+            SetPhrase(ContentDatabase.RandomDialogueLine("babka_leave", "babka"), 2.5f);
             Leave();
         }
 
@@ -200,11 +211,11 @@ namespace Gazon.Customers
         {
             State = CustomerState.Fitting;
             fitTimer = Archetype == CustomerArchetype.Shopaholic ? 4.0f : 2.6f;
-            target = RoomLayout.FittingStandPosition;
+            target = RoomLayout.FittingStandPosition + new Vector3(Random.Range(-0.7f, 0.7f), 0f, 0f);
 
             if (Archetype == CustomerArchetype.Shopaholic)
             {
-                SetPhrase("Сейчас всё-всё перемеряю!", 3f);
+                SetPhrase(ContentDatabase.RandomDialogueLine("shopaholic_fitting", "shopaholic"), 3f);
                 GameManager.Instance.Toast("👗 Она пошла ВСЁ перемерять. Улыбайся [R], пока не поздно!", "warn");
             }
             else
@@ -223,7 +234,7 @@ namespace Gazon.Customers
                 for (int i = 0; i < n; i++)
                     ReturnSpawner.Instance.SpawnReturn();
 
-                SetPhrase("Всё не подошло! Оформляйте!", 2.5f);
+                SetPhrase(ContentDatabase.RandomDialogueLine("shopaholic_return", "shopaholic"), 2.5f);
                 if (playerSmiling)
                     GameManager.Instance.Toast($"😁 Вскрыла {n} коробок. Но вы улыбались — рейтинг спасён!", "good");
                 else
@@ -235,7 +246,7 @@ namespace Gazon.Customers
             else
             {
                 ReturnSpawner.Instance.SpawnReturn();
-                SetPhrase("Оформите возврат!", 2f);
+                SetPhrase(ContentDatabase.RandomDialogueLine("fitting_return"), 2f);
                 GameManager.Instance.Toast("📦 Возврат на стойке. Кто-то «просто глянул».", "warn");
             }
 
@@ -245,6 +256,7 @@ namespace Gazon.Customers
         private void LeaveAngry()
         {
             SetPhrase(ContentDatabase.RandomDialogueLine("angry"), 2.5f);
+            Sfx.Play(Sound.Angry);
             GameManager.Instance.RecordAngryCustomer();
             if (OrderBox != null) OrderBox.OrderedBy = null;
 
@@ -268,18 +280,22 @@ namespace Gazon.Customers
         private void Leave()
         {
             State = CustomerState.Leaving;
+            passedDoor = false;
             target = new Vector3(RoomLayout.ExitX, 0f, (RoomLayout.EntranceZ0 + RoomLayout.EntranceZ1) / 2f);
         }
 
-        /// <summary>Текст в пузыре над головой — читается GameUI (billboard через OnGUI).</summary>
+        /// <summary>Ещё договаривает последнюю реплику (в том числе по пути к двери).</summary>
+        public bool IsTalking => overridePhraseTimer > 0f;
+
+        /// <summary>Текст в пузыре над головой — читается GameUI.</summary>
         public string CurrentBubble()
         {
             if (overridePhraseTimer > 0f) return overridePhrase;
 
             if (State == CustomerState.AtWindow)
             {
-                if (Archetype == CustomerArchetype.Babka && !Guessed) return "Ну это… такое…";
-                if (NeedsCode && !CodeFixed) return ContentDatabase.RandomDialogueLine("nocode", "normal");
+                if (Archetype == CustomerArchetype.Babka && !Guessed) return babkaPhrase;
+                if (NeedsCode && !CodeFixed) return noCodePhrase;
                 if (OrderBox != null)
                 {
                     if (OrderBox.AssignedCell != null) return "Ячейка " + OrderBox.AssignedCell.Label;

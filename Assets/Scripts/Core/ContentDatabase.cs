@@ -61,6 +61,14 @@ namespace Gazon.Core
     }
 
     [Serializable]
+    public struct CameraFrameData
+    {
+        public string time;
+        public string text;
+        public bool isCorrect;
+    }
+
+    [Serializable]
     internal class GameContentFile
     {
         public CustomerArchetypeData[] customerArchetypes;
@@ -70,6 +78,7 @@ namespace Gazon.Core
         public MemeData[] memes;
         public BabkaItemData[] babkaItems;
         public RankData[] ranks;
+        public CameraFrameData[] cameraFrames;
     }
 
     /// <summary>
@@ -98,6 +107,7 @@ namespace Gazon.Core
                     memes = Array.Empty<MemeData>(),
                     babkaItems = Array.Empty<BabkaItemData>(),
                     ranks = Array.Empty<RankData>(),
+                    cameraFrames = Array.Empty<CameraFrameData>(),
                 };
                 return;
             }
@@ -170,6 +180,18 @@ namespace Gazon.Core
             var pool = data.babkaItems.Where(i => i.name != exclude.name).ToList();
             Shuffle(pool);
             return pool.Take(count).ToList();
+        }
+
+        /// <summary>Кадры для ночной инвентаризации: улики + пустышки, перемешанные.</summary>
+        public static List<CameraFrameData> RandomCameraFrames(int correct, int wrong)
+        {
+            EnsureLoaded();
+            var pool = data.cameraFrames.ToList();
+            Shuffle(pool);
+            var frames = pool.Where(f => f.isCorrect).Take(correct)
+                .Concat(pool.Where(f => !f.isCorrect).Take(wrong)).ToList();
+            Shuffle(frames);
+            return frames;
         }
 
         /// <summary>

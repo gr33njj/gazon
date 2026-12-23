@@ -22,7 +22,7 @@ namespace Gazon.Player
         [SerializeField] private Camera playerCamera;
         [SerializeField] private Transform handAnchor;
         [SerializeField] private float interactRange = 2.9f;
-        [SerializeField] private LayerMask interactableMask = ~0;
+        [SerializeField] private LayerMask interactableMask = Physics.DefaultRaycastLayers;
 
         public StringEvent OnPromptChanged;
 
@@ -97,7 +97,8 @@ namespace Gazon.Player
         private IInteractable FindTarget()
         {
             var ray = new Ray(playerCamera.transform.position, playerCamera.transform.forward);
-            if (Physics.Raycast(ray, out var hit, interactRange, interactableMask))
+            if (Physics.Raycast(ray, out var hit, interactRange, interactableMask,
+                    QueryTriggerInteraction.Collide))
                 return hit.collider.GetComponentInParent<IInteractable>();
             return null;
         }
@@ -105,9 +106,11 @@ namespace Gazon.Player
         public void PickUpBox(Box box)
         {
             CarriedBox = box;
+            box.SetCollider(false); // в руках коробка не должна ловить луч и толкать самого игрока
             box.transform.SetParent(handAnchor);
             box.transform.localPosition = Vector3.zero;
             box.transform.localRotation = Quaternion.identity;
+            Sfx.Play(Sound.PickUp);
         }
 
         public void DropCarriedBox(bool destroyBox = false)
@@ -116,6 +119,8 @@ namespace Gazon.Player
             var box = CarriedBox;
             CarriedBox = null;
             box.transform.SetParent(null);
+            box.SetCollider(true);
+            Sfx.Play(Sound.Place);
             if (destroyBox) Destroy(box.gameObject);
         }
 

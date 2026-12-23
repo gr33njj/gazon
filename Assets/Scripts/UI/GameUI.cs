@@ -1,35 +1,43 @@
+using System;
 using System.Collections.Generic;
 using Gazon.Core;
 using Gazon.Customers;
 using Gazon.Player;
 using Gazon.World;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Gazon.UI
 {
     /// <summary>
-    /// Весь UI на OnGUI (IMGUI) — в проекте нет TextMeshPro/uGUI, а DebugHud уже был на OnGUI,
-    /// так что это тот же подход, доведённый до полного покрытия MVP: HUD, телефон/магазин,
-    /// три мини-игры, перекур, ночная инвентаризация, экраны меню/итогов/увольнения/ирл/паузы.
-    /// Здесь же — роутинг клавиш верхнего уровня (Q/R/X/Esc/1-3/f-g-h-j-k-l), 1:1 с единым
-    /// keydown-обработчиком MVP.
+    /// Точка сборки интерфейса на Canvas (uGUI): экраны меню/паузы/итогов, телефон, мини-игры, тосты.
+    /// HUD смены — в Hud.cs, кирпичики — в UiKit.cs. Здесь же роутинг клавиш верхнего уровня
+    /// (Q/R/X/Esc/1-4/Enter/f-g-h-j-k-l), 1:1 с единым keydown-обработчиком MVP.
     /// </summary>
     public class GameUI : MonoBehaviour
     {
-        private class ToastEntry
-        {
-            public string message;
-            public string kind;
-            public float expire;
-        }
+        private static readonly KeyCode[] QteKeyCodes =
+            { KeyCode.F, KeyCode.G, KeyCode.H, KeyCode.J, KeyCode.K, KeyCode.L };
+        private static readonly KeyCode[] NumberKeys =
+            { KeyCode.Alpha1, KeyCode.Alpha2, KeyCode.Alpha3, KeyCode.Alpha4 };
 
-        private static readonly (string letter, KeyCode code)[] QteKeyCodes =
-        {
-            ("f", KeyCode.F), ("g", KeyCode.G), ("h", KeyCode.H),
-            ("j", KeyCode.J), ("k", KeyCode.K), ("l", KeyCode.L),
-        };
+        private const float ToastSeconds = 3.8f;
 
-        private readonly List<ToastEntry> toasts = new List<ToastEntry>();
+        private RectTransform canvas;
+        private Hud hud;
+        private RectTransform toastRoot;
+        private RectTransform screen;       // меню, пауза, итоги и т.п.
+        private RectTransform phone;
+        private RectTransform minigame;     // крокодил или «Глаз Бога»
+        private RectTransform qte, qteFill;
+        private Text qteLetter;
+        private RectTransform smoke, smokeFill;
+
+        private Action primaryAction;       // Enter/пробел на текущем экране
+        private object shownMinigame;
+        private string shownFeedback = "";
+        private readonly List<(RectTransform root, float expire)> toasts = new List<(RectTransform, float)>();
+
         private string currentPrompt = "";
         private string firedReason = "";
         private bool phoneTabIsShop;
@@ -40,15 +48,21 @@ namespace Gazon.UI
             var gm = GameManager.Instance;
             if (gm == null) return;
 
-            gm.OnToast.AddListener((msg, kind) =>
-            {
-                toasts.Add(new ToastEntry { message = msg, kind = kind, expire = Time.time + 3.4f });
-                if (toasts.Count > 6) toasts.RemoveAt(0);
-            });
-            gm.OnFired.AddListener(reason => firedReason = reason);
+            canvas = UiKit.CreateCanvas();
+            hud = new Hud(canvas);
+            BuildQte();
+            BuildSmoke();
+            toastRoot = UiKit.Stretch("Toasts", canvas);
+            GameSettings.ApplyVolume();
 
+            gm.OnToast.AddListener(AddToast);
+            gm.OnFired.AddListener(reason => firedReason = reason);
+            gm.OnStateChanged.AddListener(_ => ShowScreen());
+            gm.OnMoneyChanged.AddListener(_ => { if (InputLock.PhoneOpen && phoneTabIsShop) BuildPhone(); });
             if (PlayerInteraction.Instance != null)
                 PlayerInteraction.Instance.OnPromptChanged.AddListener(p => currentPrompt = p);
+
+            ShowScreen();
         }
 
         // ==================== ВВОД ====================
@@ -56,63 +70,309 @@ namespace Gazon.UI
         private void Update()
         {
             var gm = GameManager.Instance;
-            if (gm == null) return;
+            if (gm == null || canvas == null) return;
+
+            HandleKeys(gm);
+            Refresh(gm);
+        }
+
+        private void HandleKeys(GameManager gm)
+        {
+            var mc = MinigameController.Instance;
 
             if (Input.GetKeyDown(KeyCode.Escape))
             {
-                if (InputLock.PhoneOpen) ClosePhone();
+                if (InputLock.PhoneOpen) InputLock.PhoneOpen = false;
+                else if (mc.BabkaTarget != null) mc.CloseBabka();
+                else if (mc.EyeTarget != null) mc.CloseEye();
                 else if (gm.State == GameState.Play || gm.State == GameState.Paused) gm.TogglePause();
                 return;
             }
 
-            if (gm.State != GameState.Play) return;
+            int number = Array.FindIndex(NumberKeys, Input.GetKeyDown);
 
-            var mc = MinigameController.Instance;
+            if (gm.State == GameState.NightInventory)
+            {
+                if (number >= 0) NightInventoryController.Instance.Answer(number);
+                return;
+            }
+
+            if (gm.State != GameState.Play)
+            {
+                if (primaryAction != null && (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Space)))
+                    primaryAction();
+                return;
+            }
 
             if (mc.QteTarget != null)
             {
-                foreach (var k in QteKeyCodes)
-                    if (Input.GetKeyDown(k.code))
-                    {
-                        mc.ResolveQte(k.letter == mc.QteKey);
-                        return;
-                    }
+                foreach (var key in QteKeyCodes)
+                {
+                    if (!Input.GetKeyDown(key)) continue;
+                    mc.ResolveQte(key.ToString().ToLowerInvariant() == mc.QteKey);
+                    return;
+                }
                 return;
             }
 
             if (mc.BabkaTarget != null)
             {
-                if (Input.GetKeyDown(KeyCode.Alpha1)) mc.AnswerBabka(0);
-                else if (Input.GetKeyDown(KeyCode.Alpha2)) mc.AnswerBabka(1);
-                else if (Input.GetKeyDown(KeyCode.Alpha3)) mc.AnswerBabka(2);
+                if (number >= 0 && number < 3) mc.AnswerBabka(number);
                 return;
             }
 
             if (mc.EyeTarget != null)
             {
-                if (Input.GetKeyDown(KeyCode.Alpha1)) mc.AnswerEye(0);
-                else if (Input.GetKeyDown(KeyCode.Alpha2)) mc.AnswerEye(1);
-                else if (Input.GetKeyDown(KeyCode.Alpha3)) mc.AnswerEye(2);
-                return;
-            }
-
-            if (Input.GetKeyDown(KeyCode.Q))
-            {
-                if (InputLock.PhoneOpen) ClosePhone(); else OpenPhone();
-                return;
-            }
-
-            if (InputLock.PhoneOpen)
-            {
-                if (Input.GetKeyDown(KeyCode.F)) SwipeReel();
+                if (number >= 0 && number < 3) mc.AnswerEye(number);
                 return;
             }
 
             if (InputLock.SmokeActive) return;
 
-            if (Input.GetKeyDown(KeyCode.R)) PlayerBuffs.Instance?.TrySmile();
+            if (Input.GetKeyDown(KeyCode.Q))
+            {
+                if (InputLock.PhoneOpen) InputLock.PhoneOpen = false; else OpenPhone();
+                return;
+            }
+
+            if (InputLock.PhoneOpen)
+            {
+                if (Input.GetKeyDown(KeyCode.F) && !phoneTabIsShop) SwipeReel();
+                return;
+            }
+
+            if (Input.GetKeyDown(KeyCode.R)) Smile();
             if (Input.GetKeyDown(KeyCode.X)) PlayerInteraction.Instance?.TrySteal();
         }
+
+        private static void Smile()
+        {
+            if (PlayerBuffs.Instance != null && !PlayerBuffs.Instance.TrySmile())
+                GameManager.Instance.Toast("😴 Нечем улыбаться. Полистай рилсы [Q]", "warn");
+        }
+
+        // ==================== ОБНОВЛЕНИЕ ====================
+
+        private void Refresh(GameManager gm)
+        {
+            bool playing = gm.State == GameState.Play;
+            bool showHud = playing || gm.State == GameState.Paused;
+            Show(hud.Root, showHud);
+            if (showHud) hud.Refresh(playing ? currentPrompt : "");
+
+            if (InputLock.PhoneOpen && phone == null) BuildPhone();
+            if (!InputLock.PhoneOpen && phone != null) Remove(ref phone);
+
+            RefreshMinigame();
+
+            var mc = MinigameController.Instance;
+            Show(qte, playing && mc.QteTarget != null);
+            if (mc.QteTarget != null)
+            {
+                qteLetter.text = mc.QteKey.ToUpperInvariant();
+                Hud.SetBar(qteFill, 1f - mc.QteElapsed / MinigameController.QteDuration);
+            }
+
+            Show(smoke, playing && InputLock.SmokeActive);
+            if (InputLock.SmokeActive) Hud.SetBar(smokeFill, SmokeBreakController.Instance.Progress01);
+
+            RefreshToasts();
+        }
+
+        private static void Show(RectTransform rect, bool on)
+        {
+            if (rect.gameObject.activeSelf != on) rect.gameObject.SetActive(on);
+        }
+
+        private static void Remove(ref RectTransform rect)
+        {
+            if (rect != null) Destroy(rect.gameObject);
+            rect = null;
+        }
+
+        // ==================== ТОСТЫ ====================
+
+        private void AddToast(string message, string kind)
+        {
+            if (kind == "good") Sfx.Play(Sound.Good, 0.6f);
+            else if (kind == "warn") Sfx.Play(Sound.Warn, 0.6f);
+
+            var root = UiKit.Rect("Toast", toastRoot, UiKit.BottomLeft, 16f, 16f, 470f, 48f);
+            UiKit.Fill(root, UiKit.Glass, 12f);
+            var strip = UiKit.Rect("Strip", root, UiKit.Left, 0f, 0f, 6f, 30f);
+            UiKit.Fill(strip, kind == "bad" ? UiKit.Bad : kind == "warn" ? UiKit.Warn : UiKit.Good, 3f);
+            string text = EmojiText.Split(message, out string icon);
+            UiKit.Icon(UiKit.Rect("Icon", root, UiKit.Left, 14f, 0f, 26f, 26f), icon);
+            float left = icon != null ? 50f : 18f;
+            UiKit.Label(UiKit.Rect("Text", root, UiKit.Left, left, 0f, 460f - left, 48f), text, 16, Color.white);
+
+            toasts.Add((root, Time.unscaledTime + ToastSeconds));
+            if (toasts.Count > 6) RemoveToast(0);
+        }
+
+        private void RemoveToast(int index)
+        {
+            Destroy(toasts[index].root.gameObject);
+            toasts.RemoveAt(index);
+        }
+
+        private void RefreshToasts()
+        {
+            for (int i = toasts.Count - 1; i >= 0; i--)
+                if (Time.unscaledTime > toasts[i].expire) RemoveToast(i);
+            // В смене — столбиком слева снизу; поверх экранов — вверху по центру, чтобы не закрывать карточку.
+            bool overCard = GameManager.Instance.State != GameState.Play;
+            for (int i = 0; i < toasts.Count; i++)
+            {
+                int row = toasts.Count - 1 - i;
+                toasts[i].root.anchoredPosition = overCard
+                    ? new Vector2((canvas.rect.width - 470f) / 2f, canvas.rect.height - 64f - row * 54f)
+                    : new Vector2(16f, 16f + row * 54f);
+            }
+            toastRoot.SetAsLastSibling();
+        }
+
+        // ==================== ЭКРАНЫ ====================
+
+        private void ShowScreen()
+        {
+            Remove(ref screen);
+            primaryAction = null;
+
+            // Итоги дня должны сохранить тост с результатом инвентаризации, остальным чужие тосты ни к чему.
+            var state = GameManager.Instance.State;
+            if (state != GameState.Play && state != GameState.DaySummary)
+                while (toasts.Count > 0) RemoveToast(0);
+
+            switch (state)
+            {
+                case GameState.Menu: ShowMenu(); break;
+                case GameState.Paused: ShowPause(); break;
+                case GameState.NightInventory: ShowNightInventory(); break;
+                case GameState.DaySummary: ShowSummary(); break;
+                case GameState.Fired: ShowFired(); break;
+                case GameState.IrlEnding: ShowIrlEnding(); break;
+            }
+        }
+
+        private void ShowMenu()
+        {
+            var gm = GameManager.Instance;
+            var save = SaveSystem.Load();
+            var card = new ScreenCard(canvas, 620f, save != null ? 610f : 560f)
+                .Title(gm.Purple ? "vilberis" : "gazon", 72)
+                .Text("Симулятор ПВЗ. Клиент всегда прав. К сожалению.", 26f);
+
+            if (save != null)
+            {
+                card.Button($"Продолжить — день {save.day}, {Mathf.RoundToInt(save.money)} ₽", gm.ContinueGame);
+                card.Button("Новая игра (прогресс сгорит)", gm.StartNewGame, primary: false, height: 42f);
+                primaryAction = gm.ContinueGame;
+            }
+            else
+            {
+                card.Button("Начать смену", gm.StartNewGame);
+                primaryAction = gm.StartNewGame;
+            }
+
+            card.Space(6f)
+                .Text("Газель привозит коробки → разложи по ячейкам → выдай клиентам в розовых окнах, " +
+                      "пока у них не кончилось терпение.", 48f, 17, UiKit.Ink)
+                .Text("WASD — ходить    Shift — бег    мышь — осмотр    E — действие\n" +
+                      "Q — телефон    R — улыбка    X — спиздить заказ\n" +
+                      "1–4 — ответы    Esc — пауза", 70f, 16);
+            AddSettings(card);
+            screen = card.Root;
+        }
+
+        private static void AddSettings(ScreenCard card)
+        {
+            card.Stepper("Чувствительность мыши", () => GameSettings.Sensitivity, v =>
+                {
+                    GameSettings.Sensitivity = v;
+                    if (PlayerController.Instance != null) PlayerController.Instance.ReloadSettings();
+                })
+                .Stepper("Громкость", () => GameSettings.Volume, v => GameSettings.Volume = v);
+            if (Application.platform != RuntimePlatform.WebGLPlayer)
+                card.Button("Выйти на улицу (из игры)", Application.Quit, primary: false, height: 40f);
+        }
+
+        private void ShowPause()
+        {
+            var gm = GameManager.Instance;
+            var card = new ScreenCard(canvas, 520f, 440f)
+                .Title("пауза")
+                .Text("Очередь не рассасывается даже на обеде.", 26f)
+                .Button("Продолжить", gm.TogglePause)
+                .Button("В меню (день начнётся заново)", gm.GoToMenu, primary: false, height: 42f)
+                .Space(6f);
+            AddSettings(card);
+            primaryAction = gm.TogglePause;
+            screen = card.Root;
+        }
+
+        private void ShowNightInventory()
+        {
+            var inventory = NightInventoryController.Instance;
+            var card = new ScreenCard(canvas, 760f, 480f, dim: 0.85f)
+                .Title("ночная смена")
+                .Text("Инвентаризация: не сходится 1 товар. Пересмотри записи с камер и найди подозрительный кадр.", 48f);
+            for (int i = 0; i < inventory.CurrentFrames.Count; i++)
+            {
+                int index = i;
+                var frame = inventory.CurrentFrames[i];
+                card.Button($"📹 [{i + 1}]  {frame.time} — {frame.text}", () => inventory.Answer(index),
+                    primary: false, height: 60f, align: TextAnchor.MiddleLeft);
+            }
+            screen = card.Root;
+        }
+
+        private void ShowSummary()
+        {
+            var gm = GameManager.Instance;
+            var card = new ScreenCard(canvas, 560f, 560f, dim: 0.75f)
+                .Title("смена окончена")
+                .Text($"День {gm.Day}. Ноги отваливаются, но вы держитесь.", 26f)
+                .Row("📦 Выдано заказов", gm.ServedCount.ToString())
+                .Row("↩ Возвратов обработано", gm.ReturnsDone.ToString())
+                .Row("😡 Злых клиентов", gm.AngryCount.ToString())
+                .Row("📱 Спижжено", gm.StolenCount.ToString())
+                .Row("💸 Штрафы", $"−{Mathf.RoundToInt(gm.FinesTotal)} ₽", UiKit.Bad)
+                .Row("💰 Заработано за день", $"{Mathf.RoundToInt(gm.DayEarned)} ₽", UiKit.Good)
+                .Row("⭐ Рейтинг", gm.Rating.ToString("0.0"))
+                .Space(6f)
+                .Text("Звание дня: " + EmojiText.Split(gm.CurrentRankTitle(), out _), 28f, 20, UiKit.Accent, UiKit.Style.Bold)
+                .Button("Следующий день →", gm.AdvanceToNextDay)
+                .Button("В меню", gm.GoToMenu, primary: false, height: 42f);
+            primaryAction = gm.AdvanceToNextDay;
+            screen = card.Root;
+        }
+
+        private void ShowFired()
+        {
+            screen = new ScreenCard(canvas, 600f, 340f, dim: 0.85f)
+                .Title("вы уволены")
+                .Text(firedReason, 52f, 19, UiKit.Ink)
+                .Text("Единственная вакансия в городе — VILBERIS. Весь прогресс сброшен.", 52f)
+                .Button("Устроиться в Vilberis", GameManager.Instance.RehireAtVilberis)
+                .Root;
+            primaryAction = GameManager.Instance.RehireAtVilberis;
+        }
+
+        private void ShowIrlEnding()
+        {
+            screen = new ScreenCard(canvas, 640f, 420f, dim: 0.9f)
+                .Title("поздравляем")
+                .Text("Вы купили точку ПВЗ в своём городе. Ирл.", 30f, 21, UiKit.Ink, UiKit.Style.Bold)
+                .Text("Теперь у вас: ИП, кассовая дисциплина, договор субаренды, проверки, " +
+                      "штрафы за дыхание и настоящая газель по вторникам.", 80f, 19, UiKit.Ink)
+                .Text("Игра пройдена. Или только началась?", 40f, 19)
+                .Button("Проснуться", GameManager.Instance.GoToMenu)
+                .Root;
+            primaryAction = GameManager.Instance.GoToMenu;
+        }
+
+        // ==================== ТЕЛЕФОН ====================
 
         private void OpenPhone()
         {
@@ -121,444 +381,161 @@ namespace Gazon.UI
             currentReel = ContentDatabase.RandomMeme();
         }
 
-        private void ClosePhone()
-        {
-            InputLock.PhoneOpen = false;
-        }
-
         private void SwipeReel()
         {
             currentReel = ContentDatabase.RandomMeme();
-            if (Random.value < 0.2f)
+            Sfx.Play(Sound.Swipe);
+            if (UnityEngine.Random.value < 0.2f)
             {
                 PlayerBuffs.Instance.GrantDopamine(45f);
-                GameManager.Instance.Toast("📱 Дофамин! Улыбка доступна по [R] (45с)", "good");
+                GameManager.Instance.Toast("💊 Дофамин! Улыбка доступна по [R] (45с)", "good");
             }
+            BuildPhone();
         }
 
-        // ==================== РЕНДЕР ====================
-
-        private void OnGUI()
+        private void BuildPhone()
         {
-            var gm = GameManager.Instance;
-            if (gm == null) return;
+            Remove(ref phone);
+            phone = UiKit.Rect("Phone", canvas, UiKit.BottomRight, -24f, 40f, 350f, 590f);
+            UiKit.Fill(phone, UiKit.Ink, 24f, blocksClicks: true);
+            var display = UiKit.Stretch("Display", phone, 10f);
+            UiKit.Fill(display, UiKit.Card, 18f);
 
-            switch (gm.State)
-            {
-                case GameState.Menu: DrawMenu(); break;
-                case GameState.Play:
-                    DrawHud();
-                    DrawCustomerBubbles();
-                    DrawPanels();
-                    break;
-                case GameState.Paused:
-                    DrawHud();
-                    DrawPause();
-                    break;
-                case GameState.NightInventory: DrawNightInventory(); break;
-                case GameState.DaySummary: DrawSummary(); break;
-                case GameState.Fired: DrawFired(); break;
-                case GameState.IrlEnding: DrawIrlEnding(); break;
-            }
-
-            DrawToasts();
+            Tab(display, 10f, "Рилсы", false);
+            Tab(display, 168f, "Донат", true);
+            if (phoneTabIsShop) BuildShop(display); else BuildReels(display);
+            UiKit.Label(UiKit.Rect("Hint", display, UiKit.Bottom, 0f, 8f, 300f, 36f),
+                "[Q] — убрать телефон. ПВЗ тем временем живёт своей жизнью.", 13, UiKit.Muted, TextAnchor.MiddleCenter);
         }
 
-        private void DrawMenu()
+        private void Tab(RectTransform display, float x, string caption, bool shop)
         {
-            float w = 520, h = 360;
-            var rect = new Rect((Screen.width - w) / 2f, (Screen.height - h) / 2f, w, h);
-            GUI.Box(rect, "");
-            GUILayout.BeginArea(rect);
-            GUILayout.Space(10);
-            GUILayout.Label(GameManager.Instance.Purple ? "vilberis" : "gazon", BigLabel());
-            GUILayout.Label("ПВЗ СИМУЛЯТОР · порт в Unity");
-            GUILayout.Label("Клиент всегда прав. К сожалению.");
-            GUILayout.Space(10);
-            if (GUILayout.Button("Начать смену", GUILayout.Height(36)))
-                GameManager.Instance.StartNewGame();
-            GUILayout.Space(10);
-            GUILayout.Label("Мышь — осмотр · WASD ходить · Shift бег · E действие");
-            GUILayout.Label("Q телефон · R улыбка · X спиздить заказ · 1-3 мини-игры · Esc пауза");
-            GUILayout.EndArea();
-        }
-
-        private void DrawHud()
-        {
-            var gm = GameManager.Instance;
-            GUILayout.BeginArea(new Rect(8, 8, Screen.width - 16, 30));
-            GUILayout.BeginHorizontal();
-            GUILayout.Label($"📅 День {gm.Day}");
-            GUILayout.Label($"⏱ {Mathf.Max(0, Mathf.FloorToInt(gm.ShiftTimeRemaining / 60))}:{Mathf.Max(0, Mathf.FloorToInt(gm.ShiftTimeRemaining % 60)):00}");
-            GUILayout.Label($"💰 {Mathf.RoundToInt(gm.Money)} ₽");
-            GUILayout.Label($"⭐ {gm.Rating:0.0}");
-            GUILayout.Label($"📦 {Box.CountOnDock()}");
-            GUILayout.Label($"🧍 {Customer.CountNotLeaving()}");
-            GUILayout.Label($"📱 Чехлы: {gm.CasesInventory}");
-            GUILayout.EndHorizontal();
-            GUILayout.EndArea();
-
-            DrawBuffs();
-            DrawObjective();
-            DrawAimPrompt();
-            DrawHoldBar();
-
-            if (PlayerBuffs.Instance != null && PlayerBuffs.Instance.IsSmiling)
-            {
-                var style = new GUIStyle(GUI.skin.label) { fontSize = 48, alignment = TextAnchor.MiddleCenter };
-                GUI.Label(new Rect(Screen.width / 2f - 60, Screen.height * 0.35f - 30, 120, 60), "😁", style);
-            }
-        }
-
-        private void DrawBuffs()
-        {
-            var b = PlayerBuffs.Instance;
-            if (b == null) return;
-            var lines = new List<string>();
-            if (b.Dopamine > 0) lines.Add($"💊 Дофамин {Mathf.CeilToInt(b.Dopamine)}с — улыбка [R]");
-            if (b.IsSmiling) lines.Add($"😁 Улыбаешься {Mathf.CeilToInt(b.Smiling)}с");
-            if (b.HasSpeedBuff) lines.Add($"⚡ Энергетик {Mathf.CeilToInt(b.SpeedBuff)}с");
-
-            float y = 44;
-            foreach (var line in lines)
-            {
-                var size = GUI.skin.label.CalcSize(new GUIContent(line));
-                GUI.Box(new Rect(Screen.width - size.x - 24, y, size.x + 16, 24), line);
-                y += 28;
-            }
-        }
-
-        private void DrawObjective()
-        {
-            string text = ComputeObjective();
-            if (string.IsNullOrEmpty(text)) return;
-            var size = GUI.skin.box.CalcSize(new GUIContent(text));
-            GUI.Box(new Rect(14, 44, Mathf.Min(340, size.x + 20), 30), text);
-        }
-
-        private string ComputeObjective()
-        {
-            var mc = MinigameController.Instance;
-            if (mc.BabkaTarget != null) return "Крокодил: жми [1-3]";
-            if (mc.EyeTarget != null) return "«Глаз Бога»: жми [1-3]";
-            if (mc.QteTarget != null) return "QTE: жми показанную клавишу!";
-            if (InputLock.SmokeActive) return "Перекур. Очередь копит ненависть.";
-
-            var carried = PlayerInteraction.Instance != null ? PlayerInteraction.Instance.CarriedBox : null;
-            if (carried != null && carried.IsReturn) return "Задача: возврат → оранжевый стол";
-            if (carried != null && carried.AssignedCell != null) return $"Задача: коробка → ячейка {carried.AssignedCell.Label}";
-            if (carried != null) return "Задача: выдай заказ с синей стойки";
-
-            foreach (var c in Customer.Active)
-                if (c.State == CustomerState.AtWindow && c.Archetype == CustomerArchetype.Babka && !c.Guessed)
-                    return "🧓 Бабушка у окна ждёт крокодила";
-
-            var waiting = new List<string>();
-            foreach (var c in Customer.Active)
-                if (c.State == CustomerState.AtWindow && c.OrderBox != null && c.OrderBox.AssignedCell != null && c.Guessed)
-                    waiting.Add(c.OrderBox.AssignedCell.Label);
-            if (waiting.Count > 0) return "Ждут: " + string.Join(", ", waiting);
-
-            int dock = Box.CountOnDock();
-            return dock > 0 ? $"На приёмке коробок: {dock}" : "Передышка. Ненадолго.";
-        }
-
-        private void DrawAimPrompt()
-        {
-            if (string.IsNullOrEmpty(currentPrompt)) return;
-            var style = new GUIStyle(GUI.skin.box) { fontSize = 15, alignment = TextAnchor.MiddleCenter };
-            var size = style.CalcSize(new GUIContent("[E] " + currentPrompt));
-            GUI.Box(new Rect((Screen.width - size.x) / 2f, Screen.height * 0.56f, size.x + 10, 28), "[E] " + currentPrompt, style);
-        }
-
-        private void DrawHoldBar()
-        {
-            var pi = PlayerInteraction.Instance;
-            if (pi == null || !pi.IsHolding) return;
-            var back = new Rect(Screen.width / 2f - 60, Screen.height * 0.62f, 120, 10);
-            GUI.Box(back, "");
-            GUI.Box(new Rect(back.x, back.y, back.width * pi.HoldProgress01, back.height), "");
-        }
-
-        private void DrawCustomerBubbles()
-        {
-            var cam = Camera.main;
-            if (cam == null) return;
-
-            foreach (var c in Customer.Active)
-            {
-                if (c.State == CustomerState.Leaving) continue;
-                var world = c.transform.position + Vector3.up * 2.0f;
-                var screen = cam.WorldToScreenPoint(world);
-                if (screen.z <= 0f) continue;
-
-                string text = c.CurrentBubble();
-                if (string.IsNullOrEmpty(text)) continue;
-
-                var style = new GUIStyle(GUI.skin.box) { fontSize = 12, alignment = TextAnchor.MiddleCenter, wordWrap = true };
-                if (c.BubbleIsAlert())
+            bool active = phoneTabIsShop == shop;
+            UiKit.Button(UiKit.Rect("Tab", display, UiKit.TopLeft, x, -10f, 152f, 40f), caption, 17,
+                active ? UiKit.Accent : UiKit.Soft, active ? Color.white : UiKit.Ink, () =>
                 {
-                    style.normal.textColor = new Color(1f, 0.3f, 0.5f);
-                }
-
-                float bw = 150, bh = 34;
-                var rect = new Rect(screen.x - bw / 2f, Screen.height - screen.y - bh - 10, bw, bh);
-                GUI.Box(rect, text, style);
-            }
+                    phoneTabIsShop = shop;
+                    BuildPhone();
+                });
         }
 
-        private void DrawPanels()
+        private void BuildReels(RectTransform display)
         {
-            if (InputLock.PhoneOpen) DrawPhone();
+            var reel = UiKit.Rect("Reel", display, UiKit.Top, 0f, -62f, 310f, 380f);
+            UiKit.Fill(reel, UiKit.Ink, 16f);
+            EmojiText.Split(currentReel.emoji, out string icon);
+            UiKit.Icon(UiKit.Rect("Emoji", reel, UiKit.Center, 0f, 60f, 130f, 130f), icon);
+            UiKit.Label(UiKit.Rect("Text", reel, UiKit.Center, 0f, -90f, 270f, 110f), currentReel.text, 21, Color.white,
+                TextAnchor.MiddleCenter, UiKit.Style.Bold);
+            UiKit.Button(UiKit.Rect("Swipe", display, UiKit.Top, 0f, -454f, 310f, 48f), "Свайп [F]", 19,
+                UiKit.Pink, Color.white, SwipeReel);
+        }
 
-            // Перекур блэкаутит экран целиком — рисовать под ним диалоги мини-игр
-            // означает наложение текста "Перекур" на текст крокодила/Глаза Бога.
-            if (InputLock.SmokeActive) { DrawSmoke(); return; }
-
-            var mc = MinigameController.Instance;
-            bool showBabka = mc.BabkaTarget != null;
-            bool showEye = mc.EyeTarget != null;
-
-            // Крокодил и «Глаз Бога» раньше рисовались в одном и том же Rect — если два разных
-            // окна выдачи одновременно триггерили обе мини-игры для разных клиентов, их тексты
-            // полностью накладывались друг на друга. Теперь активные панели складываются в стопку.
-            const float dialogW = 460f, dialogH = 220f, gap = 14f;
-            int count = (showBabka ? 1 : 0) + (showEye ? 1 : 0);
-            float totalH = count * dialogH + Mathf.Max(0, count - 1) * gap;
-            float y = Screen.height - totalH - 70f;
-
-            if (showBabka)
+        private void BuildShop(RectTransform display)
+        {
+            var gm = GameManager.Instance;
+            float y = -60f;
+            foreach (var upgrade in ContentDatabase.ShopUpgrades)
             {
-                DrawBabka(new Rect((Screen.width - dialogW) / 2f, y, dialogW, dialogH));
-                y += dialogH + gap;
+                string key = upgrade.key;
+                bool bought = gm.IsUpgradeBought(key);
+                var row = UiKit.Rect("Upgrade", display, UiKit.Top, 0f, y, 310f, 112f);
+                UiKit.Fill(row, UiKit.Soft, 12f);
+                UiKit.Label(UiKit.Rect("Name", row, UiKit.TopLeft, 12f, -8f, 190f, 24f), upgrade.name, 15, UiKit.Ink,
+                    TextAnchor.MiddleLeft, UiKit.Style.Bold);
+                UiKit.Label(UiKit.Rect("About", row, UiKit.TopLeft, 12f, -38f, 288f, 68f), upgrade.description, 13,
+                    UiKit.Muted, TextAnchor.UpperLeft);
+                UiKit.Button(UiKit.Rect("Buy", row, UiKit.TopRight, -8f, -6f, 96f, 30f),
+                    bought ? "Куплено" : upgrade.price + " ₽", 15, UiKit.Accent, Color.white,
+                    () => { gm.BuyUpgrade(key); BuildPhone(); }, enabled: !bought && gm.Money >= upgrade.price);
+                y -= 118f;
             }
-            if (showEye)
-                DrawEye(new Rect((Screen.width - dialogW) / 2f, y, dialogW, dialogH));
 
-            if (mc.QteTarget != null) DrawQte();
+            UiKit.Button(UiKit.Rect("Case", display, UiKit.Top, 0f, y, 310f, 42f),
+                $"📱 Продать чехол +150 ₽ ({gm.CasesInventory} шт.)", 15, UiKit.Good, Color.white,
+                () => { gm.SellCase(); BuildPhone(); }, enabled: gm.CasesInventory > 0);
+            UiKit.Button(UiKit.Rect("Irl", display, UiKit.Top, 0f, y - 48f, 310f, 42f),
+                "🏪 Точка ПВЗ ирл — 400 000 ₽", 15, UiKit.Pink, Color.white,
+                () => gm.BuyIrlEnding(), enabled: gm.Money >= GameManager.IrlEndingPrice);
         }
 
-        private void DrawPhone()
-        {
-            float w = 300, h = 460;
-            var rect = new Rect(Screen.width - w - 20, Screen.height - h - 20, w, h);
-            GUI.Box(rect, "");
-            GUILayout.BeginArea(rect);
-            GUILayout.BeginHorizontal();
-            if (GUILayout.Button("📱 Рилс")) phoneTabIsShop = false;
-            if (GUILayout.Button("💳 Донат")) phoneTabIsShop = true;
-            GUILayout.EndHorizontal();
+        // ==================== МИНИ-ИГРЫ ====================
 
-            if (!phoneTabIsShop) DrawReelsTab();
-            else DrawShopTab();
-
-            GUILayout.FlexibleSpace();
-            GUILayout.Label("[Q] — убрать телефон. Пока листаешь — ПВЗ живёт своей жизнью.");
-            GUILayout.EndArea();
-        }
-
-        private void DrawReelsTab()
-        {
-            GUILayout.Label(currentReel.emoji, new GUIStyle(GUI.skin.label) { fontSize = 40, alignment = TextAnchor.MiddleCenter });
-            GUILayout.Label(currentReel.text, new GUIStyle(GUI.skin.label) { wordWrap = true, alignment = TextAnchor.MiddleCenter });
-            if (GUILayout.Button("Свайп [F]", GUILayout.Height(34)))
-                SwipeReel();
-        }
-
-        private void DrawShopTab()
-        {
-            var gm = GameManager.Instance;
-            DrawUpgradeRow("mat", "🗣 Отвечать матом", 500);
-            DrawUpgradeRow("mic", "🎤 Микрофон для репа", 1500);
-            DrawUpgradeRow("troika", "🚌 Карта «Тройка»", 800);
-
-            GUILayout.Space(6);
-            GUILayout.Label($"📱 Чехлы: {gm.CasesInventory} шт. По 150 ₽ за штуку.");
-            GUI.enabled = gm.CasesInventory > 0;
-            if (GUILayout.Button("Продать чехол (+150 ₽)")) gm.SellCase();
-            GUI.enabled = true;
-
-            GUILayout.Space(6);
-            GUI.enabled = gm.Money >= GameManager.IrlEndingPrice;
-            if (GUILayout.Button($"🏪 Купить точку ПВЗ ирл ({GameManager.IrlEndingPrice:0} ₽)"))
-                gm.BuyIrlEnding();
-            GUI.enabled = true;
-        }
-
-        private void DrawUpgradeRow(string key, string label, int price)
-        {
-            var gm = GameManager.Instance;
-            bool bought = gm.IsUpgradeBought(key);
-            GUILayout.BeginHorizontal();
-            GUILayout.Label(label, GUILayout.Width(180));
-            GUI.enabled = !bought && gm.Money >= price;
-            if (GUILayout.Button(bought ? "Куплено" : $"{price} ₽"))
-                gm.BuyUpgrade(key);
-            GUI.enabled = true;
-            GUILayout.EndHorizontal();
-        }
-
-        private void DrawBabka(Rect rect)
+        private void RefreshMinigame()
         {
             var mc = MinigameController.Instance;
-            GUI.Box(rect, "");
-            GUILayout.BeginArea(rect);
-            GUILayout.Label("🧓 Крокодил с бабушкой", BoldLabel());
-            GUILayout.Label($"«Ну это… {mc.BabkaTarget.Item.hint}»");
+            object target = mc.BabkaTarget != null ? mc.BabkaTarget : (object)mc.EyeTarget;
+            string feedback = mc.BabkaTarget != null ? mc.BabkaFeedback : "";
+            if (ReferenceEquals(target, shownMinigame) && feedback == shownFeedback) return;
+
+            shownMinigame = target;
+            shownFeedback = feedback;
+            Remove(ref minigame);
+            if (mc.BabkaTarget != null) BuildBabka(mc);
+            else if (mc.EyeTarget != null) BuildEye(mc);
+        }
+
+        private RectTransform MinigamePanel(string caption, string text)
+        {
+            minigame = UiKit.Rect("Minigame", canvas, UiKit.BottomRight, -16f, 52f, 560f, 292f);
+            UiKit.Fill(minigame, UiKit.Card, 20f, blocksClicks: true);
+            string title = EmojiText.Split(caption, out string icon);
+            UiKit.Icon(UiKit.Rect("Icon", minigame, UiKit.TopLeft, 24f, -18f, 34f, 34f), icon);
+            UiKit.Label(UiKit.Rect("Title", minigame, UiKit.TopLeft, 68f, -16f, 460f, 38f), title, 23, UiKit.Accent,
+                TextAnchor.MiddleLeft, UiKit.Style.Title);
+            UiKit.Label(UiKit.Rect("Text", minigame, UiKit.TopLeft, 24f, -58f, 512f, 48f), text, 18, UiKit.Ink);
+            return minigame;
+        }
+
+        private static void Option(RectTransform panel, int index, string caption, Action onClick)
+        {
+            UiKit.Button(UiKit.Rect("Option", panel, UiKit.Top, 0f, -112f - index * 50f, 512f, 44f),
+                $"[{index + 1}]  {caption}", 18, UiKit.Soft, UiKit.Ink, onClick, align: TextAnchor.MiddleLeft);
+        }
+
+        private void BuildBabka(MinigameController mc)
+        {
+            string hint = $"«Ну это… {mc.BabkaTarget.Item.hint}»";
+            var panel = MinigamePanel("🧓 Крокодил с бабушкой",
+                mc.BabkaFeedback.Length > 0 ? mc.BabkaFeedback + "\n" + hint : hint);
             for (int i = 0; i < mc.BabkaOptions.Count; i++)
-                if (GUILayout.Button($"[{i + 1}] {mc.BabkaOptions[i].name}"))
-                    mc.AnswerBabka(i);
-            if (!string.IsNullOrEmpty(mc.BabkaFeedback))
-                GUILayout.Label(mc.BabkaFeedback);
-            GUILayout.EndArea();
+            {
+                int index = i;
+                Option(panel, i, mc.BabkaOptions[i].name, () => mc.AnswerBabka(index));
+            }
         }
 
-        private void DrawEye(Rect rect)
+        private void BuildEye(MinigameController mc)
         {
-            var mc = MinigameController.Instance;
-            GUI.Box(rect, "");
-            GUILayout.BeginArea(rect);
-            GUILayout.Label("👁 «Глаз Бога» (пиратская версия)", BoldLabel());
-            GUILayout.Label($"Клиент без кода. Стоит в {mc.EyeTarget.ColorName} кофте. Найди профиль:");
+            // Цвет словами не подсказываем — кофта теперь видна на самом клиенте.
+            var panel = MinigamePanel("👁 «Глаз Бога» (пиратская версия)",
+                "Клиент без кода. Посмотри, какая на нём кофта, и найди профиль:");
             for (int i = 0; i < mc.EyeOptions.Count; i++)
-                if (GUILayout.Button($"[{i + 1}] +7 9** ***-**-** · кофта {mc.EyeOptions[i].name}"))
-                    mc.AnswerEye(i);
-            GUILayout.EndArea();
-        }
-
-        private void DrawQte()
-        {
-            var mc = MinigameController.Instance;
-            var style = new GUIStyle(GUI.skin.label) { fontSize = 72, alignment = TextAnchor.MiddleCenter };
-            GUI.Label(new Rect(Screen.width / 2f - 60, Screen.height * 0.3f, 120, 90), mc.QteKey.ToUpperInvariant(), style);
-            float progress = 1f - Mathf.Clamp01(mc.QteElapsed / MinigameController.QteDuration);
-            var back = new Rect(Screen.width / 2f - 80, Screen.height * 0.3f + 90, 160, 10);
-            GUI.Box(back, "");
-            GUI.Box(new Rect(back.x, back.y, back.width * progress, back.height), "");
-        }
-
-        private void DrawSmoke()
-        {
-            var controller = SmokeBreakController.Instance;
-            var rect = new Rect(0, 0, Screen.width, Screen.height);
-            var old = GUI.color;
-            GUI.color = new Color(0, 0, 0, 0.75f);
-            GUI.Box(rect, "");
-            GUI.color = old;
-
-            var style = new GUIStyle(GUI.skin.label) { fontSize = 20, alignment = TextAnchor.MiddleCenter };
-            GUI.Label(new Rect(0, Screen.height / 2f - 40, Screen.width, 30), "🚬 Перекур. ПВЗ «закрыт»", style);
-            var back = new Rect(Screen.width / 2f - 110, Screen.height / 2f, 220, 10);
-            GUI.Box(back, "");
-            GUI.Box(new Rect(back.x, back.y, back.width * controller.Progress01, back.height), "");
-        }
-
-        private void DrawPause()
-        {
-            DrawOverlay("пауза", "Очередь не рассасывается даже на обеде.", () =>
             {
-                if (GUILayout.Button("Продолжить", GUILayout.Height(34)))
-                    GameManager.Instance.TogglePause();
-            });
-        }
-
-        private void DrawNightInventory()
-        {
-            var inv = NightInventoryController.Instance;
-            float w = 560, h = 360;
-            var rect = new Rect((Screen.width - w) / 2f, (Screen.height - h) / 2f, w, h);
-            GUI.Box(rect, "");
-            GUILayout.BeginArea(rect);
-            GUILayout.Label("ночная смена", BigLabel());
-            GUILayout.Label("Инвентаризация: не сходится 1 товар. Пересмотри записи с камер и найди подозрительный кадр.");
-            if (inv.CurrentFrames != null)
-                for (int i = 0; i < inv.CurrentFrames.Count; i++)
-                {
-                    var f = inv.CurrentFrames[i];
-                    if (GUILayout.Button($"[{i + 1}] 📹 {f.time} — {f.text}"))
-                        inv.Answer(i);
-                }
-            GUILayout.EndArea();
-        }
-
-        private void DrawSummary()
-        {
-            var gm = GameManager.Instance;
-            float w = 480, h = 300;
-            var rect = new Rect((Screen.width - w) / 2f, (Screen.height - h) / 2f, w, h);
-            GUI.Box(rect, "");
-            GUILayout.BeginArea(rect);
-            GUILayout.Label("смена окончена", BigLabel());
-            GUILayout.Label($"Выдано заказов: {gm.ServedCount}");
-            GUILayout.Label($"Возвратов обработано: {gm.ReturnsDone}");
-            GUILayout.Label($"Злых клиентов: {gm.AngryCount} · Спижжено: {gm.StolenCount} 📱");
-            GUILayout.Label($"Штрафы: −{Mathf.RoundToInt(gm.FinesTotal)} ₽");
-            GUILayout.Label($"Заработано за день: {Mathf.RoundToInt(gm.DayEarned)} ₽ | Рейтинг: {gm.Rating:0.0} ★");
-            GUILayout.Label("Звание: " + gm.CurrentRankTitle());
-            GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Следующий день →", GUILayout.Height(32))) gm.AdvanceToNextDay();
-            if (GUILayout.Button("В меню", GUILayout.Height(32))) gm.GoToMenu();
-            GUILayout.EndHorizontal();
-            GUILayout.EndArea();
-        }
-
-        private void DrawFired()
-        {
-            DrawOverlay("вы уволены", firedReason, () =>
-            {
-                GUILayout.Label("Единственная вакансия в городе — VILBERIS. Весь прогресс сброшен.");
-                if (GUILayout.Button("Устроиться в Vilberis", GUILayout.Height(34)))
-                    GameManager.Instance.RehireAtVilberis();
-            });
-        }
-
-        private void DrawIrlEnding()
-        {
-            DrawOverlay("поздравляем", "Вы купили точку ПВЗ в своём городе. Ирл.\n" +
-                "Теперь у вас: ИП, кассовая дисциплина, договор субаренды,\n" +
-                "проверки, штрафы за дыхание и настоящая газель по вторникам.\n\n" +
-                "Игра пройдена. Или только началась?", () =>
-            {
-                if (GUILayout.Button("Проснуться", GUILayout.Height(34)))
-                    GameManager.Instance.GoToMenu();
-            });
-        }
-
-        private void DrawOverlay(string title, string tag, System.Action drawButtons)
-        {
-            float w = 520, h = 300;
-            var rect = new Rect((Screen.width - w) / 2f, (Screen.height - h) / 2f, w, h);
-            GUI.Box(rect, "");
-            GUILayout.BeginArea(rect);
-            GUILayout.Label(title, BigLabel());
-            var tagStyle = new GUIStyle(GUI.skin.label) { wordWrap = true };
-            GUILayout.Label(tag, tagStyle);
-            drawButtons();
-            GUILayout.EndArea();
-        }
-
-        private void DrawToasts()
-        {
-            float y = Screen.height - 20;
-            for (int i = toasts.Count - 1; i >= 0; i--)
-            {
-                if (Time.time > toasts[i].expire) { toasts.RemoveAt(i); continue; }
-            }
-            for (int i = toasts.Count - 1; i >= 0; i--)
-            {
-                var t = toasts[i];
-                var size = GUI.skin.box.CalcSize(new GUIContent(t.message));
-                float w = Mathf.Min(420, size.x + 16);
-                y -= 26;
-                var style = new GUIStyle(GUI.skin.box) { alignment = TextAnchor.MiddleLeft, wordWrap = true };
-                if (t.kind == "bad") style.normal.textColor = new Color(1f, 0.4f, 0.4f);
-                else if (t.kind == "warn") style.normal.textColor = new Color(1f, 0.75f, 0.2f);
-                else if (t.kind == "good") style.normal.textColor = new Color(0.3f, 0.9f, 0.5f);
-                GUI.Box(new Rect(14, y, w, 24), t.message, style);
+                int index = i;
+                Option(panel, i, $"+7 9** ***-**-** · человек в {mc.EyeOptions[i].name} кофте", () => mc.AnswerEye(index));
             }
         }
 
-        private static GUIStyle BigLabel() => new GUIStyle(GUI.skin.label) { fontSize = 26, fontStyle = FontStyle.Bold };
-        private static GUIStyle BoldLabel() => new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold };
+        private void BuildQte()
+        {
+            qte = UiKit.Rect("Qte", canvas, UiKit.Center, 0f, 110f, 150f, 170f);
+            var key = UiKit.Rect("Key", qte, UiKit.Top, 0f, 0f, 130f, 130f);
+            UiKit.Fill(key, UiKit.Pink, 24f);
+            qteLetter = UiKit.Label(UiKit.Stretch("Letter", key), "F", 84, Color.white, TextAnchor.MiddleCenter, UiKit.Style.Title);
+            Hud.Bar(qte, UiKit.Bottom, 0f, 12f, 150f, 14f, Color.white, out qteFill);
+            Show(qte, false);
+        }
+
+        private void BuildSmoke()
+        {
+            smoke = UiKit.Stretch("Smoke", canvas);
+            UiKit.Fill(smoke, new Color(0.03f, 0.03f, 0.05f, 0.88f));
+            UiKit.Icon(UiKit.Rect("Icon", smoke, UiKit.Center, 0f, 90f, 96f, 96f), "1f6ac");
+            UiKit.Label(UiKit.Rect("Text", smoke, UiKit.Center, 0f, 10f, 800f, 40f), "Перекур. ПВЗ «закрыт»", 30,
+                Color.white, TextAnchor.MiddleCenter, UiKit.Style.Title);
+            Hud.Bar(smoke, UiKit.Center, 0f, -34f, 320f, 14f, UiKit.Warn, out smokeFill);
+            Show(smoke, false);
+        }
     }
 }

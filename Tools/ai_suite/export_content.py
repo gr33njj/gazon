@@ -54,6 +54,10 @@ def main():
             {"title": r["title"], "minDayEarned": r["min_day_earned"], "isPurpleVariant": bool(r["is_purple_variant"])}
             for r in rows(con, "SELECT title, min_day_earned, is_purple_variant FROM ranks")
         ],
+        "cameraFrames": [
+            {"time": r["time"], "text": r["text"], "isCorrect": bool(r["is_correct"])}
+            for r in rows(con, "SELECT time, text, is_correct FROM camera_frames")
+        ],
     }
     con.close()
 

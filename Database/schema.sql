@@ -23,7 +23,8 @@ CREATE TABLE customer_archetypes (
 
 CREATE TABLE dialogue_lines (
   uuid          TEXT PRIMARY KEY REFERENCES entities(uuid),
-  category      TEXT NOT NULL,              -- 'spawn' | 'nocode' | 'angry' | 'fitting' | 'happy' | 'babka_spawn'
+  category      TEXT NOT NULL,              -- 'spawn' | 'nocode' | 'angry' | 'fitting' | 'fitting_return' | 'happy' |
+                                            -- 'babka_*' | 'shopaholic_*' (см. Customer.cs)
   archetype     TEXT REFERENCES customer_archetypes(name),  -- NULL = общая реплика
   text          TEXT NOT NULL
 );
@@ -61,4 +62,11 @@ CREATE TABLE ranks (
   title           TEXT NOT NULL,
   min_day_earned  INTEGER NOT NULL,         -- нижняя граница dayEarned для этого звания
   is_purple_variant INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE camera_frames (
+  uuid        TEXT PRIMARY KEY REFERENCES entities(uuid),
+  time        TEXT NOT NULL,                -- время на записи, 'ЧЧ:ММ'
+  text        TEXT NOT NULL,
+  is_correct  INTEGER NOT NULL DEFAULT 0    -- 1 = улика; на экране всегда 1 улика + 3 пустых кадра
 );

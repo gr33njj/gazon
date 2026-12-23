@@ -18,6 +18,8 @@ namespace Gazon.World
         [SerializeField] private Box currentBox;
         private bool reserved;
 
+        public static int Total => AllCells.Count;
+
         public string Label => label;
         public Box CurrentBox => currentBox;
 
@@ -47,10 +49,21 @@ namespace Gazon.World
             currentBox = null;
         }
 
+        public static void ResetForShift(bool keepShelves)
+        {
+            foreach (var cell in AllCells)
+            {
+                cell.reserved = false;
+                if (!keepShelves) cell.currentBox = null;
+            }
+        }
+
         public string GetPrompt(PlayerInteraction player)
         {
             var box = player.CarriedBox;
-            if (box == null) return string.Empty;
+            // Коллайдер ячейки целиком закрывает коробку, луч игрока до неё не доходит —
+            // поэтому с пустыми руками ячейка отвечает за свою коробку.
+            if (box == null) return currentBox != null ? currentBox.GetPrompt(player) : string.Empty;
             if (box.AssignedCell == this) return $"Положить в ячейку {label}";
             return string.Empty;
         }
@@ -58,12 +71,18 @@ namespace Gazon.World
         public void Interact(PlayerInteraction player)
         {
             var box = player.CarriedBox;
-            if (box == null || box.AssignedCell != this) return;
+            if (box == null)
+            {
+                if (currentBox != null) currentBox.Interact(player);
+                return;
+            }
+            if (box.AssignedCell != this) return;
 
             currentBox = box;
             reserved = false;
-            box.PlaceOnShelf(this);
             player.DropCarriedBox();
+            // Вернул на место отменённый заказ — второй раз за приёмку не платят.
+            if (!box.PlaceOnShelf(this)) return;
 
             GameManager.Instance.Earn(10f);
             // MVP: помятая (fragile+dented) коробка при укладке — штраф 20₽ "спасибо курьеру".

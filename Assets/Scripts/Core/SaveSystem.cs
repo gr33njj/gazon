@@ -1,0 +1,55 @@
+using System;
+using UnityEngine;
+
+namespace Gazon.Core
+{
+    [Serializable]
+    public class SaveData
+    {
+        public int day = 1;
+        public float money;
+        public float rating = 5f;
+        public int cases;
+        public bool mat;
+        public bool mic;
+        public bool troika;
+        public bool purple;
+    }
+
+    /// <summary>
+    /// Одно сохранение, пишется на границе дней: выход посреди смены = переиграть этот день.
+    /// PlayerPrefs, а не файл, чтобы одинаково работало в Steam-сборке и в WebGL-превью.
+    /// </summary>
+    public static class SaveSystem
+    {
+        private const string Key = "gazon.save";
+
+        public static bool Exists => PlayerPrefs.HasKey(Key);
+
+        public static void Write(SaveData data)
+        {
+            PlayerPrefs.SetString(Key, JsonUtility.ToJson(data));
+            PlayerPrefs.Save();
+        }
+
+        public static SaveData Load()
+        {
+            if (!Exists) return null;
+            try
+            {
+                return JsonUtility.FromJson<SaveData>(PlayerPrefs.GetString(Key));
+            }
+            catch (ArgumentException)
+            {
+                Clear(); // битое сохранение — честнее начать заново, чем падать в меню
+                return null;
+            }
+        }
+
+        public static void Clear()
+        {
+            PlayerPrefs.DeleteKey(Key);
+            PlayerPrefs.Save();
+        }
+    }
+}

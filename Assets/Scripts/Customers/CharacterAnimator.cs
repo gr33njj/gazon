@@ -1,0 +1,96 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Gazon.Customers
+{
+    /// <summary>
+    /// Процедурная ходьба и стойка для скелета Universal Base Characters — вместо T-позы и без Mixamo.
+    /// Повороты задаются в осях персонажа (X — вправо, Y — вверх, Z — вперёд) поверх позы покоя,
+    /// поэтому скрипту всё равно, как ориентированы локальные оси костей после импорта FBX.
+    /// Появятся настоящие клипы — этот компонент просто снимается с префаба.
+    /// </summary>
+    public class CharacterAnimator : MonoBehaviour
+    {
+        private const float MetersPerCycle = 1.5f;
+        private static readonly string[] Sides = { "_l", "_r" };
+
+        public float Stoop { get; set; }
+
+        private readonly Dictionary<string, Transform> bones = new Dictionary<string, Transform>();
+        private readonly Dictionary<string, Quaternion> rest = new Dictionary<string, Quaternion>();
+        private readonly Dictionary<string, float> armSide = new Dictionary<string, float>();
+        private Vector3 lastPosition;
+        private float phase;
+        private float walk; // 0 — стоит, 1 — идёт
+
+        private void Awake()
+        {
+            var toLocal = Quaternion.Inverse(transform.rotation);
+            foreach (var t in GetComponentsInChildren<Transform>(true))
+            {
+                if (bones.ContainsKey(t.name)) continue;
+                bones[t.name] = t;
+                rest[t.name] = toLocal * t.rotation;
+            }
+            foreach (var side in Sides)
+                if (bones.TryGetValue("upperarm" + side, out var arm))
+                    armSide[side] = Mathf.Sign(transform.InverseTransformPoint(arm.position).x);
+
+            lastPosition = transform.position;
+            phase = Random.value;
+        }
+
+        private void LateUpdate()
+        {
+            float dt = Time.deltaTime;
+            if (dt <= 0f) return;
+
+            float distance = Vector3.Distance(transform.position, lastPosition);
+            lastPosition = transform.position;
+            walk = Mathf.MoveTowards(walk, distance / dt > 0.2f ? 1f : 0f, dt * 5f);
+            phase = (phase + distance / MetersPerCycle + (1f - walk) * dt * 0.25f) % 1f;
+            Pose();
+        }
+
+        private void Pose()
+        {
+            float angle = phase * 2f * Mathf.PI;
+            float swing = Mathf.Sin(angle) * walk;
+            float breath = Mathf.Sin(angle) * (1f - walk);
+
+            Turn("spine_01", X(Stoop * 0.4f));
+            Turn("spine_02", X(Stoop * 0.7f + breath));
+            Turn("spine_03", X(Stoop + breath));
+            Turn("neck_01", X(Stoop * 0.6f));
+            Turn("Head", X(Stoop * 0.2f - breath));
+
+            for (int i = 0; i < Sides.Length; i++)
+            {
+                string side = Sides[i];
+                float sign = i == 0 ? 1f : -1f;
+
+                float thigh = -28f * swing * sign;
+                float knee = thigh + Mathf.Max(0f, -sign * Mathf.Cos(angle)) * 40f * walk + 3f;
+                Turn("thigh" + side, X(thigh));
+                Turn("calf" + side, X(knee));
+                Turn("foot" + side, X(knee * 0.4f));
+
+                if (!armSide.TryGetValue(side, out float outward)) continue;
+                float arm = 22f * swing * sign - Stoop * 0.3f;
+                Turn("upperarm" + side, X(arm) * Z(-76f * outward));
+                var forearm = X(arm - 14f - 10f * walk) * Z(-81f * outward);
+                Turn("lowerarm" + side, forearm);
+                Turn("hand" + side, forearm);
+            }
+        }
+
+        private static Quaternion X(float degrees) => Quaternion.AngleAxis(degrees, Vector3.right);
+        private static Quaternion Z(float degrees) => Quaternion.AngleAxis(degrees, Vector3.forward);
+
+        /// <summary>Порядок вызовов важен: сначала родитель, потом ребёнок.</summary>
+        private void Turn(string bone, Quaternion turn)
+        {
+            if (bones.TryGetValue(bone, out var t)) t.rotation = transform.rotation * turn * rest[bone];
+        }
+    }
+}

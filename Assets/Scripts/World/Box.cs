@@ -30,7 +30,13 @@ namespace Gazon.World
         [SerializeField] private bool isFragile;
         [SerializeField] private bool isDented;
         [SerializeField] private bool isReturn;
+        [SerializeField] private GameObject fragileSticker;
+        [SerializeField] private Transform visual;
 
+        private bool accepted;
+        private Vector3 flightFrom;
+        private Vector3 flightTo;
+        private float flightTime = 1f;
         private float dockTimer;
         private bool dockFined;
 
@@ -44,8 +50,23 @@ namespace Gazon.World
         private void OnEnable() => AllBoxes.Add(this);
         private void OnDisable() => AllBoxes.Remove(this);
 
+        public void SetCollider(bool on) => GetComponent<BoxCollider>().enabled = on;
+
+        /// <summary>Перед сменой: приёмка, возвраты и коробка в руках пропадают; полки — по желанию.</summary>
+        public static void ResetForShift(bool keepShelves)
+        {
+            foreach (var box in AllBoxes)
+            {
+                box.OrderedBy = null;
+                if (!keepShelves || box.state != BoxState.OnShelf) Destroy(box.gameObject);
+            }
+        }
+
         private void Update()
         {
+            UpdateFlight();
+            UpdateCancelledOrder();
+
             // MVP: dockT>35 && !fined -> штраф 50₽ "Просрочена приёмка" (один раз за коробку).
             if (state != BoxState.Dock) return;
             dockTimer += Time.deltaTime;
@@ -56,12 +77,67 @@ namespace Gazon.World
             }
         }
 
+        /// <summary>Вылет из газели по дуге — коробка приземляется в точку to.</summary>
+        public void ThrowTo(Vector3 from, Vector3 to, float delay)
+        {
+            flightFrom = from;
+            flightTo = to;
+            flightTime = -delay;
+            transform.position = from;
+        }
+
+        private void UpdateFlight()
+        {
+            if (flightTime >= 1f) return;
+            if (state != BoxState.Dock) { flightTime = 1f; return; } // поймали на лету
+
+            bool wasFlying = flightTime < 1f;
+            flightTime += Time.deltaTime * 1.8f;
+            float t = Mathf.Clamp01(flightTime);
+            transform.position = Vector3.Lerp(flightFrom, flightTo, t) + Vector3.up * (Mathf.Sin(t * Mathf.PI) * 0.9f);
+            transform.rotation = Quaternion.Euler(0f, 0f, (1f - t) * 360f);
+            if (wasFlying && flightTime >= 1f) Sfx.Play(Sound.Place, isFragile ? 1f : 0.4f);
+        }
+
+        /// <summary>Клиент ушёл, пока его заказ несли к окну: возвращаем коробке ячейку,
+        /// иначе её некуда деть и руки заняты до конца смены.</summary>
+        private void UpdateCancelledOrder()
+        {
+            if (state != BoxState.Carried || isReturn || OrderedBy != null || assignedCell != null) return;
+            var cell = ShelfCell.FindFreeCell();
+            if (cell == null) return;
+            cell.Reserve();
+            assignedCell = cell;
+            GameManager.Instance.Toast($"📦 Клиент ушёл без заказа. Верни в ячейку {cell.Label}", "warn");
+        }
+
+        /// <summary>Есть ли уже коробка рядом с этой точкой (подбор места на приёмке и стойке).</summary>
+        public static bool AnyNear(Vector3 point, float radius)
+        {
+            foreach (var box in AllBoxes)
+            {
+                if (box.state != BoxState.Dock && box.state != BoxState.CounterReturn) continue;
+                var at = box.flightTime < 1f ? box.flightTo : box.transform.position;
+                if ((at - point).sqrMagnitude < radius * radius) return true;
+            }
+            return false;
+        }
+
         /// <summary>Для HUD: сколько коробок сейчас на приёмке (не разложено по полкам).</summary>
         public static int CountOnDock()
         {
             int n = 0;
             foreach (var box in AllBoxes)
                 if (box.state == BoxState.Dock) n++;
+            return n;
+        }
+
+        /// <summary>Сколько товара числится за складом: полки + приёмка + в руках (без возвратов).</summary>
+        public static int CountInStock()
+        {
+            int n = 0;
+            foreach (var box in AllBoxes)
+                if (!box.isReturn && box.state != BoxState.HandedOver) n++;
             return n;
         }
 
@@ -90,6 +166,9 @@ namespace Gazon.World
         {
             isFragile = fragile;
             isDented = dented;
+            if (fragileSticker != null) fragileSticker.SetActive(fragile);
+            if (dented && visual != null)
+                visual.localScale = Vector3.Scale(visual.localScale, new Vector3(1.06f, 0.78f, 0.96f));
         }
 
         /// <summary>Коробка появляется на столе возвратов (после примерочной) — не идёт на полку.</summary>
@@ -105,11 +184,17 @@ namespace Gazon.World
             assignedCell = targetCell;
         }
 
-        public void PlaceOnShelf(ShelfCell cell)
+        /// <returns>true — коробка попала на полку впервые (за это платят), false — вернули отменённый заказ.</returns>
+        public bool PlaceOnShelf(ShelfCell cell)
         {
+            bool first = !accepted;
+            accepted = true;
             state = BoxState.OnShelf;
             assignedCell = cell;
-            transform.position = cell.transform.position;
+            var at = cell.transform.position;
+            transform.position = new Vector3(at.x, RoomLayout.ShelfBoardY + RoomLayout.BoxSize.y / 2f, at.z);
+            transform.rotation = Quaternion.identity;
+            return first;
         }
 
         public void HandOver()
@@ -117,6 +202,11 @@ namespace Gazon.World
             state = BoxState.HandedOver;
             if (OrderedBy != null) OrderedBy.OrderBox = null;
         }
+
+        /// <summary>MVP: забрать с полки можно только если её ждёт клиент у окна, а бабушка —
+        /// уже вспомнила, что заказывала (orderedBy.guessed).</summary>
+        private bool CanTakeOrder => state == BoxState.OnShelf && OrderedBy != null
+            && OrderedBy.State == CustomerState.AtWindow && OrderedBy.Guessed;
 
         public string GetPrompt(PlayerInteraction player)
         {
@@ -127,10 +217,7 @@ namespace Gazon.World
                 case BoxState.Dock:
                     return isFragile ? "Взять коробку (хрупкое!)" : "Взять коробку";
                 case BoxState.OnShelf:
-                    // MVP: забрать с полки можно только если её ждёт клиент у окна.
-                    if (OrderedBy != null && OrderedBy.State == CustomerState.AtWindow)
-                        return $"Взять заказ ({assignedCell?.Label})";
-                    return string.Empty;
+                    return CanTakeOrder ? $"Взять заказ ({assignedCell.Label})" : string.Empty;
                 case BoxState.CounterReturn:
                     return "Взять возврат";
                 default:
@@ -156,7 +243,7 @@ namespace Gazon.World
                     break;
                 }
                 case BoxState.OnShelf:
-                    if (OrderedBy != null && OrderedBy.State == CustomerState.AtWindow)
+                    if (CanTakeOrder)
                     {
                         assignedCell.Release();
                         PickUp(null);

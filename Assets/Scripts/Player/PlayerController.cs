@@ -11,35 +11,36 @@ namespace Gazon.Player
     [RequireComponent(typeof(CharacterController))]
     public class PlayerController : MonoBehaviour
     {
+        public static PlayerController Instance { get; private set; }
+
         [SerializeField] private Camera playerCamera;
         [SerializeField] private float walkSpeed = 4.2f;
         [SerializeField] private float runMultiplier = 1.5f;
-        [SerializeField] private float mouseSensitivity = 0.13f;
+        // Градусов на единицу оси "Mouse X". Сама ось уже умножает пиксели на 0.05–0.1
+        // (InputManager.asset), поэтому прежние 0.13 давали поворот раз в 20 медленнее MVP.
+        [SerializeField] private float degreesPerAxisUnit = 2f;
         [SerializeField] private float carrySpeedMultiplier = 3.4f / 4.2f; // MVP: 3.4 при carry vs 4.2 без
 
+        private const float StepLength = 1.7f;
+
         private float pitch;
+        private float stepDistance;
+        private float sensitivityScale = 1f;
+        private bool cursorWasLocked;
         private PlayerInteraction interaction;
         private PlayerBuffs buffs;
         private CharacterController controller;
 
         private void Awake()
         {
+            Instance = this;
             interaction = GetComponent<PlayerInteraction>();
             buffs = GetComponent<PlayerBuffs>();
             controller = GetComponent<CharacterController>();
+            ReloadSettings();
         }
 
-        private void Start()
-        {
-            if (GameManager.Instance != null)
-                GameManager.Instance.OnStateChanged.AddListener(OnStateChanged);
-        }
-
-        private void OnStateChanged(GameState state)
-        {
-            Cursor.lockState = state == GameState.Play ? CursorLockMode.Locked : CursorLockMode.None;
-            Cursor.visible = state != GameState.Play;
-        }
+        public void ReloadSettings() => sensitivityScale = GameSettings.Sensitivity / 10f;
 
         private bool CanAct => GameManager.Instance != null
             && GameManager.Instance.State == GameState.Play
@@ -47,18 +48,49 @@ namespace Gazon.Player
 
         private void Update()
         {
+            UpdateCursor();
             if (!CanAct) return;
             HandleLook();
             HandleMove();
         }
 
+        /// <summary>Курсор свободен в меню и на панелях с кнопками (телефон, мини-игры), в остальное время захвачен.</summary>
+        private void UpdateCursor()
+        {
+            var gm = GameManager.Instance;
+            bool wantLock = gm != null && gm.State == GameState.Play && !InputLock.NeedsCursor;
+
+            // Esc в браузере сам отпускает курсор и до игры как клавиша не доходит — считаем это паузой.
+            if (Application.platform == RuntimePlatform.WebGLPlayer && wantLock && cursorWasLocked
+                && Cursor.lockState != CursorLockMode.Locked)
+            {
+                cursorWasLocked = false;
+                gm.TogglePause();
+                return;
+            }
+
+            var mode = wantLock ? CursorLockMode.Locked : CursorLockMode.None;
+            if (Cursor.lockState != mode) Cursor.lockState = mode;
+            if (Cursor.visible == wantLock) Cursor.visible = !wantLock;
+            cursorWasLocked = wantLock && Cursor.lockState == CursorLockMode.Locked;
+        }
+
+        /// <summary>Возврат на рабочее место в начале смены.</summary>
+        public void ReturnToSpawn()
+        {
+            controller.enabled = false; // иначе CharacterController откатит телепорт
+            transform.position = RoomLayout.PlayerSpawn;
+            transform.rotation = Quaternion.Euler(0f, RoomLayout.PlayerSpawnYaw, 0f);
+            controller.enabled = true;
+            pitch = 0f;
+            if (playerCamera != null) playerCamera.transform.localEulerAngles = Vector3.zero;
+        }
+
         private void HandleLook()
         {
-            float mx = Input.GetAxis("Mouse X") * mouseSensitivity;
-            float my = Input.GetAxis("Mouse Y") * mouseSensitivity;
-
-            transform.Rotate(Vector3.up * mx);
-            pitch = Mathf.Clamp(pitch - my, -80f, 80f);
+            float scale = degreesPerAxisUnit * sensitivityScale;
+            transform.Rotate(Vector3.up * (Input.GetAxisRaw("Mouse X") * scale));
+            pitch = Mathf.Clamp(pitch - Input.GetAxisRaw("Mouse Y") * scale, -80f, 80f);
             if (playerCamera != null)
                 playerCamera.transform.localEulerAngles = new Vector3(pitch, 0f, 0f);
         }
@@ -77,6 +109,11 @@ namespace Gazon.Player
             if (GameManager.Instance != null && GameManager.Instance.MicUpgrade) speed *= 1.05f;
 
             controller.SimpleMove(move * speed);
+
+            stepDistance += move.magnitude * speed * Time.deltaTime;
+            if (stepDistance < StepLength) return;
+            stepDistance = 0f;
+            Sfx.Play(Sound.Step);
         }
     }
 }

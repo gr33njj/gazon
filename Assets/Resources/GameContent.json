@@ -111,6 +111,116 @@
       "category": "babka_spawn",
       "archetype": "babka",
       "text": "Внученька, я заказала… что-то…"
+    },
+    {
+      "category": "spawn",
+      "archetype": "normal",
+      "text": "Мне одну. Ну, пять. Ну, посмотрим"
+    },
+    {
+      "category": "spawn",
+      "archetype": "normal",
+      "text": "Я по QR. Сейчас найду. Сейчас…"
+    },
+    {
+      "category": "spawn",
+      "archetype": "normal",
+      "text": "А пакетик дадите? А бесплатно?"
+    },
+    {
+      "category": "spawn",
+      "archetype": "normal",
+      "text": "Заказ на жену. Паспорт на меня. Жена не в курсе"
+    },
+    {
+      "category": "nocode",
+      "archetype": "normal",
+      "text": "Код удалил. Думал, мошенники"
+    },
+    {
+      "category": "nocode",
+      "archetype": "normal",
+      "text": "Вы же меня помните, я вчера орал"
+    },
+    {
+      "category": "babka_spawn",
+      "archetype": "babka",
+      "text": "Милок, мне внук заказал. Не сказал что"
+    },
+    {
+      "category": "babka_spawn",
+      "archetype": "babka",
+      "text": "Я только спросить. И забрать. И посидеть"
+    },
+    {
+      "category": "babka_wait",
+      "archetype": "babka",
+      "text": "Ну это… такое…"
+    },
+    {
+      "category": "babka_leave",
+      "archetype": "babka",
+      "text": "Ай, сама вспомню. Завтра."
+    },
+    {
+      "category": "shopaholic_spawn",
+      "archetype": "shopaholic",
+      "text": "Я на минуточку. Всё перемеряю."
+    },
+    {
+      "category": "shopaholic_spawn",
+      "archetype": "shopaholic",
+      "text": "Мне восемь коробок. Семь — на возврат"
+    },
+    {
+      "category": "shopaholic_fitting",
+      "archetype": "shopaholic",
+      "text": "Сейчас всё-всё перемеряю!"
+    },
+    {
+      "category": "shopaholic_return",
+      "archetype": "shopaholic",
+      "text": "Всё не подошло! Оформляйте!"
+    },
+    {
+      "category": "angry",
+      "archetype": "",
+      "text": "Я в соседний пойду! Там фиолетовые вежливые!"
+    },
+    {
+      "category": "angry",
+      "archetype": "",
+      "text": "Вы вообще работаете или живёте тут?"
+    },
+    {
+      "category": "angry",
+      "archetype": "",
+      "text": "Я сниму про вас рилс!"
+    },
+    {
+      "category": "fitting",
+      "archetype": "",
+      "text": "Зеркало у вас полнит"
+    },
+    {
+      "category": "fitting_return",
+      "archetype": "",
+      "text": "Оформите возврат!"
+    },
+    {
+      "category": "fitting_return",
+      "archetype": "",
+      "text": "Я его почти не носил"
+    },
+    {
+      "category": "happy",
+      "archetype": "",
+      "text": "Пять звёзд. Мысленно"
+    },
+    {
+      "category": "happy",
+      "archetype": "",
+      "text": "Ого, даже не помято"
     }
   ],
   "shopUpgrades": [
@@ -162,6 +272,31 @@
     {
       "reason": "Найден перекур на камере №4",
       "amount": 35,
+      "isAbsurd": true
+    },
+    {
+      "reason": "Моргали чаще, чем предусмотрено регламентом",
+      "amount": 15,
+      "isAbsurd": true
+    },
+    {
+      "reason": "Клиент ушёл довольным, но без отзыва",
+      "amount": 20,
+      "isAbsurd": true
+    },
+    {
+      "reason": "Коробка стояла логотипом к стене. Логотипу обидно",
+      "amount": 25,
+      "isAbsurd": true
+    },
+    {
+      "reason": "Пользовались кулером в рабочее время",
+      "amount": 10,
+      "isAbsurd": true
+    },
+    {
+      "reason": "Тень сотрудника не в фирменных цветах",
+      "amount": 30,
       "isAbsurd": true
     },
     {
@@ -264,6 +399,30 @@
     {
       "emoji": "📱",
       "text": "Чехол на Poco X7 Pro Max 48px — валюта улиц"
+    },
+    {
+      "emoji": "🪑",
+      "text": "Стул для сотрудника: 1 шт. Сотрудников: 1. Сидеть: штраф"
+    },
+    {
+      "emoji": "📉",
+      "text": "Рейтинг упал, потому что вы на него посмотрели"
+    },
+    {
+      "emoji": "🎁",
+      "text": "Тимбилдинг: вся команда (ты) разгружает газель"
+    },
+    {
+      "emoji": "🧯",
+      "text": "Горят сроки, склад и немножко ты"
+    },
+    {
+      "emoji": "🪪",
+      "text": "«Паспорт дома, но я его наизусть знаю»"
+    },
+    {
+      "emoji": "🧦",
+      "text": "47 пар носков. Возврат: 93 носка. Где носок?"
     }
   ],
   "babkaItems": [
@@ -294,6 +453,22 @@
     {
       "name": "Тонометр",
       "hint": "давление мерить… ну вы поняли…"
+    },
+    {
+      "name": "Дрель-шуруповёрт",
+      "hint": "соседа воспитывать… по утрам…"
+    },
+    {
+      "name": "Блёсны, набор 12 шт.",
+      "hint": "блестит… дед просил… с крючком…"
+    },
+    {
+      "name": "Наклейки «Спасибо деду»",
+      "hint": "клеить… на «Ладу»… красивое…"
+    },
+    {
+      "name": "Массажёр для шеи",
+      "hint": "жужжит… но для шеи!.."
     }
   ],
   "ranks": [
@@ -321,6 +496,78 @@
       "title": "👑 Легенда фиолетовой империи",
       "minDayEarned": 1100,
       "isPurpleVariant": true
+    }
+  ],
+  "cameraFrames": [
+    {
+      "time": "12:30",
+      "text": "Напарник Санёк что-то прячет в шкафчик. Похоже на чехол Poco X7 Pro Max 48px.",
+      "isCorrect": true
+    },
+    {
+      "time": "14:07",
+      "text": "Санёк выходит из зала. Куртка шуршит скотчем. На улице +27.",
+      "isCorrect": true
+    },
+    {
+      "time": "09:18",
+      "text": "Санёк «проверяет вес» коробки у себя в рюкзаке. Уже минут двадцать.",
+      "isCorrect": true
+    },
+    {
+      "time": "16:41",
+      "text": "Коробка сама едет к служебному выходу. Под ней — кроссовки Санька.",
+      "isCorrect": true
+    },
+    {
+      "time": "20:55",
+      "text": "Санёк клеит на товар стикер «Санёк». Аргументирует: «Тут же написано».",
+      "isCorrect": true
+    },
+    {
+      "time": "03:12",
+      "text": "Курьер зевает 14 секунд подряд. Впечатляет, но не улика.",
+      "isCorrect": false
+    },
+    {
+      "time": "07:45",
+      "text": "Кот. Просто кот. Откуда в ПВЗ кот?",
+      "isCorrect": false
+    },
+    {
+      "time": "18:02",
+      "text": "Вы залипаете в телефон. Это улика, но против вас.",
+      "isCorrect": false
+    },
+    {
+      "time": "11:11",
+      "text": "Бабушка кормит сканер печеньем. Сканер не против.",
+      "isCorrect": false
+    },
+    {
+      "time": "13:33",
+      "text": "Клиент 40 минут ищет QR-код. Находит себя.",
+      "isCorrect": false
+    },
+    {
+      "time": "15:20",
+      "text": "Шопоголичка примеряет штору примерочной. Сидит неплохо.",
+      "isCorrect": false
+    },
+    {
+      "time": "10:04",
+      "text": "Менеджер штрафует огнетушитель за красный цвет.",
+      "isCorrect": false
+    },
+    {
+      "time": "19:46",
+      "text": "Вы шепчете коробке «всё будет хорошо». Коробка помята.",
+      "isCorrect": false
+    },
+    {
+      "time": "00:00",
+      "text": "Пустой зал. Кто-то всё равно спрашивает, где его заказ.",
+      "isCorrect": false
     }
   ]
 }

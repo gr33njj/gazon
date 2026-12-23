@@ -64,6 +64,7 @@ namespace Gazon.Core
         // штрафа за телефон при клиентах у окна) — оба тикают только пока идёт смена.
         private float ambientFineTimer;
         private float phoneCheckTimer;
+        private float storiesTimer;
 
         [Header("События (подписка обычно из GameUI.Start(), код, не инспектор)")]
         public FloatEvent OnMoneyChanged;
@@ -100,11 +101,16 @@ namespace Gazon.Core
                 return;
             }
             Instance = this;
+            Time.timeScale = 0f; // стартуем в меню
+            purple = SaveSystem.Load()?.purple ?? false; // чтобы меню сразу было нужного цвета
         }
 
         private void SetState(GameState s)
         {
             state = s;
+            // Вне смены мир стоит: иначе на паузе и в меню у клиентов таяло терпение,
+            // а коробки на приёмке копили штраф за просрочку.
+            Time.timeScale = s == GameState.Play ? 1f : 0f;
             OnStateChanged?.Invoke(s);
         }
 
@@ -121,6 +127,7 @@ namespace Gazon.Core
             money += amount;
             dayEarned += amount;
             OnMoneyChanged?.Invoke(money);
+            Sfx.Play(Sound.Cash);
         }
 
         /// <summary>Трата (покупка апгрейда/ирл-концовки) — НЕ считается заработком дня.</summary>
@@ -135,6 +142,7 @@ namespace Gazon.Core
             money -= amount;
             finesTotal += amount;
             OnMoneyChanged?.Invoke(money);
+            Sfx.Play(Sound.Fine);
             Toast($"⚠ {reason}. −{amount:0} ₽", "bad");
         }
 
@@ -200,27 +208,43 @@ namespace Gazon.Core
             if (money < IrlEndingPrice) return false;
             money -= IrlEndingPrice;
             OnMoneyChanged?.Invoke(money);
+            SaveSystem.Clear();
+            ShiftReset.CancelModals();
             SetState(GameState.IrlEnding);
             return true;
         }
 
         // ---------- Цикл смены/дня ----------
 
-        /// <summary>Вызывается один раз с главного меню ("Начать смену"). MVP: money/rating/day
-        /// всегда сбрасываются здесь — апгрейды и чехлы НЕ трогаются (см. класс-комментарий).</summary>
-        public void StartNewGame()
+        /// <summary>"Новая игра" из меню — полностью с нуля, включая цвет работодателя.</summary>
+        public void StartNewGame() => StartFrom(new SaveData());
+
+        /// <summary>"Продолжить" из меню — с начала дня, на котором остановились.</summary>
+        public void ContinueGame() => StartFrom(SaveSystem.Load() ?? new SaveData());
+
+        private void StartFrom(SaveData data)
         {
-            day = 1;
-            money = 0f;
-            rating = 5f;
-            PlayerBuffs.Instance?.ResetForNewGame();
-            InputLock.ResetAll();
-            StartShift(1);
+            money = data.money;
+            rating = data.rating;
+            casesInventory = data.cases;
+            matUpgrade = data.mat;
+            micUpgrade = data.mic;
+            troikaUpgrade = data.troika;
+            purple = data.purple;
+            StartShift(data.day, keepShelves: false);
         }
 
-        public void StartShift(int startDay)
+        private SaveData Snapshot(int forDay) => new SaveData
         {
+            day = forDay, money = money, rating = rating, cases = casesInventory,
+            mat = matUpgrade, mic = micUpgrade, troika = troikaUpgrade, purple = purple
+        };
+
+        private void StartShift(int startDay, bool keepShelves)
+        {
+            ShiftReset.Run(keepShelves);
             day = startDay;
+            SaveSystem.Write(Snapshot(day));
             shiftTimeRemaining = ShiftDurationForDay(day) + (troikaUpgrade ? 20f : 0f);
             dayEarned = 0f;
             finesTotal = 0f;
@@ -235,7 +259,9 @@ namespace Gazon.Core
             OnShiftTimeChanged?.Invoke(shiftTimeRemaining);
             ambientFineTimer = 14f + UnityEngine.Random.value * 10f; // MVP: G.fineT=14+Math.random()*10
             phoneCheckTimer = 1f;
+            storiesTimer = StoriesInterval;
             SetState(GameState.Play);
+            Sfx.Play(Sound.Bell);
 
             if (troikaUpgrade)
                 Toast("🚌 Приехал на автобусе. +20 секунд к смене.", "good");
@@ -256,6 +282,22 @@ namespace Gazon.Core
 
             UpdateAmbientFine();
             UpdatePhoneRisk();
+            UpdateStories();
+        }
+
+        private const float StoriesInterval = 5.3f;
+
+        /// <summary>MVP: с микрофоном каждые ~5.3 сек 25% шанс, что фристайл попал в сторис (+20 ₽).</summary>
+        private void UpdateStories()
+        {
+            if (!micUpgrade) return;
+            storiesTimer -= Time.deltaTime;
+            if (storiesTimer > 0f) return;
+
+            storiesTimer = StoriesInterval;
+            if (UnityEngine.Random.value >= 0.25f) return;
+            Earn(20f);
+            Toast("🎤 Ваш фристайл попал в сторис. +20 ₽", "good");
         }
 
         /// <summary>MVP: каждые 16-30 сек, 35% шанс случайного абсурдного штрафа.</summary>
@@ -294,19 +336,22 @@ namespace Gazon.Core
 
         private void EndShift()
         {
+            ShiftReset.CancelModals();
+            Sfx.Play(Sound.ShiftEnd);
+            OnShiftEnded?.Invoke(); // до смены состояния: экран ночи сразу рисует выбранные кадры
             SetState(GameState.NightInventory);
-            OnShiftEnded?.Invoke();
         }
 
         /// <summary>Вызывается NightInventoryController-ом после того, как игрок ответил на камеру.</summary>
         public void ShowDaySummary()
         {
+            SaveSystem.Write(Snapshot(day + 1));
             SetState(GameState.DaySummary);
         }
 
         public void AdvanceToNextDay()
         {
-            StartShift(day + 1);
+            StartShift(day + 1, keepShelves: true);
         }
 
         public void GoToMenu()
@@ -322,16 +367,16 @@ namespace Gazon.Core
 
         public void Fire(string reason)
         {
+            ShiftReset.CancelModals();
+            Sfx.Play(Sound.Angry);
+            SaveSystem.Write(new SaveData { purple = true }); // перезаход в игру от увольнения не спасает
+            OnFired?.Invoke(reason); // до смены состояния: экран увольнения сразу рисует причину
             SetState(GameState.Fired);
-            OnFired?.Invoke(reason);
         }
 
         public void RehireAtVilberis()
         {
-            purple = true;
-            matUpgrade = micUpgrade = troikaUpgrade = false;
-            casesInventory = 0;
-            StartNewGame();
+            StartFrom(new SaveData { purple = true });
         }
 
         public string CurrentRankTitle() => ContentDatabase.RankFor(dayEarned, purple);
