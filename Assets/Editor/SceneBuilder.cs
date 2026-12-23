@@ -742,6 +742,14 @@ namespace Gazon.EditorTools
             var visual = Model(People + $"Base Characters/Unity/Superhero_{(male ? "Male" : "Female")}_FullBody.fbx", root.transform);
             if (visual == null) return;
 
+            // Тела сохранены в осях Blender, и Unity импортирует их лицом в −Z, а причёски — в +Z.
+            // Разворачиваем только тело и до причёсок. Куда смотрит, видно по стопе: носок впереди щиколотки.
+            var bones = visual.GetComponentsInChildren<Transform>();
+            var ankle = bones.FirstOrDefault(t => t.name == "foot_l");
+            var toe = bones.FirstOrDefault(t => t.name == "ball_l");
+            if (ankle != null && toe != null && root.transform.InverseTransformVector(toe.position - ankle.position).z < 0f)
+                visual.localRotation = Quaternion.Euler(0f, 180f, 0f) * visual.localRotation;
+
             // Масштаб — по кости головы, а не по Renderer.bounds: у скиннед-мешей границы приблизительные.
             var head = visual.GetComponentsInChildren<Transform>().FirstOrDefault(t => t.name == "Head");
             float authoredHead = male ? 1.6f : 1.55f;
