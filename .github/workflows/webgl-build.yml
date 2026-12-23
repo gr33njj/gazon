@@ -5,11 +5,23 @@ name: WebGL preview build
 # см. Docs/Architecture.md, раздел «Превью билда прямо в браузере».
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: "На каком ПК собирать"
+        type: choice
+        options: [main-pc, second-pc]
+        default: main-pc
+      deploy:
+        description: "Залить результат на ai.gr33njj.dev (заменит текущее превью)"
+        type: boolean
+        default: true
 
 jobs:
   build-webgl:
-    # Только наш self-hosted раннер на ПК — там же стоит Unity, тут его быть не может.
-    runs-on: [self-hosted, Windows]
+    # Только наши self-hosted раннеры на ПК — там же стоит Unity, тут его быть не может.
+    # У второго ПК одна метка gazon-second-pc и нет стандартных: на него не должны попадать задачи
+    # из agent-task.yml ([self-hosted, Windows]), где агент работает без подтверждений.
+    runs-on: ${{ inputs.runner == 'second-pc' && 'gazon-second-pc' || fromJSON('["self-hosted", "Windows"]') }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -24,9 +36,11 @@ jobs:
         shell: powershell
         run: |
           # Версия редактора — та, что записана в проекте: при обновлении Unity этот файл менять не нужно.
-          # Поправь путь, если Unity Hub ставит редакторы в другое место.
+          # Если Unity Hub ставит редакторы в другую папку — на том ПК в файле .env рядом с run.cmd:
+          # GAZON_UNITY_EDITORS=D:\Unity\Editors
           $version = (Select-String -Path ProjectSettings/ProjectVersion.txt -Pattern '^m_EditorVersion: (.+)$').Matches[0].Groups[1].Value.Trim()
-          $unity = "C:\Program Files\Unity\Hub\Editor\$version\Editor\Unity.exe"
+          $editors = if ($env:GAZON_UNITY_EDITORS) { $env:GAZON_UNITY_EDITORS } else { "C:\Program Files\Unity\Hub\Editor" }
+          $unity = "$editors\$version\Editor\Unity.exe"
           if (-not (Test-Path $unity)) {
             Write-Error "Unity $version is not installed on this runner: $unity"
             exit 1
@@ -65,6 +79,7 @@ jobs:
           retention-days: 14
 
       - name: Залить билд на ai.gr33njj.dev
+        if: inputs.deploy
         shell: powershell
         env:
           UPLOAD_TOKEN: ${{ secrets.GAZON_UPLOAD_TOKEN }}
