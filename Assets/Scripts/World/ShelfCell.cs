@@ -20,7 +20,7 @@ namespace Gazon.World
 
         public static int Total => AllCells.Count;
 
-        public string Label => label;
+        public string Label => Loc.Cell(label);
         public Box CurrentBox => currentBox;
 
         private void OnEnable() => AllCells.Add(this);
@@ -64,7 +64,7 @@ namespace Gazon.World
             // Коллайдер ячейки целиком закрывает коробку, луч игрока до неё не доходит —
             // поэтому с пустыми руками ячейка отвечает за свою коробку.
             if (box == null) return currentBox != null ? currentBox.GetPrompt(player) : string.Empty;
-            if (box.AssignedCell == this) return $"Положить в ячейку {label}";
+            if (box.AssignedCell == this) return Loc.F("Положить в ячейку {0}", Label);
             return string.Empty;
         }
 

@@ -18,4 +18,6 @@
 - `Database/schema.sql` + `Database/project.sqlite` — база игрового контента (архетипы клиентов,
   реплики, штрафы, мемы, апгрейды донат-магазина, товары бабушки, звания), пересобирается через
   `python3 Tools/ai_suite/init_db.py`.
+  Новый текст в игре — перевод в `Tools/ai_suite/translations_en.py`, затем `init_db.py`, `export_content.py`
+  и `check_translations.py`.
 - `.claude/CLAUDE.md` — инструкции для Claude Code.

@@ -91,3 +91,9 @@ CREATE TABLE home_activities (              -- чем заняться посл�
   dopamine_seconds    REAL NOT NULL DEFAULT 0,
   shift_delta_seconds REAL NOT NULL DEFAULT 0
 );
+
+CREATE TABLE translations (                 -- перевод любого текста игры: и контента из таблиц выше, и строк из C#
+  uuid  TEXT PRIMARY KEY REFERENCES entities(uuid),
+  ru    TEXT NOT NULL UNIQUE,               -- оригинал, он же ключ (Loc.T)
+  en    TEXT NOT NULL
+);

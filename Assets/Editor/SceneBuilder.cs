@@ -884,6 +884,13 @@ namespace Gazon.EditorTools
             var renderer = go.GetComponent<Renderer>();
             renderer.sharedMaterial = CreateMaterial("Sign_" + image, Color.white, $"{SignFolder}/{image}.png");
             renderer.shadowCastingMode = ShadowCastingMode.Off;
+
+            // Есть английский вариант картинки — вывеска меняется вместе с языком игры.
+            string englishPath = $"{SignFolder}/en/{image}.png";
+            if (AssetDatabase.LoadAssetAtPath<Texture2D>(englishPath) == null) return;
+            var sign = go.AddComponent<LocalizedSign>();
+            SetPrivateField(sign, "russian", renderer.sharedMaterial);
+            SetPrivateField(sign, "english", CreateMaterial("SignEn_" + image, Color.white, englishPath));
         }
 
         /// <summary>Материал-ассет; если уже есть — обновляет параметры, а не оставляет старые.</summary>

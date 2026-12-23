@@ -123,7 +123,7 @@ namespace Gazon.UI
         {
             var gm = GameManager.Instance;
             int seconds = Mathf.Max(0, Mathf.CeilToInt(gm.ShiftTimeRemaining));
-            day.text = "День " + gm.Day;
+            day.text = Loc.F("День {0}", gm.Day);
             time.text = $"{seconds / 60}:{seconds % 60:00}";
             timePill.color = seconds <= LowTime ? UiKit.Bad : UiKit.Glass;
             money.text = Mathf.RoundToInt(gm.Money) + " ₽";
@@ -137,11 +137,11 @@ namespace Gazon.UI
                 need.text = Mathf.FloorToInt(level * 100f) + "%";
                 needPill.color = level > 0.85f ? UiKit.Bad : level > 0.6f ? UiKit.Warn : UiKit.Glass;
             }
-            objective.text = Objective();
+            objective.text = Loc.T(Objective());
 
             bool hasPrompt = !string.IsNullOrEmpty(currentPrompt);
             promptPill.gameObject.SetActive(hasPrompt);
-            if (hasPrompt) prompt.text = currentPrompt;
+            if (hasPrompt) prompt.text = Loc.T(currentPrompt);
 
             var player = PlayerInteraction.Instance;
             bool holding = player != null && player.IsHolding;
@@ -159,11 +159,11 @@ namespace Gazon.UI
             if (b == null) return;
 
             int used = 0;
-            if (b.Dopamine > 0f) SetBuff(used++, "1f48a", $"Дофамин {Mathf.CeilToInt(b.Dopamine)}с — улыбка [R]");
-            if (b.IsSmiling) SetBuff(used++, "1f601", $"Улыбаешься {Mathf.CeilToInt(b.Smiling)}с");
-            if (b.HasSpeedBuff) SetBuff(used++, "26a1", $"Энергетик {Mathf.CeilToInt(b.SpeedBuff)}с");
-            if (b.Chacha > 0f) SetBuff(used++, "1f9c0", $"Чача с сырком {Mathf.CeilToInt(b.Chacha)}с");
-            if (b.Vape > 0f) SetBuff(used++, "1f33f", $"Одноразка {Mathf.CeilToInt(b.Vape)}с");
+            if (b.Dopamine > 0f) SetBuff(used++, "1f48a", Loc.F("Дофамин {0}с — улыбка [R]", Mathf.CeilToInt(b.Dopamine)));
+            if (b.IsSmiling) SetBuff(used++, "1f601", Loc.F("Улыбаешься {0}с", Mathf.CeilToInt(b.Smiling)));
+            if (b.HasSpeedBuff) SetBuff(used++, "26a1", Loc.F("Энергетик {0}с", Mathf.CeilToInt(b.SpeedBuff)));
+            if (b.Chacha > 0f) SetBuff(used++, "1f9c0", Loc.F("Чача с сырком {0}с", Mathf.CeilToInt(b.Chacha)));
+            if (b.Vape > 0f) SetBuff(used++, "1f33f", Loc.F("Одноразка {0}с", Mathf.CeilToInt(b.Vape)));
             for (int i = 0; i < buffs.Count; i++) buffs[i].root.gameObject.SetActive(i < used);
         }
 
@@ -221,14 +221,14 @@ namespace Gazon.UI
 
             var carried = PlayerInteraction.Instance != null ? PlayerInteraction.Instance.CarriedBox : null;
             if (carried != null && carried.IsReturn) return "Возврат → оранжевый стол";
-            if (carried != null && carried.AssignedCell != null) return $"Коробка → ячейка {carried.AssignedCell.Label}";
+            if (carried != null && carried.AssignedCell != null) return Loc.F("Коробка → ячейка {0}", carried.AssignedCell.Label);
             if (carried != null) return "Выдай заказ в розовом окне";
 
             if (ToiletController.Instance != null && ToiletController.Instance.Need > 0.85f)
                 return "Срочно в туалет! Дверь у приёмки";
 
             int late = Box.CountLateLeft();
-            if (late > 0) return $"Поздняя поставка: разложи ещё {late} до конца смены";
+            if (late > 0) return Loc.F("Поздняя поставка: разложи ещё {0} до конца смены", late);
 
             var waiting = new List<string>();
             foreach (var c in Customer.Active)
@@ -237,10 +237,10 @@ namespace Gazon.UI
                 if (!c.Guessed) return "Бабушка у окна ждёт крокодила";
                 if (c.OrderBox != null && c.OrderBox.AssignedCell != null) waiting.Add(c.OrderBox.AssignedCell.Label);
             }
-            if (waiting.Count > 0) return "Ждут: " + string.Join(", ", waiting);
+            if (waiting.Count > 0) return Loc.F("Ждут: {0}", string.Join(", ", waiting));
 
             int onDock = Box.CountOnDock();
-            return onDock > 0 ? $"Разложи коробки с приёмки: {onDock}" : "Передышка. Ненадолго.";
+            return onDock > 0 ? Loc.F("Разложи коробки с приёмки: {0}", onDock) : "Передышка. Ненадолго.";
         }
     }
 }

@@ -239,11 +239,11 @@ namespace Gazon.Customers
 
                 SetPhrase(ContentDatabase.RandomDialogueLine("shopaholic_return", "shopaholic"), 2.5f);
                 if (playerSmiling)
-                    GameManager.Instance.Toast($"😁 Вскрыла {n} коробок. Но вы улыбались — рейтинг спасён!", "good");
+                    GameManager.Instance.Toast(Loc.F("😁 Вскрыла {0} коробок. Но вы улыбались — рейтинг спасён!", n), "good");
                 else
                 {
                     GameManager.Instance.AddRating(-0.3f);
-                    GameManager.Instance.Toast($"📦×{n} Вскрыла всё, вернула всё. Вы не улыбались. −0.3 ★", "bad");
+                    GameManager.Instance.Toast(Loc.F("📦×{0} Вскрыла всё, вернула всё. Вы не улыбались. −0.3 ★", n), "bad");
                 }
             }
             else
@@ -301,7 +301,7 @@ namespace Gazon.Customers
                 if (NeedsCode && !CodeFixed) return noCodePhrase;
                 if (OrderBox != null)
                 {
-                    if (OrderBox.AssignedCell != null) return "Ячейка " + OrderBox.AssignedCell.Label;
+                    if (OrderBox.AssignedCell != null) return Loc.F("Ячейка {0}", OrderBox.AssignedCell.Label);
                     if (OrderBox.State == BoxState.Carried) return "Уже несут!";
                 }
             }

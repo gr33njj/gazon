@@ -94,7 +94,7 @@ namespace Gazon.UI
             label.fontSize = size;
             label.color = color;
             label.alignment = align;
-            label.text = text;
+            label.text = Loc.T(text);
             label.raycastTarget = false;
             label.horizontalOverflow = HorizontalWrapMode.Wrap;
             label.verticalOverflow = VerticalWrapMode.Overflow;

@@ -122,7 +122,7 @@ namespace Gazon.Core
 
         public void Toast(string message, string kind = "")
         {
-            OnToast?.Invoke(message, kind);
+            OnToast?.Invoke(Loc.T(message), kind);
         }
 
         // ---------- Экономика ----------
@@ -149,7 +149,7 @@ namespace Gazon.Core
             finesTotal += amount;
             OnMoneyChanged?.Invoke(money);
             Sfx.Play(Sound.Fine);
-            Toast($"⚠ {reason}. −{amount:0} ₽", "bad");
+            Toast($"⚠ {Loc.T(reason)}. −{amount:0} ₽", "bad");
         }
 
         public void AddRating(float delta)
@@ -184,7 +184,7 @@ namespace Gazon.Core
                 case "troika": troikaUpgrade = true; break;
             }
             OnMoneyChanged?.Invoke(money);
-            Toast("💳 Куплено: " + data.name, "good");
+            Toast(Loc.F("💳 Куплено: {0}", data.name), "good");
             return true;
         }
 
@@ -205,7 +205,7 @@ namespace Gazon.Core
             if (money < item.price || PlayerBuffs.Instance == null) return false;
             Spend(item.price);
             PlayerBuffs.Instance.Consume(item);
-            Toast($"{item.name}. Пошло!", "good");
+            Toast(Loc.F("{0}. Пошло!", item.name), "good");
             return true;
         }
 
@@ -357,7 +357,7 @@ namespace Gazon.Core
         private void EndShift()
         {
             int late = Box.CountLateLeft();
-            if (late > 0) Fine(LateBoxFine * late, $"Поздняя поставка не разложена: {late} шт.");
+            if (late > 0) Fine(LateBoxFine * late, Loc.F("Поздняя поставка не разложена: {0} шт.", late));
 
             ShiftReset.CancelModals();
             Sfx.Play(Sound.ShiftEnd);

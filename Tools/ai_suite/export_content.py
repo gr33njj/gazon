@@ -15,6 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DB = ROOT / "Database" / "project.sqlite"
 OUT = ROOT / "Assets" / "Resources" / "GameContent.json"
+OUT_EN = ROOT / "Assets" / "Resources" / "LocalizationEn.json"
 
 
 def rows(con, sql):
@@ -63,10 +64,12 @@ def main():
             patience_multiplier AS patienceMultiplier, dopamine_seconds AS dopamineSeconds,
             shift_delta_seconds AS shiftDeltaSeconds FROM home_activities"""),
     }
+    english = {"entries": rows(con, "SELECT ru, en FROM translations")}
     con.close()
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    OUT_EN.write_text(json.dumps(english, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"OK: {OUT.relative_to(ROOT)}")
     for k, v in data.items():
         print(f"  {k}: {len(v)}")

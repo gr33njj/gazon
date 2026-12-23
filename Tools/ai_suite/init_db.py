@@ -9,6 +9,8 @@ import sqlite3
 import uuid
 from pathlib import Path
 
+from translations_en import EN
+
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = ROOT / "Database" / "schema.sql"
 DB = ROOT / "Database" / "project.sqlite"
@@ -245,6 +247,12 @@ def main():
             "INSERT INTO ranks (uuid, title, min_day_earned, is_purple_variant) VALUES (?,?,?,?)",
             (u, title, min_earned, purple),
         )
+
+    for ru, en in EN.items():
+        # uuid от самого текста, а не от порядкового номера: строки добавляют в середину списка
+        u = str(uuid.uuid5(uuid.NAMESPACE_URL, "gazon/translations/" + ru))
+        cur.execute("INSERT INTO entities (uuid, kind) VALUES (?, ?)", (u, "translations"))
+        cur.execute("INSERT INTO translations VALUES (?,?,?)", (u, ru, en))
 
     for row in CONSUMABLES:
         cur.execute("INSERT INTO consumables VALUES (?,?,?,?,?,?)", (insert_entity(cur, "consumables"), *row))

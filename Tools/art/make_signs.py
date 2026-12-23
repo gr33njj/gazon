@@ -30,7 +30,7 @@ def text(d, xy, s, size, fill, max_w, title=True):
     d.multiline_text(xy, s, font=f, fill=fill, anchor="mm", align="center", spacing=size * 0.25)
 
 
-def sign(name, size, bg, s, fs, fg=WHITE, sub=None, border=None):
+def save_sign(out, name, size, bg, s, fs, fg=WHITE, sub=None, border=None):
     w, h = size
     im = Image.new("RGB", size, bg)
     d = ImageDraw.Draw(im)
@@ -40,12 +40,44 @@ def sign(name, size, bg, s, fs, fg=WHITE, sub=None, border=None):
     text(d, (w / 2, h * (0.42 if sub else 0.5)), s, fs, fg, w * 0.88)
     if sub:
         text(d, (w / 2, h * 0.8), sub, int(fs * 0.36), fg, w * 0.88, title=False)
-    im.save(OUT / f"{name}.png", optimize=True)
+    im.save(out / f"{name}.png", optimize=True)
 
 
-def main():
-    OUT.mkdir(parents=True, exist_ok=True)
-    for i, letter in enumerate("АБВ"):
+EN = {
+    "ПРИЁМКА": "RECEIVING",
+    "ВОЗВРАТЫ": "RETURNS",
+    "СЛУЖЕБНЫЙ ВЫХОД": "STAFF EXIT",
+    "ПРИМЕРОЧНАЯ": "FITTING ROOM",
+    "ОКНО 1": "WINDOW 1",
+    "ОКНО 2": "WINDOW 2",
+    "доставим. может быть.": "we'll deliver. maybe.",
+    "нам всё равно, кто вы. приходите работать": "we don't care who you are. come and work",
+    "ТУАЛЕТ": "TOILET",
+    "16 КГ": "16 KG",
+    "тяжёлое. как жизнь": "heavy. like life",
+    "УЛЫБАЙСЯ!": "SMILE!",
+    "это в брендбуке, п. 14.8": "brand book, clause 14.8",
+    "ШТРАФОВ\nНЕТ?": "NO FINES\nYET?",
+    "Штраф.": "That's a fine.",
+    "ХРУПКОЕ": "FRAGILE",
+    "бросать нежно": "throw gently",
+    "МЫ — СЕМЬЯ": "WE'RE FAMILY",
+    "поэтому без отпускных": "so no paid leave",
+    "РОЗЫСК": "WANTED",
+    "чехол Poco X7 Pro Max 48px": "Poco X7 Pro Max 48px case",
+    "МЕСТО\nДЛЯ СЛЁЗ": "CRYING\nCORNER",
+    "не более 2 минут": "2 minutes max",
+}
+
+
+def draw_texts(out, racks, tr):
+    """Всё, на чём есть текст: в OUT по-русски, в OUT/en по-английски (подхватывает SceneBuilder.Sign)."""
+    out.mkdir(parents=True, exist_ok=True)
+
+    def sign(name, *args, **kwargs):
+        save_sign(out, name, *args, **kwargs)
+
+    for i, letter in enumerate(racks):
         sign(f"rack_{i}", (256, 256), BLUE, letter, 200)
         for side, order in (("front", range(1, 9)), ("back", range(8, 0, -1))):  # с изнанки нумерация зеркальна
             strip = Image.new("RGB", (2048, 64), DARK)
@@ -53,28 +85,34 @@ def main():
             for c, number in enumerate(order):
                 d.rounded_rectangle((c * 256 + 58, 3, c * 256 + 198, 61), 8, fill=WHITE)
                 text(d, (c * 256 + 128, 32), f"{letter}{number}", 54, BLUE, 130)
-            strip.save(OUT / f"cells_{i}_{side}.png", optimize=True)
+            strip.save(out / f"cells_{i}_{side}.png", optimize=True)
 
-    sign("logo", (1024, 256), BLUE, "gazon", 200)
-    sign("dock", (512, 128), (30, 140, 70), "ПРИЁМКА", 84)
-    sign("returns", (512, 128), ORANGE, "ВОЗВРАТЫ", 84, DARK)
-    sign("exit", (512, 128), (0, 120, 60), "СЛУЖЕБНЫЙ ВЫХОД", 60)
-    sign("fitting", (512, 128), (142, 127, 201), "ПРИМЕРОЧНАЯ", 70)
-    sign("window_0", (256, 128), PINK, "ОКНО 1", 60)
-    sign("window_1", (256, 128), PINK, "ОКНО 2", 60)
-    sign("van", (1024, 512), WHITE, "gazon", 220, BLUE, "доставим. может быть.")
-    sign("billboard", (1024, 512), PURPLE, "VILBERIS", 170, WHITE, "нам всё равно, кто вы. приходите работать")
-    sign("toilet", (512, 128), (40, 110, 150), "ТУАЛЕТ", 84)
-    sign("heavy", (256, 256), DARK, "16 КГ", 84, (255, 214, 60), "тяжёлое. как жизнь", (255, 214, 60))
+
+    sign("dock", (512, 128), (30, 140, 70), tr("ПРИЁМКА"), 84)
+    sign("returns", (512, 128), ORANGE, tr("ВОЗВРАТЫ"), 84, DARK)
+    sign("exit", (512, 128), (0, 120, 60), tr("СЛУЖЕБНЫЙ ВЫХОД"), 60)
+    sign("fitting", (512, 128), (142, 127, 201), tr("ПРИМЕРОЧНАЯ"), 70)
+    sign("window_0", (256, 128), PINK, tr("ОКНО 1"), 60)
+    sign("window_1", (256, 128), PINK, tr("ОКНО 2"), 60)
+    sign("van", (1024, 512), WHITE, "gazon", 220, BLUE, tr("доставим. может быть."))
+    sign("billboard", (1024, 512), PURPLE, "VILBERIS", 170, WHITE, tr("нам всё равно, кто вы. приходите работать"))
+    sign("toilet", (512, 128), (40, 110, 150), tr("ТУАЛЕТ"), 84)
+    sign("heavy", (256, 256), DARK, tr("16 КГ"), 84, (255, 214, 60), tr("тяжёлое. как жизнь"), (255, 214, 60))
+    sign("poster_smile", (512, 512), (255, 214, 60), tr("УЛЫБАЙСЯ!"), 90, DARK, tr("это в брендбуке, п. 14.8"), DARK)
+    sign("poster_fine", (512, 512), WHITE, tr("ШТРАФОВ\nНЕТ?"), 100, (215, 40, 40), tr("Штраф."), (215, 40, 40))
+    sign("poster_fragile", (512, 512), (240, 235, 225), tr("ХРУПКОЕ"), 96, (190, 60, 30), tr("бросать нежно"), (190, 60, 30))
+    sign("poster_team", (512, 512), BLUE, tr("МЫ — СЕМЬЯ"), 80, WHITE, tr("поэтому без отпускных"), WHITE)
+    sign("poster_wanted", (512, 512), (232, 214, 170), tr("РОЗЫСК"), 110, DARK, tr("чехол Poco X7 Pro Max 48px"), DARK)
+    sign("poster_tears", (512, 512), (200, 225, 245), tr("МЕСТО\nДЛЯ СЛЁЗ"), 96, (40, 80, 140), tr("не более 2 минут"), (40, 80, 140))
+
+
+def main():
+    draw_texts(OUT, "АБВ", lambda s: s)
+    draw_texts(OUT / "en", "ABC", lambda s: EN[s])
+    save_sign(OUT, "logo", (1024, 256), BLUE, "gazon", 200)
     # Заглушка: команда заменит на свой постер, поэтому готовый файл не перезаписываем.
     if not (OUT / "toilet_poster.png").exists():
-        sign("toilet_poster", (1024, 1024), (232, 120, 60), "МЕСТО\nДЛЯ ПОСТЕРА", 130, WHITE, "замени toilet_poster.png", WHITE)
-    sign("poster_smile", (512, 512), (255, 214, 60), "УЛЫБАЙСЯ!", 90, DARK, "это в брендбуке, п. 14.8", DARK)
-    sign("poster_fine", (512, 512), WHITE, "ШТРАФОВ\nНЕТ?", 100, (215, 40, 40), "Штраф.", (215, 40, 40))
-    sign("poster_fragile", (512, 512), (240, 235, 225), "ХРУПКОЕ", 96, (190, 60, 30), "бросать нежно", (190, 60, 30))
-    sign("poster_team", (512, 512), BLUE, "МЫ — СЕМЬЯ", 80, WHITE, "поэтому без отпускных", WHITE)
-    sign("poster_wanted", (512, 512), (232, 214, 170), "РОЗЫСК", 110, DARK, "чехол Poco X7 Pro Max 48px", DARK)
-    sign("poster_tears", (512, 512), (200, 225, 245), "МЕСТО\nДЛЯ СЛЁЗ", 96, (40, 80, 140), "не более 2 минут", (40, 80, 140))
+        save_sign(OUT, "toilet_poster", (1024, 1024), (232, 120, 60), "МЕСТО\nДЛЯ ПОСТЕРА", 130, WHITE, "замени toilet_poster.png", WHITE)
 
     tile = Image.new("RGB", (256, 256), (226, 220, 206))
     d = ImageDraw.Draw(tile)

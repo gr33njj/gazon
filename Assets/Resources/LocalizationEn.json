@@ -1,0 +1,1164 @@
+{
+ "entries": [
+  {
+   "ru": "Симулятор ПВЗ. Клиент всегда прав. К сожалению.",
+   "en": "Pickup point simulator. The customer is always right. Sadly."
+  },
+  {
+   "ru": "Продолжить — день {0}, {1} ₽",
+   "en": "Continue — day {0}, {1} ₽"
+  },
+  {
+   "ru": "Новая игра (прогресс сгорит)",
+   "en": "New game (progress goes up in smoke)"
+  },
+  {
+   "ru": "Начать смену",
+   "en": "Start shift"
+  },
+  {
+   "ru": "Газель привозит коробки → разложи по ячейкам → выдай клиентам в розовых окнах, пока у них не кончилось терпение.",
+   "en": "The van brings boxes → shelve them → hand them over at the pink windows before the customers lose it."
+  },
+  {
+   "ru": "WASD — ходить    Shift — бег    мышь — осмотр    E — действие\nQ — телефон    R — улыбка    X — спиздить заказ\n1–4 — ответы    Esc — пауза",
+   "en": "WASD — walk    Shift — run    mouse — look    E — use\nQ — phone    R — smile    X — nick a parcel\n1–4 — answers    Esc — pause"
+  },
+  {
+   "ru": "Чувствительность мыши",
+   "en": "Mouse sensitivity"
+  },
+  {
+   "ru": "Громкость",
+   "en": "Volume"
+  },
+  {
+   "ru": "Выйти на улицу (из игры)",
+   "en": "Go outside (quit)"
+  },
+  {
+   "ru": "пауза",
+   "en": "paused"
+  },
+  {
+   "ru": "Очередь не рассасывается даже на обеде.",
+   "en": "The queue does not take lunch breaks."
+  },
+  {
+   "ru": "Продолжить",
+   "en": "Resume"
+  },
+  {
+   "ru": "В меню (день начнётся заново)",
+   "en": "Main menu (the day restarts)"
+  },
+  {
+   "ru": "ночная смена",
+   "en": "night shift"
+  },
+  {
+   "ru": "Инвентаризация: не сходится 1 товар. Пересмотри записи с камер и найди подозрительный кадр.",
+   "en": "Stocktaking: 1 item is missing. Go through the CCTV and find the suspicious frame."
+  },
+  {
+   "ru": "смена окончена",
+   "en": "shift over"
+  },
+  {
+   "ru": "День {0}. Ноги отваливаются, но вы держитесь.",
+   "en": "Day {0}. Your legs are gone, but you're still standing."
+  },
+  {
+   "ru": "📦 Выдано заказов",
+   "en": "📦 Orders handed over"
+  },
+  {
+   "ru": "↩ Возвратов обработано",
+   "en": "↩ Returns processed"
+  },
+  {
+   "ru": "😡 Злых клиентов",
+   "en": "😡 Angry customers"
+  },
+  {
+   "ru": "📱 Спижжено",
+   "en": "📱 Nicked"
+  },
+  {
+   "ru": "💸 Штрафы",
+   "en": "💸 Fines"
+  },
+  {
+   "ru": "💰 Заработано за день",
+   "en": "💰 Earned today"
+  },
+  {
+   "ru": "⭐ Рейтинг",
+   "en": "⭐ Rating"
+  },
+  {
+   "ru": "Звание дня: {0}",
+   "en": "Rank of the day: {0}"
+  },
+  {
+   "ru": "Домой →",
+   "en": "Go home →"
+  },
+  {
+   "ru": "В меню",
+   "en": "Main menu"
+  },
+  {
+   "ru": "дома",
+   "en": "home"
+  },
+  {
+   "ru": "Вечер. Единственные часы, за которые вас не штрафуют. Чем займёмся?",
+   "en": "Evening. The only hours nobody can fine you for. What's the plan?"
+  },
+  {
+   "ru": "вы уволены",
+   "en": "you're fired"
+  },
+  {
+   "ru": "Единственная вакансия в городе — VILBERIS. Весь прогресс сброшен.",
+   "en": "The only job left in town is at VILBERIS. All progress is wiped."
+  },
+  {
+   "ru": "Устроиться в Vilberis",
+   "en": "Get a job at Vilberis"
+  },
+  {
+   "ru": "поздравляем",
+   "en": "congratulations"
+  },
+  {
+   "ru": "Вы купили точку ПВЗ в своём городе. Ирл.",
+   "en": "You bought a pickup point in your own town. IRL."
+  },
+  {
+   "ru": "Теперь у вас: ИП, кассовая дисциплина, договор субаренды, проверки, штрафы за дыхание и настоящая газель по вторникам.",
+   "en": "You now own: a sole proprietorship, a sublease, inspections, fines for breathing and a very real van every Tuesday."
+  },
+  {
+   "ru": "Игра пройдена. Или только началась?",
+   "en": "Game complete. Or has it only just begun?"
+  },
+  {
+   "ru": "Проснуться",
+   "en": "Wake up"
+  },
+  {
+   "ru": "Рилсы",
+   "en": "Reels"
+  },
+  {
+   "ru": "Хавчик",
+   "en": "Snacks"
+  },
+  {
+   "ru": "Донат",
+   "en": "Shop"
+  },
+  {
+   "ru": "[Q] — убрать телефон. ПВЗ тем временем живёт своей жизнью.",
+   "en": "[Q] — put the phone away. Meanwhile the pickup point lives its own life."
+  },
+  {
+   "ru": "Свайп [F]",
+   "en": "Swipe [F]"
+  },
+  {
+   "ru": "Употребить — {0} ₽",
+   "en": "Consume — {0} ₽"
+  },
+  {
+   "ru": "Куплено",
+   "en": "Owned"
+  },
+  {
+   "ru": "📱 Продать чехол +150 ₽ ({0} шт.)",
+   "en": "📱 Sell a phone case +150 ₽ ({0} left)"
+  },
+  {
+   "ru": "🏪 Точка ПВЗ ирл — 400 000 ₽",
+   "en": "🏪 Pickup point IRL — 400,000 ₽"
+  },
+  {
+   "ru": "«Ну это… {0}»",
+   "en": "“Well, it's… {0}”"
+  },
+  {
+   "ru": "🧓 Крокодил с бабушкой",
+   "en": "🧓 Charades with granny"
+  },
+  {
+   "ru": "👁 «Глаз Бога» (пиратская версия)",
+   "en": "👁 “Eye of God” (cracked version)"
+  },
+  {
+   "ru": "Клиент без кода. Посмотри, какая на нём кофта, и найди профиль:",
+   "en": "No pickup code. Check the colour of their top and find the profile:"
+  },
+  {
+   "ru": "+7 9** ***-**-** · человек в {0} кофте",
+   "en": "+7 9** ***-**-** · person in a {0} top"
+  },
+  {
+   "ru": "красной",
+   "en": "red"
+  },
+  {
+   "ru": "синей",
+   "en": "blue"
+  },
+  {
+   "ru": "зелёной",
+   "en": "green"
+  },
+  {
+   "ru": "жёлтой",
+   "en": "yellow"
+  },
+  {
+   "ru": "розовой",
+   "en": "pink"
+  },
+  {
+   "ru": "фиолетовой",
+   "en": "purple"
+  },
+  {
+   "ru": "«Не-е-ет, не то…» (осталась 1 попытка)",
+   "en": "“Nooo, not that…” (1 try left)"
+  },
+  {
+   "ru": "ДОЛБИ ПРОБЕЛ!",
+   "en": "MASH SPACE!"
+  },
+  {
+   "ru": "Идёт важный процесс",
+   "en": "Important business"
+  },
+  {
+   "ru": "Перекур. ПВЗ «закрыт»",
+   "en": "Smoke break. We're “closed”"
+  },
+  {
+   "ru": "E действие · Q телефон · R улыбка · X спиздить · Shift бег · Esc пауза",
+   "en": "E use · Q phone · R smile · X nick · Shift run · Esc pause"
+  },
+  {
+   "ru": "День {0}",
+   "en": "Day {0}"
+  },
+  {
+   "ru": "зв.",
+   "en": "stars"
+  },
+  {
+   "ru": "Дофамин {0}с — улыбка [R]",
+   "en": "Dopamine {0}s — smile [R]"
+  },
+  {
+   "ru": "Улыбаешься {0}с",
+   "en": "Smiling {0}s"
+  },
+  {
+   "ru": "Энергетик {0}с",
+   "en": "Energy drink {0}s"
+  },
+  {
+   "ru": "Чача с сырком {0}с",
+   "en": "Moonshine combo {0}s"
+  },
+  {
+   "ru": "Одноразка {0}с",
+   "en": "Dill vape {0}s"
+  },
+  {
+   "ru": "Крокодил: жми [1–3]",
+   "en": "Charades: press [1–3]"
+  },
+  {
+   "ru": "«Глаз Бога»: жми [1–3]",
+   "en": "“Eye of God”: press [1–3]"
+  },
+  {
+   "ru": "Жми показанную клавишу!",
+   "en": "Hit the key on screen!"
+  },
+  {
+   "ru": "Тяжёлая! Долби пробел",
+   "en": "Heavy! Mash space"
+  },
+  {
+   "ru": "Туалет. Рилсы — [Q]",
+   "en": "Toilet. Reels — [Q]"
+  },
+  {
+   "ru": "Перекур. Очередь копит ненависть.",
+   "en": "Smoke break. The queue is brewing hatred."
+  },
+  {
+   "ru": "Возврат → оранжевый стол",
+   "en": "Return → the orange table"
+  },
+  {
+   "ru": "Коробка → ячейка {0}",
+   "en": "Box → cell {0}"
+  },
+  {
+   "ru": "Выдай заказ в розовом окне",
+   "en": "Hand it over at a pink window"
+  },
+  {
+   "ru": "Срочно в туалет! Дверь у приёмки",
+   "en": "Toilet, now! The door by receiving"
+  },
+  {
+   "ru": "Поздняя поставка: разложи ещё {0} до конца смены",
+   "en": "Late delivery: shelve {0} more before closing"
+  },
+  {
+   "ru": "Бабушка у окна ждёт крокодила",
+   "en": "Granny at the window wants charades"
+  },
+  {
+   "ru": "Ждут: {0}",
+   "en": "Waiting: {0}"
+  },
+  {
+   "ru": "Разложи коробки с приёмки: {0}",
+   "en": "Shelve the boxes from receiving: {0}"
+  },
+  {
+   "ru": "Передышка. Ненадолго.",
+   "en": "A breather. A short one."
+  },
+  {
+   "ru": "Взять коробку (тяжёлая!)",
+   "en": "Lift the box (heavy!)"
+  },
+  {
+   "ru": "Взять коробку (хрупкое!)",
+   "en": "Take the box (fragile!)"
+  },
+  {
+   "ru": "Взять коробку",
+   "en": "Take the box"
+  },
+  {
+   "ru": "Взять заказ ({0})",
+   "en": "Take the order ({0})"
+  },
+  {
+   "ru": "Взять возврат",
+   "en": "Take the return"
+  },
+  {
+   "ru": "Вызвать курьера на стрелку",
+   "en": "Square up to the courier"
+  },
+  {
+   "ru": "Обработать возврат (держи E)",
+   "en": "Process the return (hold E)"
+  },
+  {
+   "ru": "Положить в ячейку {0}",
+   "en": "Put into cell {0}"
+  },
+  {
+   "ru": "Перекур недоступен ({0}с)",
+   "en": "No smoke break yet ({0}s)"
+  },
+  {
+   "ru": "Закрыть ПВЗ и выйти на перекур",
+   "en": "Close up and go for a smoke"
+  },
+  {
+   "ru": "С коробкой в туалет нельзя",
+   "en": "No boxes in the toilet"
+  },
+  {
+   "ru": "Закрыть ПВЗ и сесть подумать",
+   "en": "Close up and sit down to think"
+  },
+  {
+   "ru": "Пока не хочется",
+   "en": "Don't need to go yet"
+  },
+  {
+   "ru": "Играть в «крокодила» с бабушкой",
+   "en": "Play charades with granny"
+  },
+  {
+   "ru": "Пробить в «Глазе Бога»",
+   "en": "Look them up in “Eye of God”"
+  },
+  {
+   "ru": "Выдать заказ",
+   "en": "Hand over the order"
+  },
+  {
+   "ru": "Ячейка {0}",
+   "en": "Cell {0}"
+  },
+  {
+   "ru": "Уже несут!",
+   "en": "It's coming!"
+  },
+  {
+   "ru": "💳 Куплено: {0}",
+   "en": "💳 Bought: {0}"
+  },
+  {
+   "ru": "{0}. Пошло!",
+   "en": "{0}. Down the hatch!"
+  },
+  {
+   "ru": "📱 Чехол ушёл за 150 ₽. Улицы помнят.",
+   "en": "📱 The case went for 150 ₽. The streets remember."
+  },
+  {
+   "ru": "🚌 Приехал на автобусе. +20 секунд к смене.",
+   "en": "🚌 Took the bus. +20 seconds to the shift."
+  },
+  {
+   "ru": "🎤 Ваш фристайл попал в сторис. +20 ₽",
+   "en": "🎤 Your freestyle made someone's story. +20 ₽"
+  },
+  {
+   "ru": "🧓 Угадал! Бабушка довольна.",
+   "en": "🧓 Correct! Granny is pleased."
+  },
+  {
+   "ru": "🧓 Бабушка ушла вспоминать. −0.1 ★",
+   "en": "🧓 Granny went home to remember. −0.1 ★"
+  },
+  {
+   "ru": "👁 Пробит. Код восстановлен. Как в старые добрые.",
+   "en": "👁 Found. Code restored. Just like the good old days."
+  },
+  {
+   "ru": "Не тот профиль. Очередь агрится.",
+   "en": "Wrong profile. The queue is getting feisty."
+  },
+  {
+   "ru": "Клиент уже ушёл. Коробка осталась.",
+   "en": "The customer has left. The box has not."
+  },
+  {
+   "ru": "🎯 Идеальная выдача!",
+   "en": "🎯 Perfect handover!"
+  },
+  {
+   "ru": "🏋 Не поднял. Спина передаёт привет.",
+   "en": "🏋 Couldn't lift it. Your back sends its regards."
+  },
+  {
+   "ru": "📹 Товар найден в шкафчике Санька. Санёк говорит «это не то, чем кажется». +50 ₽",
+   "en": "📹 Found it in Sanyok's locker. Sanyok says “it's not what it looks like”. +50 ₽"
+  },
+  {
+   "ru": "👗 Она пошла ВСЁ перемерять. Улыбайся [R], пока не поздно!",
+   "en": "👗 She's going to try on EVERYTHING. Smile [R] while you still can!"
+  },
+  {
+   "ru": "😁 Вскрыла {0} коробок. Но вы улыбались — рейтинг спасён!",
+   "en": "😁 She opened {0} boxes. But you smiled, so the rating survives!"
+  },
+  {
+   "ru": "📦×{0} Вскрыла всё, вернула всё. Вы не улыбались. −0.3 ★",
+   "en": "📦×{0} Opened it all, returned it all. You weren't smiling. −0.3 ★"
+  },
+  {
+   "ru": "📦 Возврат на стойке. Кто-то «просто глянул».",
+   "en": "📦 A return on the counter. Somebody was “just looking”."
+  },
+  {
+   "ru": "🗣 Вы ответили. [цензура]. Клиент проникся уважением. +0.05 ★",
+   "en": "🗣 You answered back. [censored]. The customer respects that. +0.05 ★"
+  },
+  {
+   "ru": "😡 Клиент ушёл злой. Рейтинг падает.",
+   "en": "😡 The customer stormed out. The rating drops."
+  },
+  {
+   "ru": "Это спиздить не получится. Пока.",
+   "en": "Can't nick that. Yet."
+  },
+  {
+   "ru": "Служба безопасности видела, как вы «переставляли» коробку себе в рюкзак.",
+   "en": "Security watched you “relocate” a box into your backpack."
+  },
+  {
+   "ru": "🤫 Внутри был чехол на Poco X7 Pro Max 48px. Классика.",
+   "en": "🤫 Inside: a case for a Poco X7 Pro Max 48px. A classic."
+  },
+  {
+   "ru": "😴 Нечем улыбаться. Полистай рилсы [Q]",
+   "en": "😴 Nothing left to smile with. Scroll some reels [Q]"
+  },
+  {
+   "ru": "💊 Дофамин! Улыбка доступна по [R] (45с)",
+   "en": "💊 Dopamine! Smile unlocked on [R] (45s)"
+  },
+  {
+   "ru": "📦 Клиент ушёл без заказа. Верни в ячейку {0}",
+   "en": "📦 The customer left without the order. Put it back into {0}"
+  },
+  {
+   "ru": "Стеллажи забиты! Освободи ячейки.",
+   "en": "The shelves are full! Free up some cells."
+  },
+  {
+   "ru": "🤝 «Извини, брат, спешил». Компенсация +100 ₽",
+   "en": "🤝 “Sorry, bro, I was in a rush.” Compensation +100 ₽"
+  },
+  {
+   "ru": "🚚 Курьер уехал. Стрелка отменяется.",
+   "en": "🚚 The courier drove off. No showdown today."
+  },
+  {
+   "ru": "🚚 Склад забит. Водитель посмотрел, вздохнул и уехал с коробками.",
+   "en": "🚚 No room left. The driver looked, sighed and took the boxes away."
+  },
+  {
+   "ru": "📦🔥 Кажется, «хрупкое» летело особенно красиво. Курьер с вопросом.",
+   "en": "📦🔥 The “fragile” one flew beautifully. The courier wants a word."
+  },
+  {
+   "ru": "🚚 Поздняя поставка, {0} шт.! Разложи до конца смены, иначе −{1:0} ₽ за каждую.",
+   "en": "🚚 Late delivery, {0} boxes! Shelve them before closing or it's −{1:0} ₽ each."
+  },
+  {
+   "ru": "↩️ Возврат обработан. +15 ₽",
+   "en": "↩️ Return processed. +15 ₽"
+  },
+  {
+   "ru": "🚬 ПВЗ «закрыт». Очередь в ярости копится.",
+   "en": "🚬 We're “closed”. The queue grows, furiously."
+  },
+  {
+   "ru": "⚡ Энергетик + ашкудэ зашли идеально. Скорость и дофамин!",
+   "en": "⚡ Energy drink + vape hit just right. Speed and dopamine!"
+  },
+  {
+   "ru": "🚽 ПВЗ «закрыт по техническим причинам». Можно полистать рилсы [Q].",
+   "en": "🚽 “Closed for technical reasons”. You may scroll reels [Q]."
+  },
+  {
+   "ru": "🚽 Организм намекает. Туалет — рядом со служебным выходом.",
+   "en": "🚽 Nature is hinting. The toilet is next to the staff exit."
+  },
+  {
+   "ru": "⚡ За бачком нашёлся энергетик и ашкудэ. Скорость и дофамин!",
+   "en": "⚡ Found an energy drink and a vape behind the cistern. Speed and dopamine!"
+  },
+  {
+   "ru": "🧻 Полегчало. Никто не заметил. Вроде.",
+   "en": "🧻 Relief. Nobody noticed. Probably."
+  },
+  {
+   "ru": "✅ Выдано! +45 ₽",
+   "en": "✅ Handed over! +45 ₽"
+  },
+  {
+   "ru": "Поздняя поставка не разложена: {0} шт.",
+   "en": "Late delivery left on the floor: {0} boxes"
+  },
+  {
+   "ru": "Поздняя поставка не разложена",
+   "en": "Late delivery left on the floor"
+  },
+  {
+   "ru": "Просрочена приёмка",
+   "en": "Receiving overdue"
+  },
+  {
+   "ru": "Клиент пожаловался, что вы дышали",
+   "en": "A customer complained that you were breathing"
+  },
+  {
+   "ru": "Помятая коробка на фотоотчёте",
+   "en": "Dented box in the photo report"
+  },
+  {
+   "ru": "Слишком долго смотрели в окно",
+   "en": "Looked out of the window for too long"
+  },
+  {
+   "ru": "Улыбка не соответствует брендбуку",
+   "en": "Smile does not comply with the brand book"
+  },
+  {
+   "ru": "Скотч отклеен под неправильным углом",
+   "en": "Tape peeled off at the wrong angle"
+  },
+  {
+   "ru": "Найден перекур на камере №4",
+   "en": "Smoke break spotted on camera 4"
+  },
+  {
+   "ru": "Моргали чаще, чем предусмотрено регламентом",
+   "en": "Blinked more often than regulations allow"
+  },
+  {
+   "ru": "Клиент ушёл довольным, но без отзыва",
+   "en": "Customer left happy but without a review"
+  },
+  {
+   "ru": "Коробка стояла логотипом к стене. Логотипу обидно",
+   "en": "Box was facing the wall. The logo is hurt"
+  },
+  {
+   "ru": "Пользовались кулером в рабочее время",
+   "en": "Used the water cooler during working hours"
+  },
+  {
+   "ru": "Тень сотрудника не в фирменных цветах",
+   "en": "Employee's shadow is not in brand colours"
+  },
+  {
+   "ru": "Помятая коробка (спасибо курьеру)",
+   "en": "Dented box (thank the courier)"
+  },
+  {
+   "ru": "Помятая коробка при выдаче",
+   "en": "Box dented at handover"
+  },
+  {
+   "ru": "У курьера кенты в Яндекс.Доставке. Стрелка не задалась",
+   "en": "The courier has mates in delivery. The showdown went badly"
+  },
+  {
+   "ru": "Спалили на перекуре. Жалоба в поддержку",
+   "en": "Caught smoking. Complaint filed"
+  },
+  {
+   "ru": "Залипание в телефон при клиентах",
+   "en": "Glued to the phone in front of customers"
+  },
+  {
+   "ru": "Недостача не найдена. Вычли из ЗП",
+   "en": "Missing item not found. Docked from your pay"
+  },
+  {
+   "ru": "Жалоба на лексику сотрудника",
+   "en": "Complaint about employee's vocabulary"
+  },
+  {
+   "ru": "Не дотерпел. Химчистка формы за ваш счёт",
+   "en": "Didn't make it. Dry cleaning is on you"
+  },
+  {
+   "ru": "Спалили: ПВЗ закрыт, сотрудник «на складе». Жалоба",
+   "en": "Busted: closed, employee “in the stockroom”. Complaint"
+  },
+  {
+   "ru": "Мне бы заказик забрать",
+   "en": "I'm here for my little parcel"
+  },
+  {
+   "ru": "Код: 4-8-15-16-23-42",
+   "en": "Code: 4-8-15-16-23-42"
+  },
+  {
+   "ru": "Я быстро, такси ждёт",
+   "en": "Quickly please, my taxi's waiting"
+  },
+  {
+   "ru": "Тут моя посылочка!",
+   "en": "My parcel is here!"
+  },
+  {
+   "ru": "Только не говорите, что потеряли",
+   "en": "Just don't tell me you lost it"
+  },
+  {
+   "ru": "У меня код не пришёл!!",
+   "en": "I never got a code!!"
+  },
+  {
+   "ru": "Телефон сел, выдайте так",
+   "en": "Phone's dead, just give it to me"
+  },
+  {
+   "ru": "Какой ещё код?!",
+   "en": "What code?!"
+  },
+  {
+   "ru": "Я буду жаловаться!",
+   "en": "I will complain!"
+  },
+  {
+   "ru": "Одна звезда!",
+   "en": "One star!"
+  },
+  {
+   "ru": "Ноги моей тут не будет. До завтра.",
+   "en": "I'm never coming back. See you tomorrow."
+  },
+  {
+   "ru": "Безобразие!!",
+   "en": "Outrageous!!"
+  },
+  {
+   "ru": "Я только гляну…",
+   "en": "Just having a look…"
+  },
+  {
+   "ru": "Это не мой размер!",
+   "en": "This isn't my size!"
+  },
+  {
+   "ru": "На фото было другое 😤",
+   "en": "It looked different in the photo 😤"
+  },
+  {
+   "ru": "Спасибо!",
+   "en": "Thank you!"
+  },
+  {
+   "ru": "Наконец-то!",
+   "en": "Finally!"
+  },
+  {
+   "ru": "Донесу не открывая. Шучу.",
+   "en": "I'll get it home unopened. Kidding."
+  },
+  {
+   "ru": "Внученька, я заказала… что-то…",
+   "en": "Dearie, I ordered… something…"
+  },
+  {
+   "ru": "Мне одну. Ну, пять. Ну, посмотрим",
+   "en": "Just one. Well, five. Well, we'll see"
+  },
+  {
+   "ru": "Я по QR. Сейчас найду. Сейчас…",
+   "en": "I have a QR. One second. One second…"
+  },
+  {
+   "ru": "А пакетик дадите? А бесплатно?",
+   "en": "Got a bag? A free one?"
+  },
+  {
+   "ru": "Заказ на жену. Паспорт на меня. Жена не в курсе",
+   "en": "Wife's order. My passport. She doesn't know"
+  },
+  {
+   "ru": "Код удалил. Думал, мошенники",
+   "en": "Deleted the code. Thought it was scammers"
+  },
+  {
+   "ru": "Вы же меня помните, я вчера орал",
+   "en": "You remember me, I yelled here yesterday"
+  },
+  {
+   "ru": "Милок, мне внук заказал. Не сказал что",
+   "en": "My grandson ordered it. Didn't say what"
+  },
+  {
+   "ru": "Я только спросить. И забрать. И посидеть",
+   "en": "Just a question. And a pickup. And a sit-down"
+  },
+  {
+   "ru": "Ну это… такое…",
+   "en": "Well, it's… you know…"
+  },
+  {
+   "ru": "Ай, сама вспомню. Завтра.",
+   "en": "Oh, I'll remember it myself. Tomorrow."
+  },
+  {
+   "ru": "Я на минуточку. Всё перемеряю.",
+   "en": "Just a minute. I'll try it all on."
+  },
+  {
+   "ru": "Мне восемь коробок. Семь — на возврат",
+   "en": "Eight boxes for me. Seven are going back"
+  },
+  {
+   "ru": "Сейчас всё-всё перемеряю!",
+   "en": "I'm trying on every single thing!"
+  },
+  {
+   "ru": "Всё не подошло! Оформляйте!",
+   "en": "Nothing fits! Process it!"
+  },
+  {
+   "ru": "Я в соседний пойду! Там фиолетовые вежливые!",
+   "en": "I'll go next door! The purple ones are polite!"
+  },
+  {
+   "ru": "Вы вообще работаете или живёте тут?",
+   "en": "Do you work here or just live here?"
+  },
+  {
+   "ru": "Я сниму про вас рилс!",
+   "en": "I'm making a reel about you!"
+  },
+  {
+   "ru": "Зеркало у вас полнит",
+   "en": "Your mirror makes me look fat"
+  },
+  {
+   "ru": "Оформите возврат!",
+   "en": "I want to return this!"
+  },
+  {
+   "ru": "Я его почти не носил",
+   "en": "I've barely worn it"
+  },
+  {
+   "ru": "Пять звёзд. Мысленно",
+   "en": "Five stars. In my head"
+  },
+  {
+   "ru": "Ого, даже не помято",
+   "en": "Wow, not even dented"
+  },
+  {
+   "ru": "Отвечать клиентам матом",
+   "en": "Swear back"
+  },
+  {
+   "ru": "Злой клиент? 50/50: уважение улицы или жалоба на лексику.",
+   "en": "Angry customer? 50/50: street respect or a complaint about your language."
+  },
+  {
+   "ru": "Микрофон для репа",
+   "en": "Rap microphone"
+  },
+  {
+   "ru": "Записывай фристайл прямо на стойке. +5% к флоу (скорости). Иногда клиенты снимают сторис (+20₽).",
+   "en": "Record freestyles at the counter. +5% flow (speed). Sometimes customers post a story (+20 ₽)."
+  },
+  {
+   "ru": "Карта «Тройка»",
+   "en": "Bus pass"
+  },
+  {
+   "ru": "На работу не пешком: каждый день +20 секунд к смене.",
+   "en": "No more walking to work: +20 seconds to every shift."
+  },
+  {
+   "ru": "🧀 Чача с сырком",
+   "en": "🧀 Moonshine & cheese snack"
+  },
+  {
+   "ru": "40 секунд клиенты злятся медленнее. Мир слегка плывёт.",
+   "en": "Customers lose patience slower for 40 seconds. The world sways a bit."
+  },
+  {
+   "ru": "🌿 Одноразка с укропом",
+   "en": "🌿 Dill-flavoured vape"
+  },
+  {
+   "ru": "30 секунд бегаешь быстрее. В туалет захочется вдвое скорее.",
+   "en": "Run faster for 30 seconds. You'll need the toilet twice as soon."
+  },
+  {
+   "ru": "😴 Лечь спать",
+   "en": "😴 Go to bed"
+  },
+  {
+   "ru": "Как взрослый. Без последствий.",
+   "en": "Like an adult. No consequences."
+  },
+  {
+   "ru": "🍺 Бухать",
+   "en": "🍺 Get hammered"
+  },
+  {
+   "ru": "Утром на клиентов плевать, но ноги ватные.",
+   "en": "Tomorrow customers won't bother you, but your legs will."
+  },
+  {
+   "ru": "🍺 Голова гудит. Клиенты бесят меньше, ноги идут медленнее.",
+   "en": "🍺 Your head is buzzing. Customers annoy you less, legs move slower."
+  },
+  {
+   "ru": "💨 Шиша с пацанами",
+   "en": "💨 Hookah with the boys"
+  },
+  {
+   "ru": "Утром ещё отпускает: дофамин на первую минуту.",
+   "en": "Still glowing in the morning: dopamine for the first minute."
+  },
+  {
+   "ru": "💨 Со вчера ещё держит. Дофамин на минуту — жми [R].",
+   "en": "💨 Still glowing from last night. A minute of dopamine — press [R]."
+  },
+  {
+   "ru": "🎬 Кинчик до двух ночи",
+   "en": "🎬 Movie until late"
+  },
+  {
+   "ru": "Проспишь 15 секунд смены, зато под впечатлением.",
+   "en": "You'll oversleep 15 seconds of the shift, but what a film."
+  },
+  {
+   "ru": "🎬 Проспал. Смена на 15 секунд короче, зато кино было огонь.",
+   "en": "🎬 Overslept. The shift is 15 seconds shorter, but the film was fire."
+  },
+  {
+   "ru": "Кот увидел цену доставки",
+   "en": "The cat saw the delivery fee"
+  },
+  {
+   "ru": "Когда заказал XS, а пришло ХЗ",
+   "en": "Ordered XS, received WTF"
+  },
+  {
+   "ru": "Очередь в ПВЗ 31 декабря в 20:59",
+   "en": "The pickup queue on December 31st at 8:59 p.m."
+  },
+  {
+   "ru": "«Я на минутку» — минутка (48 коробок)",
+   "en": "“Just a minute” — the minute (48 boxes)"
+  },
+  {
+   "ru": "Курьер и надпись «хрупкое»: история вражды",
+   "en": "Courier vs. “fragile”: a history of violence"
+  },
+  {
+   "ru": "Зарплата пришла → зарплата ушла на возвраты",
+   "en": "Payday came → payday went on returns"
+  },
+  {
+   "ru": "Штраф за то, что штрафов мало",
+   "en": "Fined for not having enough fines"
+  },
+  {
+   "ru": "Пёс охраняет ячейку Б4 лучше тебя",
+   "en": "This dog guards cell B4 better than you do"
+  },
+  {
+   "ru": "Ночная смена. Товар не сходится. Опять.",
+   "en": "Night shift. Stock doesn't add up. Again."
+  },
+  {
+   "ru": "Примерил перчатки. Вернул перчатки. Купил перчатки.",
+   "en": "Tried on gloves. Returned gloves. Bought gloves."
+  },
+  {
+   "ru": "«Код не пришёл» — гимн ПВЗ",
+   "en": "“I didn't get the code” — our national anthem"
+  },
+  {
+   "ru": "Энергетик на перекуре — это ЗОЖ, если быстро",
+   "en": "An energy drink on a smoke break is wellness if you're quick"
+  },
+  {
+   "ru": "Записал реп на стойке. Клиент поставил 1 звезду. Хейтеры.",
+   "en": "Recorded a track at the counter. Customer gave 1 star. Haters."
+  },
+  {
+   "ru": "Бабушка заказала «что-то». Крокодил начался.",
+   "en": "Granny ordered “something”. Let the charades begin."
+  },
+  {
+   "ru": "Фиолетовый ПВЗ через дорогу опять переманивает",
+   "en": "The purple place across the road is poaching again"
+  },
+  {
+   "ru": "Чехол на Poco X7 Pro Max 48px — валюта улиц",
+   "en": "Poco X7 Pro Max 48px cases: street currency"
+  },
+  {
+   "ru": "Стул для сотрудника: 1 шт. Сотрудников: 1. Сидеть: штраф",
+   "en": "Staff chairs: 1. Staff: 1. Sitting: fined"
+  },
+  {
+   "ru": "Рейтинг упал, потому что вы на него посмотрели",
+   "en": "The rating dropped because you looked at it"
+  },
+  {
+   "ru": "Тимбилдинг: вся команда (ты) разгружает газель",
+   "en": "Team building: the whole team (you) unloads the van"
+  },
+  {
+   "ru": "Горят сроки, склад и немножко ты",
+   "en": "On fire: deadlines, the stockroom and a bit of you"
+  },
+  {
+   "ru": "«Паспорт дома, но я его наизусть знаю»",
+   "en": "“My passport's at home, but I know it by heart”"
+  },
+  {
+   "ru": "47 пар носков. Возврат: 93 носка. Где носок?",
+   "en": "47 pairs of socks. Returned: 93 socks. Where's the sock?"
+  },
+  {
+   "ru": "Носки, 47 пар",
+   "en": "Socks, 47 pairs"
+  },
+  {
+   "ru": "что-то тёплое… много… мужу…",
+   "en": "something warm… lots of it… for my husband…"
+  },
+  {
+   "ru": "Эпилятор",
+   "en": "Epilator"
+  },
+  {
+   "ru": "жужжит и делает больно…",
+   "en": "it buzzes and it hurts…"
+  },
+  {
+   "ru": "Чехол Poco X7 Pro Max 48px",
+   "en": "Poco X7 Pro Max 48px case"
+  },
+  {
+   "ru": "на телефон… как у внука…",
+   "en": "for a phone… like my grandson's…"
+  },
+  {
+   "ru": "Садовый гном",
+   "en": "Garden gnome"
+  },
+  {
+   "ru": "маленький мужичок… для дачи…",
+   "en": "a little fella… for the garden…"
+  },
+  {
+   "ru": "Термос",
+   "en": "Thermos"
+  },
+  {
+   "ru": "чтоб чай не остывал в поликлинике…",
+   "en": "keeps tea hot at the doctor's…"
+  },
+  {
+   "ru": "Пряжа, 3 мотка",
+   "en": "Yarn, 3 balls"
+  },
+  {
+   "ru": "нитки… свитер коту вязать…",
+   "en": "threads… to knit the cat a jumper…"
+  },
+  {
+   "ru": "Тонометр",
+   "en": "Blood pressure monitor"
+  },
+  {
+   "ru": "давление мерить… ну вы поняли…",
+   "en": "for my pressure… you know the one…"
+  },
+  {
+   "ru": "Дрель-шуруповёрт",
+   "en": "Cordless drill"
+  },
+  {
+   "ru": "соседа воспитывать… по утрам…",
+   "en": "to teach next door manners… at dawn…"
+  },
+  {
+   "ru": "Блёсны, набор 12 шт.",
+   "en": "Fishing lures, set of 12"
+  },
+  {
+   "ru": "блестит… дед просил… с крючком…",
+   "en": "it's shiny… for grandad… has a hook…"
+  },
+  {
+   "ru": "Наклейки «Спасибо деду»",
+   "en": "“Thanks, Grandad” stickers"
+  },
+  {
+   "ru": "клеить… на «Ладу»… красивое…",
+   "en": "to stick… on the Lada… pretty…"
+  },
+  {
+   "ru": "Массажёр для шеи",
+   "en": "Neck massager"
+  },
+  {
+   "ru": "жужжит… но для шеи!..",
+   "en": "it buzzes… but for the neck!.."
+  },
+  {
+   "ru": "Стажёр склада",
+   "en": "Stockroom Trainee"
+  },
+  {
+   "ru": "🥉 Стажёр склада",
+   "en": "🥉 Stockroom Trainee"
+  },
+  {
+   "ru": "🥈 Кладовщик 3 разряда",
+   "en": "🥈 3rd Class Storekeeper"
+  },
+  {
+   "ru": "🥇 Мастер выдачи",
+   "en": "🥇 Handover Master"
+  },
+  {
+   "ru": "👑 Легенда синей империи",
+   "en": "👑 Legend of the Blue Empire"
+  },
+  {
+   "ru": "👑 Легенда фиолетовой империи",
+   "en": "👑 Legend of the Purple Empire"
+  },
+  {
+   "ru": "Напарник Санёк что-то прячет в шкафчик. Похоже на чехол Poco X7 Pro Max 48px.",
+   "en": "Your partner Sanyok hides something in a locker. Looks like a Poco X7 Pro Max 48px case."
+  },
+  {
+   "ru": "Санёк выходит из зала. Куртка шуршит скотчем. На улице +27.",
+   "en": "Sanyok leaves. His jacket rustles like tape. It's 27 °C outside."
+  },
+  {
+   "ru": "Санёк «проверяет вес» коробки у себя в рюкзаке. Уже минут двадцать.",
+   "en": "Sanyok is “weighing” a box in his backpack. For twenty minutes."
+  },
+  {
+   "ru": "Коробка сама едет к служебному выходу. Под ней — кроссовки Санька.",
+   "en": "A box slides to the staff exit by itself. Under it: Sanyok's trainers."
+  },
+  {
+   "ru": "Санёк клеит на товар стикер «Санёк». Аргументирует: «Тут же написано».",
+   "en": "Sanyok puts a “Sanyok” sticker on an item. “See? It says so right here.”"
+  },
+  {
+   "ru": "Курьер зевает 14 секунд подряд. Впечатляет, но не улика.",
+   "en": "The courier yawns for 14 seconds. Impressive, but not evidence."
+  },
+  {
+   "ru": "Кот. Просто кот. Откуда в ПВЗ кот?",
+   "en": "A cat. Just a cat. Why is there a cat?"
+  },
+  {
+   "ru": "Вы залипаете в телефон. Это улика, но против вас.",
+   "en": "You, glued to your phone. Evidence, but against you."
+  },
+  {
+   "ru": "Бабушка кормит сканер печеньем. Сканер не против.",
+   "en": "Granny feeds the scanner a biscuit. The scanner doesn't mind."
+  },
+  {
+   "ru": "Клиент 40 минут ищет QR-код. Находит себя.",
+   "en": "A customer searches for the QR code for 40 minutes. Finds himself."
+  },
+  {
+   "ru": "Шопоголичка примеряет штору примерочной. Сидит неплохо.",
+   "en": "The shopaholic tries on the fitting room curtain. Suits her."
+  },
+  {
+   "ru": "Менеджер штрафует огнетушитель за красный цвет.",
+   "en": "The manager fines the fire extinguisher for being red."
+  },
+  {
+   "ru": "Вы шепчете коробке «всё будет хорошо». Коробка помята.",
+   "en": "You whisper “it'll be okay” to a box. The box is dented."
+  },
+  {
+   "ru": "Пустой зал. Кто-то всё равно спрашивает, где его заказ.",
+   "en": "An empty room. Somebody is still asking where their order is."
+  }
+ ]
+}

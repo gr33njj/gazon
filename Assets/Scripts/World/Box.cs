@@ -113,7 +113,7 @@ namespace Gazon.World
             if (cell == null) return;
             cell.Reserve();
             assignedCell = cell;
-            GameManager.Instance.Toast($"📦 Клиент ушёл без заказа. Верни в ячейку {cell.Label}", "warn");
+            GameManager.Instance.Toast(Loc.F("📦 Клиент ушёл без заказа. Верни в ячейку {0}", cell.Label), "warn");
         }
 
         /// <summary>Есть ли уже коробка рядом с этой точкой (подбор места на приёмке и стойке).</summary>
@@ -234,7 +234,7 @@ namespace Gazon.World
                 case BoxState.Dock:
                     return isHeavy ? "Взять коробку (тяжёлая!)" : isFragile ? "Взять коробку (хрупкое!)" : "Взять коробку";
                 case BoxState.OnShelf:
-                    return CanTakeOrder ? $"Взять заказ ({assignedCell.Label})" : string.Empty;
+                    return CanTakeOrder ? Loc.F("Взять заказ ({0})", assignedCell.Label) : string.Empty;
                 case BoxState.CounterReturn:
                     return "Взять возврат";
                 default:

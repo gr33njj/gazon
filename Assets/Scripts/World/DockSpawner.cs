@@ -104,7 +104,7 @@ namespace Gazon.World
             int count = Mathf.Min(Mathf.Min(4 + (GameManager.Instance.Day - 1) / 2, MaxLateBoxes), ShelfCell.Total - Box.CountInStock());
             if (count <= 0) return;
             Unload(count, late: true);
-            GameManager.Instance.Toast($"🚚 Поздняя поставка, {count} шт.! Разложи до конца смены, иначе −{GameManager.LateBoxFine:0} ₽ за каждую.", "warn");
+            GameManager.Instance.Toast(Loc.F("🚚 Поздняя поставка, {0} шт.! Разложи до конца смены, иначе −{1:0} ₽ за каждую.", count, GameManager.LateBoxFine), "warn");
         }
 
         /// <returns>true — в партии было хрупкое.</returns>

@@ -51,13 +51,7 @@ namespace Gazon.UI
             var gm = GameManager.Instance;
             if (gm == null) return;
 
-            canvas = UiKit.CreateCanvas();
-            hud = new Hud(canvas);
-            BuildQte();
-            BuildSmoke();
-            BuildLift();
-            BuildToilet();
-            toastRoot = UiKit.Stretch("Toasts", canvas);
+            BuildCanvas();
             GameSettings.ApplyVolume();
 
             gm.OnToast.AddListener(AddToast);
@@ -67,6 +61,32 @@ namespace Gazon.UI
             if (PlayerInteraction.Instance != null)
                 PlayerInteraction.Instance.OnPromptChanged.AddListener(p => currentPrompt = p);
 
+            ShowScreen();
+        }
+
+        private void OnEnable() => Loc.Changed += RebuildForLanguage;
+        private void OnDisable() => Loc.Changed -= RebuildForLanguage;
+
+        private void BuildCanvas()
+        {
+            canvas = UiKit.CreateCanvas();
+            hud = new Hud(canvas);
+            BuildQte();
+            BuildSmoke();
+            BuildLift();
+            BuildToilet();
+            toastRoot = UiKit.Stretch("Toasts", canvas);
+        }
+
+        /// <summary>Подписи расставляются при создании, поэтому проще собрать интерфейс заново.</summary>
+        private void RebuildForLanguage()
+        {
+            if (canvas == null) return;
+            Destroy(canvas.gameObject);
+            screen = phone = minigame = null;
+            shownMinigame = null;
+            toasts.Clear();
+            BuildCanvas();
             ShowScreen();
         }
 
@@ -296,7 +316,7 @@ namespace Gazon.UI
 
             if (save != null)
             {
-                card.Button($"Продолжить — день {save.day}, {Mathf.RoundToInt(save.money)} ₽", gm.ContinueGame);
+                card.Button(Loc.F("Продолжить — день {0}, {1} ₽", save.day, Mathf.RoundToInt(save.money)), gm.ContinueGame);
                 card.Button("Новая игра (прогресс сгорит)", gm.StartNewGame, primary: false, height: 42f);
                 primaryAction = gm.ContinueGame;
             }
@@ -324,6 +344,8 @@ namespace Gazon.UI
                     if (PlayerController.Instance != null) PlayerController.Instance.ReloadSettings();
                 })
                 .Stepper("Громкость", () => GameSettings.Volume, v => GameSettings.Volume = v);
+            card.Button(Loc.English ? "Русский язык" : "English", () => Loc.English = !Loc.English,
+                primary: false, height: 40f);
             if (Application.platform != RuntimePlatform.WebGLPlayer)
                 card.Button("Выйти на улицу (из игры)", Application.Quit, primary: false, height: 40f);
         }
@@ -352,7 +374,7 @@ namespace Gazon.UI
             {
                 int index = i;
                 var frame = inventory.CurrentFrames[i];
-                card.Button($"📹 [{i + 1}]  {frame.time} — {frame.text}", () => inventory.Answer(index),
+                card.Button($"📹 [{i + 1}]  {frame.time} — {Loc.T(frame.text)}", () => inventory.Answer(index),
                     primary: false, height: 60f, align: TextAnchor.MiddleLeft);
             }
             screen = card.Root;
@@ -363,7 +385,7 @@ namespace Gazon.UI
             var gm = GameManager.Instance;
             var card = new ScreenCard(canvas, 560f, 560f, dim: 0.75f)
                 .Title("смена окончена")
-                .Text($"День {gm.Day}. Ноги отваливаются, но вы держитесь.", 26f)
+                .Text(Loc.F("День {0}. Ноги отваливаются, но вы держитесь.", gm.Day), 26f)
                 .Row("📦 Выдано заказов", gm.ServedCount.ToString())
                 .Row("↩ Возвратов обработано", gm.ReturnsDone.ToString())
                 .Row("😡 Злых клиентов", gm.AngryCount.ToString())
@@ -372,7 +394,7 @@ namespace Gazon.UI
                 .Row("💰 Заработано за день", $"{Mathf.RoundToInt(gm.DayEarned)} ₽", UiKit.Good)
                 .Row("⭐ Рейтинг", gm.Rating.ToString("0.0"))
                 .Space(6f)
-                .Text("Звание дня: " + EmojiText.Split(gm.CurrentRankTitle(), out _), 28f, 20, UiKit.Accent, UiKit.Style.Bold)
+                .Text(Loc.F("Звание дня: {0}", EmojiText.Split(gm.CurrentRankTitle(), out _)), 28f, 20, UiKit.Accent, UiKit.Style.Bold)
                 .Button("Домой →", gm.GoHome)
                 .Button("В меню", gm.GoToMenu, primary: false, height: 42f);
             primaryAction = gm.GoHome;
@@ -389,9 +411,10 @@ namespace Gazon.UI
             for (int i = 0; i < activities.Count; i++)
             {
                 var activity = activities[i];
-                string name = EmojiText.Split(activity.name, out _);
-                string emoji = activity.name.Substring(0, activity.name.Length - name.Length);
-                card.Button($"{emoji}[{i + 1}]  {name}. {activity.description}", () => gm.SpendEvening(activity.key),
+                string caption = Loc.T(activity.name);
+                string name = EmojiText.Split(caption, out _);
+                string emoji = caption.Substring(0, caption.Length - name.Length);
+                card.Button($"{emoji}[{i + 1}]  {name}. {Loc.T(activity.description)}", () => gm.SpendEvening(activity.key),
                     primary: false, height: 60f, align: TextAnchor.MiddleLeft);
             }
             screen = card.Root;
@@ -497,7 +520,7 @@ namespace Gazon.UI
                     TextAnchor.MiddleLeft, UiKit.Style.Bold);
                 UiKit.Label(UiKit.Rect("About", row, UiKit.TopLeft, 12f, -56f, 288f, 44f), item.description, 14,
                     UiKit.Muted, TextAnchor.UpperLeft);
-                UiKit.Button(UiKit.Rect("Buy", row, UiKit.Bottom, 0f, 8f, 290f, 36f), $"Употребить — {item.price} ₽", 15,
+                UiKit.Button(UiKit.Rect("Buy", row, UiKit.Bottom, 0f, 8f, 290f, 36f), Loc.F("Употребить — {0} ₽", item.price), 15,
                     UiKit.Accent, Color.white, () => { gm.BuyConsumable(item); BuildPhone(); }, enabled: gm.Money >= item.price);
                 y -= 162f;
             }
@@ -524,7 +547,7 @@ namespace Gazon.UI
             }
 
             UiKit.Button(UiKit.Rect("Case", display, UiKit.Top, 0f, y, 310f, 42f),
-                $"📱 Продать чехол +150 ₽ ({gm.CasesInventory} шт.)", 15, UiKit.Good, Color.white,
+                Loc.F("📱 Продать чехол +150 ₽ ({0} шт.)", gm.CasesInventory), 15, UiKit.Good, Color.white,
                 () => { gm.SellCase(); BuildPhone(); }, enabled: gm.CasesInventory > 0);
             UiKit.Button(UiKit.Rect("Irl", display, UiKit.Top, 0f, y - 48f, 310f, 42f),
                 "🏪 Точка ПВЗ ирл — 400 000 ₽", 15, UiKit.Pink, Color.white,
@@ -567,13 +590,13 @@ namespace Gazon.UI
 
         private void BuildBabka(MinigameController mc)
         {
-            string hint = $"«Ну это… {mc.BabkaTarget.Item.hint}»";
+            string hint = Loc.F("«Ну это… {0}»", mc.BabkaTarget.Item.hint);
             var panel = MinigamePanel("🧓 Крокодил с бабушкой",
-                mc.BabkaFeedback.Length > 0 ? mc.BabkaFeedback + "\n" + hint : hint);
+                mc.BabkaFeedback.Length > 0 ? Loc.T(mc.BabkaFeedback) + "\n" + hint : hint);
             for (int i = 0; i < mc.BabkaOptions.Count; i++)
             {
                 int index = i;
-                Option(panel, i, mc.BabkaOptions[i].name, () => mc.AnswerBabka(index));
+                Option(panel, i, Loc.T(mc.BabkaOptions[i].name), () => mc.AnswerBabka(index));
             }
         }
 
@@ -585,7 +608,7 @@ namespace Gazon.UI
             for (int i = 0; i < mc.EyeOptions.Count; i++)
             {
                 int index = i;
-                Option(panel, i, $"+7 9** ***-**-** · человек в {mc.EyeOptions[i].name} кофте", () => mc.AnswerEye(index));
+                Option(panel, i, Loc.F("+7 9** ***-**-** · человек в {0} кофте", mc.EyeOptions[i].name), () => mc.AnswerEye(index));
             }
         }
 
