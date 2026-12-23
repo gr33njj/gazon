@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Gazon.Core
 {
-    public enum Sound { Click, PickUp, Place, Cash, Fine, Good, Warn, Angry, Bell, Step, Truck, Swipe, QteStart, ShiftEnd }
+    public enum Sound { Click, PickUp, Place, Cash, Fine, Good, Warn, Angry, Bell, Step, Truck, Swipe, QteStart, ShiftEnd, Beam }
 
     /// <summary>
     /// Все звуки синтезируются кодом при первом обращении — в проекте нет ни одного аудиофайла,
@@ -48,6 +48,7 @@ namespace Gazon.Core
                 case Sound.Step: return Noise(sound, 0.06f, 0.16f, 0.06f);
                 case Sound.Truck: return Notes(sound, 0.28f, 0.2f, Square, 1000f, 0f, 1000f, 0f, 1000f);
                 case Sound.Swipe: return Noise(sound, 0.12f, 0.2f, 0.5f);
+                case Sound.Beam: return Notes(sound, 0.045f, 0.35f, Saw, 1760f, 1320f, 990f, 1480f, 740f, 520f);
                 case Sound.QteStart: return Notes(sound, 0.05f, 0.35f, Square, 880f, 1175f);
                 default: return Notes(sound, 0.2f, 0.35f, Triangle, 784f, 659f, 523f, 392f);
             }

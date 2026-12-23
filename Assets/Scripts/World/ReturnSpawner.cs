@@ -15,6 +15,9 @@ namespace Gazon.World
             Instance = this;
         }
 
+        /// <summary>Коробка без хозяина: её состояние задаёт вызывающий.</summary>
+        public Box CreateBox(Vector3 at) => Instantiate(boxPrefab, at, Quaternion.identity);
+
         public void SpawnReturn()
         {
             var box = Instantiate(boxPrefab, FindSpot(), Quaternion.identity);

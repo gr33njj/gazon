@@ -72,7 +72,7 @@ def main():
             patience_multiplier AS patienceMultiplier, dopamine_seconds AS dopamineSeconds,
             shift_delta_seconds AS shiftDeltaSeconds FROM home_activities"""),
         "characters": [camel(r, ("unpacks",)) for r in rows(con, "SELECT * FROM characters")],
-        "scanners": [camel(r, ("forgives_dent",)) for r in rows(con, "SELECT * FROM scanners")],
+        "scanners": [camel(r, ("forgives_dent", "beam")) for r in rows(con, "SELECT * FROM scanners")],
     }
     english = {"entries": rows(con, "SELECT ru, en FROM translations")}
     con.close()

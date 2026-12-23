@@ -24,6 +24,11 @@ namespace Gazon.World
             if (box == null || !box.IsReturn) return;
 
             player.DropCarriedBox(destroyBox: true);
+            PayForReturn();
+        }
+
+        public static void PayForReturn()
+        {
             float pay = GameManager.Instance.EarnPay(15f);
             GameManager.Instance.RecordReturnProcessed();
             GameManager.Instance.Toast(Loc.F("↩️ Возврат обработан. +{0} ₽", pay));

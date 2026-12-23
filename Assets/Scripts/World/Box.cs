@@ -55,6 +55,12 @@ namespace Gazon.World
         public bool IsHeavy => isHeavy;
         /// <summary>Данил уже вынул чехол и заклеил обратно.</summary>
         public bool IsEmptied { get; set; }
+        /// <summary>Внутри посетитель, принятый лучом MONDEO.</summary>
+        public bool IsPerson { get; private set; }
+
+        private const float PersonWaitSeconds = 35f;
+        private float personTimer;
+        private Quaternion visualRotation;
 
         private void OnEnable() => AllBoxes.Add(this);
         private void OnDisable() => AllBoxes.Remove(this);
@@ -76,6 +82,7 @@ namespace Gazon.World
         {
             UpdateFlight();
             UpdateCancelledOrder();
+            UpdatePerson();
 
             // «Просрочена приёмка»: в MVP 35 сек и штраф за каждую коробку, из-за чего с 7–10-го дня смена шла в минус.
             // Теперь 60 сек (у Лёхи 75), не чаще штрафа в 20 сек, а пока полки забиты, время стоит.
@@ -126,6 +133,30 @@ namespace Gazon.World
             GameManager.Instance.Toast(Loc.F("📦 Клиент ушёл без заказа. Верни в ячейку {0}", cell.Label), "warn");
         }
 
+        public void PutPersonInside()
+        {
+            IsPerson = true;
+            if (visual != null) visualRotation = visual.localRotation;
+        }
+
+        /// <summary>Коробка изредка шевелится: внутри ищут розетку.</summary>
+        private void UpdatePerson()
+        {
+            if (!IsPerson) return;
+            personTimer += Time.deltaTime;
+            if (visual == null) return;
+            float shake = personTimer % 3f < 0.6f ? Mathf.Sin(personTimer * 40f) * 5f : 0f;
+            visual.localRotation = visualRotation * Quaternion.Euler(0f, shake, shake * 0.5f);
+        }
+
+        /// <summary>Посетитель, который отсидел своё и ждёт родных.</summary>
+        public static Box FindWaitingPerson()
+        {
+            foreach (var box in AllBoxes)
+                if (box.IsPerson && box.state == BoxState.OnShelf && box.OrderedBy == null && box.personTimer > PersonWaitSeconds) return box;
+            return null;
+        }
+
         /// <summary>Есть ли уже коробка рядом с этой точкой (подбор места на приёмке и стойке).</summary>
         public static bool AnyNear(Vector3 point, float radius)
         {
@@ -170,7 +201,7 @@ namespace Gazon.World
         {
             var available = new List<Box>();
             foreach (var box in AllBoxes)
-                if (box.state == BoxState.OnShelf && box.OrderedBy == null && !box.isReturn)
+                if (box.state == BoxState.OnShelf && box.OrderedBy == null && !box.isReturn && !box.IsPerson)
                     available.Add(box);
 
             if (available.Count == 0) return null;
@@ -244,7 +275,8 @@ namespace Gazon.World
                 case BoxState.Dock:
                     return isHeavy ? "Взять коробку (тяжёлая!)" : isFragile ? "Взять коробку (хрупкое!)" : "Взять коробку";
                 case BoxState.OnShelf:
-                    return CanTakeOrder ? Loc.F("Взять заказ ({0})", assignedCell.Label) : string.Empty;
+                    if (!CanTakeOrder) return string.Empty;
+                    return Loc.F(IsPerson ? "Взять посетителя ({0})" : "Взять заказ ({0})", assignedCell.Label);
                 case BoxState.CounterReturn:
                     return "Взять возврат";
                 default:

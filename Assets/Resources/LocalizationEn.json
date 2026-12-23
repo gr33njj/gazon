@@ -205,8 +205,172 @@
    "en": "Buy — {0} ₽"
   },
   {
-   "ru": "Лучше уже некуда. Дальше только MONDEO RGB3000, но его ещё везут.",
-   "en": "It doesn't get better than this. Only the MONDEO RGB3000, and it's still on its way."
+   "ru": "Лучше уже некуда. Дальше только статья.",
+   "en": "It doesn't get better than this. The next level is prison."
+  },
+  {
+   "ru": "MONDEO RGB3000",
+   "en": "MONDEO RGB3000"
+  },
+  {
+   "ru": "Подсветка, вентилятор, луч на 6 метров [ЛКМ]. Сканирует всё. Людей тоже.",
+   "en": "RGB, a fan and a 6-metre beam [LMB]. Scans everything. People too."
+  },
+  {
+   "ru": "MONDEO переливается. Смысла нет, но красиво.",
+   "en": "The MONDEO shimmers. Pointless, but pretty."
+  },
+  {
+   "ru": "MONDEO: заряд {0}с",
+   "en": "MONDEO charging {0}s"
+  },
+  {
+   "ru": "MONDEO на проверке",
+   "en": "MONDEO under inspection"
+  },
+  {
+   "ru": "[ЛКМ] Принять товар",
+   "en": "[LMB] Scan the goods"
+  },
+  {
+   "ru": "[ЛКМ] ОСТОРОЖНО: примешь человека",
+   "en": "[LMB] CAREFUL: you'll scan a person"
+  },
+  {
+   "ru": "Все ячейки заняты. Лучу некуда складывать.",
+   "en": "All cells are taken. The beam has nowhere to put it."
+  },
+  {
+   "ru": "16 кг луч не тянет. Руками.",
+   "en": "16 kg is too much for the beam. Use your hands."
+  },
+  {
+   "ru": "МУЖЧИНА",
+   "en": "MALE"
+  },
+  {
+   "ru": "ЖЕНЩИНА",
+   "en": "FEMALE"
+  },
+  {
+   "ru": "ГРЯЗНУЛЬКА",
+   "en": "BADDIE"
+  },
+  {
+   "ru": "КУРЬЕР",
+   "en": "COURIER"
+  },
+  {
+   "ru": "📦 Товар принят: {0}, {1} г., б/у, без упаковки. Ячейка {2}",
+   "en": "📦 Item received: {0}, age {1}, used, no packaging. Cell {2}"
+  },
+  {
+   "ru": "📦 Товар принят: {0}, {1} г., б/у. Ячеек нет, отправлен в сортировочный центр",
+   "en": "📦 Item received: {0}, age {1}, used. No free cells, forwarded to the sorting centre"
+  },
+  {
+   "ru": "Приёмка клиента без накладной",
+   "en": "Customer received without a waybill"
+  },
+  {
+   "ru": "Оптовая приёмка людей требует лицензии",
+   "en": "Receiving people in bulk requires a licence"
+  },
+  {
+   "ru": "🧓 MONDEO: «Товар снят с производства в 1941 году». Бабушка погрозила сканеру пальцем.",
+   "en": "🧓 MONDEO: “Item discontinued in 1941.” Granny wagged a finger at the scanner."
+  },
+  {
+   "ru": "Он сопротивляется. И матом.",
+   "en": "He resists. Loudly."
+  },
+  {
+   "ru": "Взять посетителя ({0})",
+   "en": "Take the visitor ({0})"
+  },
+  {
+   "ru": "🎁 Посетитель выдан родным. Благодарность +{0} ₽",
+   "en": "🎁 Visitor returned to the family. Gratitude +{0} ₽"
+  },
+  {
+   "ru": "Мне одну коробочку. И розетку",
+   "en": "One little box. And a socket"
+  },
+  {
+   "ru": "Семь вечера — это утро, но с характером",
+   "en": "Seven p.m. is morning with attitude"
+  },
+  {
+   "ru": "Лужа не моя. Она со мной пришла",
+   "en": "Not my puddle. It just came with me"
+  },
+  {
+   "ru": "Паспорт? Сразу два. Второй чей-то",
+   "en": "ID? Here's two. One's somebody's"
+  },
+  {
+   "ru": "Я с такими вообще не связываюсь",
+   "en": "I never go for girls like that"
+  },
+  {
+   "ru": "Мне нужна серьёзная, домашняя",
+   "en": "I need a serious, homely girl"
+  },
+  {
+   "ru": "Фу, клёш. Кто это вообще носит?",
+   "en": "Ew, flares. Who even wears those?"
+  },
+  {
+   "ru": "Девушка, вам донести?",
+   "en": "Miss, can I carry that?"
+  },
+  {
+   "ru": "А она в какую сторону пошла?",
+   "en": "Which way did she go?"
+  },
+  {
+   "ru": "Девушка, я тоже без шапки!",
+   "en": "Miss, I'm not wearing a hat either!"
+  },
+  {
+   "ru": "Тут наших сдали? В тапках были",
+   "en": "Did we lose someone here? In slippers"
+  },
+  {
+   "ru": "Мне СМС: родственник ждёт в ячейке",
+   "en": "Got a text: a relative is in a cell"
+  },
+  {
+   "ru": "Дышит! А можно оформить возврат?",
+   "en": "Still breathing! Can I return them?"
+  },
+  {
+   "ru": "В целости. Спасибо, что не кантовали",
+   "en": "In one piece. Thanks for the care"
+  },
+  {
+   "ru": "Вытереть лужу (держи E)",
+   "en": "Mop up the puddle (hold E)"
+  },
+  {
+   "ru": "🧻 Пол снова похож на пол. +{0} ₽",
+   "en": "🧻 The floor looks like a floor again. +{0} ₽"
+  },
+  {
+   "ru": "Грязь в зале. Клиентка оценена на 5,0, пол на 1,2",
+   "en": "Dirt in the hall. The customer is rated 5.0, the floor 1.2"
+  },
+  {
+   "ru": "👖 Обнаружена грязнулька. Вызван клининг. Клининг попросил её номер.",
+   "en": "👖 Baddie detected. Cleaning crew called. The crew asked for her number."
+  },
+  {
+   "ru": "⚡ Грязнулька оставила энергетик за скорость.",
+   "en": "⚡ The baddie left you an energy drink for being quick."
+  },
+  {
+   "ru": "💔 Она ушла. Парни вспомнили, что злятся.",
+   "en": "💔 She's gone. The guys remembered they were angry."
   },
   {
    "ru": "🎁 Новый сканер: {0}",

@@ -112,11 +112,17 @@ namespace Gazon.World
             var customer = CurrentCustomer;
             bool noticedEmpty = box.IsEmptied && Random.value < 0.15f;
             box.HandOver();
+            if (customer != null) customer.TipFor(player.GetComponent<PlayerBuffs>());
             player.DropCarriedBox(destroyBox: true);
             float pay = GameManager.Instance.EarnPay(45f);
             GameManager.Instance.RecordServed();
             GameManager.Instance.Toast(Loc.F("✅ Выдано! +{0} ₽", pay));
             customer?.CompleteOrderAndLeave();
+            if (box.IsPerson)
+            {
+                GameManager.Instance.Earn(200f);
+                GameManager.Instance.Toast(Loc.F("🎁 Посетитель выдан родным. Благодарность +{0} ₽", 200), "good");
+            }
             if (!noticedEmpty) return;
             ReturnSpawner.Instance.SpawnReturn();
             GameManager.Instance.Toast("📦 Клиент открыл коробку, а там пусто. Возврат. «Шо, уже не подарок?»", "warn");

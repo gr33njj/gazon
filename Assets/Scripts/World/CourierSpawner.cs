@@ -20,6 +20,8 @@ namespace Gazon.World
         private Courier current;
         private float timer;
 
+        public Transform Current => current != null ? current.transform : null;
+
         private void Awake()
         {
             Instance = this;

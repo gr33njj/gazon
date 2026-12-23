@@ -4,17 +4,18 @@
 текстуры интерполируется позиция на теле в T-позе и по ней выбирается ткань. Меш не меняется.
 
 Запуск: python3 Tools/art/paint_clothes.py   (нужны numpy и pillow)
-Результат: Assets/Art/Characters/<M|F>_<ключ>.png
+Результат: Assets/Art/Characters/<M|F>_<ключ>.png и Assets/Resources/Characters/F_baddie.png (грязнулька)
 """
 import json
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[2]
 PACK = ROOT / "Assets/ThirdPatry/Universal Base Characters[Standard]/Universal Base Characters[Standard]/Base Characters"
 OUT = ROOT / "Assets/Art/Characters"
+OUT_BADDIE = ROOT / "Assets/Resources/Characters/F_baddie.png"  # грузится кодом, см. CharacterLook.DressBaddie
 SIZE = 1024
 
 # Порядок и ключи совпадают с CustomerColors в C#. Последние два — спецодежда.
@@ -85,6 +86,19 @@ def bake_positions(g, material):
     return out, (np.abs(out).sum(-1) > 0)
 
 
+def eyeliner(picture):
+    """Стрелки и помада: на развёртке 1024 глаза женской модели в (135, 182) и (241, 182), рот в (188, 270)."""
+    draw = ImageDraw.Draw(picture)
+    for cx, side in ((135, -1), (241, 1)):
+        draw.arc((cx - 27, 160, cx + 27, 206), 180, 360, fill=(14, 12, 18), width=8)
+        draw.polygon([(cx + side * 20, 172), (cx + side * 27, 184), (cx + side * 50, 156)], fill=(14, 12, 18))
+    mouth = picture.crop((155, 254, 221, 288))
+    tint = Image.new("RGB", mouth.size, (150, 40, 70))
+    mask = Image.new("L", mouth.size, 0)
+    ImageDraw.Draw(mask).polygon([(2, 18), (24, 4), (33, 9), (42, 4), (64, 18), (42, 29), (24, 29)], fill=150)
+    picture.paste(tint, (155, 254), mask.filter(ImageFilter.GaussianBlur(2)))
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for sex, (gltf, tex, mat) in MODELS.items():
@@ -111,7 +125,8 @@ def main():
         legs = ~arm & (y >= ankle) & (y < waist)
         top = hit & ~head & ~hand & ~shoe & ~legs
 
-        for key, color in TOPS.items():
+        tops = dict(TOPS, baddie=(34, 34, 40)) if sex == "F" else TOPS
+        for key, color in tops.items():
             img = rgb.copy()
 
             def fill(mask, c, k=1.0):
@@ -131,7 +146,17 @@ def main():
             fill(legs & (y < ankle + 0.03), (38, 48, 74))
             fill(shoe, (238, 238, 240) if key != "courier" else (30, 30, 34))
             fill(shoe & (y < 0.028), (110, 112, 118))                    # подошва
-            Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).save(OUT / f"{sex}_{key}.png", optimize=True)
+            if key == "baddie":
+                fill(legs, (112, 142, 182))                              # светлый клёш
+                fill(shoe, (28, 28, 32))
+                fill(shoe & (y < 0.04), (70, 72, 80))                    # толстая подошва
+            picture = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
+            if key == "baddie":
+                eyeliner(picture)
+                OUT_BADDIE.parent.mkdir(parents=True, exist_ok=True)
+                picture.save(OUT_BADDIE, optimize=True)
+                continue
+            picture.save(OUT / f"{sex}_{key}.png", optimize=True)
         print(sex, "готово; запястье", round(wrist, 2), "пояс", round(waist, 2), "ворот", round(neck_y, 2))
 
 

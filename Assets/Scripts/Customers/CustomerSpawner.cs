@@ -18,7 +18,11 @@ namespace Gazon.Customers
         [SerializeField] private Transform entryPoint;
         [SerializeField] private int maxActiveCustomers = 8;
 
+        private const int BaddieFromDay = 3;
         private float spawnTimer;
+
+        /// <summary>Обычный непрозрачный материал из сцены — образец для RuntimeProps.</summary>
+        public Material PlainMaterial => femalePrefab.GetComponent<CharacterLook>().PlainMaterial;
 
         private void Awake()
         {
@@ -45,12 +49,14 @@ namespace Gazon.Customers
         {
             if (Customer.ActiveCount >= maxActiveCustomers) return;
 
-            var box = Box.FindAvailableOrderableBox();
+            // За человеком из ячейки приходят в первую очередь, но дают ему посидеть.
+            var person = Box.FindWaitingPerson();
+            var box = person != null ? person : Box.FindAvailableOrderableBox();
             if (box == null) return;
 
-            var archetype = RollArchetype();
+            var archetype = person != null ? CustomerArchetype.Normal : RollArchetype();
             int color = Random.Range(0, CustomerColors.Names.Length);
-            bool needsCode = archetype == CustomerArchetype.Normal && Random.value < 0.22f;
+            bool needsCode = person == null && archetype == CustomerArchetype.Normal && Random.value < 0.22f;
             var item = archetype == CustomerArchetype.Babka ? ContentDatabase.RandomBabkaItem() : default;
             float basePatience = ArchetypeBasePatience(archetype) - Mathf.Min(GameManager.Instance.Day * 1.5f, 10f);
 
@@ -63,7 +69,7 @@ namespace Gazon.Customers
             foreach (var c in Customer.Active)
                 if (c != customer && c.State == CustomerState.Queue) queueIndex++;
 
-            customer.Initialize(box, archetype, basePatience, color, needsCode, item, queueIndex);
+            customer.Initialize(box, archetype, basePatience, color, needsCode, item, queueIndex, female);
         }
 
         private static CustomerArchetype RollArchetype()
@@ -74,6 +80,12 @@ namespace Gazon.Customers
 
             if (roll < babkaWeight) return CustomerArchetype.Babka;
             if (roll < babkaWeight + shopaholicWeight) return CustomerArchetype.Shopaholic;
+            // Грязнулька: с 3-го дня, под конец смены втрое чаще — она только проснулась.
+            var gm = GameManager.Instance;
+            if (gm.Day < BaddieFromDay) return CustomerArchetype.Normal;
+            bool evening = gm.ShiftTimeRemaining < GameManager.ShiftDurationForDay(gm.Day) / 2f;
+            float baddieWeight = ArchetypeWeight("baddie") * (evening ? 1.5f : 0.5f);
+            if (roll < babkaWeight + shopaholicWeight + baddieWeight) return CustomerArchetype.Baddie;
             return CustomerArchetype.Normal;
         }
 

@@ -615,7 +615,7 @@ namespace Gazon.UI
             if (!gm.HasNextScanner)
             {
                 UiKit.Label(UiKit.Rect("Max", display, UiKit.Top, 0f, -262f, 300f, 70f),
-                    "Лучше уже некуда. Дальше только MONDEO RGB3000, но его ещё везут.", 15, UiKit.Muted, TextAnchor.MiddleCenter);
+                    "Лучше уже некуда. Дальше только статья.", 15, UiKit.Muted, TextAnchor.MiddleCenter);
                 return;
             }
 

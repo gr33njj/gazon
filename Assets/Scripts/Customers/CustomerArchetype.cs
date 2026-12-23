@@ -5,7 +5,8 @@ namespace Gazon.Customers
     {
         Normal,
         Babka,
-        Shopaholic
+        Shopaholic,
+        Baddie
     }
 
     public static class CustomerArchetypeExtensions
@@ -15,6 +16,7 @@ namespace Gazon.Customers
             CustomerArchetype.Normal => "normal",
             CustomerArchetype.Babka => "babka",
             CustomerArchetype.Shopaholic => "shopaholic",
+            CustomerArchetype.Baddie => "baddie",
             _ => "normal"
         };
     }

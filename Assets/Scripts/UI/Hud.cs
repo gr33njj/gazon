@@ -17,7 +17,11 @@ namespace Gazon.UI
 
         private readonly RectTransform canvas;
         private readonly Text day, time, money, rating, dock, hall, cases, need, objective, prompt;
-        private readonly Image timePill, needPill;
+        private static readonly Color CrosshairColor = new Color(1f, 1f, 1f, 0.85f);
+        private readonly Image timePill, needPill, crosshair;
+        private readonly RectTransform beamPill;
+        private readonly Image beamBack;
+        private readonly Text beamLabel;
         private readonly RectTransform promptPill, holdFill, holdBar, smile;
         private readonly List<(RectTransform root, RawImage icon, Text text)> buffs = new List<(RectTransform, RawImage, Text)>();
         private readonly List<Bubble> bubbles = new List<Bubble>();
@@ -53,7 +57,7 @@ namespace Gazon.UI
             objectiveText.offsetMin = new Vector2(14f, 0f);
             objective = UiKit.Label(objectiveText, "", 17, Color.white, TextAnchor.MiddleLeft, UiKit.Style.Bold);
 
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < 6; i++)
             {
                 var pill = UiKit.Rect("Buff", Root, UiKit.TopRight, -16f, -16f - i * 42f, 260f, 36f);
                 UiKit.Fill(pill, UiKit.Glass, 12f);
@@ -62,7 +66,10 @@ namespace Gazon.UI
                 buffs.Add((pill, icon, text));
             }
 
-            UiKit.Fill(UiKit.Rect("Crosshair", Root, UiKit.Center, 0f, 0f, 6f, 6f), new Color(1f, 1f, 1f, 0.85f), 3f);
+            crosshair = UiKit.Fill(UiKit.Rect("Crosshair", Root, UiKit.Center, 0f, 0f, 6f, 6f), CrosshairColor, 3f);
+            beamPill = UiKit.Rect("Beam", Root, UiKit.Center, 0f, 46f, 390f, 32f);
+            beamBack = UiKit.Fill(beamPill, UiKit.Glass, 10f);
+            beamLabel = UiKit.Label(UiKit.Stretch("Text", beamPill), "", 16, Color.white, TextAnchor.MiddleCenter, UiKit.Style.Bold);
 
             promptPill = UiKit.Rect("Prompt", Root, UiKit.Center, 0f, -58f, 420f, 40f);
             UiKit.Fill(promptPill, UiKit.Glass, 12f);
@@ -148,8 +155,26 @@ namespace Gazon.UI
             holdBar.gameObject.SetActive(holding);
             if (holding) SetBar(holdFill, player.HoldProgress01);
 
+            RefreshBeam();
             RefreshBuffs();
             RefreshBubbles();
+        }
+
+        /// <summary>Прицел MONDEO: зелёный — товар, красный — человек.</summary>
+        private void RefreshBeam()
+        {
+            var mondeo = MondeoScanner.Instance;
+            bool owned = mondeo != null && mondeo.Owned;
+            var aim = owned ? mondeo.Aim : MondeoScanner.AimKind.None;
+            crosshair.color = aim == MondeoScanner.AimKind.Human ? UiKit.Bad : aim == MondeoScanner.AimKind.Goods ? UiKit.Good : CrosshairColor;
+            crosshair.rectTransform.sizeDelta = Vector2.one * (aim == MondeoScanner.AimKind.None ? 6f : 12f);
+
+            bool ready = aim != MondeoScanner.AimKind.None && mondeo.CooldownLeft <= 0f;
+            beamPill.gameObject.SetActive(ready);
+            if (!ready) return;
+            bool human = aim == MondeoScanner.AimKind.Human;
+            beamBack.color = human ? UiKit.Bad : UiKit.Glass;
+            beamLabel.text = Loc.T(human ? "[ЛКМ] ОСТОРОЖНО: примешь человека" : "[ЛКМ] Принять товар");
         }
 
         private void RefreshBuffs()
@@ -164,6 +189,12 @@ namespace Gazon.UI
             if (b.HasSpeedBuff) SetBuff(used++, "26a1", Loc.F("Энергетик {0}с", Mathf.CeilToInt(b.SpeedBuff)));
             if (b.Chacha > 0f) SetBuff(used++, "1f9c0", Loc.F("Чача с сырком {0}с", Mathf.CeilToInt(b.Chacha)));
             if (b.Vape > 0f) SetBuff(used++, "1f33f", Loc.F("Одноразка {0}с", Mathf.CeilToInt(b.Vape)));
+            var mondeo = MondeoScanner.Instance;
+            if (mondeo != null && mondeo.Owned)
+            {
+                if (mondeo.Locked) SetBuff(used++, "26a0", Loc.T("MONDEO на проверке"));
+                else if (mondeo.CooldownLeft > 0f) SetBuff(used++, "1f4e6", Loc.F("MONDEO: заряд {0}с", Mathf.CeilToInt(mondeo.CooldownLeft)));
+            }
             for (int i = 0; i < buffs.Count; i++)
             {
                 buffs[i].root.gameObject.SetActive(i < used);

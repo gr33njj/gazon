@@ -132,6 +132,7 @@ namespace Gazon.Core
         public float qteSeconds;
         public float patienceMultiplier;
         public bool forgivesDent;
+        public bool beam;
     }
 
     [Serializable]

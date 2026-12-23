@@ -40,6 +40,17 @@ namespace Gazon.Customers
         public float Patience { get; private set; }
         public float MaxPatience { get; private set; }
 
+        /// <summary>Пришёл за коробкой, в которой сидит родственник (MondeoScanner).</summary>
+        public bool IsRelative { get; private set; }
+        public bool Female { get; private set; }
+
+        private const float TipSeconds = 15f;
+        private const float PuddleStep = 2.6f;
+        private string followUp = "";
+        private float windowTimer;
+        private float puddleDistance;
+        private int puddlesLeft;
+
         private float fitTimer;
         private string overridePhrase = "";
         private float overridePhraseTimer;
@@ -52,8 +63,10 @@ namespace Gazon.Customers
         private void OnDisable() => ActiveList.Remove(this);
 
         public void Initialize(Box orderBox, CustomerArchetype archetype, float basePatience,
-            int color, bool needsCode, BabkaItemData item, int queueIndex)
+            int color, bool needsCode, BabkaItemData item, int queueIndex, bool female)
         {
+            Female = female;
+            IsRelative = orderBox.IsPerson;
             OrderBox = orderBox;
             orderBox.OrderedBy = this;
             Archetype = archetype;
@@ -71,11 +84,16 @@ namespace Gazon.Customers
             if (archetype == CustomerArchetype.Babka)
                 babkaPhrase = ContentDatabase.RandomDialogueLine("babka_wait", "babka");
 
-            string spawnCategory = archetype == CustomerArchetype.Normal ? "spawn" : archetype.ToDbName() + "_spawn";
+            string spawnCategory = IsRelative ? "relative_spawn" : archetype == CustomerArchetype.Normal ? "spawn" : archetype.ToDbName() + "_spawn";
             SetPhrase(ContentDatabase.RandomDialogueLine(spawnCategory, archetype.ToDbName()), 4f);
 
             var look = GetComponent<CharacterLook>();
-            if (look != null) look.Dress(color, elderly: archetype == CustomerArchetype.Babka);
+            if (look != null)
+            {
+                look.Dress(color, elderly: archetype == CustomerArchetype.Babka);
+                if (archetype == CustomerArchetype.Baddie) look.DressBaddie();
+            }
+            if (archetype == CustomerArchetype.Baddie) puddlesLeft = 4;
         }
 
         private void SetPhrase(string phrase, float seconds)
@@ -86,7 +104,15 @@ namespace Gazon.Customers
 
         private void Update()
         {
-            if (overridePhraseTimer > 0f) overridePhraseTimer -= Time.deltaTime;
+            if (overridePhraseTimer > 0f)
+            {
+                overridePhraseTimer -= Time.deltaTime;
+                if (overridePhraseTimer <= 0f && followUp.Length > 0)
+                {
+                    SetPhrase(followUp, 3f);
+                    followUp = "";
+                }
+            }
 
             switch (State)
             {
@@ -129,6 +155,8 @@ namespace Gazon.Customers
         {
             // MVP: во время перекура терпение всех клиентов у окна тает вдвое быстрее.
             if (!Arrived(0.6f)) return; // пока идёт к окну — не злится
+            windowTimer += Time.deltaTime;
+            if (!Female && BaddieInHall) return; // занят: не связывается с такими
             // То же, пока сотрудник сидит в туалете: табличка «закрыто» никого не успокаивает.
             float mult = Crew.AllAway ? 2f : 1f;
             mult *= GameManager.Instance.HomePatience;
@@ -157,7 +185,11 @@ namespace Gazon.Customers
             if (!passedDoor)
             {
                 targetPos = RoomLayout.DoorWaypoint;
-                if (Vector3.Distance(transform.position, targetPos) < 0.3f) passedDoor = true;
+                if (Vector3.Distance(transform.position, targetPos) < 0.3f)
+                {
+                    passedDoor = true;
+                    if (Archetype == CustomerArchetype.Baddie && State != CustomerState.Leaving) EnterAsBaddie();
+                }
             }
 
             // Раньше клиент двигался без поворота модели — с капсулой это было незаметно,
@@ -170,7 +202,77 @@ namespace Gazon.Customers
             transform.rotation = Quaternion.RotateTowards(transform.rotation,
                 Quaternion.LookRotation(facing), 480f * Time.deltaTime);
 
-            transform.position = Vector3.MoveTowards(transform.position, targetPos, moveSpeed * Time.deltaTime);
+            var before = transform.position;
+            transform.position = Vector3.MoveTowards(before, targetPos, moveSpeed * Time.deltaTime);
+            if (puddlesLeft > 0 && passedDoor) DripPuddles(Vector3.Distance(before, transform.position));
+        }
+
+        // ---------- Грязнулька ----------
+
+        /// <summary>Она в зале (вошла и ещё не уходит) — у парней терпение не тает.</summary>
+        private static bool BaddieInHall
+        {
+            get
+            {
+                foreach (var c in ActiveList)
+                    if (c.Archetype == CustomerArchetype.Baddie && c.passedDoor && c.State != CustomerState.Leaving) return true;
+                return false;
+            }
+        }
+
+        private void EnterAsBaddie()
+        {
+            GameManager.Instance.Toast("👖 Обнаружена грязнулька. Вызван клининг. Клининг попросил её номер.");
+            puddleDistance = PuddleStep; // первая — сразу за порогом
+            var guys = new List<Customer>();
+            foreach (var c in ActiveList)
+                if (!c.Female && c.State != CustomerState.Leaving && c.passedDoor) guys.Add(c);
+            if (guys.Count == 0) return;
+            var guy = guys[Random.Range(0, guys.Count)];
+            guy.SetPhrase(ContentDatabase.RandomDialogueLine("baddie_guy_says"), 3f);
+            guy.followUp = ContentDatabase.RandomDialogueLine("baddie_guy_does");
+        }
+
+        private void DripPuddles(float moved)
+        {
+            puddleDistance += moved;
+            // В самом проёме до лужи не достать, а на улице грязь ничья.
+            if (puddleDistance < PuddleStep || transform.position.x > RoomLayout.RoomWidth - 1.2f) return;
+            puddleDistance = 0f;
+            puddlesLeft--;
+            Puddle.Drop(transform.position);
+        }
+
+        /// <summary>Парни приходят в себя: каждый разом вспоминает, что стоял в очереди.</summary>
+        private void LeaveAsBaddie()
+        {
+            if (BaddieInHall) return; // осталась ещё одна
+            bool noticed = false;
+            foreach (var c in ActiveList)
+            {
+                if (c.Female || c.State != CustomerState.AtWindow) continue;
+                c.Patience = Mathf.Max(3f, c.Patience - 5f);
+                noticed = true;
+            }
+            if (noticed) GameManager.Instance.Toast("💔 Она ушла. Парни вспомнили, что злятся.", "warn");
+        }
+
+        /// <summary>Чаевые за скорость получает тот, кто выдал.</summary>
+        public void TipFor(PlayerBuffs employee)
+        {
+            if (Archetype != CustomerArchetype.Baddie || windowTimer > TipSeconds || employee == null) return;
+            employee.GrantSpeedBuff(20f);
+            GameManager.Instance.Toast("⚡ Грязнулька оставила энергетик за скорость.", "good");
+        }
+
+        /// <summary>Попал под луч MONDEO: был клиент — стал товар.</summary>
+        public void Vanish()
+        {
+            if (OrderBox != null) OrderBox.OrderedBy = null;
+            AssignedWindow?.ClearCustomer(this);
+            State = CustomerState.Leaving; // мини-игры закрываются сами, см. MinigameController.Update
+            if (Archetype == CustomerArchetype.Baddie) LeaveAsBaddie();
+            Destroy(gameObject);
         }
 
         /// <summary>Для мини-игр (крокодил/глаз бога) — неверный ответ подъедает терпение.</summary>
@@ -199,8 +301,15 @@ namespace Gazon.Customers
                 return;
             }
 
+            if (IsRelative)
+            {
+                SetPhrase(ContentDatabase.RandomDialogueLine("relative_happy"), 3f);
+                Leave();
+                return;
+            }
+
             // MVP: 28% шанс зайти в примерочную даже для обычных/бабушек после выдачи.
-            if (Random.value < 0.28f)
+            if (Archetype != CustomerArchetype.Baddie && Random.value < 0.28f)
             {
                 EnterFitting();
                 return;
@@ -283,6 +392,7 @@ namespace Gazon.Customers
         private void Leave()
         {
             State = CustomerState.Leaving;
+            if (Archetype == CustomerArchetype.Baddie) LeaveAsBaddie();
             passedDoor = false;
             target = new Vector3(RoomLayout.ExitX, 0f, (RoomLayout.EntranceZ0 + RoomLayout.EntranceZ1) / 2f);
         }

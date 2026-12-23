@@ -36,6 +36,7 @@ namespace Gazon.Player
         private void Awake()
         {
             Instance = this;
+            gameObject.AddComponent<MondeoScanner>().Init(playerCamera);
         }
 
         private bool CanAct => GameManager.Instance != null
@@ -143,6 +144,11 @@ namespace Gazon.Player
             }
 
             var character = GameManager.Instance.Character;
+            if (box.IsPerson)
+            {
+                GameManager.Instance.Toast("Он сопротивляется. И матом.", "warn");
+                return;
+            }
             if (box.IsEmptied)
             {
                 GameManager.Instance.Toast("Тут уже вскрывали. Вы же и вскрывали.", "warn");

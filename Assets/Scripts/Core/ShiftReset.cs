@@ -23,6 +23,8 @@ namespace Gazon.Core
             foreach (var window in WindowStation.All) window.ClearCustomer(window.CurrentCustomer);
             Box.ResetForShift(keepShelves);
             ShelfCell.ResetForShift(keepShelves);
+            Puddle.ClearAll();
+            if (MondeoScanner.Instance != null) MondeoScanner.Instance.ResetForShift();
 
             if (CourierSpawner.Instance != null) CourierSpawner.Instance.ResolveCourier();
             if (DockSpawner.Instance != null) DockSpawner.Instance.ResetForShift();

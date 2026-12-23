@@ -49,6 +49,23 @@ namespace Gazon.World
             currentBox = null;
         }
 
+        /// <summary>Положить коробку сразу в ячейку, без рук (луч MONDEO).</summary>
+        public void Accept(Box box)
+        {
+            currentBox = box;
+            reserved = false;
+            if (box.PlaceOnShelf(this)) PayForShelving(box);
+        }
+
+        private static void PayForShelving(Box box)
+        {
+            if (box.IsPerson) return;
+            GameManager.Instance.EarnPay(10f);
+            // MVP: помятая (fragile+dented) коробка при укладке — штраф 20₽ "спасибо курьеру".
+            if (box.IsDented && !GameManager.Instance.TryForgiveDent())
+                GameManager.Instance.Fine(20f, "Помятая коробка (спасибо курьеру)");
+        }
+
         public static void ResetForShift(bool keepShelves)
         {
             foreach (var cell in AllCells)
@@ -78,16 +95,8 @@ namespace Gazon.World
             }
             if (box.AssignedCell != this) return;
 
-            currentBox = box;
-            reserved = false;
             player.DropCarriedBox();
-            // Вернул на место отменённый заказ — второй раз за приёмку не платят.
-            if (!box.PlaceOnShelf(this)) return;
-
-            GameManager.Instance.EarnPay(10f);
-            // MVP: помятая (fragile+dented) коробка при укладке — штраф 20₽ "спасибо курьеру".
-            if (box.IsDented && !GameManager.Instance.TryForgiveDent())
-                GameManager.Instance.Fine(20f, "Помятая коробка (спасибо курьеру)");
+            Accept(box); // вернул на место отменённый заказ — второй раз за приёмку не платят
         }
     }
 }

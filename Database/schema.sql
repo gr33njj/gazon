@@ -24,7 +24,7 @@ CREATE TABLE customer_archetypes (
 CREATE TABLE dialogue_lines (
   uuid          TEXT PRIMARY KEY REFERENCES entities(uuid),
   category      TEXT NOT NULL,              -- 'spawn' | 'nocode' | 'angry' | 'fitting' | 'fitting_return' | 'happy' |
-                                            -- 'babka_*' | 'shopaholic_*' (см. Customer.cs)
+                                            -- 'babka_*' | 'shopaholic_*' | 'baddie_*' | 'relative_*' (см. Customer.cs)
   archetype     TEXT REFERENCES customer_archetypes(name),  -- NULL = общая реплика
   text          TEXT NOT NULL
 );
@@ -129,7 +129,8 @@ CREATE TABLE scanners (                     -- покупаются по оче�
   return_seconds      REAL NOT NULL,
   qte_seconds         REAL NOT NULL,
   patience_multiplier REAL NOT NULL DEFAULT 1,
-  forgives_dent       INTEGER NOT NULL DEFAULT 0 -- 1 = первая помятая за смену без штрафа
+  forgives_dent       INTEGER NOT NULL DEFAULT 0, -- 1 = первая помятая за смену без штрафа
+  beam                INTEGER NOT NULL DEFAULT 0  -- 1 = стреляет лучом (MondeoScanner)
 );
 
 CREATE TABLE translations (                 -- перевод любого текста игры: и контента из таблиц выше, и строк из C#
