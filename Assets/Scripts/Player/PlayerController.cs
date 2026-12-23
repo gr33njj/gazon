@@ -46,12 +46,15 @@ namespace Gazon.Player
             && GameManager.Instance.State == GameState.Play
             && !InputLock.AnyOpen;
 
+        /// <summary>На унитазе ходить нельзя, а вот головой крутить — пожалуйста.</summary>
+        private bool CanLook => CanAct || (InputLock.ToiletActive && !InputLock.NeedsCursor
+            && GameManager.Instance != null && GameManager.Instance.State == GameState.Play);
+
         private void Update()
         {
             UpdateCursor();
-            if (!CanAct) return;
-            HandleLook();
-            HandleMove();
+            if (CanLook) HandleLook();
+            if (CanAct) HandleMove();
         }
 
         /// <summary>Курсор свободен в меню и на панелях с кнопками (телефон, мини-игры), в остальное время захвачен.</summary>
@@ -92,7 +95,12 @@ namespace Gazon.Player
             transform.Rotate(Vector3.up * (Input.GetAxisRaw("Mouse X") * scale));
             pitch = Mathf.Clamp(pitch - Input.GetAxisRaw("Mouse Y") * scale, -80f, 80f);
             if (playerCamera != null)
-                playerCamera.transform.localEulerAngles = new Vector3(pitch, 0f, 0f);
+            {
+                bool drunk = buffs != null && buffs.Chacha > 0f;
+                playerCamera.transform.localEulerAngles = drunk
+                    ? new Vector3(pitch + Mathf.Sin(Time.time * 1.3f) * 1.5f, Mathf.Sin(Time.time * 0.9f) * 2f, Mathf.Sin(Time.time * 0.7f) * 4f)
+                    : new Vector3(pitch, 0f, 0f);
+            }
         }
 
         private void HandleMove()
@@ -104,9 +112,11 @@ namespace Gazon.Player
 
             float speed = walkSpeed;
             if (Input.GetKey(KeyCode.LeftShift)) speed *= runMultiplier;
-            if (interaction != null && interaction.CarriedBox != null) speed *= carrySpeedMultiplier;
+            if (interaction != null && interaction.CarriedBox != null)
+                speed *= carrySpeedMultiplier * (interaction.CarriedBox.IsHeavy ? 0.75f : 1f);
             if (buffs != null && buffs.HasSpeedBuff) speed *= 1.25f;
-            if (GameManager.Instance != null && GameManager.Instance.MicUpgrade) speed *= 1.05f;
+            if (GameManager.Instance.MicUpgrade) speed *= 1.05f;
+            speed *= GameManager.Instance.HomeSpeed;
 
             controller.SimpleMove(move * speed);
 

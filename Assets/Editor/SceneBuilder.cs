@@ -77,6 +77,7 @@ namespace Gazon.EditorTools
             BuildCounterAndWindows();
             BuildReturnsTable(boxPrefab);
             BuildFittingRoom();
+            BuildToilet();
             BuildSmokeDoor(player.GetComponent<PlayerBuffs>());
             BuildCustomerSpawner(malePrefab, femalePrefab);
             BuildCellHighlight();
@@ -134,6 +135,7 @@ namespace Gazon.EditorTools
             go.AddComponent<GameManager>();
             go.AddComponent<MinigameController>();
             go.AddComponent<NightInventoryController>();
+            go.AddComponent<ToiletController>();
             go.AddComponent<GameUI>();
         }
 
@@ -238,7 +240,9 @@ namespace Gazon.EditorTools
             // Стены: сплошные куски вокруг проёмов + перемычки над ними.
             float smoke0 = RoomLayout.SmokeDoorX - 0.5f, smoke1 = RoomLayout.SmokeDoorX + 0.5f;
             WallBox(root, wall, -t, 0f, smoke0, h, -t, 0f);
-            WallBox(root, wall, smoke1, 0f, w + t, h, -t, 0f);
+            WallBox(root, wall, smoke1, 0f, RoomLayout.ToiletDoorX0, h, -t, 0f);
+            WallBox(root, wall, RoomLayout.ToiletDoorX1, 0f, w + t, h, -t, 0f);
+            WallBox(root, wall, RoomLayout.ToiletDoorX0, 2.2f, RoomLayout.ToiletDoorX1, h, -t, 0f);
             WallBox(root, wall, smoke0, 2.3f, smoke1, h, -t, 0f);
             WallBox(root, wall, -t, 0f, w + t, h, d, d + t);
             WallBox(root, wall, -t, 0f, 0f, h, 0f, RoomLayout.DoorZ0);
@@ -248,7 +252,8 @@ namespace Gazon.EditorTools
             WallBox(root, wall, w, 0f, w + t, h, RoomLayout.EntranceZ1, d);
             WallBox(root, wall, w, 2.4f, w + t, h, RoomLayout.EntranceZ0, RoomLayout.EntranceZ1);
 
-            WallBox(root, stripe, smoke1, 1.02f, w, 1.12f, 0f, 0.02f);
+            WallBox(root, stripe, smoke1, 1.02f, RoomLayout.ToiletDoorX0, 1.12f, 0f, 0.02f);
+            WallBox(root, stripe, RoomLayout.ToiletDoorX1, 1.02f, w, 1.12f, 0f, 0.02f);
             WallBox(root, stripe, 0f, 1.02f, w, 1.12f, d - 0.02f, d);
 
             // Из проёмов наружу не выйти: у игрока смена, а у клиентов нет коллайдеров.
@@ -282,7 +287,7 @@ namespace Gazon.EditorTools
             // Плакаты: задняя стена смотрит в +Z, дальняя — в −Z.
             string[] back = { "poster_team", "poster_fine", "poster_tears" };
             for (int i = 0; i < back.Length; i++)
-                Sign(root, back[i], new Vector3(5.2f + i * 4.2f, 2f, 0.03f), Vector3.forward, 1.1f, 1.1f);
+                Sign(root, back[i], new Vector3(6.2f + i * 4.2f, 2f, 0.03f), Vector3.forward, 1.1f, 1.1f);
             string[] far = { "poster_fragile", "poster_smile", "poster_wanted" };
             for (int i = 0; i < far.Length; i++)
                 Sign(root, far[i], new Vector3(5.6f + i * 4.2f, 2f, d - 0.03f), Vector3.back, 1.1f, 1.1f);
@@ -291,7 +296,7 @@ namespace Gazon.EditorTools
             Sign(root, "logo", new Vector3(w + 0.22f, 2.8f, doorZ), Vector3.right, 2.4f, 0.6f);
 
             // Зал для клиентов.
-            Prop(root, Furniture + "loungeSofa.obj", new Vector3(21.4f, 0f, 2.6f), 1.9f, -90f);
+            Prop(root, Furniture + "loungeSofa.obj", new Vector3(21.4f, 0f, 2.6f), 1.9f, 90f);
             Prop(root, Furniture + "pottedPlant.obj", new Vector3(21.5f, 0f, 4.6f), 1.3f);
             Prop(root, Furniture + "pottedPlant.obj", new Vector3(21.5f, 0f, 8.5f), 1.3f);
             Prop(root, Furniture + "trashcan.obj", new Vector3(21.5f, 0f, 9.4f), 0.75f);
@@ -470,7 +475,7 @@ namespace Gazon.EditorTools
                 Panel(window, "Ledge", ledge, new Vector3(0f, RoomLayout.CounterTopY + 0.01f - 1.4f, 0f),
                     new Vector3(RoomLayout.CounterW + 0.24f, 0.02f, 1.2f), collider: false);
                 // Монитор и сканер — по краям окна, чтобы между ними было видно клиента.
-                Prop(window, Furniture + "computerScreen.obj", new Vector3(-0.1f, RoomLayout.CounterTopY + 0.02f - 1.4f, -0.5f), 0.42f, -60f);
+                Prop(window, Furniture + "computerScreen.obj", new Vector3(-0.1f, RoomLayout.CounterTopY + 0.02f - 1.4f, -0.5f), 0.42f, 120f);
                 Prop(window, ScannerModel, new Vector3(0.05f, RoomLayout.CounterTopY + 0.02f - 1.4f, 0.52f), 0.34f, -90f);
                 Sign(window, $"window_{i}", new Vector3(-0.02f, 1.28f, 0f), Vector3.left, 0.9f, 0.45f);
                 Sign(window, $"window_{i}", new Vector3(0.02f, 1.28f, 0f), Vector3.right, 0.9f, 0.45f);
@@ -493,7 +498,7 @@ namespace Gazon.EditorTools
             var decor = Group("ReturnsDecor");
             float x = RoomLayout.ReturnsX + RoomLayout.ReturnsW / 2f;
             Sign(decor, "returns", new Vector3(x, 1.9f, RoomLayout.RoomDepth - 0.03f), Vector3.back, 1.8f, 0.45f);
-            Prop(decor, Furniture + "laptop.obj", new Vector3(x - 0.5f, 0.9f, RoomLayout.ReturnsZ + 0.6f), 0.45f, 180f);
+            Prop(decor, Furniture + "laptop.obj", new Vector3(x - 0.5f, 0.9f, RoomLayout.ReturnsZ + 0.6f), 0.45f);
             Prop(decor, Furniture + "cardboardBoxOpen.obj", new Vector3(x + 0.6f, 0.9f, RoomLayout.ReturnsZ + 0.6f), 0.55f, 25f);
 
             var spawner = new GameObject("ReturnSpawner").AddComponent<ReturnSpawner>();
@@ -517,11 +522,46 @@ namespace Gazon.EditorTools
             Panel(root, "Curtain", CreateMaterial("Curtain", HexColor(0xFF3B8D)),
                 new Vector3(x0 + 0.4f, 1.15f, z0), new Vector3(0.7f, 2f, 0.05f), collider: false);
             Sign(root, "fitting", new Vector3(cx, 2.48f, z0 - 0.05f), Vector3.back, 1.9f, 0.475f);
-            Prop(root, Furniture + "bathroomMirror.obj", new Vector3(cx, 0.6f, z1 - 0.14f), 1.3f, 180f);
+            Prop(root, Furniture + "bathroomMirror.obj", new Vector3(cx, 0.6f, z1 - 0.3f), 1.3f);
 
             var stand = Group("StandPoint", root);
             stand.position = RoomLayout.FittingStandPosition;
             SetPrivateField(root.gameObject.AddComponent<FittingRoom>(), "standPoint", stand);
+        }
+
+        // ---------- Туалет ----------
+
+        private static void BuildToilet()
+        {
+            var root = Group("ToiletRoom");
+            var tiles = CreateMaterial("ToiletWall", HexColor(0xCFE6EA));
+            const float t = 0.2f, h = 2.6f;
+            float x0 = RoomLayout.ToiletX0, x1 = RoomLayout.ToiletX1, d = RoomLayout.ToiletD, cx = (x0 + x1) / 2f;
+
+            Panel(root, "Floor", CreateMaterial("ToiletFloor", Color.white, SignFolder + "/floor.png", new Vector2(3f, 3f)),
+                new Vector3(cx, -0.05f, -d / 2f), new Vector3(x1 - x0, 0.1f, d));
+            WallBox(root, tiles, x0 - t, 0f, x0, h, -d - t, -t);
+            WallBox(root, tiles, x1, 0f, x1 + t, h, -d - t, -t);
+            WallBox(root, tiles, x0 - t, 0f, x1 + t, h, -d - t, -d);
+            var ceiling = Panel(root, "Ceiling", CreateMaterial("Ceiling", HexColor(0xD8DCE4)),
+                new Vector3(cx, h + 0.05f, -d / 2f - t / 2f), new Vector3(x1 - x0, 0.1f, d - t));
+            ceiling.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+
+            Sign(root, "toilet", new Vector3(cx, 2.55f, 0.03f), Vector3.forward, 1.2f, 0.3f);
+            // Квадратный постер — заглушка: замените файл Assets/Art/Signs/toilet_poster.png своим (квадрат, например 1024×1024).
+            Sign(root, "toilet_poster", new Vector3(cx, 1.7f, -d + 0.03f), Vector3.forward, 1f, 1f);
+
+            Prop(root, Furniture + "toilet.obj", new Vector3(cx, 0f, -d + 0.45f), 0.85f, 180f);
+            Prop(root, Furniture + "bathroomSink.obj", new Vector3(x1 - 0.35f, 0f, -1.1f), 0.95f, 90f);
+            Blocker(root, new Vector3(cx, 0.4f, -d + 0.42f), new Vector3(0.6f, 0.8f, 0.8f));
+            Blocker(root, new Vector3(x1 - 0.3f, 0.5f, -1.1f), new Vector3(0.55f, 1f, 0.6f));
+
+            var seat = Group("Toilet", root);
+            seat.position = new Vector3(cx, 0.6f, -d + 0.5f);
+            var trigger = seat.gameObject.AddComponent<BoxCollider>();
+            trigger.isTrigger = true;
+            trigger.size = new Vector3(0.9f, 1.2f, 0.95f);
+            seat.gameObject.AddComponent<Toilet>();
         }
 
         // ---------- Курилка ----------
@@ -634,13 +674,16 @@ namespace Gazon.EditorTools
                 SetPrivateField(box, "visual", visual);
             }
 
-            float side = RoomLayout.BoxSize.x / 2f + 0.004f;
-            var sticker = Group("FragileSticker", root.transform);
-            Sign(sticker, "poster_fragile", new Vector3(0f, 0f, -side), Vector3.back, 0.2f, 0.2f);
-            Sign(sticker, "poster_fragile", new Vector3(0f, 0f, side), Vector3.forward, 0.2f, 0.2f);
-            Sign(sticker, "poster_fragile", new Vector3(side, 0f, 0f), Vector3.right, 0.2f, 0.2f);
-            sticker.gameObject.SetActive(false);
-            SetPrivateField(box, "fragileSticker", sticker.gameObject);
+            foreach (var (field, image) in new[] { ("fragileSticker", "poster_fragile"), ("heavySticker", "heavy") })
+            {
+                float side = RoomLayout.BoxSize.x / 2f + 0.004f;
+                var sticker = Group(field, root.transform);
+                Sign(sticker, image, new Vector3(0f, 0f, -side), Vector3.back, 0.2f, 0.2f);
+                Sign(sticker, image, new Vector3(0f, 0f, side), Vector3.forward, 0.2f, 0.2f);
+                Sign(sticker, image, new Vector3(side, 0f, 0f), Vector3.right, 0.2f, 0.2f);
+                sticker.gameObject.SetActive(false);
+                SetPrivateField(box, field, sticker.gameObject);
+            }
 
             return SavePrefab(root, "Box");
         }
@@ -762,7 +805,7 @@ namespace Gazon.EditorTools
         }
 
         /// <summary>Проп на своём месте: ground — точка под центром модели (в координатах родителя),
-        /// longest — длина самой большой стороны в метрах, пропорции сохраняются.</summary>
+        /// yaw: у мебели Kenney лицо при 0 смотрит в −Z. longest — длина самой большой стороны в метрах, пропорции сохраняются.</summary>
         private static void Prop(Transform parent, string path, Vector3 ground, float longest, float yaw = 0f)
         {
             var model = Model(path, parent, yaw);

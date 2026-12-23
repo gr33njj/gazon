@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Gazon.Customers;
+using Gazon.Player;
 using Gazon.World;
 using UnityEngine;
 
@@ -33,6 +34,13 @@ namespace Gazon.Core
         public float QteElapsed { get; private set; }
         public const float QteDuration = 1.15f;
 
+        // --- Тяжёлая коробка ---
+        public Box LiftBox { get; private set; }
+        public int LiftPresses { get; private set; }
+        public float LiftElapsed { get; private set; }
+        public const int LiftPressesNeeded = 10;
+        public const float LiftDuration = 3f;
+
         private void Awake()
         {
             Instance = this;
@@ -43,6 +51,8 @@ namespace Gazon.Core
             // Автозакрытие, если клиент ушёл из окна, пока была открыта панель (см. MVP: c.state!=='window').
             if (BabkaTarget != null && BabkaTarget.State != CustomerState.AtWindow) CloseBabka();
             if (EyeTarget != null && EyeTarget.State != CustomerState.AtWindow) CloseEye();
+
+            if (LiftBox != null) UpdateLift();
 
             if (QteTarget != null)
             {
@@ -199,8 +209,51 @@ namespace Gazon.Core
             InputLock.QteOpen = false;
         }
 
+        // ---------- Тяжёлая коробка ----------
+
+        public void StartLift(Box box)
+        {
+            LiftBox = box;
+            LiftPresses = 0;
+            LiftElapsed = 0f;
+            Sfx.Play(Sound.QteStart);
+            InputLock.LiftOpen = true;
+        }
+
+        public void PressLift()
+        {
+            if (LiftBox == null) return;
+            LiftPresses++;
+            Sfx.Play(Sound.Step);
+            if (LiftPresses < LiftPressesNeeded) return;
+
+            var box = LiftBox;
+            CancelLift();
+            box.Take(PlayerInteraction.Instance);
+        }
+
+        private void UpdateLift()
+        {
+            if (!LiftBox.CanBeTaken) // пока пыжился, клиент ушёл
+            {
+                CancelLift();
+                return;
+            }
+            LiftElapsed += Time.deltaTime;
+            if (LiftElapsed < LiftDuration) return;
+            CancelLift();
+            GameManager.Instance.Toast("🏋 Не поднял. Спина передаёт привет.", "warn");
+        }
+
+        private void CancelLift()
+        {
+            LiftBox = null;
+            InputLock.LiftOpen = false;
+        }
+
         public void CancelAll()
         {
+            CancelLift();
             CloseBabka();
             CloseEye();
             CancelQte();

@@ -12,15 +12,17 @@ namespace Gazon.Core
         public static bool EyeOpen;
         public static bool QteOpen;
         public static bool SmokeActive;
+        public static bool LiftOpen;
+        public static bool ToiletActive;
 
-        public static bool AnyOpen => PhoneOpen || BabkaOpen || EyeOpen || QteOpen || SmokeActive;
+        public static bool AnyOpen => PhoneOpen || BabkaOpen || EyeOpen || QteOpen || SmokeActive || LiftOpen || ToiletActive;
 
         /// <summary>Панели с кнопками — на них нужен свободный курсор (см. PlayerController).</summary>
         public static bool NeedsCursor => PhoneOpen || BabkaOpen || EyeOpen;
 
         public static void ResetAll()
         {
-            PhoneOpen = BabkaOpen = EyeOpen = QteOpen = SmokeActive = false;
+            PhoneOpen = BabkaOpen = EyeOpen = QteOpen = SmokeActive = LiftOpen = ToiletActive = false;
         }
     }
 }

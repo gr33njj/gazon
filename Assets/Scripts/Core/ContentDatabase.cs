@@ -69,6 +69,29 @@ namespace Gazon.Core
     }
 
     [Serializable]
+    public struct ConsumableData
+    {
+        public string key;
+        public string name;
+        public string description;
+        public int price;
+        public float seconds;
+    }
+
+    [Serializable]
+    public struct HomeActivityData
+    {
+        public string key;
+        public string name;
+        public string description;
+        public string morning;
+        public float speedMultiplier;
+        public float patienceMultiplier;
+        public float dopamineSeconds;
+        public float shiftDeltaSeconds;
+    }
+
+    [Serializable]
     internal class GameContentFile
     {
         public CustomerArchetypeData[] customerArchetypes;
@@ -79,6 +102,8 @@ namespace Gazon.Core
         public BabkaItemData[] babkaItems;
         public RankData[] ranks;
         public CameraFrameData[] cameraFrames;
+        public ConsumableData[] consumables;
+        public HomeActivityData[] homeActivities;
     }
 
     /// <summary>
@@ -108,6 +133,8 @@ namespace Gazon.Core
                     babkaItems = Array.Empty<BabkaItemData>(),
                     ranks = Array.Empty<RankData>(),
                     cameraFrames = Array.Empty<CameraFrameData>(),
+                    consumables = Array.Empty<ConsumableData>(),
+                    homeActivities = Array.Empty<HomeActivityData>(),
                 };
                 return;
             }
@@ -123,6 +150,25 @@ namespace Gazon.Core
         public static IReadOnlyList<ShopUpgradeData> ShopUpgrades
         {
             get { EnsureLoaded(); return data.shopUpgrades; }
+        }
+
+        public static IReadOnlyList<ConsumableData> Consumables
+        {
+            get { EnsureLoaded(); return data.consumables; }
+        }
+
+        public static IReadOnlyList<HomeActivityData> HomeActivities
+        {
+            get { EnsureLoaded(); return data.homeActivities; }
+        }
+
+        /// <summary>Неизвестный или пустой ключ (первый день, старое сохранение) — вечер без последствий.</summary>
+        public static HomeActivityData GetHomeActivity(string key)
+        {
+            EnsureLoaded();
+            foreach (var a in data.homeActivities)
+                if (a.key == key) return a;
+            return new HomeActivityData { key = "", morning = "", speedMultiplier = 1f, patienceMultiplier = 1f };
         }
 
         public static ShopUpgradeData GetUpgrade(string key)

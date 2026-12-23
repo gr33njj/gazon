@@ -58,6 +58,10 @@ def main():
             {"time": r["time"], "text": r["text"], "isCorrect": bool(r["is_correct"])}
             for r in rows(con, "SELECT time, text, is_correct FROM camera_frames")
         ],
+        "consumables": rows(con, "SELECT key, name, description, price, seconds FROM consumables"),
+        "homeActivities": rows(con, """SELECT key, name, description, morning, speed_multiplier AS speedMultiplier,
+            patience_multiplier AS patienceMultiplier, dopamine_seconds AS dopamineSeconds,
+            shift_delta_seconds AS shiftDeltaSeconds FROM home_activities"""),
     }
     con.close()
 

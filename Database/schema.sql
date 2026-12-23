@@ -70,3 +70,24 @@ CREATE TABLE camera_frames (
   text        TEXT NOT NULL,
   is_correct  INTEGER NOT NULL DEFAULT 0    -- 1 = улика; на экране всегда 1 улика + 3 пустых кадра
 );
+
+CREATE TABLE consumables (                  -- вкладка «Хавчик» в телефоне, действует сразу после покупки
+  uuid          TEXT PRIMARY KEY REFERENCES entities(uuid),
+  key           TEXT NOT NULL UNIQUE,       -- 'chacha' | 'vape' (эффект по ключу — PlayerBuffs.Consume)
+  name          TEXT NOT NULL,
+  description   TEXT NOT NULL,
+  price         INTEGER NOT NULL,
+  seconds       REAL NOT NULL
+);
+
+CREATE TABLE home_activities (              -- чем заняться после смены; эффект — на весь следующий день
+  uuid                TEXT PRIMARY KEY REFERENCES entities(uuid),
+  key                 TEXT NOT NULL UNIQUE,
+  name                TEXT NOT NULL,
+  description         TEXT NOT NULL,
+  morning             TEXT NOT NULL,              -- тост утром, '' = молчим
+  speed_multiplier    REAL NOT NULL DEFAULT 1,
+  patience_multiplier REAL NOT NULL DEFAULT 1,    -- скорость, с которой тает терпение клиентов
+  dopamine_seconds    REAL NOT NULL DEFAULT 0,
+  shift_delta_seconds REAL NOT NULL DEFAULT 0
+);

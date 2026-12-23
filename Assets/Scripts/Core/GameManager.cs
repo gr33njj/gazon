@@ -1,6 +1,7 @@
 using System;
 using Gazon.Customers;
 using Gazon.Player;
+using Gazon.World;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -14,7 +15,8 @@ namespace Gazon.Core
         DaySummary,
         Fired,
         IrlEnding,
-        Paused
+        Paused,
+        Home
     }
 
     // UnityEvent<T> сам по себе не показывается в инспекторе — нужен конкретный сериализуемый подкласс.
@@ -60,6 +62,8 @@ namespace Gazon.Core
         [SerializeField] private bool micUpgrade;
         [SerializeField] private bool troikaUpgrade;
 
+        private HomeActivityData home; // вчерашний вечер, действует всю сегодняшнюю смену
+
         // MVP: G.fineT (16-30с, 35% шанс абсурдного штрафа) и G.phoneCheckT (раз в 1с, 10% шанс
         // штрафа за телефон при клиентах у окна) — оба тикают только пока идёт смена.
         private float ambientFineTimer;
@@ -92,6 +96,8 @@ namespace Gazon.Core
         public bool MatUpgrade => matUpgrade;
         public bool MicUpgrade => micUpgrade;
         public bool TroikaUpgrade => troikaUpgrade;
+        public float HomeSpeed => home.speedMultiplier;
+        public float HomePatience => home.patienceMultiplier;
 
         private void Awake()
         {
@@ -193,6 +199,16 @@ namespace Gazon.Core
             };
         }
 
+        /// <summary>Еда и расходники: действуют сразу, купить можно сколько угодно раз.</summary>
+        public bool BuyConsumable(ConsumableData item)
+        {
+            if (money < item.price || PlayerBuffs.Instance == null) return false;
+            Spend(item.price);
+            PlayerBuffs.Instance.Consume(item);
+            Toast($"{item.name}. Пошло!", "good");
+            return true;
+        }
+
         public void SellCase()
         {
             if (casesInventory < 1) return;
@@ -231,13 +247,14 @@ namespace Gazon.Core
             micUpgrade = data.mic;
             troikaUpgrade = data.troika;
             purple = data.purple;
+            home = ContentDatabase.GetHomeActivity(data.home);
             StartShift(data.day, keepShelves: false);
         }
 
         private SaveData Snapshot(int forDay) => new SaveData
         {
             day = forDay, money = money, rating = rating, cases = casesInventory,
-            mat = matUpgrade, mic = micUpgrade, troika = troikaUpgrade, purple = purple
+            mat = matUpgrade, mic = micUpgrade, troika = troikaUpgrade, purple = purple, home = home.key
         };
 
         private void StartShift(int startDay, bool keepShelves)
@@ -245,7 +262,9 @@ namespace Gazon.Core
             ShiftReset.Run(keepShelves);
             day = startDay;
             SaveSystem.Write(Snapshot(day));
-            shiftTimeRemaining = ShiftDurationForDay(day) + (troikaUpgrade ? 20f : 0f);
+            shiftTimeRemaining = ShiftDurationForDay(day) + (troikaUpgrade ? 20f : 0f) + home.shiftDeltaSeconds;
+            if (home.dopamineSeconds > 0f && PlayerBuffs.Instance != null)
+                PlayerBuffs.Instance.GrantDopamine(home.dopamineSeconds);
             dayEarned = 0f;
             finesTotal = 0f;
             servedCount = 0;
@@ -263,6 +282,7 @@ namespace Gazon.Core
             SetState(GameState.Play);
             Sfx.Play(Sound.Bell);
 
+            if (!string.IsNullOrEmpty(home.morning)) Toast(home.morning);
             if (troikaUpgrade)
                 Toast("🚌 Приехал на автобусе. +20 секунд к смене.", "good");
         }
@@ -336,6 +356,9 @@ namespace Gazon.Core
 
         private void EndShift()
         {
+            int late = Box.CountLateLeft();
+            if (late > 0) Fine(LateBoxFine * late, $"Поздняя поставка не разложена: {late} шт.");
+
             ShiftReset.CancelModals();
             Sfx.Play(Sound.ShiftEnd);
             OnShiftEnded?.Invoke(); // до смены состояния: экран ночи сразу рисует выбранные кадры
@@ -345,12 +368,20 @@ namespace Gazon.Core
         /// <summary>Вызывается NightInventoryController-ом после того, как игрок ответил на камеру.</summary>
         public void ShowDaySummary()
         {
+            home = ContentDatabase.GetHomeActivity("");
             SaveSystem.Write(Snapshot(day + 1));
             SetState(GameState.DaySummary);
         }
 
-        public void AdvanceToNextDay()
+        public const float LateBoxFine = 50f;
+
+        public void GoHome() => SetState(GameState.Home);
+
+        /// <summary>Вечер выбран — наступает следующий день.</summary>
+        public void SpendEvening(string activityKey)
         {
+            if (state != GameState.Home) return;
+            home = ContentDatabase.GetHomeActivity(activityKey);
             StartShift(day + 1, keepShelves: true);
         }
 

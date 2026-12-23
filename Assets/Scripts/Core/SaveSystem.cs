@@ -14,6 +14,7 @@ namespace Gazon.Core
         public bool mic;
         public bool troika;
         public bool purple;
+        public string home = ""; // чем занимался вечером перед этим днём (home_activities.key)
     }
 
     /// <summary>

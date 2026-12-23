@@ -30,7 +30,10 @@ namespace Gazon.World
         [SerializeField] private bool isFragile;
         [SerializeField] private bool isDented;
         [SerializeField] private bool isReturn;
+        [SerializeField] private bool isHeavy;
+        [SerializeField] private bool isLate; // из поставки под конец смены
         [SerializeField] private GameObject fragileSticker;
+        [SerializeField] private GameObject heavySticker;
         [SerializeField] private Transform visual;
 
         private bool accepted;
@@ -46,6 +49,7 @@ namespace Gazon.World
         public bool IsFragile => isFragile;
         public bool IsDented => isDented;
         public bool IsReturn => isReturn;
+        public bool IsHeavy => isHeavy;
 
         private void OnEnable() => AllBoxes.Add(this);
         private void OnDisable() => AllBoxes.Remove(this);
@@ -68,7 +72,8 @@ namespace Gazon.World
             UpdateCancelledOrder();
 
             // MVP: dockT>35 && !fined -> штраф 50₽ "Просрочена приёмка" (один раз за коробку).
-            if (state != BoxState.Dock) return;
+            // У поздней поставки свой срок — конец смены (см. GameManager.EndShift).
+            if (state != BoxState.Dock || isLate) return;
             dockTimer += Time.deltaTime;
             if (dockTimer > 35f && !dockFined)
             {
@@ -132,6 +137,15 @@ namespace Gazon.World
             return n;
         }
 
+        /// <summary>Коробки поздней поставки, которые так и не попали на полку.</summary>
+        public static int CountLateLeft()
+        {
+            int n = 0;
+            foreach (var box in AllBoxes)
+                if (box.isLate && !box.accepted) n++;
+            return n;
+        }
+
         /// <summary>Сколько товара числится за складом: полки + приёмка + в руках (без возвратов).</summary>
         public static int CountInStock()
         {
@@ -162,11 +176,14 @@ namespace Gazon.World
         }
 
         /// <summary>Настраивает партию с докстанции — см. DockSpawner (30% хрупкое, 40% из них помятое).</summary>
-        public void ConfigureDelivery(bool fragile, bool dented)
+        public void ConfigureDelivery(bool fragile, bool dented, bool heavy, bool late)
         {
+            isHeavy = heavy;
+            isLate = late;
+            if (heavySticker != null) heavySticker.SetActive(heavy);
             isFragile = fragile;
             isDented = dented;
-            if (fragileSticker != null) fragileSticker.SetActive(fragile);
+            if (fragileSticker != null) fragileSticker.SetActive(fragile && !heavy);
             if (dented && visual != null)
                 visual.localScale = Vector3.Scale(visual.localScale, new Vector3(1.06f, 0.78f, 0.96f));
         }
@@ -215,7 +232,7 @@ namespace Gazon.World
             switch (state)
             {
                 case BoxState.Dock:
-                    return isFragile ? "Взять коробку (хрупкое!)" : "Взять коробку";
+                    return isHeavy ? "Взять коробку (тяжёлая!)" : isFragile ? "Взять коробку (хрупкое!)" : "Взять коробку";
                 case BoxState.OnShelf:
                     return CanTakeOrder ? $"Взять заказ ({assignedCell.Label})" : string.Empty;
                 case BoxState.CounterReturn:
@@ -225,36 +242,38 @@ namespace Gazon.World
             }
         }
 
+        /// <summary>Можно ли прямо сейчас взять коробку в руки (проверяется и во время подъёма тяжёлой).</summary>
+        public bool CanBeTaken => state == BoxState.CounterReturn || CanTakeOrder
+            || (state == BoxState.Dock && ShelfCell.FindFreeCell() != null);
+
         public void Interact(PlayerInteraction player)
         {
-            switch (state)
+            if (!CanBeTaken)
             {
-                case BoxState.Dock:
-                {
-                    var cell = ShelfCell.FindFreeCell();
-                    if (cell == null)
-                    {
-                        GameManager.Instance.Toast("Стеллажи забиты! Освободи ячейки.", "warn");
-                        return;
-                    }
-                    cell.Reserve();
-                    PickUp(cell);
-                    player.PickUpBox(this);
-                    break;
-                }
-                case BoxState.OnShelf:
-                    if (CanTakeOrder)
-                    {
-                        assignedCell.Release();
-                        PickUp(null);
-                        player.PickUpBox(this);
-                    }
-                    break;
-                case BoxState.CounterReturn:
-                    PickUp(null);
-                    player.PickUpBox(this);
-                    break;
+                if (state == BoxState.Dock)
+                    GameManager.Instance.Toast("Стеллажи забиты! Освободи ячейки.", "warn");
+                return;
             }
+            if (isHeavy) MinigameController.Instance.StartLift(this);
+            else Take(player);
+        }
+
+        /// <summary>Коробка уходит в руки. Для тяжёлой вызывается после удачного подъёма (MinigameController).</summary>
+        public void Take(PlayerInteraction player)
+        {
+            if (!CanBeTaken) return;
+            ShelfCell target = null;
+            if (state == BoxState.Dock)
+            {
+                target = ShelfCell.FindFreeCell();
+                target.Reserve();
+            }
+            else if (state == BoxState.OnShelf)
+            {
+                assignedCell.Release();
+            }
+            PickUp(target);
+            player.PickUpBox(this);
         }
     }
 }

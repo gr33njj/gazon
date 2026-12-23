@@ -15,6 +15,8 @@ namespace Gazon.Player
         [SerializeField] private float speedBuff;
         [SerializeField] private float smiling;
         [SerializeField] private float smokeCooldown;
+        [SerializeField] private float chacha;
+        [SerializeField] private float vape;
 
         private void Awake()
         {
@@ -25,6 +27,11 @@ namespace Gazon.Player
         public float SpeedBuff => speedBuff;
         public float Smiling => smiling;
         public float SmokeCooldown => smokeCooldown;
+        public float Chacha => chacha;
+        public float Vape => vape;
+
+        /// <summary>Множитель, с которым тает терпение клиентов: под чачу с сырком все люди братья.</summary>
+        public float PatienceMultiplier => chacha > 0f ? 0.6f : 1f;
         public bool IsSmiling => smiling > 0f;
         public bool HasSpeedBuff => speedBuff > 0f;
 
@@ -34,6 +41,8 @@ namespace Gazon.Player
             if (speedBuff > 0f) speedBuff -= Time.deltaTime;
             if (smiling > 0f) smiling -= Time.deltaTime;
             if (smokeCooldown > 0f) smokeCooldown -= Time.deltaTime;
+            if (chacha > 0f) chacha -= Time.deltaTime;
+            if (vape > 0f) vape -= Time.deltaTime;
         }
 
         public void GrantDopamine(float seconds) => dopamine = Mathf.Max(dopamine, seconds);
@@ -50,8 +59,24 @@ namespace Gazon.Player
 
         public void ResetSmokeCooldown(float seconds) => smokeCooldown = seconds;
 
+        /// <summary>Расходники из телефона, ключи — таблица consumables.</summary>
+        public void Consume(Gazon.Core.ConsumableData item)
+        {
+            switch (item.key)
+            {
+                case "chacha": chacha = item.seconds; break;
+                case "vape":
+                    vape = item.seconds;
+                    speedBuff = Mathf.Max(speedBuff, item.seconds);
+                    break;
+                default: Debug.LogError($"Нет эффекта для расходника '{item.key}'"); break;
+            }
+        }
+
         public void ResetForNewGame()
         {
+            chacha = 0f;
+            vape = 0f;
             dopamine = 0f;
             speedBuff = 0f;
             smiling = 0f;

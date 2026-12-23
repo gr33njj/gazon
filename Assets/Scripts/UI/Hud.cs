@@ -16,8 +16,8 @@ namespace Gazon.UI
         public RectTransform Root { get; }
 
         private readonly RectTransform canvas;
-        private readonly Text day, time, money, rating, dock, hall, cases, objective, prompt;
-        private readonly Image timePill;
+        private readonly Text day, time, money, rating, dock, hall, cases, need, objective, prompt;
+        private readonly Image timePill, needPill;
         private readonly RectTransform promptPill, holdFill, holdBar, smile;
         private readonly List<(RectTransform root, RawImage icon, Text text)> buffs = new List<(RectTransform, RawImage, Text)>();
         private readonly List<Bubble> bubbles = new List<Bubble>();
@@ -45,6 +45,7 @@ namespace Gazon.UI
             dock = Pill("1f4e6", 80f, ref x, out _);
             hall = Pill("1f9cd", 80f, ref x, out _);
             cases = Pill("1f4f1", 80f, ref x, out _);
+            need = Pill("1f6bd", 100f, ref x, out needPill); // 🚽
 
             var objectivePill = UiKit.Rect("Objective", Root, UiKit.TopLeft, 16f, -62f, 460f, 40f);
             UiKit.Fill(objectivePill, UiKit.Accent, 12f);
@@ -52,7 +53,7 @@ namespace Gazon.UI
             objectiveText.offsetMin = new Vector2(14f, 0f);
             objective = UiKit.Label(objectiveText, "", 17, Color.white, TextAnchor.MiddleLeft, UiKit.Style.Bold);
 
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < 5; i++)
             {
                 var pill = UiKit.Rect("Buff", Root, UiKit.TopRight, -16f, -16f - i * 42f, 260f, 36f);
                 UiKit.Fill(pill, UiKit.Glass, 12f);
@@ -130,6 +131,12 @@ namespace Gazon.UI
             dock.text = Box.CountOnDock().ToString();
             hall.text = Customer.CountNotLeaving().ToString();
             cases.text = gm.CasesInventory.ToString();
+            if (ToiletController.Instance != null)
+            {
+                float level = ToiletController.Instance.Need;
+                need.text = Mathf.FloorToInt(level * 100f) + "%";
+                needPill.color = level > 0.85f ? UiKit.Bad : level > 0.6f ? UiKit.Warn : UiKit.Glass;
+            }
             objective.text = Objective();
 
             bool hasPrompt = !string.IsNullOrEmpty(currentPrompt);
@@ -155,6 +162,8 @@ namespace Gazon.UI
             if (b.Dopamine > 0f) SetBuff(used++, "1f48a", $"Дофамин {Mathf.CeilToInt(b.Dopamine)}с — улыбка [R]");
             if (b.IsSmiling) SetBuff(used++, "1f601", $"Улыбаешься {Mathf.CeilToInt(b.Smiling)}с");
             if (b.HasSpeedBuff) SetBuff(used++, "26a1", $"Энергетик {Mathf.CeilToInt(b.SpeedBuff)}с");
+            if (b.Chacha > 0f) SetBuff(used++, "1f9c0", $"Чача с сырком {Mathf.CeilToInt(b.Chacha)}с");
+            if (b.Vape > 0f) SetBuff(used++, "1f33f", $"Одноразка {Mathf.CeilToInt(b.Vape)}с");
             for (int i = 0; i < buffs.Count; i++) buffs[i].root.gameObject.SetActive(i < used);
         }
 
@@ -206,12 +215,20 @@ namespace Gazon.UI
             if (mc.BabkaTarget != null) return "Крокодил: жми [1–3]";
             if (mc.EyeTarget != null) return "«Глаз Бога»: жми [1–3]";
             if (mc.QteTarget != null) return "Жми показанную клавишу!";
+            if (mc.LiftBox != null) return "Тяжёлая! Долби пробел";
+            if (InputLock.ToiletActive) return "Туалет. Рилсы — [Q]";
             if (InputLock.SmokeActive) return "Перекур. Очередь копит ненависть.";
 
             var carried = PlayerInteraction.Instance != null ? PlayerInteraction.Instance.CarriedBox : null;
             if (carried != null && carried.IsReturn) return "Возврат → оранжевый стол";
             if (carried != null && carried.AssignedCell != null) return $"Коробка → ячейка {carried.AssignedCell.Label}";
             if (carried != null) return "Выдай заказ в розовом окне";
+
+            if (ToiletController.Instance != null && ToiletController.Instance.Need > 0.85f)
+                return "Срочно в туалет! Дверь у приёмки";
+
+            int late = Box.CountLateLeft();
+            if (late > 0) return $"Поздняя поставка: разложи ещё {late} до конца смены";
 
             var waiting = new List<string>();
             foreach (var c in Customer.Active)

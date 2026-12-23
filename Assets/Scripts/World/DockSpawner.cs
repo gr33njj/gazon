@@ -17,7 +17,13 @@ namespace Gazon.World
 
         public static DockSpawner Instance { get; private set; }
 
+        /// <summary>За сколько секунд до конца смены приезжает последняя газель.</summary>
+        public const float LateDeliverySeconds = 40f;
+        private const int MaxLateBoxes = 6; // столько ячеек обычные партии оставляют свободными
+        private const float HeavyChance = 0.12f; // со второго дня
+
         private float truckTimer;
+        private bool lateDelivered;
 
         private void Awake()
         {
@@ -27,6 +33,7 @@ namespace Gazon.World
 
         public void ResetForShift()
         {
+            lateDelivered = false;
             truckTimer = 1f; // MVP: G.truckT стартует с 1.0, чтобы первая партия приехала быстро
             if (van != null) van.Hide();
         }
@@ -35,6 +42,15 @@ namespace Gazon.World
         {
             if (GameManager.Instance == null || GameManager.Instance.State != GameState.Play)
                 return;
+
+            float left = GameManager.Instance.ShiftTimeRemaining;
+            if (!lateDelivered && left <= LateDeliverySeconds)
+            {
+                lateDelivered = true;
+                Sfx.Play(Sound.Truck);
+                if (van != null) van.Deliver(SpawnLateBatch); else SpawnLateBatch();
+            }
+            if (left < LateDeliverySeconds + 15f) return; // перед поздней поставкой обычных уже нет
 
             truckTimer -= Time.deltaTime;
             if (truckTimer <= 0f)
@@ -69,13 +85,31 @@ namespace Gazon.World
         {
             // Больше, чем ячеек, не привозим: иначе с 3-го дня приёмка переполнялась навсегда
             // и штрафы за просрочку капали за коробки, которые физически некуда положить.
-            int room = ShelfCell.Total - Box.CountInStock();
+            int room = ShelfCell.Total - Box.CountInStock() - MaxLateBoxes;
             if (room <= 0)
             {
                 GameManager.Instance.Toast("🚚 Склад забит. Водитель посмотрел, вздохнул и уехал с коробками.", "warn");
                 return;
             }
             int count = Mathf.Min(GameManager.BoxesPerTruckForDay(GameManager.Instance.Day), room);
+            if (Unload(count, late: false) && courierSpawner != null)
+            {
+                courierSpawner.SpawnCourier();
+                GameManager.Instance.Toast("📦🔥 Кажется, «хрупкое» летело особенно красиво. Курьер с вопросом.", "warn");
+            }
+        }
+
+        private void SpawnLateBatch()
+        {
+            int count = Mathf.Min(Mathf.Min(4 + (GameManager.Instance.Day - 1) / 2, MaxLateBoxes), ShelfCell.Total - Box.CountInStock());
+            if (count <= 0) return;
+            Unload(count, late: true);
+            GameManager.Instance.Toast($"🚚 Поздняя поставка, {count} шт.! Разложи до конца смены, иначе −{GameManager.LateBoxFine:0} ₽ за каждую.", "warn");
+        }
+
+        /// <returns>true — в партии было хрупкое.</returns>
+        private bool Unload(int count, bool late)
+        {
             bool hadFragile = false;
 
             for (int i = 0; i < count; i++)
@@ -86,15 +120,12 @@ namespace Gazon.World
 
                 bool fragile = Random.value < 0.3f;
                 bool dented = fragile && Random.value < 0.4f;
-                box.ConfigureDelivery(fragile, dented);
+                bool heavy = GameManager.Instance.Day > 1 && Random.value < HeavyChance;
+                box.ConfigureDelivery(fragile, dented, heavy, late);
                 if (fragile) hadFragile = true;
             }
 
-            if (hadFragile && courierSpawner != null)
-            {
-                courierSpawner.SpawnCourier();
-                GameManager.Instance.Toast("📦🔥 Кажется, «хрупкое» летело особенно красиво. Курьер с вопросом.", "warn");
-            }
+            return hadFragile;
         }
     }
 }

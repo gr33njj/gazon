@@ -32,6 +32,8 @@ namespace Gazon.UI
         private RectTransform qte, qteFill;
         private Text qteLetter;
         private RectTransform smoke, smokeFill;
+        private RectTransform lift, liftFill, liftTime;
+        private RectTransform toilet, toiletFill;
 
         private Action primaryAction;       // Enter/пробел на текущем экране
         private object shownMinigame;
@@ -40,7 +42,8 @@ namespace Gazon.UI
 
         private string currentPrompt = "";
         private string firedReason = "";
-        private bool phoneTabIsShop;
+        private enum PhoneTab { Reels, Food, Shop }
+        private PhoneTab phoneTab;
         private MemeData currentReel;
 
         private void Start()
@@ -52,13 +55,15 @@ namespace Gazon.UI
             hud = new Hud(canvas);
             BuildQte();
             BuildSmoke();
+            BuildLift();
+            BuildToilet();
             toastRoot = UiKit.Stretch("Toasts", canvas);
             GameSettings.ApplyVolume();
 
             gm.OnToast.AddListener(AddToast);
             gm.OnFired.AddListener(reason => firedReason = reason);
             gm.OnStateChanged.AddListener(_ => ShowScreen());
-            gm.OnMoneyChanged.AddListener(_ => { if (InputLock.PhoneOpen && phoneTabIsShop) BuildPhone(); });
+            gm.OnMoneyChanged.AddListener(_ => { if (InputLock.PhoneOpen && phoneTab != PhoneTab.Reels) BuildPhone(); });
             if (PlayerInteraction.Instance != null)
                 PlayerInteraction.Instance.OnPromptChanged.AddListener(p => currentPrompt = p);
 
@@ -97,6 +102,13 @@ namespace Gazon.UI
                 return;
             }
 
+            if (gm.State == GameState.Home)
+            {
+                if (number >= 0 && number < ContentDatabase.HomeActivities.Count)
+                    gm.SpendEvening(ContentDatabase.HomeActivities[number].key);
+                return;
+            }
+
             if (gm.State != GameState.Play)
             {
                 if (primaryAction != null && (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Space)))
@@ -112,6 +124,12 @@ namespace Gazon.UI
                     mc.ResolveQte(key.ToString().ToLowerInvariant() == mc.QteKey);
                     return;
                 }
+                return;
+            }
+
+            if (mc.LiftBox != null)
+            {
+                if (Input.GetKeyDown(KeyCode.Space)) mc.PressLift();
                 return;
             }
 
@@ -137,9 +155,11 @@ namespace Gazon.UI
 
             if (InputLock.PhoneOpen)
             {
-                if (Input.GetKeyDown(KeyCode.F) && !phoneTabIsShop) SwipeReel();
+                if (Input.GetKeyDown(KeyCode.F) && phoneTab == PhoneTab.Reels) SwipeReel();
                 return;
             }
+
+            if (InputLock.ToiletActive) return;
 
             if (Input.GetKeyDown(KeyCode.R)) Smile();
             if (Input.GetKeyDown(KeyCode.X)) PlayerInteraction.Instance?.TrySteal();
@@ -175,6 +195,16 @@ namespace Gazon.UI
 
             Show(smoke, playing && InputLock.SmokeActive);
             if (InputLock.SmokeActive) Hud.SetBar(smokeFill, SmokeBreakController.Instance.Progress01);
+
+            Show(lift, playing && mc.LiftBox != null);
+            if (mc.LiftBox != null)
+            {
+                Hud.SetBar(liftFill, (float)mc.LiftPresses / MinigameController.LiftPressesNeeded);
+                Hud.SetBar(liftTime, 1f - mc.LiftElapsed / MinigameController.LiftDuration);
+            }
+
+            Show(toilet, playing && InputLock.ToiletActive);
+            if (InputLock.ToiletActive) Hud.SetBar(toiletFill, ToiletController.Instance.Progress01);
 
             RefreshToasts();
         }
@@ -250,6 +280,7 @@ namespace Gazon.UI
                 case GameState.Paused: ShowPause(); break;
                 case GameState.NightInventory: ShowNightInventory(); break;
                 case GameState.DaySummary: ShowSummary(); break;
+                case GameState.Home: ShowHome(); break;
                 case GameState.Fired: ShowFired(); break;
                 case GameState.IrlEnding: ShowIrlEnding(); break;
             }
@@ -342,9 +373,27 @@ namespace Gazon.UI
                 .Row("⭐ Рейтинг", gm.Rating.ToString("0.0"))
                 .Space(6f)
                 .Text("Звание дня: " + EmojiText.Split(gm.CurrentRankTitle(), out _), 28f, 20, UiKit.Accent, UiKit.Style.Bold)
-                .Button("Следующий день →", gm.AdvanceToNextDay)
+                .Button("Домой →", gm.GoHome)
                 .Button("В меню", gm.GoToMenu, primary: false, height: 42f);
-            primaryAction = gm.AdvanceToNextDay;
+            primaryAction = gm.GoHome;
+            screen = card.Root;
+        }
+
+        private void ShowHome()
+        {
+            var gm = GameManager.Instance;
+            var activities = ContentDatabase.HomeActivities;
+            var card = new ScreenCard(canvas, 760f, 200f + activities.Count * 70f, dim: 0.85f)
+                .Title("дома")
+                .Text("Вечер. Единственные часы, за которые вас не штрафуют. Чем займёмся?", 32f);
+            for (int i = 0; i < activities.Count; i++)
+            {
+                var activity = activities[i];
+                string name = EmojiText.Split(activity.name, out _);
+                string emoji = activity.name.Substring(0, activity.name.Length - name.Length);
+                card.Button($"{emoji}[{i + 1}]  {name}. {activity.description}", () => gm.SpendEvening(activity.key),
+                    primary: false, height: 60f, align: TextAnchor.MiddleLeft);
+            }
             screen = card.Root;
         }
 
@@ -377,7 +426,7 @@ namespace Gazon.UI
         private void OpenPhone()
         {
             InputLock.PhoneOpen = true;
-            phoneTabIsShop = false;
+            phoneTab = PhoneTab.Reels;
             currentReel = ContentDatabase.RandomMeme();
         }
 
@@ -401,20 +450,23 @@ namespace Gazon.UI
             var display = UiKit.Stretch("Display", phone, 10f);
             UiKit.Fill(display, UiKit.Card, 18f);
 
-            Tab(display, 10f, "Рилсы", false);
-            Tab(display, 168f, "Донат", true);
-            if (phoneTabIsShop) BuildShop(display); else BuildReels(display);
+            Tab(display, 10f, "Рилсы", PhoneTab.Reels);
+            Tab(display, 115f, "Хавчик", PhoneTab.Food);
+            Tab(display, 220f, "Донат", PhoneTab.Shop);
+            if (phoneTab == PhoneTab.Shop) BuildShop(display);
+            else if (phoneTab == PhoneTab.Food) BuildFood(display);
+            else BuildReels(display);
             UiKit.Label(UiKit.Rect("Hint", display, UiKit.Bottom, 0f, 8f, 300f, 36f),
                 "[Q] — убрать телефон. ПВЗ тем временем живёт своей жизнью.", 13, UiKit.Muted, TextAnchor.MiddleCenter);
         }
 
-        private void Tab(RectTransform display, float x, string caption, bool shop)
+        private void Tab(RectTransform display, float x, string caption, PhoneTab tab)
         {
-            bool active = phoneTabIsShop == shop;
-            UiKit.Button(UiKit.Rect("Tab", display, UiKit.TopLeft, x, -10f, 152f, 40f), caption, 17,
+            bool active = phoneTab == tab;
+            UiKit.Button(UiKit.Rect("Tab", display, UiKit.TopLeft, x, -10f, 100f, 40f), caption, 16,
                 active ? UiKit.Accent : UiKit.Soft, active ? Color.white : UiKit.Ink, () =>
                 {
-                    phoneTabIsShop = shop;
+                    phoneTab = tab;
                     BuildPhone();
                 });
         }
@@ -429,6 +481,26 @@ namespace Gazon.UI
                 TextAnchor.MiddleCenter, UiKit.Style.Bold);
             UiKit.Button(UiKit.Rect("Swipe", display, UiKit.Top, 0f, -454f, 310f, 48f), "Свайп [F]", 19,
                 UiKit.Pink, Color.white, SwipeReel);
+        }
+
+        private void BuildFood(RectTransform display)
+        {
+            var gm = GameManager.Instance;
+            float y = -62f;
+            foreach (var item in ContentDatabase.Consumables)
+            {
+                var row = UiKit.Rect("Food", display, UiKit.Top, 0f, y, 310f, 152f);
+                UiKit.Fill(row, UiKit.Soft, 12f);
+                string name = EmojiText.Split(item.name, out string icon);
+                UiKit.Icon(UiKit.Rect("Icon", row, UiKit.TopLeft, 12f, -12f, 36f, 36f), icon);
+                UiKit.Label(UiKit.Rect("Name", row, UiKit.TopLeft, 58f, -12f, 244f, 36f), name, 17, UiKit.Ink,
+                    TextAnchor.MiddleLeft, UiKit.Style.Bold);
+                UiKit.Label(UiKit.Rect("About", row, UiKit.TopLeft, 12f, -56f, 288f, 44f), item.description, 14,
+                    UiKit.Muted, TextAnchor.UpperLeft);
+                UiKit.Button(UiKit.Rect("Buy", row, UiKit.Bottom, 0f, 8f, 290f, 36f), $"Употребить — {item.price} ₽", 15,
+                    UiKit.Accent, Color.white, () => { gm.BuyConsumable(item); BuildPhone(); }, enabled: gm.Money >= item.price);
+                y -= 162f;
+            }
         }
 
         private void BuildShop(RectTransform display)
@@ -525,6 +597,28 @@ namespace Gazon.UI
             qteLetter = UiKit.Label(UiKit.Stretch("Letter", key), "F", 84, Color.white, TextAnchor.MiddleCenter, UiKit.Style.Title);
             Hud.Bar(qte, UiKit.Bottom, 0f, 12f, 150f, 14f, Color.white, out qteFill);
             Show(qte, false);
+        }
+
+        private void BuildLift()
+        {
+            lift = UiKit.Rect("Lift", canvas, UiKit.Center, 0f, 120f, 420f, 130f);
+            UiKit.Fill(lift, UiKit.Glass, 20f);
+            UiKit.Label(UiKit.Rect("Text", lift, UiKit.Top, 0f, -14f, 400f, 40f), "ДОЛБИ ПРОБЕЛ!", 32, Color.white,
+                TextAnchor.MiddleCenter, UiKit.Style.Title);
+            Hud.Bar(lift, UiKit.Top, 0f, -66f, 360f, 24f, UiKit.Good, out liftFill);
+            Hud.Bar(lift, UiKit.Top, 0f, -102f, 360f, 8f, UiKit.Warn, out liftTime);
+            Show(lift, false);
+        }
+
+        /// <summary>В отличие от перекура экран не затемняем: пусть смотрит на постер.</summary>
+        private void BuildToilet()
+        {
+            toilet = UiKit.Rect("Toilet", canvas, UiKit.Bottom, 60f, 60f, 360f, 84f);
+            UiKit.Fill(toilet, UiKit.Glass, 20f);
+            UiKit.Label(UiKit.Rect("Text", toilet, UiKit.Top, 0f, -12f, 350f, 34f), "Идёт важный процесс", 24, Color.white,
+                TextAnchor.MiddleCenter, UiKit.Style.Title);
+            Hud.Bar(toilet, UiKit.Top, 0f, -56f, 300f, 12f, UiKit.Warn, out toiletFill);
+            Show(toilet, false);
         }
 
         private void BuildSmoke()

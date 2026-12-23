@@ -129,7 +129,10 @@ namespace Gazon.Customers
         {
             // MVP: во время перекура терпение всех клиентов у окна тает вдвое быстрее.
             if (!Arrived(0.6f)) return; // пока идёт к окну — не злится
-            float mult = SmokeBreakController.Instance != null && SmokeBreakController.Instance.IsActive ? 2f : 1f;
+            // То же, пока сотрудник сидит в туалете: табличка «закрыто» никого не успокаивает.
+            float mult = InputLock.SmokeActive || InputLock.ToiletActive ? 2f : 1f;
+            mult *= GameManager.Instance.HomePatience;
+            if (PlayerBuffs.Instance != null) mult *= PlayerBuffs.Instance.PatienceMultiplier;
             Patience -= Time.deltaTime * mult;
             if (Patience <= 0f) LeaveAngry();
         }

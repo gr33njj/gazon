@@ -25,6 +25,7 @@ namespace Gazon.Core
             if (CourierSpawner.Instance != null) CourierSpawner.Instance.ResolveCourier();
             if (DockSpawner.Instance != null) DockSpawner.Instance.ResetForShift();
             if (CustomerSpawner.Instance != null) CustomerSpawner.Instance.ResetForShift();
+            if (ToiletController.Instance != null) ToiletController.Instance.ResetForShift();
             if (PlayerBuffs.Instance != null) PlayerBuffs.Instance.ResetForNewGame();
             if (PlayerController.Instance != null) PlayerController.Instance.ReturnToSpawn();
         }
@@ -34,6 +35,7 @@ namespace Gazon.Core
         {
             if (MinigameController.Instance != null) MinigameController.Instance.CancelAll();
             if (SmokeBreakController.Instance != null) SmokeBreakController.Instance.Cancel();
+            if (ToiletController.Instance != null) ToiletController.Instance.Cancel();
             InputLock.ResetAll();
         }
     }

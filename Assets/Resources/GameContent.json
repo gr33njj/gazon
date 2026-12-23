@@ -333,6 +333,21 @@
       "reason": "Жалоба на лексику сотрудника",
       "amount": 40,
       "isAbsurd": false
+    },
+    {
+      "reason": "Поздняя поставка не разложена",
+      "amount": 50,
+      "isAbsurd": false
+    },
+    {
+      "reason": "Не дотерпел. Химчистка формы за ваш счёт",
+      "amount": 50,
+      "isAbsurd": false
+    },
+    {
+      "reason": "Спалили: ПВЗ закрыт, сотрудник «на складе». Жалоба",
+      "amount": 60,
+      "isAbsurd": false
     }
   ],
   "memes": [
@@ -568,6 +583,64 @@
       "time": "00:00",
       "text": "Пустой зал. Кто-то всё равно спрашивает, где его заказ.",
       "isCorrect": false
+    }
+  ],
+  "consumables": [
+    {
+      "key": "chacha",
+      "name": "🧀 Чача с сырком",
+      "description": "40 секунд клиенты злятся медленнее. Мир слегка плывёт.",
+      "price": 120,
+      "seconds": 40.0
+    },
+    {
+      "key": "vape",
+      "name": "🌿 Одноразка с укропом",
+      "description": "30 секунд бегаешь быстрее. В туалет захочется вдвое скорее.",
+      "price": 90,
+      "seconds": 30.0
+    }
+  ],
+  "homeActivities": [
+    {
+      "key": "sleep",
+      "name": "😴 Лечь спать",
+      "description": "Как взрослый. Без последствий.",
+      "morning": "",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "dopamineSeconds": 0.0,
+      "shiftDeltaSeconds": 0.0
+    },
+    {
+      "key": "booze",
+      "name": "🍺 Бухать",
+      "description": "Утром на клиентов плевать, но ноги ватные.",
+      "morning": "🍺 Голова гудит. Клиенты бесят меньше, ноги идут медленнее.",
+      "speedMultiplier": 0.9,
+      "patienceMultiplier": 0.75,
+      "dopamineSeconds": 0.0,
+      "shiftDeltaSeconds": 0.0
+    },
+    {
+      "key": "hookah",
+      "name": "💨 Шиша с пацанами",
+      "description": "Утром ещё отпускает: дофамин на первую минуту.",
+      "morning": "💨 Со вчера ещё держит. Дофамин на минуту — жми [R].",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "dopamineSeconds": 60.0,
+      "shiftDeltaSeconds": 0.0
+    },
+    {
+      "key": "movie",
+      "name": "🎬 Кинчик до двух ночи",
+      "description": "Проспишь 15 секунд смены, зато под впечатлением.",
+      "morning": "🎬 Проспал. Смена на 15 секунд короче, зато кино было огонь.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "dopamineSeconds": 120.0,
+      "shiftDeltaSeconds": -15.0
     }
   ]
 }
