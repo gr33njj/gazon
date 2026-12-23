@@ -22,16 +22,21 @@ jobs:
 
       - name: Собрать WebGL через Unity batch mode
         shell: powershell
-        env:
-          # Поправь путь, если Unity Hub поставил редактор в другое место.
-          UNITY_PATH: "C:\\Program Files\\Unity\\Hub\\Editor\\6000.5.4f1\\Editor\\Unity.exe"
         run: |
+          # Версия редактора — та, что записана в проекте: при обновлении Unity этот файл менять не нужно.
+          # Поправь путь, если Unity Hub ставит редакторы в другое место.
+          $version = (Select-String -Path ProjectSettings/ProjectVersion.txt -Pattern '^m_EditorVersion: (.+)$').Matches[0].Groups[1].Value.Trim()
+          $unity = "C:\Program Files\Unity\Hub\Editor\$version\Editor\Unity.exe"
+          if (-not (Test-Path $unity)) {
+            Write-Error "Unity $version is not installed on this runner: $unity"
+            exit 1
+          }
           # & "Unity.exe" ... не годится: PowerShell возвращает управление, как только
           # закрывается поток STDOUT/STDERR (это происходит рано, Unity ещё вовсю работает
           # через дочерние процессы bee_backend/netcorerun) — раннер решает, что шаг завершён,
           # и убивает всё дерево процессов Unity как "осиротевшее" посреди сборки.
           # Start-Process -Wait ждёт реального завершения процесса по его handle, а не по потоку.
-          $proc = Start-Process -FilePath "$env:UNITY_PATH" -ArgumentList @(
+          $proc = Start-Process -FilePath $unity -ArgumentList @(
             "-batchmode", "-nographics", "-quit",
             "-projectPath", "$PWD",
             "-executeMethod", "Gazon.EditorTools.BuildScript.BuildWebGLCI",

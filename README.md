@@ -4,7 +4,7 @@
 Портируется из HTML/Three.js MVP (`../GAZON PVZ Simulator.dc.html`) в Unity 6, целевая платформа — PC/Steam.
 
 ## Как запустить
-Открыть проект в Unity 6, выбрать **Gazon → Пересобрать и сохранить сцену игры**, нажать **Play**.
+Открыть проект в Unity **6000.7.1f1** (6.7 LTS; для сборки в браузер нужен модуль Web Build Support), выбрать **Gazon → Пересобрать и сохранить сцену игры**, нажать **Play**.
 
 ## Что уже есть в этой папке
 - `Assets/` — сама игра (см. `Assets/Scripts/README.md`), сцену целиком строит `Assets/Editor/SceneBuilder.cs`.
