@@ -1,5 +1,6 @@
 using Gazon.Core;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace Gazon.World
 {
@@ -41,8 +42,13 @@ namespace Gazon.World
         [SerializeField] private Light streetLight;
         [SerializeField] private ReflectionProbe reflections;
 
-        // Быстрый режим: ламп нет, вместо них ярче фон и солнце.
-        private const float FastAmbient = 1.22f, FastSun = 1.35f;
+        // Быстрый режим: ламп нет, вместо них ярче фон и солнце, а к вечеру фон теплее, как от ламп.
+        private const float FastSun = 1.35f;
+        private static readonly Color FastNoon = new Color(1.22f, 1.22f, 1.22f), FastDusk = new Color(1.28f, 1.22f, 1.13f);
+
+        // Порядок в списке PC_RPAsset: PC_Renderer с затенением углов (SSAO) и PC_Fast_Renderer без него —
+        // на Intel UHD 630 оно одно стоило 12–16 мс кадра.
+        private const int PrettyRenderer = 0, FastRenderer = 1;
 
         private float reflectedAt = -1f;
         private float progress;
@@ -66,7 +72,13 @@ namespace Gazon.World
             foreach (Transform lamp in streetLight.transform.parent) // «Lights»: лампы зала и фонарь
                 if (lamp != streetLight.transform) lamp.gameObject.SetActive(!Fast);
             sun.shadows = Fast ? LightShadows.Hard : LightShadows.Soft;
-            if (Camera.main != null) Camera.main.allowMSAA = !Fast;
+            if (Camera.main != null)
+            {
+                Camera.main.allowMSAA = !Fast;
+                // В веб-сборке свой набор настроек, там затенения углов и так нет.
+                if (Application.platform != RuntimePlatform.WebGLPlayer)
+                    Camera.main.GetComponent<UniversalAdditionalCameraData>().SetRenderer(Fast ? FastRenderer : PrettyRenderer);
+            }
             reflectedAt = -1f;
             Refresh(progress);
         }
@@ -91,7 +103,7 @@ namespace Gazon.World
 
             sun.color = Color.Lerp(from.sun, to.sun, t);
             sun.intensity = Mathf.Lerp(from.sunIntensity, to.sunIntensity, t) * (Fast ? FastSun : 1f);
-            float ambient = Fast ? FastAmbient : 1f;
+            var ambient = Fast ? Color.Lerp(FastNoon, FastDusk, progress) : Color.white;
             sun.transform.rotation = Quaternion.Euler(Mathf.Lerp(from.sunHeight, to.sunHeight, t), -28f, 0f);
             streetLight.intensity = Mathf.Lerp(from.streetLight, to.streetLight, t);
             RenderSettings.ambientSkyColor = Color.Lerp(from.ambientSky, to.ambientSky, t) * ambient;
