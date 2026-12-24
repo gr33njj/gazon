@@ -41,19 +41,39 @@ namespace Gazon.World
         [SerializeField] private Light streetLight;
         [SerializeField] private ReflectionProbe reflections;
 
-        private float reflectedAt = -1f;
+        // Быстрый режим: ламп нет, вместо них ярче фон и солнце.
+        private const float FastAmbient = 1.22f, FastSun = 1.35f;
 
-        private void Start() => Refresh(0f);
+        private float reflectedAt = -1f;
+        private float progress;
+        private int graphics; // 0 — ещё не применяли
+
+        private bool Fast => graphics == 1;
+
+        private void Start() => ApplyGraphics();
 
         private void Update()
         {
+            if (graphics != GameSettings.Graphics) ApplyGraphics(); // меняется и на паузе
             var gm = GameManager.Instance;
             if (gm == null || gm.State != GameState.Play) return;
             Refresh(1f - Mathf.Clamp01(gm.ShiftTimeRemaining / GameManager.ShiftDurationForDay(gm.Day)));
         }
 
-        private void Refresh(float progress)
+        private void ApplyGraphics()
         {
+            graphics = GameSettings.Graphics;
+            foreach (Transform lamp in streetLight.transform.parent) // «Lights»: лампы зала и фонарь
+                if (lamp != streetLight.transform) lamp.gameObject.SetActive(!Fast);
+            sun.shadows = Fast ? LightShadows.Hard : LightShadows.Soft;
+            if (Camera.main != null) Camera.main.allowMSAA = !Fast;
+            reflectedAt = -1f;
+            Refresh(progress);
+        }
+
+        private void Refresh(float shiftProgress)
+        {
+            progress = shiftProgress;
             Apply(progress);
             if (Mathf.Abs(progress - reflectedAt) < ReflectionStep) return;
             reflectedAt = progress;
@@ -70,12 +90,13 @@ namespace Gazon.World
             t = t * t * (3f - 2f * t);
 
             sun.color = Color.Lerp(from.sun, to.sun, t);
-            sun.intensity = Mathf.Lerp(from.sunIntensity, to.sunIntensity, t);
+            sun.intensity = Mathf.Lerp(from.sunIntensity, to.sunIntensity, t) * (Fast ? FastSun : 1f);
+            float ambient = Fast ? FastAmbient : 1f;
             sun.transform.rotation = Quaternion.Euler(Mathf.Lerp(from.sunHeight, to.sunHeight, t), -28f, 0f);
             streetLight.intensity = Mathf.Lerp(from.streetLight, to.streetLight, t);
-            RenderSettings.ambientSkyColor = Color.Lerp(from.ambientSky, to.ambientSky, t);
-            RenderSettings.ambientEquatorColor = Color.Lerp(from.ambientEquator, to.ambientEquator, t);
-            RenderSettings.ambientGroundColor = Color.Lerp(from.ambientGround, to.ambientGround, t);
+            RenderSettings.ambientSkyColor = Color.Lerp(from.ambientSky, to.ambientSky, t) * ambient;
+            RenderSettings.ambientEquatorColor = Color.Lerp(from.ambientEquator, to.ambientEquator, t) * ambient;
+            RenderSettings.ambientGroundColor = Color.Lerp(from.ambientGround, to.ambientGround, t) * ambient;
             if (Camera.main != null) Camera.main.backgroundColor = Color.Lerp(from.sky, to.sky, t);
         }
 

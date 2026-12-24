@@ -7,6 +7,7 @@ namespace Gazon.Core
     {
         private const string SensitivityKey = "gazon.sensitivity";
         private const string VolumeKey = "gazon.volume";
+        private const string GraphicsKey = "gazon.graphics";
 
         /// <summary>1..20, по умолчанию 10.</summary>
         public static int Sensitivity
@@ -26,6 +27,17 @@ namespace Gazon.Core
                 ApplyVolume();
             }
         }
+
+        /// <summary>1 — быстро, 2 — красиво. До первого выбора встроенной графике Intel ставим «быстро»:
+        /// на UHD 630 со всеми лампами выходило около 20 кадров в секунду.</summary>
+        public static int Graphics
+        {
+            get => PlayerPrefs.GetInt(GraphicsKey, IsWeakGpu ? 1 : 2);
+            set { PlayerPrefs.SetInt(GraphicsKey, Mathf.Clamp(value, 1, 2)); PlayerPrefs.Save(); }
+        }
+
+        private static bool IsWeakGpu =>
+            SystemInfo.graphicsDeviceName.Contains("Intel") && !SystemInfo.graphicsDeviceName.Contains("Arc");
 
         public static void ApplyVolume() => AudioListener.volume = Volume / 10f;
     }

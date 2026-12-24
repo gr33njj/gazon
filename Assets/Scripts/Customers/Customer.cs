@@ -45,7 +45,7 @@ namespace Gazon.Customers
         public bool Female { get; private set; }
 
         private const float TipSeconds = 15f;
-        private const float PuddleStep = 2.6f;
+        private const float PuddleStep = 1.5f;
         private string followUp = "";
         private float windowTimer;
         private float puddleDistance;
@@ -236,8 +236,8 @@ namespace Gazon.Customers
         private void DripPuddles(float moved)
         {
             puddleDistance += moved;
-            // В самом проёме до лужи не достать, а на улице грязь ничья.
-            if (puddleDistance < PuddleStep || transform.position.x > RoomLayout.RoomWidth - 1.2f) return;
+            // В проёме до лужи не достать, на коврике её не видно, а на улице грязь ничья.
+            if (puddleDistance < PuddleStep || transform.position.x > RoomLayout.RoomWidth - 2.4f) return;
             puddleDistance = 0f;
             puddlesLeft--;
             Puddle.Drop(transform.position);

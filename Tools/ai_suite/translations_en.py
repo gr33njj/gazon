@@ -65,6 +65,7 @@ EN = {
     "Возврат: {0:0.0} сек": "Return: {0:0.0} s",
     "Купить — {0} ₽": "Buy — {0} ₽",
     "Лучше уже некуда. Дальше только статья.": "It doesn't get better than this. The next level is prison.",
+    "Графика: 1 быстро, 2 красиво": "Graphics: 1 fast, 2 pretty",
     "MONDEO RGB3000": "MONDEO RGB3000",
     "Подсветка, вентилятор, луч на 6 метров [ЛКМ]. Сканирует всё. Людей тоже.": "RGB, a fan and a 6-metre beam [LMB]. Scans everything. People too.",
     "MONDEO переливается. Смысла нет, но красиво.": "The MONDEO shimmers. Pointless, but pretty.",

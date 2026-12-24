@@ -57,7 +57,7 @@ namespace Gazon.Customers
             {
                 if (!bones.TryGetValue("calf" + side, out var calf) || !bones.TryGetValue("foot" + side, out var foot)) continue;
                 LatheMesh.Attach("Flare", calf, calf.position, foot.position - Vector3.up * 0.05f, Denim, 1.15f,
-                    (0.15f, 0.066f), (0.45f, 0.07f), (0.75f, 0.105f), (1f, 0.155f));
+                    (0.08f, 0.03f), (0.3f, 0.066f), (0.5f, 0.074f), (0.75f, 0.105f), (1f, 0.155f));
                 if (!bones.TryGetValue("upperarm" + side, out var arm) || !bones.TryGetValue("lowerarm" + side, out var forearm)
                     || !bones.TryGetValue("hand" + side, out var hand)) continue;
                 LatheMesh.Attach("Sleeve", arm, arm.position, forearm.position, Puffer, 1f,

@@ -320,7 +320,7 @@ namespace Gazon.UI
         {
             var gm = GameManager.Instance;
             var save = SaveSystem.Load();
-            var card = new ScreenCard(canvas, 620f, save != null ? 610f : 560f)
+            var card = new ScreenCard(canvas, 620f, save != null ? 660f : 610f)
                 .Title(gm.Purple ? "vilberis" : "gazon", 72)
                 .Text("Симулятор ПВЗ. Клиент всегда прав. К сожалению.", 26f);
 
@@ -404,7 +404,8 @@ namespace Gazon.UI
                     GameSettings.Sensitivity = v;
                     if (PlayerController.Instance != null) PlayerController.Instance.ReloadSettings();
                 })
-                .Stepper("Громкость", () => GameSettings.Volume, v => GameSettings.Volume = v);
+                .Stepper("Громкость", () => GameSettings.Volume, v => GameSettings.Volume = v)
+                .Stepper("Графика: 1 быстро, 2 красиво", () => GameSettings.Graphics, v => GameSettings.Graphics = v);
             card.Button(Loc.English ? "Русский язык" : "English", () => Loc.English = !Loc.English,
                 primary: false, height: 40f);
             if (Application.platform != RuntimePlatform.WebGLPlayer)
@@ -414,7 +415,7 @@ namespace Gazon.UI
         private void ShowPause()
         {
             var gm = GameManager.Instance;
-            var card = new ScreenCard(canvas, 520f, 440f)
+            var card = new ScreenCard(canvas, 520f, 490f)
                 .Title("пауза")
                 .Text("Очередь не рассасывается даже на обеде.", 26f)
                 .Button("Продолжить", gm.TogglePause)
