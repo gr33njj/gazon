@@ -41,7 +41,7 @@ namespace Gazon.Player
         public float PatienceMultiplier => Mathf.Min(chacha > 0f ? 0.6f : 1f, AtCounter ? GameManager.Instance.Character.counterPatience : 1f);
 
         /// <summary>За стойкой, со стороны сотрудника.</summary>
-        private bool AtCounter => transform.position.x > RoomLayout.CounterX - 3f;
+        private bool AtCounter => transform.position.x > RoomLayout.CounterX - 3f && transform.position.z > 0f;
         public bool IsSmiling => smiling > 0f;
         public bool HasSpeedBuff => speedBuff > 0f;
 

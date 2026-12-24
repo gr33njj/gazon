@@ -136,6 +136,21 @@ namespace Gazon.Core
     }
 
     [Serializable]
+    public struct PremisesData
+    {
+        public string key;
+        public string name;
+        public string description;
+        public string morning;
+        public int price;
+        public int puddles;
+        public float patienceMultiplier;
+        public float payMultiplier;
+        public int cells;
+        public int windows;
+    }
+
+    [Serializable]
     internal class GameContentFile
     {
         public CustomerArchetypeData[] customerArchetypes;
@@ -150,6 +165,7 @@ namespace Gazon.Core
         public HomeActivityData[] homeActivities;
         public CharacterData[] characters;
         public ScannerData[] scanners;
+        public PremisesData[] premises;
     }
 
     /// <summary>
@@ -183,6 +199,7 @@ namespace Gazon.Core
                     homeActivities = Array.Empty<HomeActivityData>(),
                     characters = Array.Empty<CharacterData>(),
                     scanners = Array.Empty<ScannerData>(),
+                    premises = Array.Empty<PremisesData>(),
                 };
                 return;
             }
@@ -227,6 +244,18 @@ namespace Gazon.Core
         public static IReadOnlyList<ScannerData> Scanners
         {
             get { EnsureLoaded(); return data.scanners; }
+        }
+
+        public static IReadOnlyList<PremisesData> Premises
+        {
+            get { EnsureLoaded(); return data.premises; }
+        }
+
+        public static PremisesData GetPremises(int level)
+        {
+            EnsureLoaded();
+            if (data.premises.Length > 0) return data.premises[Mathf.Clamp(level, 0, data.premises.Length - 1)];
+            return new PremisesData { name = "", description = "", morning = "", puddles = 4, patienceMultiplier = 1f, payMultiplier = 1f, cells = 24, windows = 2 };
         }
 
         /// <summary>Неизвестный или пустой ключ (старое сохранение) — первый в списке, Лёха.</summary>

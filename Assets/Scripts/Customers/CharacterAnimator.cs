@@ -15,6 +15,8 @@ namespace Gazon.Customers
         private static readonly string[] Sides = { "_l", "_r" };
 
         public float Stoop { get; set; }
+        /// <summary>Сидит на скамейке (второй зал).</summary>
+        public bool Seated { get; set; }
 
         private readonly Dictionary<string, Transform> bones = new Dictionary<string, Transform>();
         private readonly Dictionary<string, Quaternion> rest = new Dictionary<string, Quaternion>();
@@ -22,6 +24,10 @@ namespace Gazon.Customers
         private Vector3 lastPosition;
         private float phase;
         private float walk; // 0 — стоит, 1 — идёт
+        private float sit;  // 0 — стоит, 1 — сидит
+        private Transform pelvis;
+        private Vector3 pelvisRest;
+        private const float SitDrop = 0.4f; // на столько метров опускается таз
 
         private void Awake()
         {
@@ -36,6 +42,8 @@ namespace Gazon.Customers
                 if (bones.TryGetValue("upperarm" + side, out var arm))
                     armSide[side] = Mathf.Sign(transform.InverseTransformPoint(arm.position).x);
 
+            if (bones.TryGetValue("pelvis", out pelvis)) pelvisRest = transform.InverseTransformPoint(pelvis.position);
+
             lastPosition = transform.position;
             phase = Random.value;
         }
@@ -48,6 +56,7 @@ namespace Gazon.Customers
             float distance = Vector3.Distance(transform.position, lastPosition);
             lastPosition = transform.position;
             walk = Mathf.MoveTowards(walk, distance / dt > 0.2f ? 1f : 0f, dt * 5f);
+            sit = Mathf.MoveTowards(sit, Seated ? 1f : 0f, dt * 3f);
             phase = (phase + distance / MetersPerCycle + (1f - walk) * dt * 0.25f) % 1f;
             Pose();
         }
@@ -57,6 +66,7 @@ namespace Gazon.Customers
             float angle = phase * 2f * Mathf.PI;
             float swing = Mathf.Sin(angle) * walk;
             float breath = Mathf.Sin(angle) * (1f - walk);
+            if (pelvis != null) pelvis.position = transform.TransformPoint(pelvisRest) + Vector3.down * (SitDrop * sit);
 
             Turn("spine_01", X(Stoop * 0.4f));
             Turn("spine_02", X(Stoop * 0.7f + breath));
@@ -71,14 +81,14 @@ namespace Gazon.Customers
 
                 float thigh = -28f * swing * sign;
                 float knee = thigh + Mathf.Max(0f, -sign * Mathf.Cos(angle)) * 40f * walk + 3f;
-                Turn("thigh" + side, X(thigh));
+                Turn("thigh" + side, X(Mathf.Lerp(thigh, -86f, sit)));
                 Turn("calf" + side, X(knee));
                 Turn("foot" + side, X(knee * 0.4f));
 
                 if (!armSide.TryGetValue(side, out float outward)) continue;
-                float arm = 22f * swing * sign - Stoop * 0.3f;
+                float arm = 22f * swing * sign - Stoop * 0.3f - 22f * sit;
                 Turn("upperarm" + side, X(arm) * Z(-76f * outward));
-                var forearm = X(arm - 14f - 10f * walk) * Z(-81f * outward);
+                var forearm = X(arm - 14f - 10f * walk - 38f * sit) * Z(-81f * outward);
                 Turn("lowerarm" + side, forearm);
                 Turn("hand" + side, forearm);
             }

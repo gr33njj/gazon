@@ -43,7 +43,7 @@ namespace Gazon.UI
 
         private string currentPrompt = "";
         private string firedReason = "";
-        private enum PhoneTab { Reels, Food, Shop, Scanner }
+        private enum PhoneTab { Reels, Food, Shop, Scanner, Premises }
         private PhoneTab phoneTab;
         private MemeData currentReel;
 
@@ -554,22 +554,24 @@ namespace Gazon.UI
             var display = UiKit.Stretch("Display", phone, 10f);
             UiKit.Fill(display, UiKit.Card, 18f);
 
-            Tab(display, 8f, "Рилсы", PhoneTab.Reels);
-            Tab(display, 87f, "Хавчик", PhoneTab.Food);
-            Tab(display, 166f, "Донат", PhoneTab.Shop);
-            Tab(display, 245f, "Сканер", PhoneTab.Scanner);
+            Tab(display, 0, "Рилсы", PhoneTab.Reels);
+            Tab(display, 1, "Хавчик", PhoneTab.Food);
+            Tab(display, 2, "Донат", PhoneTab.Shop);
+            Tab(display, 3, "Сканер", PhoneTab.Scanner);
+            Tab(display, 4, "Ремонт", PhoneTab.Premises);
             if (phoneTab == PhoneTab.Shop) BuildShop(display);
             else if (phoneTab == PhoneTab.Scanner) BuildScanner(display);
+            else if (phoneTab == PhoneTab.Premises) BuildPremises(display);
             else if (phoneTab == PhoneTab.Food) BuildFood(display);
             else BuildReels(display);
             UiKit.Label(UiKit.Rect("Hint", display, UiKit.Bottom, 0f, 8f, 300f, 36f),
                 "[Q] — убрать телефон. ПВЗ тем временем живёт своей жизнью.", 13, UiKit.Muted, TextAnchor.MiddleCenter);
         }
 
-        private void Tab(RectTransform display, float x, string caption, PhoneTab tab)
+        private void Tab(RectTransform display, int index, string caption, PhoneTab tab)
         {
             bool active = phoneTab == tab;
-            UiKit.Button(UiKit.Rect("Tab", display, UiKit.TopLeft, x, -10f, 76f, 40f), caption, 14,
+            UiKit.Button(UiKit.Rect("Tab", display, UiKit.TopLeft, 6f + index * 64f, -10f, 62f, 40f), caption, 13,
                 active ? UiKit.Accent : UiKit.Soft, active ? Color.white : UiKit.Ink, () =>
                 {
                     phoneTab = tab;
@@ -626,17 +628,44 @@ namespace Gazon.UI
                 UiKit.Accent, Color.white, () => { gm.BuyScanner(); BuildPhone(); }, enabled: gm.Money >= next.price);
         }
 
-        private static void ScannerCard(RectTransform display, float y, string caption, ScannerData scanner)
+        private void BuildPremises(RectTransform display)
         {
-            var row = UiKit.Rect("Scanner", display, UiKit.Top, 0f, y, 310f, 180f);
+            var gm = GameManager.Instance;
+            PremisesCard(display, -62f, "Сейчас работаем здесь", gm.Premises);
+            if (!gm.HasNextPremises)
+            {
+                UiKit.Label(UiKit.Rect("Max", display, UiKit.Top, 0f, -262f, 300f, 70f),
+                    "Дальше расти некуда: там соседи. Пока живые.", 15, UiKit.Muted, TextAnchor.MiddleCenter);
+                return;
+            }
+
+            var next = gm.NextPremises;
+            PremisesCard(display, -252f, gm.RepairPending ? "Откроется утром" : "Следующий ремонт", next);
+            UiKit.Button(UiKit.Rect("Buy", display, UiKit.Top, 0f, -442f, 310f, 46f),
+                gm.RepairPending ? "Бригада уже едет" : Loc.F("Нанять бригаду — {0} ₽", next.price), 17, UiKit.Accent, Color.white,
+                () => { gm.BuyPremises(); BuildPhone(); }, enabled: !gm.RepairPending && gm.Money >= next.price);
+        }
+
+        private static void PremisesCard(RectTransform display, float y, string caption, PremisesData premises) =>
+            UpgradeCard(display, y, caption, premises.name, premises.description,
+                Loc.F("Ячеек: {0}, окон: {1}, выплаты +{2}%", premises.cells, premises.windows,
+                    Mathf.RoundToInt((premises.payMultiplier - 1f) * 100f)));
+
+        private static void ScannerCard(RectTransform display, float y, string caption, ScannerData scanner) =>
+            UpgradeCard(display, y, caption, scanner.name, scanner.description,
+                Loc.F("Возврат: {0:0.0} сек", scanner.returnSeconds));
+
+        private static void UpgradeCard(RectTransform display, float y, string caption, string name, string about, string stats)
+        {
+            var row = UiKit.Rect("Card", display, UiKit.Top, 0f, y, 310f, 180f);
             UiKit.Fill(row, UiKit.Soft, 12f);
             UiKit.Label(UiKit.Rect("Caption", row, UiKit.TopLeft, 12f, -8f, 288f, 20f), caption, 13, UiKit.Muted);
-            UiKit.Label(UiKit.Rect("Name", row, UiKit.TopLeft, 12f, -30f, 288f, 30f), scanner.name, 20, UiKit.Ink,
+            UiKit.Label(UiKit.Rect("Name", row, UiKit.TopLeft, 12f, -30f, 288f, 30f), name, 20, UiKit.Ink,
                 TextAnchor.MiddleLeft, UiKit.Style.Bold);
-            UiKit.Label(UiKit.Rect("About", row, UiKit.TopLeft, 12f, -66f, 288f, 76f), scanner.description, 14, UiKit.Muted,
+            UiKit.Label(UiKit.Rect("About", row, UiKit.TopLeft, 12f, -66f, 288f, 76f), about, 14, UiKit.Muted,
                 TextAnchor.UpperLeft);
             UiKit.Label(UiKit.Rect("Stats", row, UiKit.TopLeft, 12f, -148f, 288f, 24f),
-                Loc.F("Возврат: {0:0.0} сек", scanner.returnSeconds), 14, UiKit.Ink, TextAnchor.MiddleLeft, UiKit.Style.Bold);
+                stats, 14, UiKit.Ink, TextAnchor.MiddleLeft, UiKit.Style.Bold);
         }
 
         private void BuildShop(RectTransform display)

@@ -73,6 +73,7 @@ def main():
             shift_delta_seconds AS shiftDeltaSeconds FROM home_activities"""),
         "characters": [camel(r, ("unpacks",)) for r in rows(con, "SELECT * FROM characters")],
         "scanners": [camel(r, ("forgives_dent", "beam")) for r in rows(con, "SELECT * FROM scanners")],
+        "premises": [camel(r, ()) for r in rows(con, "SELECT * FROM premises")],
     }
     english = {"entries": rows(con, "SELECT ru, en FROM translations")}
     con.close()

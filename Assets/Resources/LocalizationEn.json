@@ -189,6 +189,114 @@
    "en": "Scanner"
   },
   {
+   "ru": "Ремонт",
+   "en": "Repairs"
+  },
+  {
+   "ru": "Сейчас работаем здесь",
+   "en": "Where you work now"
+  },
+  {
+   "ru": "Следующий ремонт",
+   "en": "Next renovation"
+  },
+  {
+   "ru": "Откроется утром",
+   "en": "Opens in the morning"
+  },
+  {
+   "ru": "Бригада уже едет",
+   "en": "The crew is on its way"
+  },
+  {
+   "ru": "Нанять бригаду — {0} ₽",
+   "en": "Hire the crew — {0} ₽"
+  },
+  {
+   "ru": "Ячеек: {0}, окон: {1}, выплаты +{2}%",
+   "en": "Slots: {0}, windows: {1}, pay +{2}%"
+  },
+  {
+   "ru": "Дальше расти некуда: там соседи. Пока живые.",
+   "en": "Nowhere left to grow: neighbours behind that wall. Still alive."
+  },
+  {
+   "ru": "🔨 Бригада приедет ночью. Просили убрать ценное и не спрашивать.",
+   "en": "🔨 The crew comes tonight. They asked you to hide valuables and not to ask questions."
+  },
+  {
+   "ru": "📱 GAZON: «Поздравляем с ростом! Аренда выросла вместе с вами»",
+   "en": "📱 GAZON: “Congratulations on your growth! Your rent grew with you”"
+  },
+  {
+   "ru": "Как есть",
+   "en": "As is"
+  },
+  {
+   "ru": "Салон съехал, стены остались. Контур на полу тоже.",
+   "en": "The funeral parlour moved out, the walls stayed. So did the outline on the floor."
+  },
+  {
+   "ru": "Косметический ремонт",
+   "en": "Fresh coat of paint"
+  },
+  {
+   "ru": "Краска и большой коврик. Грязнулька оставляет две лужи вместо четырёх.",
+   "en": "Paint and a big doormat. Baddies leave two puddles instead of four."
+  },
+  {
+   "ru": "🔨 Стены покрасили, контур на полу закрасили. Чей он был, не уточняли.",
+   "en": "🔨 Walls painted, outline on the floor painted over. Nobody asked whose it was."
+  },
+  {
+   "ru": "Стеллаж Г",
+   "en": "Rack D"
+  },
+  {
+   "ru": "Ещё 8 ячеек. Собран по инструкции от гроба, поэтому держит лучше прежних.",
+   "en": "8 more slots. Built from coffin instructions, so it's sturdier than the others."
+  },
+  {
+   "ru": "🔨 Собрали стеллаж Г. Лишними остались шесть ручек.",
+   "en": "🔨 Rack D is up. Six handles left over."
+  },
+  {
+   "ru": "Третье окно",
+   "en": "Third window"
+  },
+  {
+   "ru": "Окно всегда было, с занавеской. За ним кто-то сидел. Уволился.",
+   "en": "The window was always there, behind a curtain. Someone sat in it. They quit."
+  },
+  {
+   "ru": "🔨 Открыли третье окно. Чай за ним ещё тёплый.",
+   "en": "🔨 The third window is open. The tea behind it is still warm."
+  },
+  {
+   "ru": "Склад за стеной",
+   "en": "Storage behind the wall"
+  },
+  {
+   "ru": "Ещё 16 ячеек в бывшем холодильном зале. Прохладно круглый год.",
+   "en": "16 more slots in the former cold room. Chilly all year round."
+  },
+  {
+   "ru": "🔨 Снесли стену, за ней склад. На крючке остался номерок. Один.",
+   "en": "🔨 Wall down, storage found. One numbered tag still on the hook."
+  },
+  {
+   "ru": "Второй зал",
+   "en": "Second hall"
+  },
+  {
+   "ru": "Скамейки и кофе. Клиенты у окон злятся медленнее: они уже насиделись.",
+   "en": "Benches and coffee. Customers at the windows lose patience slower: they're well rested."
+  },
+  {
+   "ru": "🔨 Открыли второй зал. Клиенты сидят рядами и молчат. По привычке.",
+   "en": "🔨 Second hall open. Customers sit in rows in silence. Force of habit."
+  },
+  {
    "ru": "Сейчас в руке",
    "en": "In your hand"
   },

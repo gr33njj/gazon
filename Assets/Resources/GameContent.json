@@ -893,5 +893,79 @@
       "forgivesDent": true,
       "beam": true
     }
+  ],
+  "premises": [
+    {
+      "key": "base",
+      "name": "Как есть",
+      "description": "Салон съехал, стены остались. Контур на полу тоже.",
+      "morning": "",
+      "price": 0,
+      "puddles": 4,
+      "patienceMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "cells": 24,
+      "windows": 2
+    },
+    {
+      "key": "repair",
+      "name": "Косметический ремонт",
+      "description": "Краска и большой коврик. Грязнулька оставляет две лужи вместо четырёх.",
+      "morning": "🔨 Стены покрасили, контур на полу закрасили. Чей он был, не уточняли.",
+      "price": 2000,
+      "puddles": 2,
+      "patienceMultiplier": 1.0,
+      "payMultiplier": 1.02,
+      "cells": 24,
+      "windows": 2
+    },
+    {
+      "key": "rack",
+      "name": "Стеллаж Г",
+      "description": "Ещё 8 ячеек. Собран по инструкции от гроба, поэтому держит лучше прежних.",
+      "morning": "🔨 Собрали стеллаж Г. Лишними остались шесть ручек.",
+      "price": 5000,
+      "puddles": 2,
+      "patienceMultiplier": 1.0,
+      "payMultiplier": 1.15,
+      "cells": 32,
+      "windows": 2
+    },
+    {
+      "key": "window",
+      "name": "Третье окно",
+      "description": "Окно всегда было, с занавеской. За ним кто-то сидел. Уволился.",
+      "morning": "🔨 Открыли третье окно. Чай за ним ещё тёплый.",
+      "price": 9000,
+      "puddles": 2,
+      "patienceMultiplier": 1.0,
+      "payMultiplier": 1.18,
+      "cells": 32,
+      "windows": 3
+    },
+    {
+      "key": "storage",
+      "name": "Склад за стеной",
+      "description": "Ещё 16 ячеек в бывшем холодильном зале. Прохладно круглый год.",
+      "morning": "🔨 Снесли стену, за ней склад. На крючке остался номерок. Один.",
+      "price": 14000,
+      "puddles": 2,
+      "patienceMultiplier": 1.0,
+      "payMultiplier": 1.22,
+      "cells": 48,
+      "windows": 3
+    },
+    {
+      "key": "hall",
+      "name": "Второй зал",
+      "description": "Скамейки и кофе. Клиенты у окон злятся медленнее: они уже насиделись.",
+      "morning": "🔨 Открыли второй зал. Клиенты сидят рядами и молчат. По привычке.",
+      "price": 18000,
+      "puddles": 2,
+      "patienceMultiplier": 0.95,
+      "payMultiplier": 1.27,
+      "cells": 48,
+      "windows": 3
+    }
   ]
 }

@@ -26,16 +26,21 @@ namespace Gazon.World
         private void OnEnable() => AllCells.Add(this);
         private void OnDisable() => AllCells.Remove(this);
 
-        /// <summary>MVP: freeCell() — случайная свободная и незарезервированная ячейка.</summary>
+        private const float StorageChance = 0.08f;
+        private bool InStorage => transform.position.z < 0f;
+
+        /// <summary>MVP: freeCell() — случайная свободная и незарезервированная ячейка. На склад за стеной
+        /// идёт редкая коробка, пока в зале есть место: до него дальше, и при делёжке поровну заработок падал.</summary>
         public static ShelfCell FindFreeCell()
         {
-            var free = new List<ShelfCell>();
+            List<ShelfCell> hall = new List<ShelfCell>(), storage = new List<ShelfCell>();
             foreach (var cell in AllCells)
                 if (cell.currentBox == null && !cell.reserved)
-                    free.Add(cell);
+                    (cell.InStorage ? storage : hall).Add(cell);
 
-            if (free.Count == 0) return null;
-            return free[Random.Range(0, free.Count)];
+            bool far = storage.Count > 0 && (hall.Count == 0 || Random.value < StorageChance);
+            var free = far ? storage : hall;
+            return free.Count == 0 ? null : free[Random.Range(0, free.Count)];
         }
 
         public void Reserve()

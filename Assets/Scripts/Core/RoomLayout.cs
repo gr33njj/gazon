@@ -19,14 +19,21 @@ namespace Gazon.Core
             public float X0;
             public float Z;
             public string Label;
-            public RackDef(float x0, float z, string label) { X0 = x0; Z = z; Label = label; }
+            public int Level; // с какой ступени помещения стоит (premises), 0 — всегда
+            public RackDef(float x0, float z, string label, int level = 0) { X0 = x0; Z = z; Label = label; Level = level; }
         }
+
+        // Ступени помещения — порядок строк таблицы premises (0 — как есть).
+        public const int RepairLevel = 1, RackLevel = 2, WindowLevel = 3, StorageLevel = 4, HallLevel = 5;
 
         public static readonly RackDef[] Racks =
         {
             new RackDef(6.5f, 3.0f, "А"),
             new RackDef(6.5f, 6.0f, "Б"),
             new RackDef(6.5f, 9.0f, "В"),
+            new RackDef(6.5f, 12.15f, "Г", RackLevel),
+            new RackDef(7.8f, -2.7f, "Д", StorageLevel),
+            new RackDef(7.8f, -5.2f, "Е", StorageLevel),
         };
 
         public const float RackLength = 6f;
@@ -47,9 +54,18 @@ namespace Gazon.Core
         /// <summary>Где сидит игрок: спиной к задней стене, лицом к двери с постером.</summary>
         public static Vector3 ToiletSeat => new Vector3((ToiletX0 + ToiletX1) / 2f, 0f, -ToiletD + 0.55f);
         public const float ToiletEyeHeight = 1.2f;
+        /// <summary>Склад за задней стеной (Z от −StorageD до 0) и проём в него.</summary>
+        public const float StorageX0 = 5.6f, StorageX1 = 15.6f, StorageD = 6.3f, StorageDoorX0 = 7.3f, StorageDoorX1 = 9.3f;
+        public const float AnnexHeight = 2.8f;
+        /// <summary>Второй зал для клиентов: за той же стеной, но по их сторону стойки.</summary>
+        public const float HallX0 = 16.8f, HallX1 = 22f, HallD = 5.6f, HallDoorX0 = 18.1f, HallDoorX1 = 20.7f;
+        public const float HallAisleX = (HallDoorX0 + HallDoorX1) / 2f;
+        public static readonly float[] BenchZ = { -1.9f, -3.2f };
+        public const float BenchOffsetX = 1.55f; // от прохода до середины скамейки
         public const float ReturnsX = 0.8f, ReturnsZ = 11.0f, ReturnsW = 2.2f, ReturnsD = 1.1f;
         public const float CounterX = 16.0f, CounterZ = 2.0f, CounterW = 0.6f, CounterD = 9.0f;
-        public static readonly float[] WindowZ = { 4.5f, 8.5f };
+        /// <summary>Третье окно открывается со ступени WindowLevel.</summary>
+        public static readonly float[] WindowZ = { 4.5f, 8.5f, 2.75f };
         public const float EntranceZ0 = 5.2f, EntranceZ1 = 7.8f;
         public const float FittingX = 18.8f, FittingZ = 10.6f, FittingW = 2.4f, FittingD = 1.9f;
         public const float EnterX = 23.5f, ExitX = 24.5f;
@@ -69,6 +85,25 @@ namespace Gazon.Core
             float x = 18.2f + (index % 3) * 1.15f;
             float z = 2.4f + Mathf.Floor(index / 3f) * 1.1f;
             return new Vector3(x, 0f, z);
+        }
+
+        /// <summary>Место на скамейке второго зала: по двое на скамейку, ближний ряд первым.</summary>
+        public static Vector3 HallSeat(int index)
+        {
+            float side = index % 2 == 0 ? -1f : 1f;
+            float x = HallAisleX + side * (BenchOffsetX + (index / 2 % 2 == 0 ? -0.35f : 0.35f));
+            return new Vector3(x, 0f, BenchZ[index / 4 % BenchZ.Length]);
+        }
+
+        /// <summary>Куда идти сейчас, чтобы попасть в target: во второй зал и обратно — только через проём и проход между скамейками.</summary>
+        public static Vector3 HallRoute(Vector3 from, Vector3 target)
+        {
+            const float near = 0.1f, mouth = 0.4f;
+            bool inside = from.z < 0f, goingIn = target.z < 0f;
+            if (!inside && !goingIn) return target;
+            if (inside && goingIn && Mathf.Abs(from.z - target.z) < near) return target;
+            if (Mathf.Abs(from.x - HallAisleX) > near) return new Vector3(HallAisleX, 0f, inside ? from.z : mouth);
+            return new Vector3(HallAisleX, 0f, goingIn ? target.z : mouth);
         }
 
         public static Vector3 FittingStandPosition => new Vector3(FittingX + FittingW / 2f, 0f, FittingZ + 0.8f);

@@ -62,6 +62,7 @@ namespace Gazon.EditorTools
 
             EnsureFolder(PrefabFolder);
             EnsureFolder(MaterialFolder);
+            premisesParts.Clear();
 
             var boxPrefab = CreateBoxPrefab();
             var malePrefab = CreateCustomerPrefab("CustomerMale", male: true);
@@ -78,14 +79,42 @@ namespace Gazon.EditorTools
             BuildReturnsTable(boxPrefab);
             BuildFittingRoom();
             BuildToilet();
+            BuildStorage();
+            BuildSecondHall();
             BuildSmokeDoor(player.GetComponent<PlayerBuffs>());
             BuildCustomerSpawner(malePrefab, femalePrefab);
             BuildCellHighlight();
             BuildStreet();
             BuildLighting();
+            BuildPremises();
 
             EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
             Debug.Log("Сцена собрана. Сохрани её (Ctrl+S) и нажми Play.");
+        }
+
+        // ---------- Расширение помещения ----------
+
+        private static readonly List<Object> premisesParts = new List<Object>();
+
+        /// <summary>Помечает кусок помещения: виден со ступени from и до until (см. World/PremisesController).</summary>
+        private static GameObject Part(GameObject go, int from, int until = 99)
+        {
+            var part = go.AddComponent<PremisesPart>();
+            SetPrivateField(part, "fromLevel", from);
+            SetPrivateField(part, "untilLevel", until);
+            premisesParts.Add(part);
+            return go;
+        }
+
+        private static Transform PartGroup(string name, Transform parent, int from, int until = 99) =>
+            Part(Group(name, parent).gameObject, from, until).transform;
+
+        /// <summary>Последним: прячет ещё не купленное, в сцене остаётся помещение первого дня.</summary>
+        private static void BuildPremises()
+        {
+            var controller = new GameObject("Premises").AddComponent<PremisesController>();
+            SetPrivateField(controller, "parts", premisesParts.ToArray());
+            controller.Apply(0);
         }
 
         // ---------- Игрок и менеджеры ----------
@@ -162,6 +191,17 @@ namespace Gazon.EditorTools
                 for (int z = 0; z < 2; z++)
                     CeilingLight(lights, new Vector3(2.75f + x * 5.5f, RoomLayout.RoomHeight - 0.1f, 3.25f + z * 5.4f), 8.5f, 7f);
             CeilingLight(lights, new Vector3((RoomLayout.ToiletX0 + RoomLayout.ToiletX1) / 2f, 2.5f, -1.3f), 3.5f, 1.5f);
+            // Пристройки: DayLight гасит держатель в быстром режиме, PremisesPart — саму лампу, пока комната не куплена.
+            // Дальность маленькая, чтобы свет не доставал сквозь стену до пола зала.
+            void RoomLight(float x, float z, int level, int color)
+            {
+                var light = CeilingLight(Group("PremisesLight", lights), new Vector3(x, RoomLayout.AnnexHeight - 0.1f, z), 4.3f, 9f);
+                light.color = HexColor(color);
+                Part(light.gameObject, level);
+            }
+            RoomLight(8.2f, -3.4f, RoomLayout.StorageLevel, 0xDCEBFF);
+            RoomLight(12.8f, -3.4f, RoomLayout.StorageLevel, 0xDCEBFF);
+            RoomLight(RoomLayout.HallAisleX, -2.9f, RoomLayout.HallLevel, 0xFFE2B8);
             var streetLight = CeilingLight(lights, new Vector3(25.2f, 3.9f, 3.6f), 8f, 0f);
 
             // Отражения комнаты на плитке и стойке. Снимает их DayLight, пока вечереет.
@@ -275,6 +315,7 @@ namespace Gazon.EditorTools
             var lamp = CreateMaterial("Lamp", Color.white, emission: HexColor(0xFFF3E0) * 2.2f);
             var stripe = CreateMaterial("WallStripe", HexColor(0x005BFF), smoothness: 0.45f);
             var paint = CreateMaterial("WallPaint", HexColor(0xAFC0CF), smoothness: 0.45f);
+            var oldPaint = CreateMaterial("WallPaintOld", HexColor(0x93A58E), smoothness: 0.3f); // до ремонта
             var skirting = CreateMaterial("Skirting", HexColor(0x4A4F59), smoothness: 0.35f);
             float w = RoomLayout.RoomWidth, d = RoomLayout.RoomDepth, h = RoomLayout.RoomHeight;
             const float t = 0.2f; // толщина стен
@@ -288,7 +329,19 @@ namespace Gazon.EditorTools
             float smoke0 = RoomLayout.SmokeDoorX - 0.5f, smoke1 = RoomLayout.SmokeDoorX + 0.5f;
             WallBox(root, wall, -t, 0f, smoke0, h, -t, 0f);
             WallBox(root, wall, smoke1, 0f, RoomLayout.ToiletDoorX0, h, -t, 0f);
-            WallBox(root, wall, RoomLayout.ToiletDoorX1, 0f, w + t, h, -t, 0f);
+            float store0 = RoomLayout.StorageDoorX0, store1 = RoomLayout.StorageDoorX1;
+            float hall0 = RoomLayout.HallDoorX0, hall1 = RoomLayout.HallDoorX1;
+            const float annexDoor = 2.4f;
+            WallBox(root, wall, RoomLayout.ToiletDoorX1, 0f, store0, h, -t, 0f);
+            WallBox(root, wall, store1, 0f, hall0, h, -t, 0f);
+            WallBox(root, wall, hall1, 0f, w + t, h, -t, 0f);
+            WallBox(root, wall, store0, annexDoor, store1, h, -t, 0f);
+            WallBox(root, wall, hall0, annexDoor, hall1, h, -t, 0f);
+            // Пока пристройка не куплена, проём заложен.
+            var storePlug = PartGroup("StoragePlug", root, 0, RoomLayout.StorageLevel);
+            var hallPlug = PartGroup("HallPlug", root, 0, RoomLayout.HallLevel);
+            WallBox(storePlug, wall, store0, 0f, store1, annexDoor, -t, 0f);
+            WallBox(hallPlug, wall, hall0, 0f, hall1, annexDoor, -t, 0f);
             WallBox(root, wall, RoomLayout.ToiletDoorX0, 2.2f, RoomLayout.ToiletDoorX1, h, -t, 0f);
             WallBox(root, wall, smoke0, 2.3f, smoke1, h, -t, 0f);
             WallBox(root, wall, -t, 0f, w + t, h, d, d + t);
@@ -300,18 +353,24 @@ namespace Gazon.EditorTools
             WallBox(root, wall, w, 2.4f, w + t, h, RoomLayout.EntranceZ0, RoomLayout.EntranceZ1);
 
             // Низ стен крашеный, как в любом честном подъезде: краска, синяя полоса, плинтус.
-            void Trim(float x0, float x1, float z0, float z1, float nx, float nz)
+            void Trim(float x0, float x1, float z0, float z1, float nx, float nz, Transform parent = null)
             {
-                void Band(Material material, float y0, float y1, float depth) => WallBox(root, material,
+                parent = parent != null ? parent : root;
+                void Band(Transform to, Material material, float y0, float y1, float depth) => WallBox(to, material,
                     x0 + Mathf.Min(nx * depth, 0f), y0, x1 + Mathf.Max(nx * depth, 0f), y1,
                     z0 + Mathf.Min(nz * depth, 0f), z1 + Mathf.Max(nz * depth, 0f), collider: false);
-                Band(paint, 0.1f, 1.02f, 0.01f);
-                Band(stripe, 1.02f, 1.12f, 0.02f);
-                Band(skirting, 0f, 0.1f, 0.03f);
+                Band(PartGroup("PaintOld", parent, 0, RoomLayout.RepairLevel), oldPaint, 0.1f, 1.02f, 0.01f);
+                Band(PartGroup("PaintNew", parent, RoomLayout.RepairLevel), paint, 0.1f, 1.02f, 0.01f);
+                Band(parent, stripe, 1.02f, 1.12f, 0.02f);
+                Band(parent, skirting, 0f, 0.1f, 0.03f);
             }
             Trim(0f, smoke0, 0f, 0f, 0f, 1f);
             Trim(smoke1, RoomLayout.ToiletDoorX0, 0f, 0f, 0f, 1f);
-            Trim(RoomLayout.ToiletDoorX1, w, 0f, 0f, 0f, 1f);
+            Trim(RoomLayout.ToiletDoorX1, store0, 0f, 0f, 0f, 1f);
+            Trim(store1, hall0, 0f, 0f, 0f, 1f);
+            Trim(hall1, w, 0f, 0f, 0f, 1f);
+            Trim(store0, store1, 0f, 0f, 0f, 1f, storePlug);
+            Trim(hall0, hall1, 0f, 0f, 0f, 1f, hallPlug);
             Trim(0f, w, d, d, 0f, -1f);
             Trim(0f, 0f, 0f, RoomLayout.DoorZ0, 1f, 0f);
             Trim(0f, 0f, RoomLayout.DoorZ1, d, 1f, 0f);
@@ -363,8 +422,8 @@ namespace Gazon.EditorTools
             for (int i = 0; i < back.Length; i++)
                 Sign(root, back[i], new Vector3(6.2f + i * 4.2f, 2f, 0.03f), Vector3.forward, 1.1f, 1.1f);
             string[] far = { "poster_fragile", "poster_smile", "poster_wanted" };
-            for (int i = 0; i < far.Length; i++)
-                Sign(root, far[i], new Vector3(5.6f + i * 4.2f, 2f, d - 0.03f), Vector3.back, 1.1f, 1.1f);
+            for (int i = 0; i < far.Length; i++) // «Улыбайся» закроет стеллаж Г
+                Sign(i == 1 ? PartGroup("BehindRack", root, 0, RoomLayout.RackLevel) : root, far[i], new Vector3(5.6f + i * 4.2f, 2f, d - 0.03f), Vector3.back, 1.1f, 1.1f);
 
             Sign(root, "logo", new Vector3(w - 0.02f, 2.8f, doorZ), Vector3.left, 2.4f, 0.6f);
             Sign(root, "logo", new Vector3(w + 0.22f, 2.8f, doorZ), Vector3.right, 2.4f, 0.6f);
@@ -375,7 +434,9 @@ namespace Gazon.EditorTools
             Prop(root, Furniture + "pottedPlant.obj", new Vector3(21.5f, 0f, 8.5f), 1.3f);
             Prop(root, Furniture + "trashcan.obj", new Vector3(21.5f, 0f, 9.4f), 0.75f);
             Prop(root, Furniture + "coatRackStanding.obj", new Vector3(18.3f, 0f, 12.4f), 1.7f);
-            Prop(root, Furniture + "rugDoormat.obj", new Vector3(21.1f, 0.002f, doorZ), 1.7f, 90f);
+            Prop(PartGroup("OldDoormat", root, 0, RoomLayout.RepairLevel), Furniture + "rugDoormat.obj", new Vector3(21.1f, 0.002f, doorZ), 1.7f, 90f);
+            Prop(PartGroup("NewDoormat", root, RoomLayout.RepairLevel), Furniture + "rugRectangle.obj", new Vector3(21.05f, 0.002f, doorZ), 2.5f, 90f);
+            BuildFloorOutline(root);
             Blocker(root, new Vector3(21.4f, 0.5f, 2.6f), new Vector3(0.9f, 1f, 1.9f));
 
             // Угол сотрудника.
@@ -386,7 +447,46 @@ namespace Gazon.EditorTools
             Blocker(root, new Vector3(14.6f, 0.5f, 0.55f), new Vector3(1.6f, 1f, 0.9f));
         }
 
-        // ---------- Стеллажи (24 ячейки: А1-8, Б1-8, В1-8) ----------
+        /// <summary>Контур из ленты на полу достался от прежних хозяев. После ремонта — свежая краска того же размера.</summary>
+        private static void BuildFloorOutline(Transform root)
+        {
+            var outline = PartGroup("FloorOutline", root, 0, RoomLayout.RepairLevel);
+            outline.localPosition = new Vector3(11.2f, 0f, 11.1f);
+            outline.localRotation = Quaternion.Euler(0f, 12f, 0f);
+            var tape = CreateMaterial("OutlineTape", HexColor(0xF7F3E4));
+            // Голова слева, ноги справа, одна рука вверх: кто-то тянулся к верхней полке.
+            Vector2[] points =
+            {
+                new Vector2(-0.62f, 0.09f), new Vector2(-0.7f, 0.13f), new Vector2(-0.84f, 0.11f), new Vector2(-0.9f, 0f),
+                new Vector2(-0.84f, -0.11f), new Vector2(-0.7f, -0.13f), new Vector2(-0.62f, -0.09f), new Vector2(-0.52f, -0.22f),
+                new Vector2(-0.2f, -0.46f), new Vector2(-0.1f, -0.38f), new Vector2(-0.3f, -0.2f), new Vector2(0f, -0.17f),
+                new Vector2(0.75f, -0.3f), new Vector2(0.78f, -0.17f), new Vector2(0.18f, 0f), new Vector2(0.8f, 0.14f),
+                new Vector2(0.78f, 0.27f), new Vector2(0f, 0.18f), new Vector2(-0.38f, 0.2f), new Vector2(-0.75f, 0.52f),
+                new Vector2(-0.84f, 0.44f), new Vector2(-0.52f, 0.2f)
+            };
+            for (int i = 0; i < points.Length; i++)
+            {
+                var from = points[i];
+                var to = points[(i + 1) % points.Length];
+                var along = new Vector3(to.x - from.x, 0f, to.y - from.y);
+                var strip = Panel(outline, "Tape", tape, new Vector3((from.x + to.x) / 2f, 0.002f, (from.y + to.y) / 2f),
+                    new Vector3(0.045f, 0.004f, along.magnitude + 0.03f), collider: false);
+                strip.transform.localRotation = Quaternion.LookRotation(along);
+                strip.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+            }
+
+            var painted = PartGroup("PaintedFloor", root, RoomLayout.RepairLevel);
+            painted.localPosition = outline.localPosition;
+            painted.localRotation = outline.localRotation;
+            Panel(painted, "Patch", CreateMaterial("FloorPatch", HexColor(0x8D97A3), smoothness: 0.6f),
+                new Vector3(0f, 0.002f, 0f), new Vector3(2f, 0.004f, 1.2f), collider: false);
+            var plate = Group("Plate", painted); // табличка лежит на полу лицом вверх
+            plate.localPosition = new Vector3(0f, 0.006f, 0f);
+            plate.localRotation = Quaternion.Euler(90f, 180f, 0f);
+            Sign(plate, "wet_paint", Vector3.zero, Vector3.back, 0.6f, 0.3f);
+        }
+
+        // ---------- Стеллажи (24 ячейки: А1-8, Б1-8, В1-8, остальные докупаются) ----------
 
         private static void BuildShelves()
         {
@@ -395,7 +495,7 @@ namespace Gazon.EditorTools
             {
                 var rack = RoomLayout.Racks[i];
                 var center = new Vector3(rack.X0 + RoomLayout.RackLength / 2f, 0f, rack.Z + RoomLayout.RackDepth / 2f);
-                BuildRack(root, i, rack.Label, center);
+                BuildRack(rack.Level > 0 ? PartGroup("Rack_" + rack.Label, root, rack.Level) : root, i, rack.Label, center);
             }
         }
 
@@ -541,12 +641,14 @@ namespace Gazon.EditorTools
                 new Vector3(x, 0.05f, z), new Vector3(RoomLayout.CounterW + 0.02f, 0.1f, RoomLayout.CounterD + 0.02f), collider: false);
             // Вывеска на стойке остаётся gazon и после ребрендинга — «ребрендинг не завезли», шутка из MVP.
             Sign(root, "logo", new Vector3(x + RoomLayout.CounterW / 2f + 0.01f, 0.55f, 6.5f), Vector3.right, 2.4f, 0.6f);
+            BuildClosedWindow(root, x, RoomLayout.WindowZ[2]);
 
             for (int i = 0; i < RoomLayout.WindowZ.Length; i++)
             {
                 var windowObject = new GameObject($"Window_{i + 1}");
                 var window = windowObject.transform;
-                window.SetParent(root, false);
+                bool bought = i >= 2; // третье окно откроют на ремонте, до того там занавеска
+                window.SetParent(bought ? PartGroup("ThirdWindow", root, RoomLayout.WindowLevel) : root, false);
                 window.position = new Vector3(x, 1.4f, RoomLayout.WindowZ[i]);
                 var collider = windowObject.AddComponent<BoxCollider>();
                 collider.isTrigger = true;
@@ -564,6 +666,23 @@ namespace Gazon.EditorTools
                 stand.position = new Vector3(RoomLayout.CounterX + RoomLayout.CounterW + 0.55f, 0f, RoomLayout.WindowZ[i]);
                 SetPrivateField(windowObject.AddComponent<WindowStation>(), "customerStandPoint", stand);
             }
+        }
+
+        /// <summary>Будка третьего окна до ремонта: занавеска, табличка и чья-то кружка.</summary>
+        private static void BuildClosedWindow(Transform counter, float x, float z)
+        {
+            var booth = PartGroup("ClosedWindow", counter, 0, RoomLayout.WindowLevel);
+            booth.localPosition = new Vector3(x, RoomLayout.CounterTopY, z);
+            var frame = CreateMaterial("OldWood", HexColor(0x6B4A36));
+            var curtain = CreateMaterial("OldCurtain", HexColor(0x7A2F3A), smoothness: 0.05f);
+            foreach (float side in new[] { -0.62f, 0.62f })
+                Panel(booth, "Post", frame, new Vector3(0f, 0.55f, side), new Vector3(0.12f, 1.1f, 0.06f), collider: false);
+            Panel(booth, "Beam", frame, new Vector3(0f, 1.13f, 0f), new Vector3(0.14f, 0.08f, 1.32f), collider: false);
+            for (int i = 0; i < 6; i++) // складки
+                Panel(booth, "Curtain", curtain, new Vector3(i % 2 == 0 ? 0.02f : -0.02f, 0.56f, -0.5f + i * 0.2f),
+                    new Vector3(0.04f, 1.04f, 0.21f), collider: false);
+            Sign(booth, "window_closed", new Vector3(0.05f, 0.62f, 0f), Vector3.right, 0.8f, 0.4f);
+            Sign(booth, "window_closed", new Vector3(-0.05f, 0.62f, 0f), Vector3.left, 0.8f, 0.4f);
         }
 
         // ---------- Стол возвратов ----------
@@ -653,6 +772,96 @@ namespace Gazon.EditorTools
             trigger.isTrigger = true;
             trigger.size = new Vector3(0.9f, 1.2f, 0.95f);
             seat.gameObject.AddComponent<Toilet>();
+        }
+
+        // ---------- Склад и второй зал (пристройки за задней стеной) ----------
+
+        /// <summary>Голая комната за задней стеной: пол, три стены, потолок и светильники.</summary>
+        private static void BuildAnnex(Transform root, string name, float x0, float x1, float depth, Material walls, Material floor, float[] lampX)
+        {
+            const float t = 0.2f, h = RoomLayout.AnnexHeight;
+            float cx = (x0 + x1) / 2f;
+            Panel(root, "Floor", floor, new Vector3(cx, -0.05f, -depth / 2f), new Vector3(x1 - x0, 0.1f, depth));
+            WallBox(root, walls, x0 - t, 0f, x0, h, -depth - t, -t);
+            WallBox(root, walls, x1, 0f, x1 + t, h, -depth - t, -t);
+            WallBox(root, walls, x0, 0f, x1, h, -depth - t, -depth);
+            Panel(root, "Ceiling", CreateMaterial(name + "Ceiling", HexColor(0xE6E8EC), TextureFolder + "/ceiling.png",
+                new Vector2((x1 - x0) / 1.2f, depth / 1.2f)), new Vector3(cx, h + 0.05f, -depth / 2f - t / 2f),
+                new Vector3(x1 - x0, 0.1f, depth - t)).GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+            foreach (float x in lampX)
+                Panel(root, "Lamp", CreateMaterial("Lamp", Color.white, emission: HexColor(0xFFF3E0) * 2.2f), new Vector3(x, h - 0.02f, -depth / 2f),
+                    new Vector3(1.4f, 0.06f, 0.3f), collider: false).GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+        }
+
+        private static void BuildStorage()
+        {
+            var root = PartGroup("Storage", null, RoomLayout.StorageLevel);
+            float x0 = RoomLayout.StorageX0, x1 = RoomLayout.StorageX1, d = RoomLayout.StorageD;
+            BuildAnnex(root, "Storage", x0, x1, d, CreateMaterial("StorageWall", HexColor(0xC4D8E2), smoothness: 0.6f),
+                CreateMaterial("StorageFloor", HexColor(0xC9D6DE), TextureFolder + "/floor.png", new Vector2((x1 - x0) / 6.4f, d / 6.4f), smoothnessInAlpha: true),
+                new[] { 8.2f, 12.8f });
+
+            float doorX = (RoomLayout.StorageDoorX0 + RoomLayout.StorageDoorX1) / 2f;
+            Sign(root, "storage", new Vector3(doorX, 2.72f, 0.03f), Vector3.forward, 1.8f, 0.45f);
+
+            // Крючки прежних хозяев и единственный оставшийся номерок — справа от входа, на стене зала изнутри.
+            Panel(root, "HookRail", CreateMaterial("Metal", HexColor(0xC9CED8), smoothness: 0.8f),
+                new Vector3(11.4f, 1.72f, -0.22f), new Vector3(2.4f, 0.05f, 0.04f), collider: false);
+            for (int i = 0; i < 6; i++)
+                Panel(root, "Hook", CreateMaterial("Metal", HexColor(0xC9CED8), smoothness: 0.8f),
+                    new Vector3(10.4f + i * 0.4f, 1.67f, -0.26f), new Vector3(0.03f, 0.08f, 0.08f), collider: false);
+            Sign(root, "tag", new Vector3(11.6f, 1.52f, -0.27f), Vector3.back, 0.17f, 0.17f);
+
+            Prop(root, Furniture + "kitchenFridgeLarge.obj", new Vector3(x1 - 0.55f, 0f, -0.75f), 1.9f);
+            Sign(root, "fridge_note", new Vector3(x1 - 0.55f, 1.45f, -1.18f), Vector3.back, 0.3f, 0.3f);
+            Blocker(root, new Vector3(x1 - 0.55f, 0.95f, -0.75f), new Vector3(1.05f, 1.9f, 0.95f));
+            Prop(root, PalletModel, new Vector3(x0 + 0.75f, 0f, -5.4f), 1.2f);
+            Prop(root, Furniture + "cardboardBoxOpen.obj", new Vector3(x0 + 0.75f, 0.14f, -5.4f), 0.7f, 20f);
+        }
+
+        private static void BuildSecondHall()
+        {
+            var root = PartGroup("SecondHall", null, RoomLayout.HallLevel);
+            float x0 = RoomLayout.HallX0, x1 = RoomLayout.HallX1, d = RoomLayout.HallD, cx = RoomLayout.HallAisleX;
+            BuildAnnex(root, "Hall", x0, x1, d, CreateMaterial("HallWall", HexColor(0xE3D6C4), smoothness: 0.2f),
+                CreateMaterial("HallFloor", HexColor(0xD9C7B4), TextureFolder + "/floor.png", new Vector2((x1 - x0) / 6.4f, d / 6.4f), smoothnessInAlpha: true),
+                new[] { cx });
+            Sign(root, "hall", new Vector3(cx, 2.72f, 0.03f), Vector3.forward, 2f, 0.5f);
+
+            // Скамейки рядами, лицом к трибуне: зал прощаний переделывать не стали.
+            foreach (float z in RoomLayout.BenchZ)
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    var at = new Vector3(cx + side * RoomLayout.BenchOffsetX, 0f, z);
+                    Bench(root, at);
+                    Blocker(root, at + new Vector3(0f, 0.4f, 0.05f), new Vector3(1.6f, 0.8f, 0.5f));
+                }
+            Panel(root, "AisleRug", CreateMaterial("AisleRug", HexColor(0x7A2F3A), smoothness: 0.05f),
+                new Vector3(cx, 0.004f, -2.35f), new Vector3(1f, 0.008f, 4.3f), collider: false);
+
+            // Трибуна прежняя, теперь на ней кофе.
+            var wood = CreateMaterial("DarkWood", HexColor(0x4A2F24), smoothness: 0.5f);
+            Panel(root, "Podium", wood, new Vector3(cx, 0.45f, -d + 0.55f), new Vector3(2f, 0.9f, 0.6f));
+            Panel(root, "PodiumTop", wood, new Vector3(cx, 0.92f, -d + 0.55f), new Vector3(2.15f, 0.05f, 0.72f), collider: false);
+            Prop(root, Furniture + "kitchenCoffeeMachine.obj", new Vector3(cx - 0.55f, 0.945f, -d + 0.5f), 0.45f, 180f);
+            Sign(root, "coffee", new Vector3(cx, 0.52f, -d + 0.86f), Vector3.forward, 1.2f, 0.6f);
+            foreach (float side in new[] { -1f, 1f })
+            {
+                Prop(root, Furniture + "pottedPlant.obj", new Vector3(cx + side * 1.6f, 0f, -d + 0.5f), 1.4f);
+                Prop(root, Furniture + "lampSquareFloor.obj", new Vector3(cx + side * 2.2f, 0f, -d + 0.4f), 1.6f);
+            }
+        }
+
+        /// <summary>Скамейка из примитивов: сиденье ровно на той высоте, на которой сидят клиенты.</summary>
+        private static void Bench(Transform root, Vector3 at)
+        {
+            var wood = CreateMaterial("BenchWood", HexColor(0x8A5A3C), smoothness: 0.4f);
+            var bench = Group("Bench", root);
+            bench.localPosition = at;
+            Panel(bench, "Seat", wood, new Vector3(0f, 0.42f, 0f), new Vector3(1.6f, 0.06f, 0.42f), collider: false);
+            Panel(bench, "Back", wood, new Vector3(0f, 0.72f, 0.25f), new Vector3(1.6f, 0.42f, 0.05f), collider: false);
+            foreach (float x in new[] { -0.72f, 0.72f })
+                Panel(bench, "Leg", wood, new Vector3(x, 0.22f, 0.02f), new Vector3(0.06f, 0.44f, 0.42f), collider: false);
         }
 
         // ---------- Курилка ----------

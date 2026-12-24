@@ -64,6 +64,8 @@ namespace Gazon.Core
         [SerializeField] private bool troikaUpgrade;
 
         [SerializeField] private int scannerLevel;
+        [SerializeField] private int premisesLevel; // куплено
+        [SerializeField] private int premisesBuilt; // открыто: ремонт идёт ночью
         private CharacterData character;
         private int gifts;
         private bool dentForgiven;
@@ -106,6 +108,13 @@ namespace Gazon.Core
         public ScannerData Scanner => ContentDatabase.GetScanner(scannerLevel);
         public bool HasNextScanner => scannerLevel + 1 < ContentDatabase.Scanners.Count;
         public ScannerData NextScanner => ContentDatabase.GetScanner(scannerLevel + 1);
+        /// <summary>Помещение, в котором идёт смена.</summary>
+        public PremisesData Premises => ContentDatabase.GetPremises(premisesBuilt);
+        public int PremisesBuilt => premisesBuilt;
+        /// <summary>Ремонт куплен и начнётся ночью.</summary>
+        public bool RepairPending => premisesLevel > premisesBuilt;
+        public bool HasNextPremises => premisesBuilt + 1 < ContentDatabase.Premises.Count;
+        public PremisesData NextPremises => ContentDatabase.GetPremises(premisesBuilt + 1);
         public float HomeSpeed => home.speedMultiplier;
         public float HomePatience => home.patienceMultiplier;
 
@@ -148,10 +157,10 @@ namespace Gazon.Core
             Sfx.Play(Sound.Cash);
         }
 
-        /// <summary>Сдельная оплата (приёмка, выдача, возврат): растёт с разрядом. Возвращает сумму для тоста.</summary>
+        /// <summary>Сдельная оплата (приёмка, выдача, возврат): растёт с разрядом и помещением. Возвращает сумму для тоста.</summary>
         public float EarnPay(float baseAmount)
         {
-            float amount = Mathf.Round(baseAmount * PayMultiplierForDay(day));
+            float amount = Mathf.Round(baseAmount * PayMultiplierForDay(day) * Premises.payMultiplier);
             Earn(amount);
             return amount;
         }
@@ -248,6 +257,16 @@ namespace Gazon.Core
             return true;
         }
 
+        /// <summary>Помещение расширяется по одной ступени за ночь: бригада одна.</summary>
+        public bool BuyPremises()
+        {
+            if (RepairPending || !HasNextPremises || money < NextPremises.price) return false;
+            Spend(NextPremises.price);
+            premisesLevel = premisesBuilt + 1;
+            Toast("🔨 Бригада приедет ночью. Просили убрать ценное и не спрашивать.", "good");
+            return true;
+        }
+
         /// <summary>С МЕРТВЕХа и дальше первая помятая коробка за смену сходит с рук.</summary>
         public bool TryForgiveDent()
         {
@@ -320,6 +339,8 @@ namespace Gazon.Core
             home = ContentDatabase.GetHomeActivity(data.home);
             character = ContentDatabase.GetCharacter(data.character);
             scannerLevel = data.scanner;
+            premisesLevel = data.premises;
+            premisesBuilt = data.premisesBuilt;
             gifts = data.gifts;
             StartShift(data.day, keepShelves: false);
         }
@@ -328,13 +349,17 @@ namespace Gazon.Core
         {
             day = forDay, money = money, rating = rating, cases = casesInventory,
             mat = matUpgrade, mic = micUpgrade, troika = troikaUpgrade, purple = purple, home = home.key,
-            character = character.key, scanner = scannerLevel, gifts = gifts
+            character = character.key, scanner = scannerLevel, gifts = gifts,
+            premises = premisesLevel, premisesBuilt = premisesBuilt
         };
 
         private void StartShift(int startDay, bool keepShelves)
         {
             ShiftReset.Run(keepShelves);
             day = startDay;
+            bool renovated = RepairPending;
+            premisesBuilt = premisesLevel;
+            if (PremisesController.Instance != null) PremisesController.Instance.Apply(premisesBuilt);
             SaveSystem.Write(Snapshot(day));
             shiftTimeRemaining = ShiftDurationForDay(day) + (troikaUpgrade ? 20f : 0f) + home.shiftDeltaSeconds;
             if (home.dopamineSeconds > 0f && PlayerBuffs.Instance != null)
@@ -358,6 +383,11 @@ namespace Gazon.Core
             Sfx.Play(Sound.Bell);
 
             if (!string.IsNullOrEmpty(home.morning)) Toast(home.morning);
+            if (renovated)
+            {
+                Toast(Premises.morning, "good");
+                Toast("📱 GAZON: «Поздравляем с ростом! Аренда выросла вместе с вами»", "warn");
+            }
             if (troikaUpgrade)
                 Toast("🚌 Приехал на автобусе. +20 секунд к смене.", "good");
         }

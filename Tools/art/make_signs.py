@@ -53,6 +53,18 @@ EN = {
     "доставим. может быть.": "we'll deliver. maybe.",
     "нам всё равно, кто вы. приходите работать": "we don't care who you are. come and work",
     "ТУАЛЕТ": "TOILET",
+    "ОКНО 3": "WINDOW 3",
+    "ПЕРЕРЫВ": "ON BREAK",
+    "15 минут, с 2019 года": "15 minutes, since 2019",
+    "СКЛАД": "STORAGE",
+    "бывший холодильный зал": "former cold room",
+    "ЗАЛ ОЖИДАНИЯ": "WAITING HALL",
+    "бывший зал прощаний": "former farewell hall",
+    "КОФЕ 80 РУБ": "COFFEE 80 RUB",
+    "помним, любим, наливаем": "remembered, loved, refilled",
+    "НЕ ТРОГАТЬ": "DO NOT TOUCH",
+    "это бухгалтерия": "it's accounting",
+    "ОКРАШЕНО": "WET PAINT",
     "16 КГ": "16 KG",
     "тяжёлое. как жизнь": "heavy. like life",
     "УЛЫБАЙСЯ!": "SMILE!",
@@ -94,6 +106,14 @@ def draw_texts(out, racks, tr):
     sign("fitting", (512, 128), (142, 127, 201), tr("ПРИМЕРОЧНАЯ"), 70)
     sign("window_0", (256, 128), PINK, tr("ОКНО 1"), 60)
     sign("window_1", (256, 128), PINK, tr("ОКНО 2"), 60)
+    sign("window_2", (256, 128), PINK, tr("ОКНО 3"), 60)
+    sign("window_closed", (512, 256), (240, 235, 225), tr("ПЕРЕРЫВ"), 96, DARK, tr("15 минут, с 2019 года"), DARK)
+    sign("storage", (512, 128), (70, 110, 150), tr("СКЛАД"), 70, WHITE, tr("бывший холодильный зал"))
+    sign("hall", (512, 128), (92, 58, 48), tr("ЗАЛ ОЖИДАНИЯ"), 64, (240, 214, 150), tr("бывший зал прощаний"))
+    sign("coffee", (512, 256), DARK, tr("КОФЕ 80 РУБ"), 72, (240, 214, 150), tr("помним, любим, наливаем"), (240, 214, 150))
+    sign("fridge_note", (256, 256), (255, 240, 130), tr("НЕ ТРОГАТЬ"), 44, (190, 40, 30), tr("это бухгалтерия"))
+    sign("wet_paint", (256, 128), (255, 214, 60), tr("ОКРАШЕНО"), 44, DARK)
+    sign("tag", (128, 128), (236, 226, 200), "№ 7", 48, DARK, border=DARK)
     sign("van", (1024, 512), WHITE, "gazon", 220, BLUE, tr("доставим. может быть."))
     sign("billboard", (1024, 512), PURPLE, "VILBERIS", 170, WHITE, tr("нам всё равно, кто вы. приходите работать"))
     sign("toilet", (512, 128), (40, 110, 150), tr("ТУАЛЕТ"), 84)
@@ -107,8 +127,8 @@ def draw_texts(out, racks, tr):
 
 
 def main():
-    draw_texts(OUT, "АБВ", lambda s: s)
-    draw_texts(OUT / "en", "ABC", lambda s: EN[s])
+    draw_texts(OUT, "АБВГДЕ", lambda s: s)
+    draw_texts(OUT / "en", "ABCDEF", lambda s: EN[s])
     save_sign(OUT, "logo", (1024, 256), BLUE, "gazon", 200)
     # Заглушка: команда заменит на свой постер, поэтому готовый файл не перезаписываем.
     if not (OUT / "toilet_poster.png").exists():

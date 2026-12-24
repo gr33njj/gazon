@@ -56,6 +56,7 @@ namespace Gazon.Customers
         private float overridePhraseTimer;
         private Vector3 target;
         private bool passedDoor;
+        private CharacterAnimator animator;
         private string noCodePhrase = "";
         private string babkaPhrase = "";
 
@@ -78,7 +79,7 @@ namespace Gazon.Customers
             Guessed = archetype != CustomerArchetype.Babka;
 
             State = CustomerState.Queue;
-            target = RoomLayout.QueueSlot(queueIndex);
+            target = QueuePlace(queueIndex);
             noCodePhrase = needsCode ? ContentDatabase.RandomDialogueLine("nocode", "normal") : "";
 
             if (archetype == CustomerArchetype.Babka)
@@ -87,13 +88,14 @@ namespace Gazon.Customers
             string spawnCategory = IsRelative ? "relative_spawn" : archetype == CustomerArchetype.Normal ? "spawn" : archetype.ToDbName() + "_spawn";
             SetPhrase(ContentDatabase.RandomDialogueLine(spawnCategory, archetype.ToDbName()), 4f);
 
+            animator = GetComponent<CharacterAnimator>();
             var look = GetComponent<CharacterLook>();
             if (look != null)
             {
                 look.Dress(color, elderly: archetype == CustomerArchetype.Babka);
                 if (archetype == CustomerArchetype.Baddie) look.DressBaddie();
             }
-            if (archetype == CustomerArchetype.Baddie) puddlesLeft = 4;
+            if (archetype == CustomerArchetype.Baddie) puddlesLeft = GameManager.Instance.Premises.puddles;
         }
 
         private void SetPhrase(string phrase, float seconds)
@@ -137,8 +139,12 @@ namespace Gazon.Customers
                 return;
             }
 
-            target = RoomLayout.QueueSlot(IndexAmongQueued());
+            target = QueuePlace(IndexAmongQueued());
         }
+
+        /// <summary>Очередь стоит у стойки, а когда куплен второй зал — сидит в нём.</summary>
+        private static Vector3 QueuePlace(int index) =>
+            GameManager.Instance.PremisesBuilt >= RoomLayout.HallLevel ? RoomLayout.HallSeat(index) : RoomLayout.QueueSlot(index);
 
         private int IndexAmongQueued()
         {
@@ -159,7 +165,7 @@ namespace Gazon.Customers
             if (!Female && BaddieInHall) return; // занят: не связывается с такими
             // То же, пока сотрудник сидит в туалете: табличка «закрыто» никого не успокаивает.
             float mult = Crew.AllAway ? 2f : 1f;
-            mult *= GameManager.Instance.HomePatience;
+            mult *= GameManager.Instance.HomePatience * GameManager.Instance.Premises.patienceMultiplier;
             mult *= Crew.PatienceMultiplier * GameManager.Instance.Scanner.patienceMultiplier;
             Patience -= Time.deltaTime * mult;
             if (Patience <= 0f) LeaveAngry();
@@ -192,13 +198,17 @@ namespace Gazon.Customers
                 }
             }
 
+            bool atSeat = passedDoor && targetPos.z < 0f && Vector3.Distance(transform.position, targetPos) < 0.05f;
+            if (animator != null) animator.Seated = atSeat;
+            if (passedDoor) targetPos = RoomLayout.HallRoute(transform.position, targetPos);
+
             // Раньше клиент двигался без поворота модели — с капсулой это было незаметно,
             // но с реальным гуманоидом (см. SceneBuilder.CreateCustomerPrefab) он бы скользил
             // лицом в одну сторону при любом направлении движения.
             var direction = targetPos - transform.position;
             direction.y = 0f;
-            // Дошёл — разворачивается к стойке, а не стоит боком в сторону движения.
-            var facing = direction.sqrMagnitude > 0.0004f ? direction.normalized : Vector3.left;
+            // Дошёл — разворачивается к стойке, а не стоит боком в сторону движения. На скамейке — лицом к трибуне.
+            var facing = direction.sqrMagnitude > 0.0004f ? direction.normalized : atSeat ? Vector3.back : Vector3.left;
             transform.rotation = Quaternion.RotateTowards(transform.rotation,
                 Quaternion.LookRotation(facing), 480f * Time.deltaTime);
 

@@ -133,6 +133,20 @@ CREATE TABLE scanners (                     -- покупаются по оче�
   beam                INTEGER NOT NULL DEFAULT 0  -- 1 = стреляет лучом (MondeoScanner)
 );
 
+CREATE TABLE premises (                     -- ремонт и расширение ПВЗ, по очереди, порядок строк = ступень (RoomLayout)
+  uuid                TEXT PRIMARY KEY REFERENCES entities(uuid),
+  key                 TEXT NOT NULL UNIQUE,
+  name                TEXT NOT NULL,
+  description         TEXT NOT NULL,
+  morning             TEXT NOT NULL,         -- что видно утром после ремонта
+  price               INTEGER NOT NULL,
+  puddles             INTEGER NOT NULL,      -- сколько луж за визит оставляет грязнулька
+  patience_multiplier REAL NOT NULL DEFAULT 1,
+  pay_multiplier      REAL NOT NULL DEFAULT 1, -- к сдельной оплате: точка повышенного класса
+  cells               INTEGER NOT NULL,      -- для карточки в телефоне, сами ячейки ставит SceneBuilder
+  windows             INTEGER NOT NULL
+);
+
 CREATE TABLE translations (                 -- перевод любого текста игры: и контента из таблиц выше, и строк из C#
   uuid  TEXT PRIMARY KEY REFERENCES entities(uuid),
   ru    TEXT NOT NULL UNIQUE,               -- оригинал, он же ключ (Loc.T)

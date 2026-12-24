@@ -80,8 +80,8 @@ namespace Gazon.Core
         public static string Cell(string label)
         {
             if (!English) return label;
-            int rack = "АБВ".IndexOf(label[0]);
-            return rack < 0 ? label : "ABC"[rack] + label.Substring(1);
+            int rack = "АБВГДЕ".IndexOf(label[0]);
+            return rack < 0 ? label : "ABCDEF"[rack] + label.Substring(1);
         }
 
         private static Dictionary<string, string> Table

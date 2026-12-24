@@ -17,6 +17,8 @@ namespace Gazon.Core
         public string home = ""; // чем занимался вечером перед этим днём (home_activities.key)
         public string character = ""; // characters.key
         public int scanner;           // уровень, индекс в scanners
+        public int premises;          // купленная ступень помещения, индекс в premises
+        public int premisesBuilt;     // уже открытая: ремонт идёт ночью
         public int gifts;             // сколько раз мама уже докладывала в чемодан
     }
 
