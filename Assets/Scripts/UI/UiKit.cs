@@ -139,8 +139,9 @@ namespace Gazon.UI
 
             string text = EmojiText.Split(caption, out string icon);
             var labelRect = Stretch("Label", rect);
-            labelRect.offsetMin = new Vector2(icon != null ? 46f : 14f, 0f);
-            labelRect.offsetMax = new Vector2(-14f, 0f);
+            float padding = rect.sizeDelta.x < 100f ? 4f : 14f; // на узких вкладках телефона слова рвались
+            labelRect.offsetMin = new Vector2(icon != null ? 46f : padding, 0f);
+            labelRect.offsetMax = new Vector2(-padding, 0f);
             Label(labelRect, text, size, enabled ? textColor : Muted, align, Style.Bold);
             if (icon != null) Icon(Rect("Icon", rect, Left, 14f, 0f, 26f, 26f), icon);
             return button;

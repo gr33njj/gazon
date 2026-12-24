@@ -87,6 +87,8 @@ namespace Gazon.Core
             return new Vector3(x, 0f, z);
         }
 
+        public const int HallSeats = 8;
+
         /// <summary>Место на скамейке второго зала: по двое на скамейку, ближний ряд первым.</summary>
         public static Vector3 HallSeat(int index)
         {
@@ -95,16 +97,30 @@ namespace Gazon.Core
             return new Vector3(x, 0f, BenchZ[index / 4 % BenchZ.Length]);
         }
 
-        /// <summary>Куда идти сейчас, чтобы попасть в target: во второй зал и обратно — только через проём и проход между скамейками.</summary>
+        /// <summary>Куда идти сейчас, чтобы попасть в target: во второй зал и обратно — только через проём, проход
+        /// и вдоль ряда перед скамейкой, а не сквозь неё.</summary>
         public static Vector3 HallRoute(Vector3 from, Vector3 target)
         {
             const float near = 0.1f, mouth = 0.4f;
             bool inside = from.z < 0f, goingIn = target.z < 0f;
             if (!inside && !goingIn) return target;
-            if (inside && goingIn && Mathf.Abs(from.z - target.z) < near) return target;
-            if (Mathf.Abs(from.x - HallAisleX) > near) return new Vector3(HallAisleX, 0f, inside ? from.z : mouth);
-            return new Vector3(HallAisleX, 0f, goingIn ? target.z : mouth);
+            if (AtHallSeat(from, target)) return target; // у своего места — осталось сесть
+
+            float lane = target.z - LegRoom;
+            if (inside && goingIn && Mathf.Abs(from.z - lane) < near) return new Vector3(target.x, 0f, lane);
+            if (Mathf.Abs(from.x - HallAisleX) <= near) return new Vector3(HallAisleX, 0f, goingIn ? lane : mouth);
+            if (!inside) return new Vector3(HallAisleX, 0f, mouth);
+            // Встал со скамейки: шаг вперёд, потом вдоль ряда к проходу.
+            foreach (float row in BenchZ)
+                if (from.z > row - LegRoom + near && from.z < row + near) return new Vector3(from.x, 0f, row - LegRoom);
+            return new Vector3(HallAisleX, 0f, from.z);
         }
+
+        private const float LegRoom = 0.55f;
+
+        /// <summary>Стоит перед своим местом во втором зале (или уже сидит на нём).</summary>
+        public static bool AtHallSeat(Vector3 from, Vector3 seat) => from.z < 0f && seat.z < 0f
+            && Mathf.Abs(from.x - seat.x) < 0.1f && Mathf.Abs(from.z - seat.z) < LegRoom + 0.1f;
 
         public static Vector3 FittingStandPosition => new Vector3(FittingX + FittingW / 2f, 0f, FittingZ + 0.8f);
     }

@@ -56,6 +56,7 @@ namespace Gazon.Customers
         private float overridePhraseTimer;
         private Vector3 target;
         private bool passedDoor;
+        private int seat = -1; // место во втором зале
         private CharacterAnimator animator;
         private string noCodePhrase = "";
         private string babkaPhrase = "";
@@ -143,8 +144,25 @@ namespace Gazon.Customers
         }
 
         /// <summary>Очередь стоит у стойки, а когда куплен второй зал — сидит в нём.</summary>
-        private static Vector3 QueuePlace(int index) =>
-            GameManager.Instance.PremisesBuilt >= RoomLayout.HallLevel ? RoomLayout.HallSeat(index) : RoomLayout.QueueSlot(index);
+        private Vector3 QueuePlace(int index)
+        {
+            if (GameManager.Instance.PremisesBuilt < RoomLayout.HallLevel) return RoomLayout.QueueSlot(index);
+            if (seat < 0) seat = FreeSeat();
+            return RoomLayout.HallSeat(seat);
+        }
+
+        /// <summary>Место закрепляется за клиентом, пока его не позовут: иначе на каждый вызов пересаживался весь зал.</summary>
+        private int FreeSeat()
+        {
+            for (int i = 0; i < RoomLayout.HallSeats; i++)
+            {
+                bool taken = false;
+                foreach (var c in ActiveList)
+                    if (c != this && c.State == CustomerState.Queue && c.seat == i) taken = true;
+                if (!taken) return i;
+            }
+            return RoomLayout.HallSeats - 1;
+        }
 
         private int IndexAmongQueued()
         {
@@ -200,6 +218,7 @@ namespace Gazon.Customers
 
             bool atSeat = passedDoor && targetPos.z < 0f && Vector3.Distance(transform.position, targetPos) < 0.05f;
             if (animator != null) animator.Seated = atSeat;
+            bool sitting = passedDoor && RoomLayout.AtHallSeat(transform.position, targetPos); // садится спиной к скамейке
             if (passedDoor) targetPos = RoomLayout.HallRoute(transform.position, targetPos);
 
             // Раньше клиент двигался без поворота модели — с капсулой это было незаметно,
@@ -208,7 +227,7 @@ namespace Gazon.Customers
             var direction = targetPos - transform.position;
             direction.y = 0f;
             // Дошёл — разворачивается к стойке, а не стоит боком в сторону движения. На скамейке — лицом к трибуне.
-            var facing = direction.sqrMagnitude > 0.0004f ? direction.normalized : atSeat ? Vector3.back : Vector3.left;
+            var facing = sitting ? Vector3.back : direction.sqrMagnitude > 0.0004f ? direction.normalized : Vector3.left;
             transform.rotation = Quaternion.RotateTowards(transform.rotation,
                 Quaternion.LookRotation(facing), 480f * Time.deltaTime);
 

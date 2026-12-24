@@ -453,7 +453,7 @@ namespace Gazon.EditorTools
             var outline = PartGroup("FloorOutline", root, 0, RoomLayout.RepairLevel);
             outline.localPosition = new Vector3(11.2f, 0f, 11.1f);
             outline.localRotation = Quaternion.Euler(0f, 12f, 0f);
-            var tape = CreateMaterial("OutlineTape", HexColor(0xF7F3E4));
+            var tape = CreateMaterial("OutlineTape", HexColor(0xD8432F));
             // Голова слева, ноги справа, одна рука вверх: кто-то тянулся к верхней полке.
             Vector2[] points =
             {
@@ -470,7 +470,7 @@ namespace Gazon.EditorTools
                 var to = points[(i + 1) % points.Length];
                 var along = new Vector3(to.x - from.x, 0f, to.y - from.y);
                 var strip = Panel(outline, "Tape", tape, new Vector3((from.x + to.x) / 2f, 0.002f, (from.y + to.y) / 2f),
-                    new Vector3(0.045f, 0.004f, along.magnitude + 0.03f), collider: false);
+                    new Vector3(0.055f, 0.004f, along.magnitude + 0.03f), collider: false);
                 strip.transform.localRotation = Quaternion.LookRotation(along);
                 strip.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
             }
@@ -480,9 +480,9 @@ namespace Gazon.EditorTools
             painted.localRotation = outline.localRotation;
             Panel(painted, "Patch", CreateMaterial("FloorPatch", HexColor(0x8D97A3), smoothness: 0.6f),
                 new Vector3(0f, 0.002f, 0f), new Vector3(2f, 0.004f, 1.2f), collider: false);
-            var plate = Group("Plate", painted); // табличка лежит на полу лицом вверх
+            var plate = Group("Plate", painted); // лежит лицом вверх, читается с места старта
             plate.localPosition = new Vector3(0f, 0.006f, 0f);
-            plate.localRotation = Quaternion.Euler(90f, 180f, 0f);
+            plate.localRotation = Quaternion.Euler(90f, -90f, 0f);
             Sign(plate, "wet_paint", Vector3.zero, Vector3.back, 0.6f, 0.3f);
         }
 
