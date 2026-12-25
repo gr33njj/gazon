@@ -144,7 +144,7 @@ namespace Gazon.Player
                 speed *= carrySpeedMultiplier * (interaction.CarriedBox.IsHeavy ? GameManager.Instance.Character.heavySpeed : 1f);
             if (buffs != null && buffs.HasSpeedBuff) speed *= 1.25f;
             if (GameManager.Instance.MicUpgrade) speed *= 1.05f;
-            speed *= GameManager.Instance.HomeSpeed;
+            speed *= GameManager.Instance.ShiftSpeed;
 
             controller.SimpleMove(move * speed);
 

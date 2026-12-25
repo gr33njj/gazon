@@ -155,8 +155,14 @@ namespace Gazon.Player
                 return;
             }
 
+            if (Cat.IsOn(box))
+            {
+                GameManager.Instance.Toast("🐈 Кот смотрит. Свидетелей двое: он и его совесть, а у него её нет.", "warn");
+                return;
+            }
+
             int inHall = Customer.ActiveCount;
-            float catchChance = (0.18f + 0.06f * inHall) * character.stealRisk;
+            float catchChance = (0.18f + 0.06f * inHall) * character.stealRisk * (GameManager.Instance.Garage.Inspected ? 2f : 1f);
             if (UnityEngine.Random.value < catchChance)
             {
                 GameManager.Instance.Fire("Служба безопасности видела, как вы «переставляли» коробку себе в рюкзак.");

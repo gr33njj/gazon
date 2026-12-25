@@ -18,7 +18,10 @@ namespace Gazon.World
         [SerializeField] private Box currentBox;
         private bool reserved;
 
-        public static int Total => AllCells.Count;
+        public static int Total => AllCells.Count - (urnCell != null ? 1 : 0);
+
+        private static ShelfCell urnCell; // здесь стоит Саша (событие 14-го дня)
+        private static GameObject urn;
 
         public string Label => Loc.Cell(label);
         public Box CurrentBox => currentBox;
@@ -41,6 +44,28 @@ namespace Gazon.World
             bool far = storage.Count > 0 && (hall.Count == 0 || Random.value < StorageChance);
             var free = far ? storage : hall;
             return free.Count == 0 ? null : free[Random.Range(0, free.Count)];
+        }
+
+        /// <summary>Урна занимает ячейку навсегда. Свободной нет — подождёт, вызывающий спросит ещё раз.</summary>
+        public static bool PlaceUrn()
+        {
+            if (urnCell != null) return true;
+            foreach (var cell in AllCells)
+            {
+                if (cell.InStorage || cell.currentBox != null || cell.reserved) continue;
+                urnCell = cell;
+                cell.reserved = true;
+                urn = Urn.Create(cell.transform.position);
+                return true;
+            }
+            return false;
+        }
+
+        private static void RemoveUrn()
+        {
+            if (urn != null) Destroy(urn);
+            urn = null;
+            urnCell = null;
         }
 
         public void Reserve()
@@ -73,9 +98,10 @@ namespace Gazon.World
 
         public static void ResetForShift(bool keepShelves)
         {
+            if (!keepShelves) RemoveUrn();
             foreach (var cell in AllCells)
             {
-                cell.reserved = false;
+                cell.reserved = cell == urnCell;
                 if (!keepShelves) cell.currentBox = null;
             }
         }
@@ -83,6 +109,7 @@ namespace Gazon.World
         public string GetPrompt(PlayerInteraction player)
         {
             var box = player.CarriedBox;
+            if (this == urnCell) return box == null ? "Поздороваться с Сашей" : string.Empty;
             // Коллайдер ячейки целиком закрывает коробку, луч игрока до неё не доходит —
             // поэтому с пустыми руками ячейка отвечает за свою коробку.
             if (box == null) return currentBox != null ? currentBox.GetPrompt(player) : string.Empty;
@@ -93,6 +120,11 @@ namespace Gazon.World
         public void Interact(PlayerInteraction player)
         {
             var box = player.CarriedBox;
+            if (this == urnCell)
+            {
+                GameManager.Instance.Toast("⚱ Саша промолчал. На смене он был такой же.");
+                return;
+            }
             if (box == null)
             {
                 if (currentBox != null) currentBox.Interact(player);

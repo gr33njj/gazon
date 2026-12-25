@@ -97,7 +97,7 @@ namespace Gazon.World
             }
 
             // MVP: attemptHandOver — 30% шанс QTE перед выдачей.
-            if (Random.value < 0.3f)
+            if (CurrentCustomer.Guest == EventGuest.Blogger || Random.value < 0.3f) // при блогере — всегда: он за этим и пришёл
                 MinigameController.Instance.StartQte(this, CurrentCustomer, box, player);
             else
                 CompleteHandOver(box, player);

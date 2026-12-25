@@ -17,7 +17,9 @@ namespace Gazon.Core
         IrlEnding,
         Paused,
         Home,
-        DreamEnding
+        DreamEnding,
+        Event,
+        Garage
     }
 
     // UnityEvent<T> сам по себе не показывается в инспекторе — нужен конкретный сериализуемый подкласс.
@@ -115,8 +117,12 @@ namespace Gazon.Core
         public bool RepairPending => premisesLevel > premisesBuilt;
         public bool HasNextPremises => premisesBuilt + 1 < ContentDatabase.Premises.Count;
         public PremisesData NextPremises => ContentDatabase.GetPremises(premisesBuilt + 1);
-        public float HomeSpeed => home.speedMultiplier;
-        public float HomePatience => home.patienceMultiplier;
+        public ShiftEvents Events { get; private set; }
+        public Garage Garage { get; private set; }
+        /// <summary>Вчерашний вечер и сегодняшнее событие вместе.</summary>
+        public float ShiftSpeed => home.speedMultiplier * Events.Current.speedMultiplier;
+        public float ShiftPatience => home.patienceMultiplier * Events.Current.patienceMultiplier;
+        public float ReturnSeconds => Scanner.returnSeconds * (Garage.HotScanner ? 0.5f : 1f);
 
         private void Awake()
         {
@@ -127,6 +133,8 @@ namespace Gazon.Core
             }
             Instance = this;
             Time.timeScale = 0f; // стартуем в меню
+            Garage = new Garage(this);
+            Events = gameObject.AddComponent<ShiftEvents>();
             var save = SaveSystem.Load();
             purple = save?.purple ?? false; // чтобы меню сразу было нужного цвета
             character = ContentDatabase.GetCharacter(save?.character);
@@ -172,6 +180,15 @@ namespace Gazon.Core
             OnMoneyChanged?.Invoke(money);
         }
 
+        /// <summary>Подарки, премии и сделки на стороне: заработком дня тоже не считаются.</summary>
+        public void Receive(float amount)
+        {
+            if (amount == 0f) return;
+            money += amount;
+            OnMoneyChanged?.Invoke(money);
+            if (amount > 0f) Sfx.Play(Sound.Cash);
+        }
+
         public void Fine(float amount, string reason)
         {
             money -= amount;
@@ -196,7 +213,10 @@ namespace Gazon.Core
         {
             stolenCount++;
             casesInventory++;
+            Garage.AddHeat(Garage.StealHeat);
         }
+
+        public void ChangeCases(int delta) => casesInventory = Mathf.Max(0, casesInventory + delta);
 
         // ---------- Донат-магазин ----------
 
@@ -300,8 +320,7 @@ namespace Gazon.Core
             while (gifts < Gifts.Length && money >= Gifts[gifts].money)
             {
                 float gift = Gifts[gifts++].gift;
-                money += gift;
-                OnMoneyChanged?.Invoke(money);
+                Receive(gift);
                 Toast(Loc.F("🎁 Мама нашла в куртке {0} ₽ и доложила в чемодан. Записка: «4 звезды».", gift), "good");
             }
         }
@@ -342,24 +361,35 @@ namespace Gazon.Core
             premisesLevel = data.premises;
             premisesBuilt = data.premisesBuilt;
             gifts = data.gifts;
+            Events.Load(data);
+            Garage.Load(data);
             StartShift(data.day, keepShelves: false);
         }
 
-        private SaveData Snapshot(int forDay) => new SaveData
+        private SaveData Snapshot(int forDay)
         {
-            day = forDay, money = money, rating = rating, cases = casesInventory,
-            mat = matUpgrade, mic = micUpgrade, troika = troikaUpgrade, purple = purple, home = home.key,
-            character = character.key, scanner = scannerLevel, gifts = gifts,
-            premises = premisesLevel, premisesBuilt = premisesBuilt
-        };
+            var data = new SaveData
+            {
+                day = forDay, money = money, rating = rating, cases = casesInventory,
+                mat = matUpgrade, mic = micUpgrade, troika = troikaUpgrade, purple = purple, home = home.key,
+                character = character.key, scanner = scannerLevel, gifts = gifts,
+                premises = premisesLevel, premisesBuilt = premisesBuilt
+            };
+            Events.Store(data);
+            Garage.Store(data);
+            return data;
+        }
+
+        private bool renovated; // утром открылся ремонт: сказать об этом, когда закроется карточка события
 
         private void StartShift(int startDay, bool keepShelves)
         {
             ShiftReset.Run(keepShelves);
             day = startDay;
-            bool renovated = RepairPending;
+            renovated = RepairPending;
             premisesBuilt = premisesLevel;
             if (PremisesController.Instance != null) PremisesController.Instance.Apply(premisesBuilt);
+            Events.StartShift(day);
             SaveSystem.Write(Snapshot(day));
             shiftTimeRemaining = ShiftDurationForDay(day) + (troikaUpgrade ? 20f : 0f) + home.shiftDeltaSeconds;
             if (home.dopamineSeconds > 0f && PlayerBuffs.Instance != null)
@@ -379,6 +409,13 @@ namespace Gazon.Core
             ambientFineTimer = 14f + UnityEngine.Random.value * 10f; // MVP: G.fineT=14+Math.random()*10
             phoneCheckTimer = 1f;
             storiesTimer = StoriesInterval;
+            if (Events.HasCard) SetState(GameState.Event);
+            else OpenShift();
+        }
+
+        /// <summary>Карточка события (если была) закрыта — двери открыты.</summary>
+        public void OpenShift()
+        {
             SetState(GameState.Play);
             Sfx.Play(Sound.Bell);
 
@@ -390,6 +427,8 @@ namespace Gazon.Core
             }
             if (troikaUpgrade)
                 Toast("🚌 Приехал на автобусе. +20 секунд к смене.", "good");
+            if (Garage.Inspected)
+                Toast("🕵 По залу ходит проверяющий в штатском. Воровать вдвое опаснее.", "warn");
         }
 
         private void Update()
@@ -435,7 +474,7 @@ namespace Gazon.Core
             if (UnityEngine.Random.value < 0.35f)
             {
                 var f = ContentDatabase.RandomFine(onlyAbsurd: true);
-                if (!string.IsNullOrEmpty(f.reason)) Fine(f.amount, f.reason);
+                if (!string.IsNullOrEmpty(f.reason) && !Events.SashaTakes(f.reason)) Fine(f.amount, f.reason);
             }
         }
 
@@ -461,8 +500,15 @@ namespace Gazon.Core
 
         private void EndShift()
         {
+            ShiftReset.CancelModals();
+            Sfx.Play(Sound.ShiftEnd);
+            OnShiftEnded?.Invoke(); // до смены состояния: экран ночи сразу рисует выбранные кадры
+            SetState(GameState.NightInventory);
+
+            // Расчёт — после смены экрана: он убирает старые тосты, и эти игрок бы не увидел.
+            Events.SettleShift();
             int late = Box.CountLateLeft();
-            if (late > 0) Fine(LateBoxFine * late, Loc.F("Поздняя поставка не разложена: {0} шт.", late));
+            if (late > 0 && !Garage.TryExcuse()) Fine(LateBoxFine * late, Loc.F("Поздняя поставка не разложена: {0} шт.", late));
 
             // Данил и двадцать второй депозит
             float deposit = Mathf.Floor(dayEarned * character.depositShare);
@@ -471,17 +517,28 @@ namespace Gazon.Core
                 Spend(deposit);
                 Toast(Loc.F("💸 Данил внёс депозит: −{0} ₽. День в карете.", deposit), "warn");
             }
+        }
 
-            ShiftReset.CancelModals();
-            Sfx.Play(Sound.ShiftEnd);
-            OnShiftEnded?.Invoke(); // до смены состояния: экран ночи сразу рисует выбранные кадры
-            SetState(GameState.NightInventory);
+        /// <summary>Ночью нашли Санька: пока он не предлагал долю, просто награда, потом — выбор.</summary>
+        public void SanyokCaught()
+        {
+            if (Garage.Open)
+            {
+                Events.ShowNight("sanyok_caught");
+                SetState(GameState.Event);
+                return;
+            }
+            int reward = character.nightReward;
+            Earn(reward);
+            Toast(Loc.F("📹 Товар найден в шкафчике Санька. Санёк говорит «это не то, чем кажется». +{0} ₽", reward), "good");
+            ShowDaySummary();
         }
 
         /// <summary>Вызывается NightInventoryController-ом после того, как игрок ответил на камеру.</summary>
         public void ShowDaySummary()
         {
             home = ContentDatabase.GetHomeActivity("");
+            Garage.EndShift(honest: stolenCount == 0);
             GiveGifts();
             SaveSystem.Write(Snapshot(day + 1));
             SetState(GameState.DaySummary);
@@ -489,12 +546,22 @@ namespace Gazon.Core
 
         public const float LateBoxFine = 50f;
 
-        public void GoHome() => SetState(GameState.Home);
+        public void GoHome()
+        {
+            Garage.StartEvening();
+            SetState(GameState.Home);
+        }
+
+        /// <summary>Вечер в гараже — вместо отдыха: утром ни бонусов, ни похмелья.</summary>
+        public void GoToGarage()
+        {
+            if (state == GameState.Home && Garage.Open) SetState(GameState.Garage);
+        }
 
         /// <summary>Вечер выбран — наступает следующий день.</summary>
         public void SpendEvening(string activityKey)
         {
-            if (state != GameState.Home) return;
+            if (state != GameState.Home && state != GameState.Garage) return;
             home = ContentDatabase.GetHomeActivity(activityKey);
             StartShift(day + 1, keepShelves: true);
         }
@@ -516,11 +583,14 @@ namespace Gazon.Core
             Sfx.Play(Sound.Angry);
             // Пишем сразу: перезаход в игру от увольнения не спасает. День и половина денег остаются,
             // чехлы, апгрейды и товар на полках — нет. Долг VILBERIS не прощает.
-            SaveSystem.Write(new SaveData
+            var data = new SaveData
             {
                 day = day, money = money > 0f ? Mathf.Floor(money / 2f) : money, purple = true,
                 character = character.key, gifts = gifts
-            });
+            };
+            Events.Store(data);
+            data.eventKey = ""; // день тот же, но событие в нём уже было
+            SaveSystem.Write(data);
             OnFired?.Invoke(reason); // до смены состояния: экран увольнения сразу рисует причину
             SetState(GameState.Fired);
         }

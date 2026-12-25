@@ -18,6 +18,7 @@ namespace Gazon.Customers
         [SerializeField] private Customer babkaPrefab;
         [SerializeField] private Customer baddiePrefab;
         [SerializeField] private Transform entryPoint;
+        [SerializeField] private GameObject catPrefab;
         [SerializeField] private int maxActiveCustomers = 8;
 
         private const int BaddieFromDay = 3;
@@ -25,6 +26,9 @@ namespace Gazon.Customers
 
         /// <summary>Обычный непрозрачный материал из сцены — образец для RuntimeProps.</summary>
         public Material PlainMaterial => babkaPrefab.GetComponent<CharacterLook>().PlainMaterial;
+
+        /// <summary>Кот из камеры 07:45 (см. ShiftEvents).</summary>
+        public GameObject CatPrefab => catPrefab;
 
         private void Awake()
         {
@@ -43,7 +47,8 @@ namespace Gazon.Customers
             if (spawnTimer <= 0f)
             {
                 TrySpawn();
-                spawnTimer = GameManager.CustomerSpawnIntervalForDay(GameManager.Instance.Day);
+                spawnTimer = GameManager.CustomerSpawnIntervalForDay(GameManager.Instance.Day)
+                    * GameManager.Instance.Events.SpawnIntervalMultiplier;
             }
         }
 
@@ -56,13 +61,15 @@ namespace Gazon.Customers
             var box = person != null ? person : Box.FindAvailableOrderableBox();
             if (box == null) return;
 
-            var archetype = person != null ? CustomerArchetype.Normal : RollArchetype();
+            var guest = EventGuest.None;
+            var archetype = CustomerArchetype.Normal;
+            if (person == null && !GameManager.Instance.Events.TryPlan(out guest, out archetype)) archetype = RollArchetype();
             int color = Random.Range(0, CustomerColors.Names.Length);
-            bool needsCode = person == null && archetype == CustomerArchetype.Normal && Random.value < 0.22f;
+            bool needsCode = person == null && guest == EventGuest.None && archetype == CustomerArchetype.Normal && Random.value < 0.22f;
             var item = archetype == CustomerArchetype.Babka ? ContentDatabase.RandomBabkaItem() : default;
             float basePatience = ArchetypeBasePatience(archetype) - Mathf.Min(GameManager.Instance.Day * 1.5f, 10f);
 
-            bool female = archetype != CustomerArchetype.Normal || Random.value < 0.5f;
+            bool female = archetype != CustomerArchetype.Normal || (guest != EventGuest.Grandpa && Random.value < 0.5f);
             var customer = Instantiate(PickPrefab(archetype, female), entryPoint.position,
                 Quaternion.Euler(0f, -90f, 0f));
             Sfx.Play(Sound.Bell, 0.5f);
@@ -72,6 +79,7 @@ namespace Gazon.Customers
                 if (c != customer && c.State == CustomerState.Queue) queueIndex++;
 
             customer.Initialize(box, archetype, basePatience, color, needsCode, item, queueIndex, female);
+            if (guest != EventGuest.None) customer.BecomeGuest(guest);
         }
 
         private int lastMale = -1, lastFemale = -1;

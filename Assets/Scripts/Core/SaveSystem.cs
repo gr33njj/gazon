@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Gazon.Core
@@ -20,6 +21,13 @@ namespace Gazon.Core
         public int premises;          // купленная ступень помещения, индекс в premises
         public int premisesBuilt;     // уже открытая: ремонт идёт ночью
         public int gifts;             // сколько раз мама уже докладывала в чемодан
+        public List<string> eventLog = new List<string>(); // что случилось и что выбрано: "dimon=give"
+        public int eventDay;          // для какого дня уже выбрано событие: перезаход его не меняет
+        public string eventKey = "";
+        public int heat;              // палево, 0–100
+        public bool favor;            // Санёк должен услугу
+        public bool alibi;            // справка «Был на смене»
+        public bool hotScanner;       // «почти новый» сканер из гаража
     }
 
     /// <summary>

@@ -24,6 +24,7 @@ namespace Gazon.Core
             Box.ResetForShift(keepShelves);
             ShelfCell.ResetForShift(keepShelves);
             Puddle.ClearAll();
+            GameManager.Instance.Events.ResetForShift();
             if (MondeoScanner.Instance != null) MondeoScanner.Instance.ResetForShift();
 
             if (CourierSpawner.Instance != null) CourierSpawner.Instance.ResolveCourier();

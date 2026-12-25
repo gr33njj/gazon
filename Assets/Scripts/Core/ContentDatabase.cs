@@ -151,6 +151,40 @@ namespace Gazon.Core
     }
 
     [Serializable]
+    public struct EventData
+    {
+        public string key;
+        public string kind;
+        public int day;
+        public string title;
+        public string text;
+        public float speedMultiplier;
+        public float patienceMultiplier;
+    }
+
+    [Serializable]
+    public struct EventOptionData
+    {
+        public string eventKey;
+        public string key;
+        public string label;
+        public string result;
+        public int money;
+        public float rating;
+        public int cases;
+        public int heat;
+    }
+
+    [Serializable]
+    public struct GarageDealData
+    {
+        public string key;
+        public string name;
+        public string description;
+        public int price;
+    }
+
+    [Serializable]
     internal class GameContentFile
     {
         public CustomerArchetypeData[] customerArchetypes;
@@ -166,6 +200,9 @@ namespace Gazon.Core
         public CharacterData[] characters;
         public ScannerData[] scanners;
         public PremisesData[] premises;
+        public EventData[] events;
+        public EventOptionData[] eventOptions;
+        public GarageDealData[] garageDeals;
     }
 
     /// <summary>
@@ -200,6 +237,9 @@ namespace Gazon.Core
                     characters = Array.Empty<CharacterData>(),
                     scanners = Array.Empty<ScannerData>(),
                     premises = Array.Empty<PremisesData>(),
+                    events = Array.Empty<EventData>(),
+                    eventOptions = Array.Empty<EventOptionData>(),
+                    garageDeals = Array.Empty<GarageDealData>(),
                 };
                 return;
             }
@@ -249,6 +289,34 @@ namespace Gazon.Core
         public static IReadOnlyList<PremisesData> Premises
         {
             get { EnsureLoaded(); return data.premises; }
+        }
+
+        public static IReadOnlyList<EventData> Events
+        {
+            get { EnsureLoaded(); return data.events; }
+        }
+
+        public static IReadOnlyList<GarageDealData> GarageDeals
+        {
+            get { EnsureLoaded(); return data.garageDeals; }
+        }
+
+        /// <summary>Нет такого события (или его убрали из базы) — пустое: обычная смена.</summary>
+        public static EventData GetEvent(string key)
+        {
+            EnsureLoaded();
+            foreach (var e in data.events)
+                if (e.key == key) return e;
+            return new EventData { key = "", kind = "", title = "", text = "", speedMultiplier = 1f, patienceMultiplier = 1f };
+        }
+
+        public static List<EventOptionData> GetEventOptions(string eventKey)
+        {
+            EnsureLoaded();
+            var options = new List<EventOptionData>();
+            foreach (var option in data.eventOptions)
+                if (option.eventKey == eventKey) options.Add(option);
+            return options;
         }
 
         public static PremisesData GetPremises(int level)

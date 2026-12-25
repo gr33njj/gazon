@@ -903,6 +903,7 @@ namespace Gazon.EditorTools
             SetPrivateField(spawner, "babkaPrefab", babka.GetComponent<Customer>());
             SetPrivateField(spawner, "baddiePrefab", baddie.GetComponent<Customer>());
             SetPrivateField(spawner, "entryPoint", entry);
+            SetPrivateField(spawner, "catPrefab", CreateCatPrefab());
         }
 
         // ---------- Улица ----------
@@ -965,6 +966,14 @@ namespace Gazon.EditorTools
             }
 
             return SavePrefab(root, "Box");
+        }
+
+        private static GameObject CreateCatPrefab()
+        {
+            var root = new GameObject("Cat");
+            root.AddComponent<Cat>();
+            OwnModel("cat", root.transform, Vector3.zero);
+            return SavePrefab(root, "Cat");
         }
 
         [System.Serializable]

@@ -205,6 +205,7 @@ namespace Gazon.Core
             }
             else
             {
+                customer.SawMistake = true;
                 GameManager.Instance.Fine(30f * GameManager.Instance.Character.mistakeMultiplier, "Помятая коробка при выдаче");
             }
             window.CompleteHandOver(box, player);

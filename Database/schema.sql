@@ -147,6 +147,38 @@ CREATE TABLE premises (                     -- ремонт и расширен�
   windows             INTEGER NOT NULL
 );
 
+CREATE TABLE events (                       -- события смены: карточка с выбором, порядок строк = очередь показа
+  uuid                TEXT PRIMARY KEY REFERENCES entities(uuid),
+  key                 TEXT NOT NULL UNIQUE,  -- особые правила по ключу: ShiftEvents.cs
+  kind                TEXT NOT NULL CHECK (kind IN ('day','random','night','raid')),
+  day                 INTEGER NOT NULL DEFAULT 0, -- для 'day': с какого дня (опоздавшие показываются по одному в смену)
+  title               TEXT NOT NULL,
+  text                TEXT NOT NULL,
+  speed_multiplier    REAL NOT NULL DEFAULT 1,
+  patience_multiplier REAL NOT NULL DEFAULT 1
+);
+
+CREATE TABLE event_options (                -- кнопки карточки
+  uuid      TEXT PRIMARY KEY REFERENCES entities(uuid),
+  event_key TEXT NOT NULL REFERENCES events(key),
+  key       TEXT NOT NULL,                   -- пишется в сохранение: 'dimon=give'
+  label     TEXT NOT NULL,
+  result    TEXT NOT NULL,                   -- тост после выбора
+  money     INTEGER NOT NULL DEFAULT 0,
+  rating    REAL NOT NULL DEFAULT 0,
+  cases     INTEGER NOT NULL DEFAULT 0,
+  heat      INTEGER NOT NULL DEFAULT 0,      -- палево, %
+  UNIQUE (event_key, key)
+);
+
+CREATE TABLE garage_deals (                 -- гараж Санька: одна сделка за вечер, эффект по ключу в Garage.cs
+  uuid        TEXT PRIMARY KEY REFERENCES entities(uuid),
+  key         TEXT NOT NULL UNIQUE,
+  name        TEXT NOT NULL,
+  description TEXT NOT NULL,
+  price       INTEGER NOT NULL
+);
+
 CREATE TABLE translations (                 -- перевод любого текста игры: и контента из таблиц выше, и строк из C#
   uuid  TEXT PRIMARY KEY REFERENCES entities(uuid),
   ru    TEXT NOT NULL UNIQUE,               -- оригинал, он же ключ (Loc.T)

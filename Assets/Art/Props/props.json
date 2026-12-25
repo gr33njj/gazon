@@ -94,6 +94,26 @@
    "name": "Prop_paper",
    "color": "#f4efe2",
    "smoothness": 0.1
+  },
+  {
+   "name": "Prop_fur",
+   "color": "#34343d",
+   "smoothness": 0.15
+  },
+  {
+   "name": "Prop_belly",
+   "color": "#e9e4da",
+   "smoothness": 0.1
+  },
+  {
+   "name": "Prop_eye",
+   "color": "#e8c23a",
+   "smoothness": 0.7
+  },
+  {
+   "name": "Prop_nose",
+   "color": "#d98a8a",
+   "smoothness": 0.2
   }
  ]
 }

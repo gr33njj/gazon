@@ -157,6 +157,12 @@ namespace Gazon.World
             return null;
         }
 
+        public static IEnumerable<Box> OnShelves()
+        {
+            foreach (var box in AllBoxes)
+                if (box.state == BoxState.OnShelf) yield return box;
+        }
+
         /// <summary>Есть ли уже коробка рядом с этой точкой (подбор места на приёмке и стойке).</summary>
         public static bool AnyNear(Vector3 point, float radius)
         {
@@ -264,7 +270,7 @@ namespace Gazon.World
         /// <summary>MVP: забрать с полки можно только если её ждёт клиент у окна, а бабушка —
         /// уже вспомнила, что заказывала (orderedBy.guessed).</summary>
         private bool CanTakeOrder => state == BoxState.OnShelf && OrderedBy != null
-            && OrderedBy.State == CustomerState.AtWindow && OrderedBy.Guessed;
+            && OrderedBy.State == CustomerState.AtWindow && OrderedBy.Guessed && !Cat.IsOn(this);
 
         public string GetPrompt(PlayerInteraction player)
         {
@@ -275,6 +281,7 @@ namespace Gazon.World
                 case BoxState.Dock:
                     return isHeavy ? "Взять коробку (тяжёлая!)" : isFragile ? "Взять коробку (хрупкое!)" : "Взять коробку";
                 case BoxState.OnShelf:
+                    if (Cat.IsOn(this)) return Cat.Prompt;
                     if (!CanTakeOrder) return string.Empty;
                     return Loc.F(IsPerson ? "Взять посетителя ({0})" : "Взять заказ ({0})", assignedCell.Label);
                 case BoxState.CounterReturn:
@@ -290,6 +297,11 @@ namespace Gazon.World
 
         public void Interact(PlayerInteraction player)
         {
+            if (Cat.IsOn(this))
+            {
+                Cat.Pet(player.GetComponent<PlayerBuffs>());
+                return;
+            }
             if (!CanBeTaken)
             {
                 if (state == BoxState.Dock)

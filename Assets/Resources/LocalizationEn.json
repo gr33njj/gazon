@@ -1719,6 +1719,418 @@
   {
    "ru": "Пустой зал. Кто-то всё равно спрашивает, где его заказ.",
    "en": "An empty room. Somebody is still asking where their order is."
+  },
+  {
+   "ru": "🤝 Санёк предлагает долю",
+   "en": "🤝 Sanyok offers you a cut"
+  },
+  {
+   "ru": "Санёк отвёл вас к мусорке: туда камера не достаёт. «Я всё равно выношу. А вдвоём это уже коллектив». После смены он ждёт в гараже.",
+   "en": "Sanyok takes you behind the bins, where the camera can't see. “I'm nicking stuff anyway. Two of us make it teamwork.” He'll be in his garage after the shift."
+  },
+  {
+   "ru": "⚱ Посылка без адресата",
+   "en": "⚱ Parcel with no recipient"
+  },
+  {
+   "ru": "Внутри урна. По накладной это Саша, тот самый, с вашего бейджа. Хранение 5 дней, потом возврат отправителю. Отправитель — вы.",
+   "en": "There's an urn inside. The waybill says it's Sasha, the one from your name badge. Kept for 5 days, then returned to sender. The sender is you."
+  },
+  {
+   "ru": "📞 Димон просит в долг",
+   "en": "📞 Dimon needs a loan"
+  },
+  {
+   "ru": "«Братан, выручай, 2 000 до понедельника. Тут белые ночи, вообще не видно, когда понедельник». За окном декабрь.",
+   "en": "“Bro, help me out, 2,000 till Monday. It's white nights here, you can't even tell when it's Monday.” It is December."
+  },
+  {
+   "ru": "👖 Всемирный день грязнулек",
+   "en": "👖 World Baddie Day"
+  },
+  {
+   "ru": "Сегодня придут пять подряд. Газель везёт букеты от тех, кто «с такими не связывается». Клининг взял отгул по любви. Чистый пол к концу смены: +1000 ₽.",
+   "en": "Five in a row today. The van is full of bouquets from guys who “don't go for that type”. The cleaner took a day off for love. Clean floor by the end of the shift: +1,000 ₽."
+  },
+  {
+   "ru": "📝 Тайный покупатель",
+   "en": "📝 Mystery shopper"
+  },
+  {
+   "ru": "Приложение предупредило: сегодня придёт человек с блокнотом. Улыбнитесь ему [R], пока он стоит у окна, и получите 200 ₽. Для улыбки нужен дофамин: рилсы в телефоне [Q].",
+   "en": "The app has warned you: someone with a notebook is coming today. Smile at them [R] while they're at the window and get 200 ₽. Smiling takes dopamine: watch reels on your phone [Q]."
+  },
+  {
+   "ru": "🐈 Кот из камеры 07:45",
+   "en": "🐈 The cat from the 07:45 footage"
+  },
+  {
+   "ru": "На складе кот. Ложится на коробку, и пока он лежит, её не взять. Погладите — будет дофамин, а кот уйдёт. Когда сам решит.",
+   "en": "There's a cat in the stockroom. It lies on a box, and while it's there you can't take it. Pet it and you get dopamine, and the cat leaves. When it feels like it."
+  },
+  {
+   "ru": "🥞 Поминки у соседей",
+   "en": "🥞 Wake next door"
+  },
+  {
+   "ru": "За стеной поминки, вам передали блинов. На блинах вы сегодня ходите на четверть быстрее. Соседи сказали, что на ваши тоже придут.",
+   "en": "There's a wake next door and they've sent pancakes. You walk a quarter faster on pancakes today. The neighbours say they'll come to yours too."
+  },
+  {
+   "ru": "📱 Блогер",
+   "en": "📱 The blogger"
+  },
+  {
+   "ru": "Придёт блогер снимать, как вы работаете. Выдадите без ошибок: +0,2 ★. Ошибётесь или заставите ждать — выйдет ролик «ПВЗ АД», и клиентов до конца смены станет вдвое больше. Всем интересно.",
+   "en": "A blogger is coming to film you at work. No mistakes: +0.2 ★. Slip up or make them wait and the “PICKUP HELL” video goes live, doubling the customers until the end of the shift. Everyone's curious."
+  },
+  {
+   "ru": "👴 Дед из базы 2019 года",
+   "en": "👴 Grandpa from the 2019 database"
+  },
+  {
+   "ru": "В базе он отмечен как «выдан», с 2019 года. Сам он считает, что ждёт заказ. Паспорта нет: «Он со мной остался». Выдадите — доплатит 100 ₽ монетами.",
+   "en": "The database has had him marked “released” since 2019. He thinks he's waiting for an order. No ID: “It stayed with me.” Serve him and he'll add 100 ₽ in coins."
+  },
+  {
+   "ru": "📹 Санёк попался",
+   "en": "📹 Sanyok got caught"
+  },
+  {
+   "ru": "Санёк смотрит прямо в камеру и медленно подносит палец к губам. Палец тоже не его.",
+   "en": "Sanyok looks straight into the camera and slowly raises a finger to his lips. The finger isn't his either."
+  },
+  {
+   "ru": "🚨 Обыск",
+   "en": "🚨 Police search"
+  },
+  {
+   "ru": "Палево 100%. Пришли трое, четвёртый снимает рилс. Забирают все чехлы и 10% денег. Санёк проходит как свидетель и просит скинуть видео.",
+   "en": "Heat 100%. Three came in, the fourth is filming a reel. They take all the cases and 10% of your money. Sanyok is a witness and asks for a copy of the video."
+  },
+  {
+   "ru": "🚨 Обыск, но с Саньком",
+   "en": "🚨 Police search, but with Sanyok"
+  },
+  {
+   "ru": "Палево 100%, в дверях трое. Санёк выходит вперёд: «Это всё моё. И это моё. И вот это тоже теперь моё». Услуга засчитана.",
+   "en": "Heat 100%, three men at the door. Sanyok steps forward: “All of this is mine. That's mine. And that's mine now too.” The favour is repaid."
+  },
+  {
+   "ru": "📱 Два чехла ваши. Санёк пожал руку. Проверьте часы.",
+   "en": "📱 Two cases are yours. Sanyok shook your hand. Check your watch."
+  },
+  {
+   "ru": "📹 Приложение выписало Саньку премию за участие в расследовании. Больше вашей.",
+   "en": "📹 The app gave Sanyok a bonus for assisting the investigation. Bigger than yours."
+  },
+  {
+   "ru": "🤝 Санёк должен вам услугу. Записал на руке. На вашей.",
+   "en": "🤝 Sanyok owes you a favour. He wrote it on his hand. On yours, actually."
+  },
+  {
+   "ru": "В долю: 2 чехла, палево +10%",
+   "en": "Take the cut: 2 cases, heat +10%"
+  },
+  {
+   "ru": "Сдать: +50 ₽ и +0,1 ★",
+   "en": "Report him: +50 ₽ and +0.1 ★"
+  },
+  {
+   "ru": "Сдать: награда за находку и +0,1 ★",
+   "en": "Report him: finder's reward and +0.1 ★"
+  },
+  {
+   "ru": "Промолчать: Санёк будет должен",
+   "en": "Say nothing: Sanyok will owe you"
+  },
+  {
+   "ru": "Хранить: ячейка занята навсегда, часть штрафов на Сашу",
+   "en": "Keep him: one cell gone for good, some fines go to Sasha"
+  },
+  {
+   "ru": "⚱ Саша занял ячейку. Первый глупый штраф каждой смены теперь его.",
+   "en": "⚱ Sasha has a cell now. The first silly fine of every shift is his."
+  },
+  {
+   "ru": "Вернуть отправителю: −100 ₽ и +0,2 ★",
+   "en": "Return to sender: −100 ₽ and +0.2 ★"
+  },
+  {
+   "ru": "⚱ Доставлено вам. Урна стоит дома на холодильнике и осуждает.",
+   "en": "⚱ Delivered to you. The urn sits on your fridge and judges."
+  },
+  {
+   "ru": "Поставить на стойку: +700 ₽ и +0,1 ★",
+   "en": "Put him on the counter: +700 ₽ and +0.1 ★"
+  },
+  {
+   "ru": "⚱ Клиенты скинулись на венок. Венок был по акции, сдача ваша.",
+   "en": "⚱ Customers chipped in for a wreath. It was on sale, keep the change."
+  },
+  {
+   "ru": "Дать 2 000 ₽",
+   "en": "Lend 2,000 ₽"
+  },
+  {
+   "ru": "📞 Голосовое на восемь минут: семь минут «спасибо» и минута дыхания.",
+   "en": "📞 An eight-minute voice message: seven of “thanks” and one of breathing."
+  },
+  {
+   "ru": "Не давать",
+   "en": "Refuse"
+  },
+  {
+   "ru": "📞 Димон ответил «понял» с точкой. Точка была лишняя.",
+   "en": "📞 Dimon replied “ok.” with a full stop. The full stop hurt."
+  },
+  {
+   "ru": "Достать тряпку",
+   "en": "Get the mop"
+  },
+  {
+   "ru": "🧻 Тряпка заступила на смену. У неё оклад.",
+   "en": "🧻 The mop is on shift. It gets a salary."
+  },
+  {
+   "ru": "Репетировать улыбку",
+   "en": "Rehearse the smile"
+  },
+  {
+   "ru": "📝 Зеркало поставило вашей улыбке 4 звезды.",
+   "en": "📝 The mirror gave your smile 4 stars."
+  },
+  {
+   "ru": "Принять кота на баланс",
+   "en": "Add the cat to inventory"
+  },
+  {
+   "ru": "🐈 Кот оформлен. Должность: старший. Над вами.",
+   "en": "🐈 The cat is hired. Position: supervisor. Yours."
+  },
+  {
+   "ru": "Съесть за упокой",
+   "en": "Eat to his memory"
+  },
+  {
+   "ru": "🥞 Блины тёплые. Покойный, говорят, был быстрый.",
+   "en": "🥞 Still warm, the pancakes. The deceased was quick, they say."
+  },
+  {
+   "ru": "Поправить бейдж",
+   "en": "Straighten your badge"
+  },
+  {
+   "ru": "📱 На бейдже всё равно «Саша».",
+   "en": "📱 The badge still says “Sasha”."
+  },
+  {
+   "ru": "Проверить пульс на всякий случай",
+   "en": "Check for a pulse, just in case"
+  },
+  {
+   "ru": "👴 Пульс проверили. Ваш пока есть.",
+   "en": "👴 Pulse checked. You still have yours."
+  },
+  {
+   "ru": "Отдать",
+   "en": "Hand it over"
+  },
+  {
+   "ru": "🚨 Опись составлена. Понятым расписался Санёк.",
+   "en": "🚨 Inventory complete. Sanyok signed as the witness."
+  },
+  {
+   "ru": "Молча кивать",
+   "en": "Nod silently"
+  },
+  {
+   "ru": "🤝 Отмазал. Теперь вы в расчёте, палево 50%.",
+   "en": "🤝 He covered for you. You're even now, heat 50%."
+  },
+  {
+   "ru": "🎁 Мистери-бокс",
+   "en": "🎁 Mystery box"
+  },
+  {
+   "ru": "Внутри от 0 до 800 ₽. Иногда внутри Санёк.",
+   "en": "Holds 0 to 800 ₽. Sometimes holds Sanyok."
+  },
+  {
+   "ru": "🔧 «Почти новый» сканер",
+   "en": "🔧 “Nearly new” scanner"
+  },
+  {
+   "ru": "Возвраты вдвое быстрее. Сканер ваш, с прошлой недели.",
+   "en": "Returns twice as fast. It's your scanner, from last week."
+  },
+  {
+   "ru": "📄 Справка «Был на смене»",
+   "en": "📄 “Was at work” certificate"
+  },
+  {
+   "ru": "Отменит штрафы конца смены, один раз. Подпись: Саша.",
+   "en": "Cancels end-of-shift fines, once. Signed: Sasha."
+  },
+  {
+   "ru": "Не обращайте внимания, я просто записываю",
+   "en": "Don't mind me, just taking notes"
+  },
+  {
+   "ru": "Всем привет, мы на дне! То есть в ПВЗ",
+   "en": "Hi guys, we've hit rock bottom! I mean, a pickup point"
+  },
+  {
+   "ru": "Паспорт? Он со мной остался. Там",
+   "en": "ID? It stayed with me. Over there"
+  },
+  {
+   "ru": "«Поко упал на фоне заявлений. Каких — не скажу»",
+   "en": "“Poco fell on the news. What news, I won't say”"
+  },
+  {
+   "ru": "«Рынок на дне. Мы под ним, это гараж»",
+   "en": "“The market hit the floor. We're under it, it's a garage”"
+  },
+  {
+   "ru": "«Аналитики ждут роста. Аналитики — это я и Толян»",
+   "en": "“Analysts expect growth. The analysts are me and Tolyan”"
+  },
+  {
+   "ru": "«Гололёд. Люди падают, телефоны падают, чехлы растут»",
+   "en": "“Icy out. People fall, phones fall, cases rise”"
+  },
+  {
+   "ru": "«Берут плохо. У людей телефоны кончились, одни кредиты»",
+   "en": "“Slow sales. People are out of phones, only loans left”"
+  },
+  {
+   "ru": "🕵 По залу ходит проверяющий в штатском. Воровать вдвое опаснее.",
+   "en": "🕵 A plain-clothes inspector is about. Stealing is twice as risky."
+  },
+  {
+   "ru": "📄 Справка принята. По документам на смене был Саша. Штраф отменён.",
+   "en": "📄 Certificate accepted. On paper, Sasha worked today. Fine cancelled."
+  },
+  {
+   "ru": "📱 «Рынок не резиновый. Чехлы резиновые, а рынок нет». Дальше дешевле, палево +5%.",
+   "en": "📱 “Cases stretch. The market doesn't.” Cheaper from here, heat +5%."
+  },
+  {
+   "ru": "🔧 Сканер узнал вас и пискнул. Возвраты вдвое быстрее.",
+   "en": "🔧 The scanner recognised you and beeped. Returns are twice as fast."
+  },
+  {
+   "ru": "📄 Справка настоящая. Ненастоящий тут Саша.",
+   "en": "📄 The certificate is real. It's Sasha who isn't."
+  },
+  {
+   "ru": "🎁 Внутри был Санёк. Сказал «занято» и закрылся.",
+   "en": "🎁 Sanyok was inside. He said “occupied” and shut the lid."
+  },
+  {
+   "ru": "🎁 Внутри {0} ₽ и чужой чек.",
+   "en": "🎁 Inside: {0} ₽ and somebody else's receipt."
+  },
+  {
+   "ru": "📝 Блокнот закрылся. Вы записаны как «серая масса, слева».",
+   "en": "📝 The notebook closed. You're down as “grey mass, left”."
+  },
+  {
+   "ru": "📱 Ролик «ПВЗ без жертв» набрал 12 просмотров. Скучно. +0.2 ★",
+   "en": "📱 “Pickup, no casualties” got 12 views. Boring. +0.2 ★"
+  },
+  {
+   "ru": "📱 Ролик «ПВЗ АД» завирусился. Клиентов вдвое больше: всем интересно.",
+   "en": "📱 “PICKUP HELL” went viral. Twice the customers: everyone's curious."
+  },
+  {
+   "ru": "👴 Дед доплатил монетами. Монеты холодные, две штуки. С глаз. +100 ₽",
+   "en": "👴 Grandpa added two coins. Cold ones. Off his eyes. +100 ₽"
+  },
+  {
+   "ru": "👴 Дед не дождался. Сказал, теперь он вас подождёт. Там.",
+   "en": "👴 Grandpa gave up waiting. Says he'll wait for you now. Over there."
+  },
+  {
+   "ru": "📝 Записал: «улыбался до последнего». Он пишет некрологи, но платят одинаково. +200 ₽",
+   "en": "📝 Wrote: “smiled to the end”. He writes obituaries, but it pays the same. +200 ₽"
+  },
+  {
+   "ru": "⚱ {0}. Штраф выписали Саше. Ему всё равно.",
+   "en": "⚱ {0}. The fine went to Sasha. He doesn't mind."
+  },
+  {
+   "ru": "👖 Праздник прошёл. Пол остался. Премии за чистоту нет.",
+   "en": "👖 The party's over. The floor remains. No bonus for cleanliness."
+  },
+  {
+   "ru": "👖 Пол сухой, парни влюблены. Премия +1000 ₽",
+   "en": "👖 Dry floor, guys in love. Bonus +1,000 ₽"
+  },
+  {
+   "ru": "🐈 Кот смотрит. Свидетелей двое: он и его совесть, а у него её нет.",
+   "en": "🐈 The cat is watching. A witness with no conscience is still a witness."
+  },
+  {
+   "ru": "Поздороваться с Сашей",
+   "en": "Say hi to Sasha"
+  },
+  {
+   "ru": "⚱ Саша промолчал. На смене он был такой же.",
+   "en": "⚱ Sasha said nothing. He was like that on shift too."
+  },
+  {
+   "ru": "Кот решает, уходить ли",
+   "en": "The cat is considering leaving"
+  },
+  {
+   "ru": "Погладить кота",
+   "en": "Pet the cat"
+  },
+  {
+   "ru": "🐈 Мурчит. Дофамин на 45 секунд. Уйдёт, когда закончит думать.",
+   "en": "🐈 Purring. Dopamine for 45 seconds. It'll go when it's done thinking."
+  },
+  {
+   "ru": "🔧 [{0}]  К Саньку в гараж. Чехол сегодня по {1} ₽, у вас {2}. Палево {3}%",
+   "en": "🔧 [{0}]  Sanyok's garage. A case goes for {1} ₽ today, you have {2}. Heat {3}%"
+  },
+  {
+   "ru": "гараж санька",
+   "en": "sanyok's garage"
+  },
+  {
+   "ru": "На счету {0} ₽, чехлов {1}. Палево {2}%: с 50% по залу ходит проверяющий, на 100% обыск.",
+   "en": "You have {0} ₽ and {1} cases. Heat {2}%: an inspector turns up at 50%, a police search at 100%."
+  },
+  {
+   "ru": "[1]  Продать чехол: +{0} ₽",
+   "en": "[1]  Sell a case: +{0} ₽"
+  },
+  {
+   "ru": "Сделка на сегодня была. Санёк устал считать.",
+   "en": "You've had today's deal. Sanyok is tired of counting."
+  },
+  {
+   "ru": "И одна сделка за вечер:",
+   "en": "And one deal per evening:"
+  },
+  {
+   "ru": "Уже есть",
+   "en": "Owned"
+  },
+  {
+   "ru": "Домой, пока не приехали →",
+   "en": "Home, before they show up →"
+  },
+  {
+   "ru": "Димон вернул долг до копейки. Чехлами Poco X7 Pro Max 48px.",
+   "en": "Dimon paid back every kopeck. In Poco X7 Pro Max 48px cases."
+  },
+  {
+   "ru": "Димон помнит, что вы не заняли. Поздравил, подписался «номер скрыт».",
+   "en": "Dimon remembers you didn't lend. He sent congratulations, signed “number withheld”."
   }
  ]
 }

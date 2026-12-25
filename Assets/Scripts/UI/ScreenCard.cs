@@ -36,6 +36,13 @@ namespace Gazon.UI
             return this;
         }
 
+        public ScreenCard Icon(string emoji, float size)
+        {
+            UiKit.Icon(UiKit.Rect("Emoji", card, UiKit.TopLeft, Padding, y, size, size), emoji);
+            y -= size + 4f;
+            return this;
+        }
+
         public ScreenCard Text(string text, float height, int size = 18, Color? color = null, UiKit.Style style = UiKit.Style.Body)
         {
             UiKit.Label(Next("Text", height, 8f), text, size, color ?? UiKit.Muted, TextAnchor.UpperLeft, style);

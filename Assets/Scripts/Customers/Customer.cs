@@ -44,6 +44,12 @@ namespace Gazon.Customers
         public bool IsRelative { get; private set; }
         public bool Female { get; private set; }
 
+        /// <summary>Особый посетитель из события смены (ShiftEvents).</summary>
+        public EventGuest Guest { get; private set; }
+        /// <summary>При нём ошиблись: помяли, перепутали или довели.</summary>
+        public bool SawMistake { get; set; }
+        public bool IsWaiting => State == CustomerState.AtWindow && Arrived(0.6f);
+
         private const float TipSeconds = 15f;
         private const float PuddleStep = 1.5f;
         private string followUp = "";
@@ -98,6 +104,16 @@ namespace Gazon.Customers
             }
             if (animator != null && archetype == CustomerArchetype.Babka) animator.Stoop = 26f;
             if (archetype == CustomerArchetype.Baddie) puddlesLeft = GameManager.Instance.Premises.puddles;
+        }
+
+        public void BecomeGuest(EventGuest guest)
+        {
+            Guest = guest;
+            Patience = MaxPatience = MaxPatience + 15f; // чтобы успеть его заметить
+            string kind = guest == EventGuest.SecretShopper ? "secret" : guest == EventGuest.Blogger ? "blogger" : "grandpa";
+            SetPhrase(ContentDatabase.RandomDialogueLine("guest_" + kind), 6f);
+            HeldItem.Give(this, guest);
+            GameManager.Instance.Events.GuestArrived(this);
         }
 
         private void SetPhrase(string phrase, float seconds)
@@ -184,7 +200,7 @@ namespace Gazon.Customers
             if (!Female && BaddieInHall) return; // занят: не связывается с такими
             // То же, пока сотрудник сидит в туалете: табличка «закрыто» никого не успокаивает.
             float mult = Crew.AllAway ? 2f : 1f;
-            mult *= GameManager.Instance.HomePatience * GameManager.Instance.Premises.patienceMultiplier;
+            mult *= GameManager.Instance.ShiftPatience * GameManager.Instance.Premises.patienceMultiplier;
             mult *= Crew.PatienceMultiplier * GameManager.Instance.Scanner.patienceMultiplier;
             Patience -= Time.deltaTime * mult;
             if (Patience <= 0f) LeaveAngry();
@@ -309,6 +325,7 @@ namespace Gazon.Customers
         public void ApplyPatiencePenalty(float amount)
         {
             Patience -= amount;
+            SawMistake = true;
         }
 
         /// <summary>Клиент уходит, не получив заказ (например, бабушка не угадала товар дважды).</summary>
@@ -324,6 +341,7 @@ namespace Gazon.Customers
         public void CompleteOrderAndLeave()
         {
             AssignedWindow?.ClearCustomer(this);
+            if (Guest != EventGuest.None) GameManager.Instance.Events.GuestLeft(this, served: true);
 
             if (Archetype == CustomerArchetype.Shopaholic)
             {
@@ -339,7 +357,7 @@ namespace Gazon.Customers
             }
 
             // MVP: 28% шанс зайти в примерочную даже для обычных/бабушек после выдачи.
-            if (Archetype != CustomerArchetype.Baddie && Random.value < 0.28f)
+            if (Archetype != CustomerArchetype.Baddie && Guest == EventGuest.None && Random.value < 0.28f)
             {
                 EnterFitting();
                 return;
@@ -416,6 +434,7 @@ namespace Gazon.Customers
             }
 
             AssignedWindow?.ClearCustomer(this);
+            if (Guest != EventGuest.None) GameManager.Instance.Events.GuestLeft(this, served: false);
             Leave();
         }
 

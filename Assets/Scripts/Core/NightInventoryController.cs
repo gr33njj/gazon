@@ -39,18 +39,14 @@ namespace Gazon.Core
             bool correct = CurrentFrames[index].isCorrect;
             CurrentFrames = null;
 
+            var gm = GameManager.Instance;
             if (correct)
             {
-                int reward = GameManager.Instance.Character.nightReward;
-                GameManager.Instance.Earn(reward);
-                GameManager.Instance.Toast(Loc.F("📹 Товар найден в шкафчике Санька. Санёк говорит «это не то, чем кажется». +{0} ₽", reward), "good");
+                gm.SanyokCaught();
+                return;
             }
-            else
-            {
-                GameManager.Instance.Fine(100f, "Недостача не найдена. Вычли из ЗП");
-            }
-
-            GameManager.Instance.ShowDaySummary();
+            if (!gm.Garage.TryExcuse()) gm.Fine(100f, "Недостача не найдена. Вычли из ЗП");
+            gm.ShowDaySummary();
         }
     }
 }

@@ -9,7 +9,7 @@ namespace Gazon.World
     [RequireComponent(typeof(BoxCollider))]
     public class ReturnsTable : MonoBehaviour, IHoldInteractable
     {
-        public float HoldDuration => GameManager.Instance.Scanner.returnSeconds;
+        public float HoldDuration => GameManager.Instance.ReturnSeconds;
 
         public string GetPrompt(PlayerInteraction player)
         {

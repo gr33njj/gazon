@@ -16,6 +16,7 @@ COLORS = {  # имя материала: (цвет, гладкость)
     'metal': ('#9aa3b0', .6), 'light': ('#ffe9a8', .8), 'red': ('#d8402f', .4), 'rust': ('#9a5531', .05), 'primer': ('#8d9aa8', .1),
     'orange': ('#f79a1e', .3), 'amber': ('#d97c12', .3), 'card': ('#ee6a1f', .1), 'tape': ('#f2c879', .4), 'wood': ('#a8703f', .2),
     'pink': ('#ff3b8d', .15), 'rose': ('#e02a78', .15), 'green': ('#3a9a5b', .2), 'paper': ('#f4efe2', .1),
+    'fur': ('#34343d', .15), 'belly': ('#e9e4da', .1), 'eye': ('#e8c23a', .7), 'nose': ('#d98a8a', .2),
 }
 
 
@@ -255,6 +256,39 @@ def curtain():
     p.save('curtain')
 
 
+def cat():
+    """Кот-батон: лежит, лапы подобраны, начало координат — под животом, морда в +Z. Не выше 0,3 м, иначе не влезет под полку."""
+    p = Prop()
+    k = np.linspace(0, 2 * np.pi, 10, endpoint=False)
+
+    def ring(z, w, h, y):  # сечение поперёк тела: снизу приплюснуто
+        return [(np.cos(t) * w, y + (np.sin(t) if np.sin(t) > 0 else np.sin(t) * .55) * h, z) for t in k]
+    p.hull('fur', [ring(-.2, .05, .06, .075), ring(-.17, .1, .1, .075), ring(-.06, .125, .115, .075), ring(.06, .11, .1, .075),
+                   ring(.14, .08, .085, .08), ring(.17, .04, .05, .08)])
+    p.box('belly', (0, .06, .155), (.1, .09, .05), .02)
+    for s in (-1, 1):
+        p.box('belly', (s * .045, .017, .19), (.05, .034, .08), .014)
+        p.box('fur', (s * .1, .035, -.09), (.06, .07, .14), .025)
+    # голова крупная, как у людей
+    head = (0, .175, .19)
+    p.box('fur', head, (.15, .115, .12), .035)
+    p.box('belly', (0, .15, .247), (.07, .045, .03), .014)
+    p.box('nose', (0, .172, .262), (.02, .014, .01), .004)
+    for s in (-1, 1):
+        x, y, z = s * .047, .225, .185
+        p.hull('fur', [[(x - .027, y, z - .015), (x + .027, y, z - .015), (x + .027, y, z + .015), (x - .027, y, z + .015)],
+                       [(x + s * .008 - .002, y + .052, z - .002), (x + s * .008 + .002, y + .052, z - .002),
+                        (x + s * .008 + .002, y + .052, z + .002), (x + s * .008 - .002, y + .052, z + .002)]])
+        p.box('eye', (s * .037, .19, .249), (.032, .02, .008), .004)  # щурится: осуждает
+        p.box('dark', (s * .037, .19, .2535), (.008, .02, .004), .002)
+        for i in range(2):
+            p.rod('belly', (s * .03, .152 - i * .01, .258), (s * .1, .158 - i * .018, .25), .0014, sides=4)
+    tail = [(0, .05, -.18), (.09, .03, -.21), (.16, .025, -.14), (.17, .025, -.03), (.145, .025, .05)]
+    for i, (a, b) in enumerate(zip(tail, tail[1:])):
+        p.rod('belly' if i == 3 else 'fur', a, b, .023 - i * .002, .021 - i * .002, sides=8)
+    p.save('cat')
+
+
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     van()
@@ -262,6 +296,7 @@ if __name__ == '__main__':
     returns()
     parcel()
     curtain()
+    cat()
     with open(os.path.join(OUT, 'props.json'), 'w', encoding='utf-8') as f:  # SceneBuilder красит этим обычные материалы URP
         json.dump(dict(materials=[dict(name='Prop_' + k, color=c, smoothness=s) for k, (c, s) in COLORS.items()]), f, indent=1)
         f.write('\n')
