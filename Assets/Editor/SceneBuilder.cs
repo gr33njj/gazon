@@ -578,7 +578,7 @@ namespace Gazon.EditorTools
             Sign(dock, "dock", new Vector3(0.02f - RoomLayout.DockX, 2.78f,
                 (RoomLayout.DoorZ0 + RoomLayout.DoorZ1) / 2f - RoomLayout.DockZ), Vector3.right, 2.4f, 0.6f);
             Prop(dock, PalletTruckModel, new Vector3(3.4f, 0f, 1f), 1.5f, 115f);
-            Prop(dock, PalletModel, new Vector3(0.75f, 0f, 9.1f), 1.2f);
+            Prop(dock, PalletModel, new Vector3(3.35f, 0f, 9.4f), 1.2f);
 
             var spawner = dock.gameObject.AddComponent<DockSpawner>();
             SetPrivateField(spawner, "boxPrefab", boxPrefab.GetComponent<Box>());
@@ -590,7 +590,7 @@ namespace Gazon.EditorTools
         private static DeliveryVan BuildVan()
         {
             var root = Group("DeliveryVan");
-            root.position = new Vector3(-1.75f, 0f, (RoomLayout.DoorZ0 + RoomLayout.DoorZ1) / 2f);
+            root.position = new Vector3(-1.75f, -0.06f, (RoomLayout.DoorZ0 + RoomLayout.DoorZ1) / 2f);
             OwnModel("van", root, Vector3.zero);
             Sign(root, "van", new Vector3(1.01f, 1.6f, -0.7f), Vector3.right, 3.2f, 1.6f);
             Sign(root, "van", new Vector3(-1.01f, 1.6f, -0.7f), Vector3.left, 3.2f, 1.6f);
