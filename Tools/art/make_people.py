@@ -185,7 +185,7 @@ def build(folder, name, spec):
             if slot in ('top', 'top2'):  # перчатки из рукава той же краской — в кожу
                 repaint = share('hand_l', 'hand_r') > .6, 'skin'
             elif slot == 'skin' and part == 'body' and 'cover' in spec:  # под накинутой одеждой голого тела нет
-                repaint = share('spine_03', 'upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r') > .5, spec['cover']
+                repaint = share('spine_03', 'upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r') > .2, spec['cover']
             if part == 'feet' and 'boot_top' in spec:
                 tris = tris[p[tris][:, :, 1].max(1) < spec['boot_top']]
             if repaint and repaint[0].any():  # перекрашиваем гранями: общая вершина размазала бы палитру полосами
@@ -373,7 +373,7 @@ def scarf(mesh, joint, f):
         return fn
     pts, tris = grid(hood(1, 0, 1), 22, 9)
     mesh.add(*flat(pts, tris[:, ::-1]), 'top', 'Head')
-    pts, tris = grid(hood(.95, 0, .35), 22, 2)
+    pts, tris = grid(hood(.95, 0, 1), 22, 7)
     mesh.add(*flat(pts, tris), 'top2', 'Head')
     pts, tris = grid(lambda u, v: hood(1 - .05 * v, 0, 1)(u, 0), 22, 1)
     mesh.add(*flat(pts, tris), 'top2', 'Head')

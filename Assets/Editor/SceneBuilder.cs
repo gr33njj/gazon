@@ -1195,8 +1195,9 @@ namespace Gazon.EditorTools
             if (emission.HasValue)
             {
                 material.EnableKeyword("_EMISSION");
-                // Без этого URP считает свечение чёрным и гасит его при следующей загрузке материала.
-                material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive;
+                // Без этого флага URP гасит свечение при следующей загрузке материала (BaseShaderGUI смотрит только на него).
+                // 8 = RealtimeDirectEmission; числом, потому что имя появилось только в новых версиях Unity.
+                material.globalIlluminationFlags = (MaterialGlobalIlluminationFlags)8;
                 material.SetColor("_EmissionColor", emission.Value);
             }
             EditorUtility.SetDirty(material);
