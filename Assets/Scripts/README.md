@@ -32,7 +32,7 @@
   (то, что видно в смене), `ScreenCard` и `UiKit` (кирпичики), `EmojiText` (эмодзи → картинки).
 
 Ещё в `Core/`: `SaveSystem`, `ShiftReset` (уборка зала перед сменой), `GameSettings`, `Sfx` (синтез звуков).
-Внешность людей — `Customers/CharacterLook` и `CharacterAnimator`, газель — `World/DeliveryVan`.
+Внешность людей — `Tools/art/make_people.py`, `Customers/CharacterLook` и `CharacterAnimator`, газель — `World/DeliveryVan`.
 
 ## Как собрать сцену
 

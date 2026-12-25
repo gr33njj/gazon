@@ -1,0 +1,3 @@
+Люди собраны скриптом Tools/art/make_people.py из наборов Quaternius
+"Ultimate Modular Men" и "Ultimate Modular Women" (https://quaternius.com).
+Лицензия исходников: CC0 1.0 Universal, https://creativecommons.org/publicdomain/zero/1.0/

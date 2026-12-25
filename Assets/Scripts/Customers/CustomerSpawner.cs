@@ -13,8 +13,10 @@ namespace Gazon.Customers
     {
         public static CustomerSpawner Instance { get; private set; }
 
-        [SerializeField] private Customer malePrefab;
-        [SerializeField] private Customer femalePrefab;
+        [SerializeField] private Customer[] malePrefabs;
+        [SerializeField] private Customer[] femalePrefabs;
+        [SerializeField] private Customer babkaPrefab;
+        [SerializeField] private Customer baddiePrefab;
         [SerializeField] private Transform entryPoint;
         [SerializeField] private int maxActiveCustomers = 8;
 
@@ -22,7 +24,7 @@ namespace Gazon.Customers
         private float spawnTimer;
 
         /// <summary>Обычный непрозрачный материал из сцены — образец для RuntimeProps.</summary>
-        public Material PlainMaterial => femalePrefab.GetComponent<CharacterLook>().PlainMaterial;
+        public Material PlainMaterial => babkaPrefab.GetComponent<CharacterLook>().PlainMaterial;
 
         private void Awake()
         {
@@ -61,7 +63,7 @@ namespace Gazon.Customers
             float basePatience = ArchetypeBasePatience(archetype) - Mathf.Min(GameManager.Instance.Day * 1.5f, 10f);
 
             bool female = archetype != CustomerArchetype.Normal || Random.value < 0.5f;
-            var customer = Instantiate(female ? femalePrefab : malePrefab, entryPoint.position,
+            var customer = Instantiate(PickPrefab(archetype, female), entryPoint.position,
                 Quaternion.Euler(0f, -90f, 0f));
             Sfx.Play(Sound.Bell, 0.5f);
 
@@ -70,6 +72,24 @@ namespace Gazon.Customers
                 if (c != customer && c.State == CustomerState.Queue) queueIndex++;
 
             customer.Initialize(box, archetype, basePatience, color, needsCode, item, queueIndex, female);
+        }
+
+        private int lastMale = -1, lastFemale = -1;
+
+        /// <summary>Двух одинаковых подряд не бывает: в очереди должны стоять разные люди.</summary>
+        private Customer PickPrefab(CustomerArchetype archetype, bool female)
+        {
+            if (archetype == CustomerArchetype.Babka) return babkaPrefab;
+            if (archetype == CustomerArchetype.Baddie) return baddiePrefab;
+            return female ? Pick(femalePrefabs, ref lastFemale) : Pick(malePrefabs, ref lastMale);
+        }
+
+        private static Customer Pick(Customer[] prefabs, ref int last)
+        {
+            int next = Random.Range(0, last < 0 ? prefabs.Length : prefabs.Length - 1);
+            if (last >= 0 && next >= last) next++;
+            last = next;
+            return prefabs[next];
         }
 
         private static CustomerArchetype RollArchetype()

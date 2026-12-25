@@ -93,9 +93,10 @@ namespace Gazon.Customers
             var look = GetComponent<CharacterLook>();
             if (look != null)
             {
-                look.Dress(color, elderly: archetype == CustomerArchetype.Babka);
-                if (archetype == CustomerArchetype.Baddie) look.DressBaddie();
+                if (archetype == CustomerArchetype.Babka || archetype == CustomerArchetype.Baddie) look.DressTop(color);
+                else look.Dress(color);
             }
+            if (animator != null && archetype == CustomerArchetype.Babka) animator.Stoop = 26f;
             if (archetype == CustomerArchetype.Baddie) puddlesLeft = GameManager.Instance.Premises.puddles;
         }
 

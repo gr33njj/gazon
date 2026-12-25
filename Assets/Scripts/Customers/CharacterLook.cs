@@ -1,81 +1,100 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace Gazon.Customers
 {
-    /// <summary>Внешность: кофта нужного цвета + случайная причёска. Ссылки проставляет SceneBuilder.</summary>
+    /// <summary>
+    /// Раскраска человека. Модель — один меш, деталь одежды — клетка палитры 16×1 (Tools/art/make_people.py),
+    /// поэтому у каждого свои цвета, а рисуется он за один вызов. Ссылки и палитру проставляет SceneBuilder.
+    /// </summary>
     public class CharacterLook : MonoBehaviour
     {
-        [SerializeField] private Renderer body;
-        [SerializeField] private Material[] outfits;      // порядок = CustomerColors.Names
-        [SerializeField] private GameObject[] hairs;
-        [SerializeField] private Material[] hairMaterials;
-        [SerializeField] private Material greyHair;
-
-        public Material PlainMaterial => outfits[0];
-
-        public void Dress(int outfit, bool elderly = false)
+        /// <summary>Порядок = SLOTS в Tools/art/make_people.py.</summary>
+        public enum Slot
         {
-            if (body != null && outfit < outfits.Length) body.sharedMaterial = outfits[outfit];
-
-            int hair = Random.Range(0, hairs.Length);
-            var material = elderly ? greyHair : hairMaterials[Random.Range(0, hairMaterials.Length)];
-            for (int i = 0; i < hairs.Length; i++)
-            {
-                hairs[i].SetActive(i == hair);
-                foreach (var r in hairs[i].GetComponentsInChildren<Renderer>(true)) r.sharedMaterial = material;
-            }
-
-            transform.localScale = Vector3.one * (elderly ? 0.9f : Random.Range(0.95f, 1.03f));
-            var animator = GetComponent<CharacterAnimator>();
-            if (animator != null) animator.Stoop = elderly ? 26f : 0f;
+            Skin, Lips, Hair, Brow, Eye, White, Top, Top2, Top3, Pants, Pants2, Shoe, Shoe2, Metal, Extra, Extra2
         }
 
-        private static readonly Color Denim = new Color(0.44f, 0.56f, 0.71f), Puffer = new Color(0.13f, 0.13f, 0.16f),
-            Can = new Color(0.2f, 0.85f, 0.35f);
-        private static Material baddieOutfit;
+        [SerializeField] private Renderer body;
+        [SerializeField] private Material material;
+        [SerializeField] private Color[] palette;
 
-        /// <summary>
-        /// Грязнулька: стрелки и светлые джинсы — текстурой (Tools/art/paint_clothes.py), клёш и короткий пуховик —
-        /// мешами поверх костей. Вызывать сразу после появления, пока модель в T-позе: меши строятся по ней.
-        /// </summary>
-        public void DressBaddie()
+        private static readonly Color[] Skins =
         {
-            if (baddieOutfit == null)
-            {
-                var texture = Resources.Load<Texture2D>("Characters/F_baddie");
-                if (texture == null) Debug.LogError("Нет Resources/Characters/F_baddie.png — запусти Tools/art/paint_clothes.py");
-                baddieOutfit = new Material(outfits[0]) { mainTexture = texture };
-            }
-            body.sharedMaterial = baddieOutfit;
+            new Color(0.94f, 0.76f, 0.64f), new Color(0.89f, 0.67f, 0.53f), new Color(0.80f, 0.57f, 0.42f), new Color(0.62f, 0.42f, 0.30f)
+        };
+        private static readonly Color[] Hairs =
+        {
+            new Color(0.17f, 0.11f, 0.08f), new Color(0.35f, 0.22f, 0.13f), new Color(0.79f, 0.62f, 0.35f), new Color(0.60f, 0.25f, 0.12f),
+            new Color(0.62f, 0.62f, 0.65f)
+        };
+        private static readonly Color[] Trousers =
+        {
+            new Color(0.20f, 0.28f, 0.42f), new Color(0.17f, 0.18f, 0.22f), new Color(0.44f, 0.38f, 0.29f), new Color(0.36f, 0.39f, 0.42f)
+        };
 
-            var bones = new Dictionary<string, Transform>();
-            foreach (var t in GetComponentsInChildren<Transform>(true))
-                if (!bones.ContainsKey(t.name)) bones[t.name] = t;
+        private Color[] colors;
+        private Material ownMaterial;
+        private Texture2D ownTexture;
 
-            foreach (var side in new[] { "_l", "_r" })
+        public Material PlainMaterial => material;
+
+        private void Awake()
+        {
+            colors = (Color[])palette.Clone();
+            Paint();
+        }
+
+        /// <summary>Обычный посетитель: кофта названного цвета, остальное — как повезло с генами и получкой.</summary>
+        public void Dress(int outfit)
+        {
+            this[Slot.Top] = CustomerColors.Tints[outfit];
+            var skin = Skins[Random.Range(0, Skins.Length)];
+            this[Slot.Skin] = skin;
+            this[Slot.Lips] = new Color(skin.r * 0.82f, skin.g * 0.66f, skin.b * 0.64f);
+            var hair = Hairs[Random.Range(0, Hairs.Length)];
+            this[Slot.Hair] = hair;
+            this[Slot.Brow] = hair * 0.7f;
+            this[Slot.Pants] = Trousers[Random.Range(0, Trousers.Length)];
+            Paint();
+            transform.localScale = Vector3.one * Random.Range(0.96f, 1.03f);
+        }
+
+        /// <summary>Бабушка и грязнулька узнаются по своей одежде: меняем только кофту (у бабушки ещё и платок).</summary>
+        public void DressTop(int outfit)
+        {
+            this[Slot.Top] = CustomerColors.Tints[outfit];
+            Paint();
+        }
+
+        private Color this[Slot slot]
+        {
+            set
             {
-                if (!bones.TryGetValue("calf" + side, out var calf) || !bones.TryGetValue("foot" + side, out var foot)) continue;
-                LatheMesh.Attach("Flare", calf, calf.position, foot.position - Vector3.up * 0.05f, Denim, 1.15f,
-                    (0.08f, 0.03f), (0.3f, 0.066f), (0.5f, 0.074f), (0.75f, 0.105f), (1f, 0.155f));
-                if (!bones.TryGetValue("upperarm" + side, out var arm) || !bones.TryGetValue("lowerarm" + side, out var forearm)
-                    || !bones.TryGetValue("hand" + side, out var hand)) continue;
-                LatheMesh.Attach("Sleeve", arm, arm.position, forearm.position, Puffer, 1f,
-                    (0f, 0.075f), (0.2f, 0.092f), (0.4f, 0.074f), (0.62f, 0.09f), (0.82f, 0.072f), (1f, 0.084f));
-                LatheMesh.Attach("Sleeve", forearm, forearm.position, hand.position, Puffer, 1f,
-                    (0f, 0.084f), (0.25f, 0.066f), (0.5f, 0.08f), (0.75f, 0.06f), (0.95f, 0.066f));
+                value.a = 1f;
+                colors[(int)slot] = value;
             }
-            if (bones.TryGetValue("spine_02", out var spine) && bones.TryGetValue("neck_01", out var neck))
-                LatheMesh.Attach("Puffer", spine, spine.position - Vector3.up * 0.02f, neck.position + Vector3.up * 0.03f, Puffer, 1.12f,
-                    (0f, 0.15f), (0.12f, 0.178f), (0.24f, 0.162f), (0.38f, 0.186f), (0.52f, 0.17f), (0.68f, 0.172f),
-                    (0.82f, 0.13f), (0.93f, 0.088f), (1f, 0.07f));
-            if (bones.TryGetValue("hand_r", out var palm) && bones.TryGetValue("lowerarm_r", out var elbow))
+        }
+
+        private void Paint()
+        {
+            if (ownTexture == null)
             {
-                var along = (palm.position - elbow.position).normalized;
-                var at = palm.position + along * 0.09f - Vector3.up * 0.05f;
-                LatheMesh.Attach("EnergyDrink", palm, at - transform.forward * 0.07f, at + transform.forward * 0.07f, Can, 1f,
-                    (0f, 0f), (0f, 0.024f), (0.08f, 0.03f), (0.92f, 0.03f), (1f, 0.024f), (1f, 0f));
+                ownTexture = new Texture2D(colors.Length, 1, TextureFormat.RGBA32, false)
+                {
+                    filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp
+                };
+                ownMaterial = new Material(material) { mainTexture = ownTexture };
+                body.sharedMaterial = ownMaterial;
             }
+            ownTexture.SetPixels(colors);
+            ownTexture.Apply();
+        }
+
+        private void OnDestroy()
+        {
+            // Созданное кодом сборщик мусора Unity не забирает, а посетителей за смену сотни.
+            if (ownTexture != null) Destroy(ownTexture);
+            if (ownMaterial != null) Destroy(ownMaterial);
         }
     }
 }

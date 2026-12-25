@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Gazon.Customers
 {
     /// <summary>
-    /// Процедурная ходьба и стойка для скелета Universal Base Characters — вместо T-позы и без Mixamo.
+    /// Процедурная ходьба и стойка для людей из Tools/art/make_people.py — вместо T-позы и без Mixamo.
     /// Повороты задаются в осях персонажа (X — вправо, Y — вверх, Z — вперёд) поверх позы покоя,
     /// поэтому скрипту всё равно, как ориентированы локальные оси костей после импорта FBX.
     /// Появятся настоящие клипы — этот компонент просто снимается с префаба.
@@ -27,7 +27,10 @@ namespace Gazon.Customers
         private float sit;  // 0 — стоит, 1 — сидит
         private Transform pelvis;
         private Vector3 pelvisRest;
-        private const float SitDrop = 0.4f; // на столько метров опускается таз
+        private float sitDrop;     // на столько метров опускается таз, чтобы сесть на скамейку
+        private float legLength = LegLength;
+        private const float LegLength = 0.86f; // при такой ноге шаг ровно MetersPerCycle / 2
+        private const float BenchHeight = 0.45f, ThighRadius = 0.09f;
 
         private void Awake()
         {
@@ -43,6 +46,14 @@ namespace Gazon.Customers
                     armSide[side] = Mathf.Sign(transform.InverseTransformPoint(arm.position).x);
 
             if (bones.TryGetValue("pelvis", out pelvis)) pelvisRest = transform.InverseTransformPoint(pelvis.position);
+            if (bones.TryGetValue("thigh_l", out var hip) && bones.TryGetValue("calf_l", out var shin))
+            {
+                float hipHeight = transform.InverseTransformPoint(hip.position).y;
+                float shinHeight = transform.InverseTransformPoint(shin.position).y;
+                legLength = hipHeight;
+                // Длинноногие сидят на краю повыше, коротконогие болтают ногами — но в пол не проваливается никто.
+                sitDrop = hipHeight - Mathf.Clamp(shinHeight, BenchHeight + ThighRadius, BenchHeight + ThighRadius + 0.06f);
+            }
 
             lastPosition = transform.position;
             phase = Random.value;
@@ -57,7 +68,7 @@ namespace Gazon.Customers
             lastPosition = transform.position;
             walk = Mathf.MoveTowards(walk, distance / dt > 0.2f ? 1f : 0f, dt * 5f);
             sit = Mathf.MoveTowards(sit, Seated ? 1f : 0f, dt * 3f);
-            phase = (phase + distance / MetersPerCycle + (1f - walk) * dt * 0.25f) % 1f;
+            phase = (phase + distance / (MetersPerCycle * legLength / LegLength) + (1f - walk) * dt * 0.25f) % 1f;
             Pose();
         }
 
@@ -66,7 +77,7 @@ namespace Gazon.Customers
             float angle = phase * 2f * Mathf.PI;
             float swing = Mathf.Sin(angle) * walk;
             float breath = Mathf.Sin(angle) * (1f - walk);
-            if (pelvis != null) pelvis.position = transform.TransformPoint(pelvisRest) + Vector3.down * (SitDrop * sit);
+            if (pelvis != null) pelvis.position = transform.TransformPoint(pelvisRest) + Vector3.down * (sitDrop * sit);
 
             Turn("spine_01", X(Stoop * 0.4f));
             Turn("spine_02", X(Stoop * 0.7f + breath));

@@ -33,7 +33,7 @@ namespace Gazon.EditorTools
         private const string MaterialFolder = "Assets/Materials";
         private const string SignFolder = "Assets/Art/Signs";
         private const string TextureFolder = "Assets/Art/Textures"; // Tools/art/make_textures.py
-        private const string OutfitFolder = "Assets/Art/Characters";
+        private const string PeopleFolder = "Assets/Art/People";
 
         private const string ThirdParty = "Assets/ThirdPatry/";
         private const string BoxModel = ThirdParty + "Box by Kenney - HvjissDrdr/box.obj";
@@ -43,12 +43,8 @@ namespace Gazon.EditorTools
         private const string ScannerModel = ThirdParty + "Biometric Scanner by Wesley Thompson - 9Ot6R8BQdXg/model.obj";
         private const string Furniture = ThirdParty + "kenney_furniture-kit/Models/OBJ format/";
         private const string City = ThirdParty + "KayKit_City_Builder_Bits_1.0_FREE/KayKit_City_Builder_Bits_1.0_FREE/Assets/gltf/";
-        private const string People = ThirdParty + "Universal Base Characters[Standard]/Universal Base Characters[Standard]/";
 
         private const int IgnoreRaycastLayer = 2;
-
-        // Порядок первых шести = CustomerColors.Names.
-        private static readonly string[] OutfitKeys = { "red", "blue", "green", "yellow", "pink", "purple" };
 
         [MenuItem("Gazon/Собрать сцену")]
         public static void BuildScene()
@@ -65,8 +61,11 @@ namespace Gazon.EditorTools
             premisesParts.Clear();
 
             var boxPrefab = CreateBoxPrefab();
-            var malePrefab = CreateCustomerPrefab("CustomerMale", male: true);
-            var femalePrefab = CreateCustomerPrefab("CustomerFemale", male: false);
+            people = JsonUtility.FromJson<PeopleFile>(File.ReadAllText(PeopleFolder + "/people.json"));
+            var malePrefabs = people.people.Where(p => p.name.StartsWith("M_")).Select(p => CreateCustomerPrefab(p.name)).ToArray();
+            var femalePrefabs = people.people.Where(p => p.name.StartsWith("F_")).Select(p => CreateCustomerPrefab(p.name)).ToArray();
+            var babkaPrefab = CreateCustomerPrefab("babka");
+            var baddiePrefab = CreateCustomerPrefab("baddie");
             var courierPrefab = CreateCourierPrefab();
 
             var player = BuildPlayer();
@@ -82,7 +81,7 @@ namespace Gazon.EditorTools
             BuildStorage();
             BuildSecondHall();
             BuildSmokeDoor(player.GetComponent<PlayerBuffs>());
-            BuildCustomerSpawner(malePrefab, femalePrefab);
+            BuildCustomerSpawner(malePrefabs, femalePrefabs, babkaPrefab, baddiePrefab);
             BuildCellHighlight();
             BuildStreet();
             BuildLighting();
@@ -915,14 +914,16 @@ namespace Gazon.EditorTools
 
         // ---------- Клиенты ----------
 
-        private static void BuildCustomerSpawner(GameObject malePrefab, GameObject femalePrefab)
+        private static void BuildCustomerSpawner(GameObject[] males, GameObject[] females, GameObject babka, GameObject baddie)
         {
             var spawner = new GameObject("CustomerSpawner").AddComponent<CustomerSpawner>();
             var entry = Group("EntryPoint", spawner.transform);
             entry.position = new Vector3(RoomLayout.EnterX, 0f, (RoomLayout.EntranceZ0 + RoomLayout.EntranceZ1) / 2f);
 
-            SetPrivateField(spawner, "malePrefab", malePrefab.GetComponent<Customer>());
-            SetPrivateField(spawner, "femalePrefab", femalePrefab.GetComponent<Customer>());
+            SetPrivateField(spawner, "malePrefabs", males.Select(p => p.GetComponent<Customer>()).ToArray());
+            SetPrivateField(spawner, "femalePrefabs", females.Select(p => p.GetComponent<Customer>()).ToArray());
+            SetPrivateField(spawner, "babkaPrefab", babka.GetComponent<Customer>());
+            SetPrivateField(spawner, "baddiePrefab", baddie.GetComponent<Customer>());
             SetPrivateField(spawner, "entryPoint", entry);
         }
 
@@ -988,38 +989,33 @@ namespace Gazon.EditorTools
             return SavePrefab(root, "Box");
         }
 
-        /// <summary>Причёска из папки "Origin at 0": где она должна оказаться на голове модели в T-позе.</summary>
-        private struct Hair
+        [System.Serializable]
+        private class PeopleFile
         {
-            public string file;
-            public Vector3 center, size;
-            public Hair(string file, Vector3 center, Vector3 size) { this.file = file; this.center = center; this.size = size; }
+            [System.Serializable]
+            public class Person
+            {
+                public string name;
+                public string[] colors;
+            }
+
+            public Person[] people;
         }
 
-        private static readonly Hair[] MaleHair =
-        {
-            new Hair("Hair_SimpleParted", new Vector3(0f, 1.7501f, -0.0147f), new Vector3(0.1754f, 0.1792f, 0.1869f)),
-            new Hair("Hair_Buzzed", new Vector3(0f, 1.7288f, -0.0125f), new Vector3(0.1546f, 0.1694f, 0.1909f)),
-        };
+        private static PeopleFile people;
 
-        private static readonly Hair[] FemaleHair =
+        private static GameObject CreateCustomerPrefab(string model)
         {
-            new Hair("Hair_Long", new Vector3(0f, 1.6390f, -0.0264f), new Vector3(0.2447f, 0.2764f, 0.2704f)),
-            new Hair("Hair_Buns", new Vector3(0f, 1.6546f, -0.0157f), new Vector3(0.3015f, 0.2491f, 0.2368f)),
-        };
-
-        private static GameObject CreateCustomerPrefab(string name, bool male)
-        {
-            var root = new GameObject(name);
+            var root = new GameObject("Customer_" + model);
             root.AddComponent<Customer>();
-            BuildCharacter(root, male, OutfitKeys);
-            return SavePrefab(root, name);
+            BuildCharacter(root, model);
+            return SavePrefab(root, root.name);
         }
 
         private static GameObject CreateCourierPrefab()
         {
             var root = new GameObject("Courier");
-            BuildCharacter(root, true, new[] { "courier" });
+            BuildCharacter(root, "courier");
             var collider = root.AddComponent<BoxCollider>();
             collider.isTrigger = true;
             collider.center = new Vector3(0f, 0.9f, 0f);
@@ -1028,63 +1024,31 @@ namespace Gazon.EditorTools
             return SavePrefab(root, "Courier");
         }
 
-        private static void BuildCharacter(GameObject root, bool male, string[] outfits)
+        /// <summary>Модель собрана в Tools/art/make_people.py: метры, лицом в +Z, один меш, цвета — в people.json.</summary>
+        private static void BuildCharacter(GameObject root, string model)
         {
-            string sex = male ? "M" : "F";
-            var visual = Model(People + $"Base Characters/Unity/Superhero_{(male ? "Male" : "Female")}_FullBody.fbx", root.transform);
-            if (visual == null) return;
-
-            // Тела сохранены в осях Blender, и Unity импортирует их лицом в −Z, а причёски — в +Z.
-            // Разворачиваем только тело и до причёсок. Куда смотрит, видно по стопе: носок впереди щиколотки.
-            var bones = visual.GetComponentsInChildren<Transform>();
-            var ankle = bones.FirstOrDefault(t => t.name == "foot_l");
-            var toe = bones.FirstOrDefault(t => t.name == "ball_l");
-            if (ankle != null && toe != null && root.transform.InverseTransformVector(toe.position - ankle.position).z < 0f)
-                visual.localRotation = Quaternion.Euler(0f, 180f, 0f) * visual.localRotation;
-
-            // Масштаб — по кости головы, а не по Renderer.bounds: у скиннед-мешей границы приблизительные.
-            var head = visual.GetComponentsInChildren<Transform>().FirstOrDefault(t => t.name == "Head");
-            float authoredHead = male ? 1.6f : 1.55f;
-            float imported = head != null ? (head.position.y - root.transform.position.y) / authoredHead : 1f;
-
-            var hairColors = new[] { 0x2B1B12, 0x5A3A22, 0xC9A05A, 0x8C3B1E }
-                .Select((hex, i) => CreateMaterial($"Hair_{i}", HexColor(hex))).ToArray();
-            var materials = outfits.Select(key =>
-                CreateMaterial($"Outfit_{sex}_{key}", Color.white, $"{OutfitFolder}/{sex}_{key}.png")).ToArray();
-            var eyes = CreateMaterial("Eyes", Color.white, People + "Base Characters/Textures/T_Eye_Brown.png");
-
-            Renderer body = null;
-            foreach (var renderer in visual.GetComponentsInChildren<Renderer>())
+            var visual = Model($"{PeopleFolder}/{model}.glb", root.transform);
+            var body = visual != null ? visual.GetComponentInChildren<SkinnedMeshRenderer>() : null;
+            var person = people.people.FirstOrDefault(p => p.name == model);
+            if (body == null || person == null)
             {
-                bool isEyes = renderer.name == "Eyes", isBrows = renderer.name == "Eyebrows";
-                if (!isEyes && !isBrows) body = renderer;
-                var material = isEyes ? eyes : isBrows ? hairColors[0] : materials[0];
-                renderer.sharedMaterials = Enumerable.Repeat(material, renderer.sharedMaterials.Length).ToArray();
+                Debug.LogError($"Человек '{model}' не собрался — запусти Tools/art/make_people.py.");
+                return;
             }
 
-            var hairs = new List<Object>();
-            foreach (var hair in male ? MaleHair : FemaleHair)
-            {
-                var wig = Model(People + $"Hairstyles/Origin at 0/FBX (Unity)/{hair.file}.fbx", root.transform);
-                if (wig == null || head == null) continue;
-                FitToSize(wig, hair.size * imported);
-                wig.position += root.transform.position + hair.center * imported - MeasureBounds(wig).center;
-                wig.SetParent(head, true); // дальше ездит вместе с головой
-                foreach (var renderer in wig.GetComponentsInChildren<Renderer>()) renderer.sharedMaterial = hairColors[0];
-                wig.gameObject.SetActive(hairs.Count == 0);
-                hairs.Add(wig.gameObject);
-            }
-
-            visual.localScale *= (male ? 1.78f / 1.82f : 1.7f / 1.775f) / Mathf.Max(imported, 0.0001f);
+            var material = CreateMaterial("Person", Color.white, smoothness: 0.15f);
+            body.sharedMaterial = material;
+            // Границы считаем от таза с запасом: по ним Unity решает, рисовать ли человека, а он ещё и садится.
+            body.localBounds = new Bounds(Vector3.zero, new Vector3(2f, 2.6f, 2f));
 
             root.AddComponent<CharacterAnimator>();
             var look = root.AddComponent<CharacterLook>();
             SetPrivateField(look, "body", body);
-            SetPrivateField(look, "outfits", materials);
-            SetPrivateField(look, "hairs", hairs.ToArray());
-            SetPrivateField(look, "hairMaterials", hairColors);
-            SetPrivateField(look, "greyHair", CreateMaterial("Hair_Grey", HexColor(0xD5D5DA)));
+            SetPrivateField(look, "material", material);
+            SetPrivateField(look, "palette", person.colors.Select(ParseColor).ToArray());
         }
+
+        private static Color ParseColor(string hex) => HexColor(System.Convert.ToInt32(hex.TrimStart('#'), 16));
 
         private static GameObject SavePrefab(GameObject instance, string name)
         {
@@ -1280,6 +1244,11 @@ namespace Gazon.EditorTools
                     prop.arraySize = items.Length;
                     for (int n = 0; n < items.Length; n++)
                         prop.GetArrayElementAtIndex(n).objectReferenceValue = items[n];
+                    break;
+                case Color[] colors:
+                    prop.arraySize = colors.Length;
+                    for (int n = 0; n < colors.Length; n++)
+                        prop.GetArrayElementAtIndex(n).colorValue = colors[n];
                     break;
                 case string s:
                     prop.stringValue = s;
