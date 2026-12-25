@@ -178,9 +178,21 @@ def build(folder, name, spec):
             weights = np.einsum('vk,vkb->vb', w, remap[j])
             tris = acc(prim['indices']).reshape(-1, 3).astype(int)
             slots = np.full(len(p), SLOTS.index(slot))
-            if slot in ('top', 'top2') and not spec.get('gloves'):  # перчатки из рукава той же краской — в кожу
-                hand = weights[:, [ID['hand_l'], ID['hand_r']]].sum(1) > .6
-                slots[hand] = SLOTS.index('skin')
+
+            def share(*names):
+                return weights[:, [ID[n] for n in names]].sum(1)[tris].mean(1)
+            repaint = None
+            if slot in ('top', 'top2'):  # перчатки из рукава той же краской — в кожу
+                repaint = share('hand_l', 'hand_r') > .6, 'skin'
+            elif slot == 'skin' and part == 'body' and 'cover' in spec:  # под накинутой одеждой голого тела нет
+                repaint = share('spine_03', 'upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r') > .5, spec['cover']
+            if part == 'feet' and 'boot_top' in spec:
+                tris = tris[p[tris][:, :, 1].max(1) < spec['boot_top']]
+            if repaint and repaint[0].any():  # перекрашиваем гранями: общая вершина размазала бы палитру полосами
+                own = tris[repaint[0]].reshape(-1)
+                tris = np.vstack([tris[~repaint[0]], np.arange(len(own)).reshape(-1, 3) + len(p)])
+                p, weights = np.vstack([p, p[own]]), np.vstack([weights, weights[own]])
+                slots = np.concatenate([slots, np.full(len(own), SLOTS.index(repaint[1]))])
             used = np.unique(tris)
             back = np.zeros(len(p), int)
             back[used] = np.arange(len(used))
@@ -351,14 +363,22 @@ def scarf(mesh, joint, f):
     c = f.center + [0, .012, -.008]
     r = f.r * [1.3, 1.24, 1.2]
 
-    def keep(u, v):
-        a, b = u * 2 * np.pi, v * np.pi
-        x, y, z = np.sin(b) * np.sin(a), -np.cos(b), np.sin(b) * np.cos(a)
-        return not (z > .3 and (x / .8) ** 2 + ((y + .12) / .74) ** 2 < 1)
-    pts, tris = ball(c, r, 20, 14, keep=keep)
-    mesh.add(*flat(pts, tris), 'top', 'Head')
-    inner = c + (pts - c) * .955
-    mesh.add(*flat(inner, tris[:, ::-1]), 'top2', 'Head')
+    def hood(scale, v0, v1):
+        def fn(u, v):  # меридианы идут от овала лица к затылку: край ровный
+            k = u * 2 * np.pi
+            x, y = .8 * np.cos(k), -.12 + .74 * np.sin(k)
+            side, edge = np.arctan2(y, x), np.arcsin(min(.99, np.hypot(x, y)))
+            t = edge + (np.pi - edge) * (v0 + (v1 - v0) * v)
+            return c + r * scale * [np.sin(t) * np.cos(side), np.sin(t) * np.sin(side), np.cos(t)]
+        return fn
+    pts, tris = grid(hood(1, 0, 1), 22, 9)
+    mesh.add(*flat(pts, tris[:, ::-1]), 'top', 'Head')
+    pts, tris = grid(hood(.95, 0, .35), 22, 2)
+    mesh.add(*flat(pts, tris), 'top2', 'Head')
+    pts, tris = grid(lambda u, v: hood(1 - .05 * v, 0, 1)(u, 0), 22, 1)
+    mesh.add(*flat(pts, tris), 'top2', 'Head')
+    for s in (-1, 1):  # седая чёлка на пробор
+        mesh.add(*flat(*ball([s * f.r[0] * .42, f.eye[1] + .078, f.eye_front - .034], [f.r[0] * .56, .022, .024], 9, 5)), 'hair', 'Head')
     chin = np.array([0, f.min[1] - .012, f.center[2] + f.r[2] * .62])
     mesh.add(*flat(*ball(chin, [.024, .02, .02], 8, 4)), 'top', 'Head')
     for s in (-1, 1):
@@ -389,6 +409,8 @@ def cardigan(mesh, joint, f):
         a, b, c = joint[f'upperarm_{s}'], joint[f'lowerarm_{s}'], joint[f'hand_{s}']
         mesh.add(*flat(*tube(a, b, [(-.1, .05), (0, .066), (1, .056)], 9)), 'top', f'upperarm_{s}')
         mesh.add(*flat(*tube(b, c, [(0, .056), (.6, .05), (.96, .056), (.96, .03)], 9)), 'top', f'lowerarm_{s}')
+        mesh.add(*flat(*ball(a, .068, 10, 6)), 'top', {'spine_03': .5, f'upperarm_{s}': .5})
+        mesh.add(*flat(*ball(b, .057, 9, 6)), 'top', {f'upperarm_{s}': .5, f'lowerarm_{s}': .5})
 
 
 def flare(mesh, joint, f):
@@ -409,6 +431,8 @@ def puffer(mesh, joint, f):
         a, b, c = joint[f'upperarm_{s}'], joint[f'lowerarm_{s}'], joint[f'hand_{s}']
         mesh.add(*flat(*tube(a, b, [(-.15, .05), (0, .078), (.2, .092), (.4, .074), (.62, .09), (.82, .072), (1, .084)], 10)), 'top3', f'upperarm_{s}')
         mesh.add(*flat(*tube(b, c, [(0, .084), (.25, .066), (.5, .08), (.75, .06), (.96, .066), (.96, .03)], 10)), 'top3', f'lowerarm_{s}')
+        mesh.add(*flat(*ball(a, .085, 10, 6)), 'top3', {'spine_03': .5, f'upperarm_{s}': .5})
+        mesh.add(*flat(*ball(b, .083, 10, 6)), 'top3', {f'upperarm_{s}': .5, f'lowerarm_{s}': .5})
 
 
 def eyeliner(mesh, joint, f):
@@ -456,7 +480,7 @@ def badge(mesh, joint, f):
 
 def bag(mesh, joint, f):
     """Короб курьера за спиной."""
-    c = joint['spine_02'] + [0, .13, -.27]
+    c = joint['spine_02'] + [0, .13, -.225]
     mesh.add(*flat(*box(c, [.38, .4, .27])), 'top', {'spine_02': .3, 'spine_03': .7})
     mesh.add(*flat(*box(c + [0, .06, -.004], [.386, .05, .272])), 'white', {'spine_02': .3, 'spine_03': .7})
 
@@ -481,12 +505,12 @@ PEOPLE = {
     'M_dachnik': dict(base='M_Farmer', wear=['eyes'], map={'LightBlue': 'pants', 'body/Brown': 'top', 'feet/Brown': 'shoe', 'feet/Brown2': 'shoe2',
                                                             'Beige': 'extra2', 'Red': 'top', 'body/Beige': 'metal', 'legs/Brown': 'pants'},
                       body=dict(leg=.93, limb=1.12, wide=1.2, belly=.08, head=1.3), colors=dict(extra2='#d8c49a', shoe='#5b4634', shoe2='#3f3126')),
-    'M_punk': dict(base='M_Punk', wear=['eyes'], map={'White': 'top2', 'body/Black': 'top', 'feet/Black': 'shoe', 'Red_Dark': 'lips', 'Red': 'hair', 'LightBlue': 'pants',
+    'M_punk': dict(base='M_Punk', wear=['eyes'], map={'White': 'top', 'body/Black': 'top3', 'feet/Black': 'shoe', 'Red_Dark': 'lips', 'Red': 'hair', 'LightBlue': 'pants',
                                                        'head/Red_Dark': 'hair'},
                    body=dict(leg=1.02, limb=.86, wide=.9, head=1.36, neck=1.15), colors=dict()),
     'M_office': dict(base='M_Suit', wear=['eyes'], map={'Tie': 'top3', 'Suit': 'top', 'legs/Suit': 'pants', 'White': 'top2', 'Black': 'shoe'},
                      body=dict(leg=1.17, limb=.86, wide=.88, arm=1.1, torso=1.06, head=1.24, neck=1.5), colors=dict(pants='#2b2d36')),
-    'M_tourist': dict(base='M_Adventurer', wear=['eyes'], map={'Green': 'top', 'LightGreen': 'extra', 'Grey': 'shoe', 'Black': 'shoe2', 'Brown': 'pants', 'Brown2': 'extra2',
+    'M_tourist': dict(base='M_Adventurer', wear=['eyes'], map={'body/LightGreen': 'top', 'Green': 'extra', 'LightGreen': 'extra', 'Grey': 'shoe', 'Black': 'shoe2', 'Brown': 'pants', 'Brown2': 'extra2',
                                                                 'feet/Black': 'shoe', 'head/Brown': 'eye', 'backpack/Brown': 'extra2', 'backpack/Green': 'extra'},
                       body=dict(leg=.98, limb=1.16, wide=1.2, head=1.3, belly=.03), colors=dict(extra='#6d7a4a', extra2='#8a6a48')),
     'M_gop': dict(base='M_Casual_2', wear=['eyes', 'ushanka', 'stripes'], map={'LightBrown': 'top', 'Red_Dark': 'shoe', 'White': 'shoe2', 'LightBlue': 'pants'},
@@ -498,7 +522,7 @@ PEOPLE = {
                      body=dict(leg=.86, limb=1.2, wide=1.26, belly=.09, hips=.055, head=1.34, neck=.7, arm=.95)),
     'F_dress': dict(base='F_Formal', wear=['eyes'], map={'Red': 'hair', 'feet/Red': 'shoe', 'LimeGreen': 'top', 'Brown': 'eye'},
                     body=dict(leg=1.08, limb=.92, hips=.035, head=1.3, neck=1.25), colors=dict(shoe='#7a2430')),
-    'F_punk': dict(base='F_Punk', wear=['eyes'], map={'body/Pink': 'top', 'head/Pink': 'hair', 'Black': 'top3', 'feet/Black': 'shoe', 'feet/Grey': 'shoe2', 'legs/Black': 'pants'},
+    'F_punk': dict(base='F_Punk', wear=['eyes'], map={'body/Pink': 'top', 'head/Pink': 'hair', 'body/Black': 'top', 'Black': 'top3', 'feet/Black': 'shoe', 'feet/Grey': 'shoe2', 'legs/Black': 'pants'},
                    body=dict(leg=.88, limb=.86, wide=.86, arm=.92, head=1.42), colors=dict(shoe2='#80838d')),
     'F_office': dict(base='F_Suit', wear=['eyes', 'glasses'], map={'body/Black': 'top', 'feet/Black': 'shoe', 'legs/Black': 'pants', 'White': 'top2'},
                      body=dict(leg=1.12, limb=.86, wide=.9, head=1.26, neck=1.45, arm=1.04), colors=dict(pants='#2b2d36')),
@@ -506,11 +530,11 @@ PEOPLE = {
                                                               'Brown_02': 'shoe', 'legs/Brown_02': 'pants', 'legs/LightGreen': 'pants', 'legs/White': 'top2'},
                     body=dict(leg=.98, limb=1.1, wide=1.08, shoulders=1.18, head=1.3), colors=dict(shoe='#5b4634', extra='#6d7a4a')),
     # --- особые ---
-    'babka': dict(base='F_Formal', wear=['eyes', 'cardigan', 'scarf', 'spots'], map={'Red': None, 'feet/Red': 'shoe', 'LimeGreen': 'pants', 'body/LimeGreen': 'top', 'Brown': 'eye'},
+    'babka': dict(base='F_Formal', cover='top', wear=['eyes', 'cardigan', 'scarf', 'spots'], map={'Red': None, 'feet/Red': 'shoe', 'LimeGreen': 'pants', 'body/LimeGreen': 'top', 'Brown': 'eye'},
                   body=dict(leg=.9, limb=1.12, wide=1.24, belly=.08, hips=.06, arm=.9, head=1.42, neck=.6),
                   colors=dict(hair='#d5d5da', brow='#b9b9c0', pants='#5a4a63', shoe='#3a322e', skin='#e6b898')),
-    'baddie': dict(base='F_Punk', wear=['eyes', 'flare', 'puffer', 'eyeliner', 'can'],
-                   map={'body/Pink': 'top', 'head/Pink': 'hair', 'body/Black': 'top3', 'head/Black': 'hair', 'feet/Black': 'shoe', 'feet/Grey': 'shoe2', 'legs/Black': 'pants', 'legs/Skin': 'pants'},
+    'baddie': dict(base='F_Punk', cover='top3', boot_top=.17, wear=['eyes', 'flare', 'puffer', 'eyeliner', 'can'],
+                   map={'body/Pink': 'top3', 'head/Pink': 'hair', 'body/Black': 'top3', 'head/Black': 'hair', 'feet/Black': 'shoe', 'feet/Grey': 'shoe2', 'legs/Black': 'pants', 'legs/Skin': 'pants'},
                    body=dict(leg=1.0, limb=.92, wide=.95, head=1.36), colors=dict(pants='#7090b5', top3='#22222a', shoe='#ecebea', shoe2='#d5d3cf', extra2='#33d95a')),
     'courier': dict(base='M_Worker', wear=['eyes', 'cap', 'bag'], map={'Worker_Vest': 'top', 'body/Worker_Yellow': 'white', 'head/Worker_Yellow': None, 'LightBrown': 'top2', 'Grey': 'shoe', 'Black': 'shoe2',
                                                                        'Brown': 'pants', 'Brown2': 'pants'},

@@ -1195,6 +1195,8 @@ namespace Gazon.EditorTools
             if (emission.HasValue)
             {
                 material.EnableKeyword("_EMISSION");
+                // Без этого URP считает свечение чёрным и гасит его при следующей загрузке материала.
+                material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive;
                 material.SetColor("_EmissionColor", emission.Value);
             }
             EditorUtility.SetDirty(material);

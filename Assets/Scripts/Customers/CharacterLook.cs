@@ -20,7 +20,7 @@ namespace Gazon.Customers
 
         private static readonly Color[] Skins =
         {
-            new Color(0.94f, 0.76f, 0.64f), new Color(0.89f, 0.67f, 0.53f), new Color(0.80f, 0.57f, 0.42f), new Color(0.62f, 0.42f, 0.30f)
+            new Color(0.85f, 0.67f, 0.56f), new Color(0.80f, 0.59f, 0.46f), new Color(0.72f, 0.51f, 0.38f), new Color(0.62f, 0.42f, 0.30f)
         };
         private static readonly Color[] Hairs =
         {

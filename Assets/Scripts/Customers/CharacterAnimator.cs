@@ -27,6 +27,8 @@ namespace Gazon.Customers
         private float sit;  // 0 — стоит, 1 — сидит
         private Transform pelvis;
         private Vector3 pelvisRest;
+        private Transform leftFoot, rightFoot;
+        private float footRest; // высота щиколотки в позе покоя
         private float sitDrop;     // на столько метров опускается таз, чтобы сесть на скамейку
         private float legLength = LegLength;
         private const float LegLength = 0.86f; // при такой ноге шаг ровно MetersPerCycle / 2
@@ -54,6 +56,9 @@ namespace Gazon.Customers
                 // Длинноногие сидят на краю повыше, коротконогие болтают ногами — но в пол не проваливается никто.
                 sitDrop = hipHeight - Mathf.Clamp(shinHeight, BenchHeight + ThighRadius, BenchHeight + ThighRadius + 0.06f);
             }
+
+            if (bones.TryGetValue("foot_l", out leftFoot)) footRest = transform.InverseTransformPoint(leftFoot.position).y;
+            bones.TryGetValue("foot_r", out rightFoot);
 
             lastPosition = transform.position;
             phase = Random.value;
@@ -103,6 +108,15 @@ namespace Gazon.Customers
                 Turn("lowerarm" + side, forearm);
                 Turn("hand" + side, forearm);
             }
+            PlantFeet();
+        }
+
+        /// <summary>Широкий шаг короче прямой ноги: опускаем таз, чтобы нижняя стопа стояла на полу, а не летела.</summary>
+        private void PlantFeet()
+        {
+            if (pelvis == null || leftFoot == null || rightFoot == null) return;
+            float lowest = Mathf.Min(transform.InverseTransformPoint(leftFoot.position).y, transform.InverseTransformPoint(rightFoot.position).y);
+            pelvis.position += transform.TransformVector(Vector3.up * ((footRest - lowest) * (1f - sit)));
         }
 
         private static Quaternion X(float degrees) => Quaternion.AngleAxis(degrees, Vector3.right);
