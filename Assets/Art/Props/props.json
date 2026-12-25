@@ -305,6 +305,14 @@
    "glow": 0.5
   },
   {
+   "name": "Prop_void",
+   "color": "#050507",
+   "smoothness": 0.0,
+   "texture": "",
+   "alpha": 1,
+   "glow": 0
+  },
+  {
    "name": "Prop_bubble",
    "color": "#dfeaf2",
    "smoothness": 0.85,

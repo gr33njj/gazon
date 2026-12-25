@@ -102,14 +102,13 @@ namespace Gazon.Player
         private IInteractable FindTarget()
         {
             var ray = new Ray(playerCamera.transform.position, playerCamera.transform.forward);
-            float reach = interactRange;
             IInteractable exact = null;
             if (Physics.Raycast(ray, out var hit, interactRange, interactableMask, QueryTriggerInteraction.Collide))
-            {
                 exact = hit.collider.GetComponentInParent<IInteractable>();
-                reach = hit.distance; // дальше — уже за стеной или за стойкой
-            }
             if (exact != null && !string.IsNullOrEmpty(exact.GetPrompt(this))) return exact;
+            // Пустая ячейка взгляд не загораживает (она триггер), а вот стена и стойка — да.
+            float reach = Physics.Raycast(ray, out var wall, interactRange, interactableMask, QueryTriggerInteraction.Ignore)
+                ? wall.distance : interactRange;
             return FindNearAim(ray, reach) ?? exact;
         }
 

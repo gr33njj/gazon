@@ -20,7 +20,7 @@ COLORS = {  # имя материала: (цвет, гладкость[, фак�
     'pane': ('#cfe6ee', .95, None, .2), 'sofa': ('#a8382f', .05, 'fabric'), 'sofa2': ('#8b2b27', .05, 'fabric'), 'grey': ('#6b7280', .15, 'fabric'),
     'leaf': ('#3f8f3a', .35), 'leaf2': ('#5fae45', .35), 'clay': ('#b5613a', .1, 'plastic'), 'soil': ('#4a3426', 0.), 'oak': ('#c69a63', .3, 'wood'),
     'steel': ('#c4cad3', .7, 'brushed'), 'cream': ('#dcd6c4', .3, 'plastic'), 'purple': ('#8c28be', .4, 'plastic'), 'violet': ('#6a1a94', .4, 'plastic'),
-    'warm': ('#ffd9a0', .3), 'screen': ('#1d3f6e', .9), 'bubble': ('#dfeaf2', .85, 'plastic'), 'slat': ('#c3ccd8', .45, 'plastic'), 'deck': ('#d9b27c', .15, 'wood'), 'beam': ('#f0701c', .35, 'plastic'),
+    'warm': ('#ffd9a0', .3), 'screen': ('#1d3f6e', .9), 'void': ('#050507', 0.), 'bubble': ('#dfeaf2', .85, 'plastic'), 'slat': ('#c3ccd8', .45, 'plastic'), 'deck': ('#d9b27c', .15, 'wood'), 'beam': ('#f0701c', .35, 'plastic'),
 }
 
 GLOW = {'warm': .7, 'screen': .5, 'light': .5}  # светятся сами: доля от своего цвета
@@ -62,11 +62,16 @@ class Prop:
         """Брусок со снятыми фасками; at — центр. spin — поворот (ось, градусы) вокруг центра."""
         s = np.asarray(size, float) / 2
         b = min(bevel, s.min() * .9)
+        if s.min() < .02 and bevel <= .012:  # тоньше 4 см фаски не видно, а граней без них вчетверо меньше
+            b = 0
+
 
         def ring(y, k):
+            if not b:
+                return [(-s[0], y, -s[2]), (s[0], y, -s[2]), (s[0], y, s[2]), (-s[0], y, s[2])]
             x, z = s[0] - k, s[2] - k
             return [(-x + b, y, -z), (x - b, y, -z), (x, y, -z + b), (x, y, z - b), (x - b, y, z), (-x + b, y, z), (-x, y, z - b), (-x, y, -z + b)]
-        rings = [np.array(r, float) for r in (ring(-s[1], b), ring(-s[1] + b, 0), ring(s[1] - b, 0), ring(s[1], b))]
+        rings = [np.array(r, float) for r in (ring(-s[1], b), ring(-s[1] + b, 0), ring(s[1] - b, 0), ring(s[1], b))][::1 if b else 3]
         if spin:
             m = turn(*spin)
             rings = [r @ m.T for r in rings]
@@ -96,6 +101,14 @@ class Prop:
         up, down = q + n * thick, q - n * thick
         self.tri(color, [up[i] for i in (0, 1, 2, 0, 2, 3)] + [down[i] for i in (0, 2, 1, 0, 3, 2)])
         return self.hull(color, [down, up], caps=False)
+
+    def tile(self, color, at, w, h, side):
+        """Прямоугольник из двух граней лицом вдоль ±Z: болты, отверстия."""
+        x, y, z = at
+        q = [(x - w / 2, y - h / 2, z), (x - w / 2, y + h / 2, z), (x + w / 2, y + h / 2, z), (x + w / 2, y - h / 2, z)]
+        if side < 0:
+            q = q[::-1]
+        return self.tri(color, [q[i] for i in (0, 2, 1, 0, 3, 2)])
 
     def save(self, name):
         blob, views, accs, prims, mats = bytearray(), [], [], [], []
@@ -380,7 +393,7 @@ def gate_frame(w=3., h=2.4):
     p.box('red', (w / 2 + .32, 1.52, -.095), (.06, .06, .03), .012)
     p.box('green', (w / 2 + .32, 1.4, -.095), (.06, .06, .03), .012)
     p.box('tape', (w / 2 + .32, 1.4, -.112), (.13, .035, .006), .001, ('z', 14))
-    p.rod('dark', (w / 2 + .32, 1.6, -.04), (w / 2 + .32, h + .1, -.04), .012, sides=6)
+    p.rod('dark', (w / 2 + .32, 1.6, -.04), (w / 2 + .32, 3.2, -.04), .012, sides=6)
     p.save('gate_frame')
 
 
@@ -712,7 +725,7 @@ def fuse_box():
     for k, c in enumerate(('red', 'blue', 'green')):
         p.rod(c, (.05 + k * .03, -.2, -.13), (.14 + k * .02, -.42 - k * .05, -.16), .007, sides=5)
     p.box('tape', (.09, -.24, -.14), (.14, .04, .03), .008, ('z', 10))
-    p.rod('dark', (0, .32, -.05), (0, 1.1, -.05), .02, sides=6)
+    p.rod('dark', (0, .32, -.05), (0, 1.55, -.05), .02, sides=6)
     p.save('fuse_box')
 
 
@@ -758,15 +771,33 @@ def mop():
     p.save('mop')
 
 
-def lamp():
-    """Светильник «Армстронг»: корпус и решётка, сама лампа светится отдельным материалом сцены."""
+def lamps():
+    """Корпуса и решётки всех светильников зала одной моделью (так рисуется быстрее). Места — как у ламп в SceneBuilder.BuildRoom."""
+    p = Prop()
+    for x in (3, 7, 11, 15, 19):
+        for z in (2.2, 6.5, 10.8):
+            for s in (-1, 1):
+                p.box('white', (x, 0, z + s * .17), (1.46, .07, .03), 0)
+                p.box('white', (x + s * .72, 0, z), (.03, .07, .34), 0)
+            for k in range(7):
+                p.box('steel', (x - .54 + k * .18, -.02, z), (.008, .04, .31), 0)
+    p.save('lamps')
+
+
+def underpass(w=2.2, h=2.9, d=2.8):
+    """Подземный переход: отсюда клиенты приходят и сюда пропадают. Вход — −Z, внутри темно, за темнотой их и создают."""
     p = Prop()
     for s in (-1, 1):
-        p.box('white', (0, 0, s * .17), (1.46, .07, .03), .008)
-        p.box('white', (s * .72, 0, 0), (.03, .07, .34), .008)
-    for k in range(7):
-        p.box('steel', (-.54 + k * .18, -.02, 0), (.008, .04, .31), .002)
-    p.save('lamp')
+        p.box('cream', (s * (w / 2 - .06), h / 2, d / 2), (.12, h, d), .02)
+        p.box('blue', (s * (w / 2 - .06), .6, -.01), (.14, 1.2, .03), .004)
+    p.box('cream', (0, h / 2, d - .06), (w, h, .12), .02)
+    p.box('primer', (0, h + .04, d / 2 - .15), (w + .3, .14, d + .5), .03)
+    p.box('blue', (0, h - .22, -.02), (w, .46, .1), .015)
+    p.box('dark', (0, .01, .5), (w - .2, .02, 1.), 0)
+    p.box('void', (0, h / 2, 1.), (w - .2, h, .01), 0)
+    for s in (-1, 1):
+        p.rod('steel', (s * (w / 2 - .2), .9, .1), (s * (w / 2 - .2), .55, .95), .02, sides=6)
+    p.save('underpass')
 
 
 def rack(length=6., h=2.44, d=.7, sections=3, boards=(.25, .97, 1.7, 2.42)):
@@ -777,14 +808,14 @@ def rack(length=6., h=2.44, d=.7, sections=3, boards=(.25, .97, 1.7, 2.42)):
         x = -length / 2 + i * step + (.03 if i == 0 else -.03 if i == sections else 0)
         for s in (-1, 1):
             z = s * (d / 2 - .03)
-            p.box('blue', (x, h / 2, z), (.06, h, .05), .008)
+            p.box('blue', (x, h / 2, z), (.06, h, .05), 0)
             for k in range(int(h / .2)):
-                p.quad('dark', *[(x + a * .009, .14 + k * .2 + b * .02, z + s * .026) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], .001)
-            p.box('dark', (x, .015, z), (.1, .03, .09), .006)
+                p.tile('dark', (x, .14 + k * .2, z + s * .0265), .018, .04, s)
+            p.box('dark', (x, .015, z), (.1, .03, .09), 0)
         ys = np.linspace(.12, h - .12, 5)
         for k, (y0, y1) in enumerate(zip(ys, ys[1:])):  # раскосы рамы
             e = (d / 2 - .05) * (-1) ** k
-            p.rod('blue', (x, y0, -e), (x, y1, e), .011, sides=5)
+            p.rod('blue', (x, y0, -e), (x, y1, e), .011, sides=4)
         for y in (.12, h - .12):
             p.box('blue', (x, y, 0), (.03, .03, d - .08), .006)
     for n, y in enumerate(boards):
@@ -794,12 +825,11 @@ def rack(length=6., h=2.44, d=.7, sections=3, boards=(.25, .97, 1.7, 2.42)):
             p.box('deck', (x, y - .012 - (.012 if tired else 0), 0), (step - .02, .024, d - .1), .004, ('z', .5) if tired else None)
             for s in (-1, 1):
                 z = s * (d / 2 - .016)
-                p.box('beam', (x, y - .05, z), (step - .07, .1, .032), .01)
+                p.box('beam', (x, y - .05, z), (step - .07, .1, .032), 0)
                 for e in (-1, 1):
-                    p.box('beam', (x + e * (step / 2 - .05), y - .05, z + s * .008), (.05, .16, .03), .008)
+                    p.box('beam', (x + e * (step / 2 - .05), y - .05, z + s * .008), (.05, .16, .03), 0)
                     for b in (-.045, .045):
-                        at = (x + e * (step / 2 - .05), y - .05 + b, z + s * .0245)
-                        p.quad('steel', *[(at[0] + u * .01, at[1] + v * .01, at[2]) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))], .003)
+                        p.tile('steel', (x + e * (step / 2 - .05), y - .05 + b, z + s * .024), .02, .02, s)
     p.save('rack')
 
 
@@ -843,7 +873,7 @@ def scales():
 
 ALL = (van, counter, returns, parcel, curtain, cat, door_leaf, door_frame, gate, gate_frame, staff_door, shop_window, vilberis, sofa, ficus, bin_,
        coat_rack, desk, monitor, scanner, coffee_machine, radio, office_chair, radiator, aircon, extinguisher, camera, fuse_box, clock, cooler, mop,
-       lamp, rack, supplies, cardboard, scales)
+       lamps, underpass, rack, supplies, cardboard, scales)
 
 
 if __name__ == '__main__':

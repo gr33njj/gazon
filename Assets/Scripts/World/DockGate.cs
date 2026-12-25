@@ -8,7 +8,7 @@ namespace Gazon.World
     public class DockGate : MonoBehaviour
     {
         [SerializeField] private DeliveryVan van;
-        [SerializeField] private float lift = 2.38f;
+        [SerializeField] private float lift = 2.46f;
 
         private const float SecondsToOpen = 1.3f;
 

@@ -72,8 +72,9 @@ namespace Gazon.Core
         public const float FittingX = 18.8f, FittingZ = 10.6f, FittingW = 2.4f, FittingD = 1.9f;
         /// <summary>Окно на улицу рядом с диваном: по Z и по высоте.</summary>
         public const float ShopWindowZ0 = 1.0f, ShopWindowZ1 = 3.9f, ShopWindowY0 = 1.15f, ShopWindowY1 = 2.4f;
-        /// <summary>По этой линии клиенты идут вдоль дома: появляются и пропадают там, откуда из зала не видно.</summary>
-        public const float SidewalkX = 24f, SidewalkZ0 = -5.5f, SidewalkZ1 = 18.5f;
+        /// <summary>По этой линии клиенты идут вдоль дома. Концы — внутри подземных переходов (underpass в make_props.py):
+        /// вход, метр темноты, а за ней их создают и убирают, поэтому из зала этого не видно ни под каким углом.</summary>
+        public const float SidewalkX = 24f, UnderpassZ0 = -5f, UnderpassZ1 = 17.5f, UnderpassDepth = 1.8f;
         public const float CounterTopY = 1.11f;
 
         public static readonly Vector3 PlayerSpawn = new Vector3(13f, 0f, 11.5f);
@@ -87,7 +88,7 @@ namespace Gazon.Core
         /// <summary>Тротуар напротив входа: здесь клиенты сворачивают к двери и от неё.</summary>
         public static Vector3 DoorFront => new Vector3(SidewalkX, 0f, (EntranceZ0 + EntranceZ1) / 2f);
 
-        public static Vector3 StreetEnd => new Vector3(SidewalkX, 0f, Random.value < 0.5f ? SidewalkZ0 : SidewalkZ1);
+        public static Vector3 StreetEnd => new Vector3(SidewalkX, 0f, Random.value < 0.5f ? UnderpassZ0 - UnderpassDepth : UnderpassZ1 + UnderpassDepth);
 
         /// <summary>MVP: queuePos(i) — сетка мест в очереди перед стойкой (3 в ряд).</summary>
         public static Vector3 QueueSlot(int index)

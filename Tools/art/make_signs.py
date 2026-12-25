@@ -77,6 +77,8 @@ EN = {
     "поэтому без отпускных": "so no paid leave",
     "РОЗЫСК": "WANTED",
     "чехол Poco X7 Pro Max 48px": "Poco X7 Pro Max 48px case",
+    "ПЕРЕХОД": "UNDERPASS",
+    "на новый уровень закрыт": "level up is closed",
     "НА СЕБЯ": "PULL",
     "дверь раздвижная. терпите": "it's a sliding door. bear with us",
     "НЕ СТОЯТЬ ПОД ВОРОТАМИ": "DO NOT STAND UNDER THE GATE",
@@ -120,6 +122,7 @@ def draw_texts(out, racks, tr):
     sign("tag", (128, 128), (236, 226, 200), "№ 7", 48, DARK, border=DARK)
     sign("van", (1024, 512), WHITE, "gazon", 220, BLUE, tr("доставим. может быть."))
     sign("billboard", (1024, 512), PURPLE, "VILBERIS", 170, WHITE, tr("нам всё равно, кто вы. приходите работать"))
+    sign("underpass", (1024, 256), BLUE, tr("ПЕРЕХОД"), 110, WHITE, tr("на новый уровень закрыт"))
     sign("door_pull", (512, 256), WHITE, tr("НА СЕБЯ"), 96, BLUE, tr("дверь раздвижная. терпите"), BLUE)
     sign("gate", (1024, 256), (255, 214, 60), tr("НЕ СТОЯТЬ ПОД ВОРОТАМИ"), 84, DARK, tr("ворота дороже вас"), DARK)
     sign("toilet", (512, 128), (40, 110, 150), tr("ТУАЛЕТ"), 84)
