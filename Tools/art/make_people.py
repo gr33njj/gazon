@@ -377,8 +377,6 @@ def scarf(mesh, joint, f):
     mesh.add(*flat(pts, tris), 'top2', 'Head')
     pts, tris = grid(lambda u, v: hood(1 - .05 * v, 0, 1)(u, 0), 22, 1)
     mesh.add(*flat(pts, tris), 'top2', 'Head')
-    for s in (-1, 1):  # седая чёлка на пробор
-        mesh.add(*flat(*ball([s * f.r[0] * .42, f.eye[1] + .078, f.eye_front - .034], [f.r[0] * .56, .022, .024], 9, 5)), 'hair', 'Head')
     chin = np.array([0, f.min[1] - .012, f.center[2] + f.r[2] * .62])
     mesh.add(*flat(*ball(chin, [.024, .02, .02], 8, 4)), 'top', 'Head')
     for s in (-1, 1):
