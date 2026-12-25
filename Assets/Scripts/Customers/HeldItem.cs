@@ -6,8 +6,9 @@ namespace Gazon.Customers
     /// <summary>Вещь в правой руке посетителя: по ней его и узнают. Следует за кистью, но не крутится вместе с ней.</summary>
     public class HeldItem : MonoBehaviour
     {
+        private const float Palm = 0.09f; // от запястья до середины ладони
+
         private Transform owner, hand;
-        private float lift;
 
         public static void Give(Customer customer, EventGuest guest)
         {
@@ -18,7 +19,6 @@ namespace Gazon.Customers
             foreach (var bone in customer.GetComponentsInChildren<Transform>())
                 if (bone.name == "hand_r") held.hand = bone;
 
-            held.lift = guest == EventGuest.SecretShopper ? 0.22f : 0.1f;
             switch (guest)
             {
                 case EventGuest.SecretShopper:
@@ -53,7 +53,7 @@ namespace Gazon.Customers
         private void LateUpdate()
         {
             if (hand == null) return;
-            transform.position = hand.position + owner.forward * 0.12f + Vector3.up * lift;
+            transform.position = hand.position + (owner.forward + Vector3.up * 0.2f) * Palm;
             transform.rotation = owner.rotation;
         }
     }

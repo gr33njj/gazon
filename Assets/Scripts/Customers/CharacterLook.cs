@@ -66,6 +66,14 @@ namespace Gazon.Customers
             Paint();
         }
 
+        /// <summary>Дед из базы 2019 года: седой, что бы там ни выпало.</summary>
+        public void TurnGrey()
+        {
+            this[Slot.Hair] = new Color(0.82f, 0.82f, 0.84f);
+            this[Slot.Brow] = new Color(0.66f, 0.66f, 0.68f);
+            Paint();
+        }
+
         private Color this[Slot slot]
         {
             set

@@ -70,7 +70,7 @@ namespace Gazon.Customers
             float basePatience = ArchetypeBasePatience(archetype) - Mathf.Min(GameManager.Instance.Day * 1.5f, 10f);
 
             bool female = archetype != CustomerArchetype.Normal || (guest != EventGuest.Grandpa && Random.value < 0.5f);
-            var customer = Instantiate(PickPrefab(archetype, female), entryPoint.position,
+            var customer = Instantiate(guest == EventGuest.Grandpa ? GrandpaPrefab() : PickPrefab(archetype, female), entryPoint.position,
                 Quaternion.Euler(0f, -90f, 0f));
             Sfx.Play(Sound.Bell, 0.5f);
 
@@ -90,6 +90,14 @@ namespace Gazon.Customers
             if (archetype == CustomerArchetype.Babka) return babkaPrefab;
             if (archetype == CustomerArchetype.Baddie) return baddiePrefab;
             return female ? Pick(femalePrefabs, ref lastFemale) : Pick(malePrefabs, ref lastMale);
+        }
+
+        /// <summary>Дачник: единственный, кому к лицу и седина, и гвоздики.</summary>
+        private Customer GrandpaPrefab()
+        {
+            foreach (var prefab in malePrefabs)
+                if (prefab.name.EndsWith("dachnik")) return prefab;
+            return Pick(malePrefabs, ref lastMale);
         }
 
         private static Customer Pick(Customer[] prefabs, ref int last)

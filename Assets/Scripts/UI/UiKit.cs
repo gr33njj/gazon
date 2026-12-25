@@ -94,7 +94,7 @@ namespace Gazon.UI
             label.fontSize = size;
             label.color = color;
             label.alignment = align;
-            label.text = Loc.T(text);
+            label.text = Loc.T(text).Replace(" ₽", "\u00A0₽"); // рубль не отрывается от числа
             label.raycastTarget = false;
             label.horizontalOverflow = HorizontalWrapMode.Wrap;
             label.verticalOverflow = VerticalWrapMode.Overflow;

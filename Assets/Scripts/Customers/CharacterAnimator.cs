@@ -18,6 +18,9 @@ namespace Gazon.Customers
         /// <summary>Сидит на скамейке (второй зал).</summary>
         public bool Seated { get; set; }
 
+        /// <summary>Правая рука согнута и держит вещь перед собой (HeldItem).</summary>
+        public bool Holding { get; set; }
+
         private readonly Dictionary<string, Transform> bones = new Dictionary<string, Transform>();
         private readonly Dictionary<string, Quaternion> rest = new Dictionary<string, Quaternion>();
         private readonly Dictionary<string, float> armSide = new Dictionary<string, float>();
@@ -103,8 +106,10 @@ namespace Gazon.Customers
 
                 if (!armSide.TryGetValue(side, out float outward)) continue;
                 float arm = 22f * swing * sign - Stoop * 0.3f - 22f * sit;
+                bool holds = Holding && i == 1;
+                if (holds) arm = -18f - Stoop * 0.3f;
                 Turn("upperarm" + side, X(arm) * Z(-76f * outward));
-                var forearm = X(arm - 14f - 10f * walk - 38f * sit) * Z(-81f * outward);
+                var forearm = X(holds ? -100f : arm - 14f - 10f * walk - 38f * sit) * Z(-81f * outward);
                 Turn("lowerarm" + side, forearm);
                 Turn("hand" + side, forearm);
             }

@@ -112,6 +112,12 @@ namespace Gazon.Customers
             Patience = MaxPatience = MaxPatience + 15f; // чтобы успеть его заметить
             string kind = guest == EventGuest.SecretShopper ? "secret" : guest == EventGuest.Blogger ? "blogger" : "grandpa";
             SetPhrase(ContentDatabase.RandomDialogueLine("guest_" + kind), 6f);
+            if (guest == EventGuest.Grandpa)
+            {
+                GetComponent<CharacterLook>().TurnGrey();
+                animator.Stoop = 16f;
+            }
+            animator.Holding = true;
             HeldItem.Give(this, guest);
             GameManager.Instance.Events.GuestArrived(this);
         }
