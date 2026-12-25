@@ -1,0 +1,99 @@
+{
+ "materials": [
+  {
+   "name": "Prop_white",
+   "color": "#eef1f6",
+   "smoothness": 0.35
+  },
+  {
+   "name": "Prop_blue",
+   "color": "#0b58ea",
+   "smoothness": 0.4
+  },
+  {
+   "name": "Prop_deep",
+   "color": "#0a45bd",
+   "smoothness": 0.4
+  },
+  {
+   "name": "Prop_glass",
+   "color": "#25344a",
+   "smoothness": 0.9
+  },
+  {
+   "name": "Prop_dark",
+   "color": "#2a2c34",
+   "smoothness": 0.2
+  },
+  {
+   "name": "Prop_metal",
+   "color": "#9aa3b0",
+   "smoothness": 0.6
+  },
+  {
+   "name": "Prop_light",
+   "color": "#ffe9a8",
+   "smoothness": 0.8
+  },
+  {
+   "name": "Prop_red",
+   "color": "#d8402f",
+   "smoothness": 0.4
+  },
+  {
+   "name": "Prop_rust",
+   "color": "#9a5531",
+   "smoothness": 0.05
+  },
+  {
+   "name": "Prop_primer",
+   "color": "#8d9aa8",
+   "smoothness": 0.1
+  },
+  {
+   "name": "Prop_orange",
+   "color": "#f79a1e",
+   "smoothness": 0.3
+  },
+  {
+   "name": "Prop_amber",
+   "color": "#d97c12",
+   "smoothness": 0.3
+  },
+  {
+   "name": "Prop_card",
+   "color": "#ee6a1f",
+   "smoothness": 0.1
+  },
+  {
+   "name": "Prop_tape",
+   "color": "#f2c879",
+   "smoothness": 0.4
+  },
+  {
+   "name": "Prop_wood",
+   "color": "#a8703f",
+   "smoothness": 0.2
+  },
+  {
+   "name": "Prop_pink",
+   "color": "#ff3b8d",
+   "smoothness": 0.15
+  },
+  {
+   "name": "Prop_rose",
+   "color": "#e02a78",
+   "smoothness": 0.15
+  },
+  {
+   "name": "Prop_green",
+   "color": "#3a9a5b",
+   "smoothness": 0.2
+  },
+  {
+   "name": "Prop_paper",
+   "color": "#f4efe2",
+   "smoothness": 0.1
+  }
+ ]
+}

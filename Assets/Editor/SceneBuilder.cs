@@ -34,9 +34,9 @@ namespace Gazon.EditorTools
         private const string SignFolder = "Assets/Art/Signs";
         private const string TextureFolder = "Assets/Art/Textures"; // Tools/art/make_textures.py
         private const string PeopleFolder = "Assets/Art/People";
+        private const string PropsFolder = "Assets/Art/Props"; // Tools/art/make_props.py
 
         private const string ThirdParty = "Assets/ThirdPatry/";
-        private const string BoxModel = ThirdParty + "Box by Kenney - HvjissDrdr/box.obj";
         private const string ShelfModel = ThirdParty + "Shelves by J-Toastie - OD78iJOQoN/WarehouseShelving.obj";
         private const string PalletTruckModel = ThirdParty + "Pallet Truck by KolosStudios - snDq7v3GRO/PalletTruck.fbx";
         private const string PalletModel = ThirdParty + "Wood Floor 3 by CircuitZ - fpWAat5elu/WoodFloor4.fbx";
@@ -60,6 +60,7 @@ namespace Gazon.EditorTools
             EnsureFolder(MaterialFolder);
             premisesParts.Clear();
 
+            props = JsonUtility.FromJson<PropsFile>(File.ReadAllText(PropsFolder + "/props.json"));
             var boxPrefab = CreateBoxPrefab();
             people = JsonUtility.FromJson<PeopleFile>(File.ReadAllText(PeopleFolder + "/people.json"));
             var malePrefabs = people.people.Where(p => p.name.StartsWith("M_")).Select(p => CreateCustomerPrefab(p.name)).ToArray();
@@ -585,31 +586,12 @@ namespace Gazon.EditorTools
             SetPrivateField(spawner, "van", van);
         }
 
-        /// <summary>Газель из примитивов: в паках нет фургона, а силуэт «кабина + будка» узнаётся и так.</summary>
+        /// <summary>Газель своя (Tools/art/make_props.py): в паках нет фургона, а «кабину + будку» узнают все.</summary>
         private static DeliveryVan BuildVan()
         {
             var root = Group("DeliveryVan");
             root.position = new Vector3(-1.75f, 0f, (RoomLayout.DoorZ0 + RoomLayout.DoorZ1) / 2f);
-            var white = CreateMaterial("VanBody", HexColor(0xF4F6FA));
-            var glass = CreateMaterial("VanGlass", HexColor(0x1F2A3C), smoothness: 0.9f);
-            var dark = CreateMaterial("VanDark", HexColor(0x22242A));
-
-            Panel(root, "Cargo", white, new Vector3(0f, 1.5f, -0.7f), new Vector3(2f, 2.1f, 3.6f), collider: false);
-            Panel(root, "Cab", white, new Vector3(0f, 1.05f, 1.9f), new Vector3(1.9f, 1.2f, 1.5f), collider: false);
-            Panel(root, "Windshield", glass, new Vector3(0f, 1.85f, 1.6f), new Vector3(1.7f, 0.6f, 0.9f), collider: false);
-            Panel(root, "Chassis", dark, new Vector3(0f, 0.38f, 0.1f), new Vector3(1.8f, 0.2f, 5f), collider: false);
-            foreach (float z in new[] { 1.8f, -1.6f })
-                foreach (float x in new[] { -0.9f, 0.9f })
-                {
-                    var wheel = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                    Object.DestroyImmediate(wheel.GetComponent<Collider>());
-                    wheel.name = "Wheel";
-                    wheel.transform.SetParent(root, false);
-                    wheel.transform.localPosition = new Vector3(x, 0.36f, z);
-                    wheel.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
-                    wheel.transform.localScale = new Vector3(0.72f, 0.12f, 0.72f);
-                    wheel.GetComponent<Renderer>().sharedMaterial = dark;
-                }
+            OwnModel("van", root, Vector3.zero);
             Sign(root, "van", new Vector3(1.01f, 1.6f, -0.7f), Vector3.right, 3.2f, 1.6f);
             Sign(root, "van", new Vector3(-1.01f, 1.6f, -0.7f), Vector3.left, 3.2f, 1.6f);
 
@@ -627,19 +609,15 @@ namespace Gazon.EditorTools
             float x = RoomLayout.CounterX + RoomLayout.CounterW / 2f;
             float z = RoomLayout.CounterZ + RoomLayout.CounterD / 2f;
 
-            Panel(root, "Counter", CreateMaterial("Counter", HexColor(0x005BFF), smoothness: 0.5f),
-                new Vector3(x, 0.525f, z), new Vector3(RoomLayout.CounterW, 1.05f, RoomLayout.CounterD));
-            Panel(root, "CounterTop", CreateMaterial("CounterTrim", HexColor(0xF4F6FA), smoothness: 0.75f),
-                new Vector3(x, RoomLayout.CounterTopY - 0.03f, z),
-                new Vector3(RoomLayout.CounterW + 0.2f, 0.06f, RoomLayout.CounterD + 0.2f));
-            // Подсветка под столешницей со стороны клиентов и тёмный цоколь.
+            OwnModel("counter", root, new Vector3(x, 0f, z));
+            Solid(root, "CounterBody", new Vector3(x, RoomLayout.CounterTopY / 2f, z),
+                new Vector3(RoomLayout.CounterW + 0.1f, RoomLayout.CounterTopY, RoomLayout.CounterD + 0.1f));
+            // Подсветка под столешницей со стороны клиентов.
             Panel(root, "CounterLed", CreateMaterial("CounterLed", Color.white, emission: HexColor(0x7FB4FF) * 2f),
                 new Vector3(x + RoomLayout.CounterW / 2f + 0.03f, RoomLayout.CounterTopY - 0.075f, z),
                 new Vector3(0.03f, 0.02f, RoomLayout.CounterD), collider: false);
-            Panel(root, "CounterBase", CreateMaterial("Skirting", HexColor(0x4A4F59), smoothness: 0.35f),
-                new Vector3(x, 0.05f, z), new Vector3(RoomLayout.CounterW + 0.02f, 0.1f, RoomLayout.CounterD + 0.02f), collider: false);
             // Вывеска на стойке остаётся gazon и после ребрендинга — «ребрендинг не завезли», шутка из MVP.
-            Sign(root, "logo", new Vector3(x + RoomLayout.CounterW / 2f + 0.01f, 0.55f, 6.5f), Vector3.right, 2.4f, 0.6f);
+            Sign(root, "logo", new Vector3(x + RoomLayout.CounterW / 2f + 0.05f, 0.55f, 6.5f), Vector3.right, 2.4f, 0.6f);
             BuildClosedWindow(root, x, RoomLayout.WindowZ[2]);
 
             for (int i = 0; i < RoomLayout.WindowZ.Length; i++)
@@ -688,12 +666,12 @@ namespace Gazon.EditorTools
 
         private static void BuildReturnsTable(GameObject boxPrefab)
         {
-            var table = Panel(null, "ReturnsTable", CreateMaterial("Returns", HexColor(0xFFA014)),
-                new Vector3(RoomLayout.ReturnsX + RoomLayout.ReturnsW / 2f, 0.45f, RoomLayout.ReturnsZ + RoomLayout.ReturnsD / 2f),
-                new Vector3(RoomLayout.ReturnsW, 0.9f, RoomLayout.ReturnsD));
+            var center = new Vector3(RoomLayout.ReturnsX + RoomLayout.ReturnsW / 2f, 0f, RoomLayout.ReturnsZ + RoomLayout.ReturnsD / 2f);
+            var table = Solid(null, "ReturnsTable", center + Vector3.up * 0.45f, new Vector3(RoomLayout.ReturnsW, 0.9f, RoomLayout.ReturnsD));
             table.AddComponent<ReturnsTable>();
 
             var decor = Group("ReturnsDecor");
+            OwnModel("returns", decor, center);
             float x = RoomLayout.ReturnsX + RoomLayout.ReturnsW / 2f;
             Sign(decor, "returns", new Vector3(x, 1.9f, RoomLayout.RoomDepth - 0.03f), Vector3.back, 1.8f, 0.45f);
             Prop(decor, Furniture + "laptop.obj", new Vector3(x - 0.5f, 0.9f, RoomLayout.ReturnsZ + 0.6f), 0.45f);
@@ -717,8 +695,8 @@ namespace Gazon.EditorTools
             Panel(root, "Back", mat, new Vector3(cx, 1.1f, z1), new Vector3(RoomLayout.FittingW, 2.2f, 0.06f));
             Panel(root, "Beam", mat, new Vector3(cx, 2.2f, z0), new Vector3(RoomLayout.FittingW, 0.08f, 0.08f), collider: false);
             // Штора сдвинута: пока в кабинке клиент, виден силуэт и всё, что он там вытворяет.
-            Panel(root, "Curtain", CreateMaterial("Curtain", HexColor(0xFF3B8D)),
-                new Vector3(x0 + 0.4f, 1.15f, z0), new Vector3(0.7f, 2f, 0.05f), collider: false);
+            var curtain = OwnModel("curtain", root, new Vector3(x0 + 0.42f, 0.15f, z0));
+            if (curtain != null) curtain.localScale = new Vector3(0.74f, 1f, 1f);
             Sign(root, "fitting", new Vector3(cx, 2.48f, z0 - 0.05f), Vector3.back, 1.9f, 0.475f);
             Prop(root, Furniture + "bathroomMirror.obj", new Vector3(cx, 0.6f, z1 - 0.3f), 1.3f);
 
@@ -967,7 +945,7 @@ namespace Gazon.EditorTools
             collider.size = RoomLayout.BoxSize;
             var box = root.AddComponent<Box>();
 
-            var visual = Model(BoxModel, root.transform);
+            var visual = OwnModel("parcel", root.transform, Vector3.zero);
             if (visual != null)
             {
                 FitToSize(visual, RoomLayout.BoxSize);
@@ -1074,6 +1052,48 @@ namespace Gazon.EditorTools
             instance.transform.localPosition = Vector3.zero;
             instance.transform.localRotation = Quaternion.Euler(0f, yaw, 0f) * asset.transform.localRotation;
             return wrapper;
+        }
+
+        [System.Serializable]
+        private class PropsFile
+        {
+            [System.Serializable]
+            public class Paint
+            {
+                public string name;
+                public string color;
+                public float smoothness;
+            }
+
+            public Paint[] materials;
+        }
+
+        private static PropsFile props;
+
+        /// <summary>Своя модель из Assets/Art/Props: уже в метрах и в осях Unity. Материалы из glb меняем на обычные URP —
+        /// они легче шейдера glTF, а крупные вещи занимают пол-экрана.</summary>
+        private static Transform OwnModel(string name, Transform parent, Vector3 localPosition)
+        {
+            var model = Model($"{PropsFolder}/{name}.glb", parent);
+            if (model == null) return null;
+            model.localPosition = localPosition;
+            foreach (var renderer in model.GetComponentsInChildren<Renderer>())
+                renderer.sharedMaterials = renderer.sharedMaterials.Select(imported =>
+                {
+                    var paint = imported == null ? null : props.materials.FirstOrDefault(m => m.name == imported.name);
+                    return paint == null ? imported : CreateMaterial(paint.name, ParseColor(paint.color), smoothness: paint.smoothness);
+                }).ToArray();
+            return model;
+        }
+
+        /// <summary>Только коллайдер: останавливает и игрока, и луч взаимодействия, а выглядит за него модель.</summary>
+        private static GameObject Solid(Transform parent, string name, Vector3 localPosition, Vector3 size)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPosition;
+            go.AddComponent<BoxCollider>().size = size;
+            return go;
         }
 
         /// <summary>Проп на своём месте: ground — точка под центром модели (в координатах родителя),
