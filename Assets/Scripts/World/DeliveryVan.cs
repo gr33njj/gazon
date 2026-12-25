@@ -8,11 +8,14 @@ namespace Gazon.World
     {
         [SerializeField] private Vector3 parkedPosition;
         [SerializeField] private float driveDistance = 22f;
-        [SerializeField] private float driveSeconds = 2.2f;
+        [SerializeField] private float driveSeconds = 3f;
         [SerializeField] private float unloadSeconds = 3.5f;
 
         private float time = -1f; // < 0 — на линии нет
         private Action onArrived;
+
+        /// <summary>Ворота держим открытыми, пока газель подъезжает и разгружается.</summary>
+        public bool NeedsGate => time >= 0f && time < driveSeconds + unloadSeconds;
 
         private void Awake() => Hide();
 

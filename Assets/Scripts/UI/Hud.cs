@@ -220,7 +220,7 @@ namespace Gazon.UI
                 foreach (var c in Customer.Active)
                 {
                     if (used >= bubbles.Count) break;
-                    if (c.State == CustomerState.Leaving && !c.IsTalking) continue;
+                    if (c.Outside || (c.State == CustomerState.Leaving && !c.IsTalking)) continue;
                     var view = camera.WorldToViewportPoint(c.transform.position + Vector3.up * 2.0f);
                     if (view.z <= 0.3f || view.x < -0.1f || view.x > 1.1f || view.y < -0.1f || view.y > 1.1f) continue;
 

@@ -21,7 +21,7 @@ namespace Gazon.Player
 
         [SerializeField] private Camera playerCamera;
         [SerializeField] private Transform handAnchor;
-        [SerializeField] private float interactRange = 2.9f;
+        [SerializeField] private float interactRange = 3.1f;
         [SerializeField] private LayerMask interactableMask = Physics.DefaultRaycastLayers;
 
         public StringEvent OnPromptChanged;
@@ -32,6 +32,10 @@ namespace Gazon.Player
 
         private IInteractable currentTarget;
         private float holdTimer;
+
+        // Целиться в коробку точно в край не нужно: если луч промахнулся, берём ближайшую к прицелу в этом радиусе.
+        private const float AimHelp = 0.22f;
+        private static readonly RaycastHit[] Near = new RaycastHit[24];
 
         private void Awake()
         {
@@ -98,10 +102,32 @@ namespace Gazon.Player
         private IInteractable FindTarget()
         {
             var ray = new Ray(playerCamera.transform.position, playerCamera.transform.forward);
-            if (Physics.Raycast(ray, out var hit, interactRange, interactableMask,
-                    QueryTriggerInteraction.Collide))
-                return hit.collider.GetComponentInParent<IInteractable>();
-            return null;
+            float reach = interactRange;
+            IInteractable exact = null;
+            if (Physics.Raycast(ray, out var hit, interactRange, interactableMask, QueryTriggerInteraction.Collide))
+            {
+                exact = hit.collider.GetComponentInParent<IInteractable>();
+                reach = hit.distance; // дальше — уже за стеной или за стойкой
+            }
+            if (exact != null && !string.IsNullOrEmpty(exact.GetPrompt(this))) return exact;
+            return FindNearAim(ray, reach) ?? exact;
+        }
+
+        private IInteractable FindNearAim(Ray ray, float reach)
+        {
+            IInteractable best = null;
+            float bestAngle = float.MaxValue;
+            int count = Physics.SphereCastNonAlloc(ray, AimHelp, Near, reach, interactableMask, QueryTriggerInteraction.Collide);
+            for (int i = 0; i < count; i++)
+            {
+                var candidate = Near[i].collider.GetComponentInParent<IInteractable>();
+                if (candidate is not Box && candidate is not ShelfCell) continue;
+                float angle = Vector3.Angle(ray.direction, Near[i].collider.bounds.center - ray.origin);
+                if (angle >= bestAngle || string.IsNullOrEmpty(candidate.GetPrompt(this))) continue;
+                best = candidate;
+                bestAngle = angle;
+            }
+            return best;
         }
 
         public void PickUpBox(Box box)

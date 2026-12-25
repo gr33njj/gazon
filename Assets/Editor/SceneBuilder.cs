@@ -37,10 +37,8 @@ namespace Gazon.EditorTools
         private const string PropsFolder = "Assets/Art/Props"; // Tools/art/make_props.py
 
         private const string ThirdParty = "Assets/ThirdPatry/";
-        private const string ShelfModel = ThirdParty + "Shelves by J-Toastie - OD78iJOQoN/WarehouseShelving.obj";
         private const string PalletTruckModel = ThirdParty + "Pallet Truck by KolosStudios - snDq7v3GRO/PalletTruck.fbx";
         private const string PalletModel = ThirdParty + "Wood Floor 3 by CircuitZ - fpWAat5elu/WoodFloor4.fbx";
-        private const string ScannerModel = ThirdParty + "Biometric Scanner by Wesley Thompson - 9Ot6R8BQdXg/model.obj";
         private const string Furniture = ThirdParty + "kenney_furniture-kit/Models/OBJ format/";
         private const string City = ThirdParty + "KayKit_City_Builder_Bits_1.0_FREE/KayKit_City_Builder_Bits_1.0_FREE/Assets/gltf/";
 
@@ -348,7 +346,12 @@ namespace Gazon.EditorTools
             WallBox(root, wall, -t, 0f, 0f, h, 0f, RoomLayout.DoorZ0);
             WallBox(root, wall, -t, 0f, 0f, h, RoomLayout.DoorZ1, d);
             WallBox(root, wall, -t, 2.4f, 0f, h, RoomLayout.DoorZ0, RoomLayout.DoorZ1);
-            WallBox(root, wall, w, 0f, w + t, h, 0f, RoomLayout.EntranceZ0);
+            float shop0 = RoomLayout.ShopWindowZ0, shop1 = RoomLayout.ShopWindowZ1;
+            WallBox(root, wall, w, 0f, w + t, h, 0f, shop0);
+            WallBox(root, wall, w, 0f, w + t, RoomLayout.ShopWindowY0, shop0, shop1);
+            WallBox(root, wall, w, RoomLayout.ShopWindowY1, w + t, h, shop0, shop1);
+            WallBox(root, wall, w, 0f, w + t, h, shop1, RoomLayout.EntranceZ0);
+            OwnModel("shop_window", root, new Vector3(w + t / 2f, (RoomLayout.ShopWindowY0 + RoomLayout.ShopWindowY1) / 2f, (shop0 + shop1) / 2f), 90f);
             WallBox(root, wall, w, 0f, w + t, h, RoomLayout.EntranceZ1, d);
             WallBox(root, wall, w, 2.4f, w + t, h, RoomLayout.EntranceZ0, RoomLayout.EntranceZ1);
 
@@ -389,8 +392,28 @@ namespace Gazon.EditorTools
             ceiling.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
             for (float x = 3f; x < w; x += 4f)
                 for (float z = 2.2f; z < d; z += 4.3f)
+                {
                     Panel(root, "Lamp", lamp, new Vector3(x, h - 0.02f, z), new Vector3(1.4f, 0.06f, 0.3f))
                         .GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+                    WallDecor("lamp", root, new Vector3(x, h - 0.045f, z), 0f);
+                }
+            BuildEntrance(root);
+        }
+
+        /// <summary>Раздвижные двери клиентов: створки едут снаружи стены, поэтому из зала видны только в проёме.</summary>
+        private static void BuildEntrance(Transform root)
+        {
+            var entrance = Group("Entrance", root);
+            entrance.localPosition = new Vector3(RoomLayout.RoomWidth + 0.1f, 0f, (RoomLayout.EntranceZ0 + RoomLayout.EntranceZ1) / 2f);
+            entrance.localRotation = Quaternion.Euler(0f, 90f, 0f); // −Z — в зал
+            OwnModel("door_frame", entrance, Vector3.zero);
+            var left = OwnModel("door_leaf", entrance, new Vector3(-0.65f, 0f, 0.2f));
+            var right = OwnModel("door_leaf", entrance, new Vector3(0.65f, 0f, 0.2f));
+            foreach (var leaf in new[] { left, right })
+                Sign(leaf, "door_pull", new Vector3(0f, 1.62f, -0.02f), Vector3.back, 0.44f, 0.22f);
+            var door = entrance.gameObject.AddComponent<SlidingDoor>();
+            SetPrivateField(door, "left", left);
+            SetPrivateField(door, "right", right);
         }
 
         /// <summary>Коробка по границам min/max — стены так читаются проще, чем через центр и размер.</summary>
@@ -429,21 +452,39 @@ namespace Gazon.EditorTools
             Sign(root, "logo", new Vector3(w + 0.22f, 2.8f, doorZ), Vector3.right, 2.4f, 0.6f);
 
             // Зал для клиентов.
-            Prop(root, Furniture + "loungeSofa.obj", new Vector3(21.4f, 0f, 2.6f), 1.9f, 90f);
-            Prop(root, Furniture + "pottedPlant.obj", new Vector3(21.5f, 0f, 4.6f), 1.3f);
-            Prop(root, Furniture + "pottedPlant.obj", new Vector3(21.5f, 0f, 8.5f), 1.3f);
-            Prop(root, Furniture + "trashcan.obj", new Vector3(21.5f, 0f, 9.4f), 0.75f);
-            Prop(root, Furniture + "coatRackStanding.obj", new Vector3(18.3f, 0f, 12.4f), 1.7f);
+            OwnModel("sofa", root, new Vector3(21.45f, 0f, 2.6f), 90f);
+            OwnModel("ficus", root, new Vector3(21.5f, 0f, 4.6f), 30f);
+            OwnModel("ficus", root, new Vector3(21.5f, 0f, 8.5f), 160f);
+            OwnModel("bin", root, new Vector3(21.55f, 0f, 9.4f), 70f);
+            OwnModel("coat_rack", root, new Vector3(18.3f, 0f, 12.4f));
             Prop(PartGroup("OldDoormat", root, 0, RoomLayout.RepairLevel), Furniture + "rugDoormat.obj", new Vector3(21.1f, 0.002f, doorZ), 1.7f, 90f);
             Prop(PartGroup("NewDoormat", root, RoomLayout.RepairLevel), Furniture + "rugRectangle.obj", new Vector3(21.05f, 0.002f, doorZ), 2.5f, 90f);
             BuildFloorOutline(root);
             Blocker(root, new Vector3(21.4f, 0.5f, 2.6f), new Vector3(0.9f, 1f, 1.9f));
 
             // Угол сотрудника.
-            Prop(root, Furniture + "desk.obj", new Vector3(14.6f, 0f, 0.55f), 1.6f, 180f);
-            Prop(root, Furniture + "kitchenCoffeeMachine.obj", new Vector3(14.3f, 0.84f, 0.5f), 0.4f, 180f);
-            Prop(root, Furniture + "radio.obj", new Vector3(14.95f, 0.84f, 0.5f), 0.42f, 180f);
-            Prop(root, Furniture + "chairDesk.obj", new Vector3(14.6f, 0f, 1.5f), 1.05f, 20f);
+            OwnModel("desk", root, new Vector3(14.6f, 0f, 0.45f), 180f);
+            OwnModel("monitor", root, new Vector3(15.05f, 0.75f, 0.3f), 170f);
+            OwnModel("office_chair", root, new Vector3(14.75f, 0f, 1.3f), 25f);
+            Panel(root, "Cabinet", CreateMaterial("Cabinet", HexColor(0xDDE1E8), TextureFolder + "/plastic.png", smoothness: 0.35f),
+                new Vector3(13.3f, 0.4f, 0.32f), new Vector3(0.8f, 0.8f, 0.5f));
+            OwnModel("coffee_machine", root, new Vector3(13.12f, 0.8f, 0.3f), 180f);
+            OwnModel("radio", root, new Vector3(13.52f, 0.8f, 0.28f), 165f);
+
+            // По стенам: всё, чем обрастает любое помещение за десять лет без ремонта.
+            WallDecor("radiator", root, new Vector3(14.9f, 0f, d), 0f);
+            WallDecor("radiator", root, new Vector3(4.7f, 0f, d), 0f);
+            WallDecor("aircon", root, new Vector3(16.6f, 2.75f, d), 0f);
+            WallDecor("extinguisher", root, new Vector3(2.27f, 0.75f, 0.02f), 180f);
+            WallDecor("camera", root, new Vector3(10.4f, 2.95f, 0f), 180f);
+            WallDecor("camera", root, new Vector3(w, 2.95f, 9.9f), 90f);
+            WallDecor("camera", root, new Vector3(0f, 2.95f, 11.6f), -90f);
+            WallDecor("fuse_box", root, new Vector3(0.02f, 1.65f, 7.6f), -90f);
+            WallDecor("clock", root, new Vector3(w, 2.35f, 9.1f), 90f);
+            OwnModel("cooler", root, new Vector3(17.3f, 0f, 12.7f));
+            Blocker(root, new Vector3(17.3f, 0.6f, 12.75f), new Vector3(0.4f, 1.2f, 0.5f));
+            OwnModel("mop", root, new Vector3(5.1f, 0f, 0.3f), 200f);
+            OwnModel("scales", root, new Vector3(3.5f, 0f, 12.5f), 10f);
             Blocker(root, new Vector3(14.6f, 0.5f, 0.55f), new Vector3(1.6f, 1f, 0.9f));
         }
 
@@ -504,17 +545,9 @@ namespace Gazon.EditorTools
             var rack = Group($"Shelf_{letter}", parent);
             rack.position = position;
 
-            // WarehouseShelving.obj: высота — по Y, длинная сторона — по Z, поэтому секции развёрнуты
-            // на 90° вокруг вертикали. Раньше высоту приняли за длину, и стеллаж лежал на боку.
             const int sections = 3;
-            float sectionLength = RoomLayout.RackLength / sections;
-            for (int s = 0; s < sections; s++)
-            {
-                var section = Model(ShelfModel, rack, 90f);
-                if (section == null) break;
-                FitToSize(section, new Vector3(sectionLength, RoomLayout.RackHeight, RoomLayout.RackDepth));
-                PlaceOnGround(section, position + new Vector3((s - 1) * sectionLength, 0f, 0f));
-            }
+            const float sectionLength = RoomLayout.RackLength / sections;
+            OwnModel("rack", rack, Vector3.zero);
 
             // Боковины модели тонкие, а лучу игрока нужны только ячейки — поэтому блокер, а не MeshCollider.
             Blocker(rack, new Vector3(0f, RoomLayout.RackHeight / 2f, 0f),
@@ -522,6 +555,7 @@ namespace Gazon.EditorTools
 
             float half = RoomLayout.RackDepth / 2f, end = RoomLayout.RackLength / 2f;
             float signY = RoomLayout.RackHeight + 0.3f;
+            OwnModel("supplies", rack, new Vector3((index % sections - 1) * sectionLength, RoomLayout.SupplyBoardY, 0f), index % 2 * 180f);
             Sign(rack, $"rack_{index}", new Vector3(0f, signY, half), Vector3.forward, 0.5f, 0.5f);
             Sign(rack, $"rack_{index}", new Vector3(0f, signY, -half), Vector3.back, 0.5f, 0.5f);
             Sign(rack, $"rack_{index}", new Vector3(end + 0.03f, 1.75f, 0f), Vector3.right, 0.5f, 0.5f);
@@ -579,6 +613,16 @@ namespace Gazon.EditorTools
                 (RoomLayout.DoorZ0 + RoomLayout.DoorZ1) / 2f - RoomLayout.DockZ), Vector3.right, 2.4f, 0.6f);
             Prop(dock, PalletTruckModel, new Vector3(3.4f, 0f, 1f), 1.5f, 115f);
             Prop(dock, PalletModel, new Vector3(3.35f, 0f, 9.4f), 1.2f);
+            OwnModel("cardboard", dock, new Vector3(3.35f, 0.13f, 9.4f), 8f);
+
+            // Ворота: полотно снаружи стены уходит вверх за перемычку.
+            var opening = Group("Gate", dock);
+            opening.localPosition = new Vector3(-RoomLayout.DockX, 0f, (RoomLayout.DoorZ0 + RoomLayout.DoorZ1) / 2f - RoomLayout.DockZ);
+            opening.localRotation = Quaternion.Euler(0f, -90f, 0f); // −Z — в зал
+            OwnModel("gate_frame", opening, new Vector3(0f, 0f, -0.04f));
+            var leaf = OwnModel("gate", opening, new Vector3(0f, 0f, 0.26f));
+            Sign(leaf, "gate", new Vector3(0f, 1.6f, -0.04f), Vector3.back, 1.7f, 0.425f);
+            SetPrivateField(leaf.gameObject.AddComponent<DockGate>(), "van", van);
 
             var spawner = dock.gameObject.AddComponent<DockSpawner>();
             SetPrivateField(spawner, "boxPrefab", boxPrefab.GetComponent<Box>());
@@ -634,8 +678,8 @@ namespace Gazon.EditorTools
                 Panel(window, "Ledge", ledge, new Vector3(0f, RoomLayout.CounterTopY + 0.01f - 1.4f, 0f),
                     new Vector3(RoomLayout.CounterW + 0.24f, 0.02f, 1.2f), collider: false);
                 // Монитор и сканер — по краям окна, чтобы между ними было видно клиента.
-                Prop(window, Furniture + "computerScreen.obj", new Vector3(-0.1f, RoomLayout.CounterTopY + 0.02f - 1.4f, -0.5f), 0.42f, 120f);
-                Prop(window, ScannerModel, new Vector3(0.05f, RoomLayout.CounterTopY + 0.02f - 1.4f, 0.52f), 0.34f, -90f);
+                OwnModel("monitor", window, new Vector3(-0.1f, RoomLayout.CounterTopY + 0.02f - 1.4f, -0.5f), 120f);
+                OwnModel("scanner", window, new Vector3(0.05f, RoomLayout.CounterTopY + 0.02f - 1.4f, 0.52f), -70f);
                 Sign(window, $"window_{i}", new Vector3(-0.02f, 1.28f, 0f), Vector3.left, 0.9f, 0.45f);
                 Sign(window, $"window_{i}", new Vector3(0.02f, 1.28f, 0f), Vector3.right, 0.9f, 0.45f);
 
@@ -820,11 +864,11 @@ namespace Gazon.EditorTools
             var wood = CreateMaterial("DarkWood", HexColor(0x4A2F24), smoothness: 0.5f);
             Panel(root, "Podium", wood, new Vector3(cx, 0.45f, -d + 0.55f), new Vector3(2f, 0.9f, 0.6f));
             Panel(root, "PodiumTop", wood, new Vector3(cx, 0.92f, -d + 0.55f), new Vector3(2.15f, 0.05f, 0.72f), collider: false);
-            Prop(root, Furniture + "kitchenCoffeeMachine.obj", new Vector3(cx - 0.55f, 0.945f, -d + 0.5f), 0.45f, 180f);
+            OwnModel("coffee_machine", root, new Vector3(cx - 0.55f, 0.945f, -d + 0.5f), 180f);
             Sign(root, "coffee", new Vector3(cx, 0.52f, -d + 0.86f), Vector3.forward, 1.2f, 0.6f);
             foreach (float side in new[] { -1f, 1f })
             {
-                Prop(root, Furniture + "pottedPlant.obj", new Vector3(cx + side * 1.6f, 0f, -d + 0.5f), 1.4f);
+                OwnModel("ficus", root, new Vector3(cx + side * 1.6f, 0f, -d + 0.5f), side * 60f);
                 Prop(root, Furniture + "lampSquareFloor.obj", new Vector3(cx + side * 2.2f, 0f, -d + 0.4f), 1.6f);
             }
         }
@@ -845,13 +889,11 @@ namespace Gazon.EditorTools
 
         private static void BuildSmokeDoor(PlayerBuffs playerBuffs)
         {
-            var door = Panel(null, "SmokeDoor", CreateMaterial("SmokeDoor", HexColor(0x3A4150)),
-                new Vector3(RoomLayout.SmokeDoorX, 1.15f, -0.06f), new Vector3(0.98f, 2.3f, 0.12f));
+            var door = Solid(null, "SmokeDoor", new Vector3(RoomLayout.SmokeDoorX, 1.15f, -0.06f), new Vector3(0.98f, 2.3f, 0.12f));
             door.AddComponent<SmokeDoor>();
 
             var decor = Group("SmokeDoorDecor");
-            Panel(decor, "Handle", CreateMaterial("Metal", HexColor(0xC9CED8), smoothness: 0.8f),
-                new Vector3(RoomLayout.SmokeDoorX + 0.36f, 1.05f, 0.03f), new Vector3(0.14f, 0.04f, 0.05f), collider: false);
+            OwnModel("staff_door", decor, new Vector3(RoomLayout.SmokeDoorX, 0f, -0.03f), 180f);
             Sign(decor, "exit", new Vector3(RoomLayout.SmokeDoorX, 2.62f, 0.03f), Vector3.forward, 1.5f, 0.375f);
 
             var controller = new GameObject("SmokeBreakController").AddComponent<SmokeBreakController>();
@@ -895,14 +937,10 @@ namespace Gazon.EditorTools
         private static void BuildCustomerSpawner(GameObject[] males, GameObject[] females, GameObject babka, GameObject baddie)
         {
             var spawner = new GameObject("CustomerSpawner").AddComponent<CustomerSpawner>();
-            var entry = Group("EntryPoint", spawner.transform);
-            entry.position = new Vector3(RoomLayout.EnterX, 0f, (RoomLayout.EntranceZ0 + RoomLayout.EntranceZ1) / 2f);
-
             SetPrivateField(spawner, "malePrefabs", males.Select(p => p.GetComponent<Customer>()).ToArray());
             SetPrivateField(spawner, "femalePrefabs", females.Select(p => p.GetComponent<Customer>()).ToArray());
             SetPrivateField(spawner, "babkaPrefab", babka.GetComponent<Customer>());
             SetPrivateField(spawner, "baddiePrefab", baddie.GetComponent<Customer>());
-            SetPrivateField(spawner, "entryPoint", entry);
             SetPrivateField(spawner, "catPrefab", CreateCatPrefab());
         }
 
@@ -922,8 +960,13 @@ namespace Gazon.EditorTools
             for (int i = 0; i < buildings.Length; i++)
                 Prop(root, City + buildings[i] + ".gltf", new Vector3(37f, -0.05f, -13f + i * 9.5f), 9f, -90f);
 
-            // Конкурент через дорогу. Видно из-за стойки через дверь — как и задумано отделом кадров.
-            Sign(root, "billboard", new Vector3(31.9f, 1.75f, 6.5f), Vector3.left, 4.4f, 2.2f);
+            Panel(root, "Sidewalk", CreateMaterial("Paving", HexColor(0xC4C8CF), TextureFolder + "/paving.png", new Vector2(1.65f, 27f)),
+                new Vector3(23.85f, -0.07f, 6f), new Vector3(3.3f, 0.1f, 54f), collider: false);
+
+            // Конкурент через дорогу: вывеска над самым входом. Видно из-за стойки через двери — как и задумано отделом кадров.
+            var rival = OwnModel("vilberis", root, new Vector3(34.35f, 0f, 6.3f), 90f);
+            Sign(rival, "vilberis", new Vector3(0f, 2.82f, -0.725f), Vector3.back, 5.6f, 0.7f);
+            Sign(rival, "billboard", new Vector3(-2.17f, 1.55f, -0.6f), Vector3.back, 1.5f, 0.75f);
 
             Prop(root, City + "car_taxi.gltf", new Vector3(27.2f, 0f, 1f), 3.8f);
             Prop(root, City + "car_hatchback.gltf", new Vector3(29.8f, 0f, 12.5f), 3.8f, 180f);
@@ -943,7 +986,7 @@ namespace Gazon.EditorTools
             var root = new GameObject("Box");
             var collider = root.AddComponent<BoxCollider>();
             collider.isTrigger = true; // иначе игрок карабкается по коробкам на приёмке
-            collider.size = RoomLayout.BoxSize;
+            collider.size = RoomLayout.BoxSize + new Vector3(0.14f, 0.12f, 0.14f); // с запасом, чтобы не выцеливать
             var box = root.AddComponent<Box>();
 
             var visual = OwnModel("parcel", root.transform, Vector3.zero);
@@ -952,6 +995,9 @@ namespace Gazon.EditorTools
                 FitToSize(visual, RoomLayout.BoxSize);
                 visual.position += root.transform.position - MeasureBounds(visual).center;
                 SetPrivateField(box, "visual", visual);
+                var skins = Enumerable.Range(0, 4).Select(i => (Object)CreateMaterial("Parcel_" + i, Color.white, $"{TextureFolder}/parcel_{i}.png")).ToArray();
+                visual.GetComponentInChildren<Renderer>().sharedMaterial = (Material)skins[0];
+                SetPrivateField(box, "skins", skins);
             }
 
             foreach (var (field, image) in new[] { ("fragileSticker", "poster_fragile"), ("heavySticker", "heavy") })
@@ -1072,6 +1118,9 @@ namespace Gazon.EditorTools
                 public string name;
                 public string color;
                 public float smoothness;
+                public string texture;
+                public float alpha;
+                public float glow;
             }
 
             public Paint[] materials;
@@ -1081,18 +1130,33 @@ namespace Gazon.EditorTools
 
         /// <summary>Своя модель из Assets/Art/Props: уже в метрах и в осях Unity. Материалы из glb меняем на обычные URP —
         /// они легче шейдера glTF, а крупные вещи занимают пол-экрана.</summary>
-        private static Transform OwnModel(string name, Transform parent, Vector3 localPosition)
+        private static Transform OwnModel(string name, Transform parent, Vector3 localPosition, float yaw = 0f)
         {
             var model = Model($"{PropsFolder}/{name}.glb", parent);
             if (model == null) return null;
             model.localPosition = localPosition;
+            model.localRotation = Quaternion.Euler(0f, yaw, 0f); // лицо при 0 смотрит в −Z
             foreach (var renderer in model.GetComponentsInChildren<Renderer>())
                 renderer.sharedMaterials = renderer.sharedMaterials.Select(imported =>
                 {
                     var paint = imported == null ? null : props.materials.FirstOrDefault(m => m.name == imported.name);
-                    return paint == null ? imported : CreateMaterial(paint.name, ParseColor(paint.color), smoothness: paint.smoothness);
+                    if (paint == null) return imported;
+                    var color = ParseColor(paint.color);
+                    color.a = paint.alpha;
+                    return CreateMaterial(paint.name, color, paint.texture.Length > 0 ? $"{TextureFolder}/{paint.texture}.png" : null,
+                        smoothness: paint.smoothness, emission: paint.glow > 0f ? ParseColor(paint.color) * paint.glow : (Color?)null);
                 }).ToArray();
+            foreach (var renderer in model.GetComponentsInChildren<Renderer>())
+                if (renderer.sharedMaterials.Any(m => m != null && m.color.a < 1f)) renderer.shadowCastingMode = ShadowCastingMode.Off;
             return model;
+        }
+
+        /// <summary>Мелочь на стенах и потолке. Теней не отбрасывает: их не видно, а кадр они удлиняют.</summary>
+        private static void WallDecor(string name, Transform parent, Vector3 localPosition, float yaw)
+        {
+            var model = OwnModel(name, parent, localPosition, yaw);
+            if (model == null) return;
+            foreach (var renderer in model.GetComponentsInChildren<Renderer>()) renderer.shadowCastingMode = ShadowCastingMode.Off;
         }
 
         /// <summary>Только коллайдер: останавливает и игрока, и луч взаимодействия, а выглядит за него модель.</summary>
@@ -1221,6 +1285,7 @@ namespace Gazon.EditorTools
                 material.mainTexture = texture;
                 material.mainTextureScale = tiling ?? Vector2.one;
             }
+            if (color.a < 1f) MakeTransparent(material);
             if (emission.HasValue)
             {
                 material.EnableKeyword("_EMISSION");
@@ -1231,6 +1296,22 @@ namespace Gazon.EditorTools
             }
             EditorUtility.SetDirty(material);
             return material;
+        }
+
+        /// <summary>То, что инспектор делает при выборе Surface Type = Transparent.</summary>
+        private static void MakeTransparent(Material material)
+        {
+            material.SetFloat("_Surface", 1f);
+            material.SetFloat("_Blend", 0f);
+            material.SetFloat("_BlendModePreserveSpecular", 0f);
+            material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            material.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
+            material.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
+            material.SetFloat("_ZWrite", 0f);
+            material.SetOverrideTag("RenderType", "Transparent");
+            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            material.renderQueue = (int)RenderQueue.Transparent;
         }
 
         private static Color HexColor(int hex)

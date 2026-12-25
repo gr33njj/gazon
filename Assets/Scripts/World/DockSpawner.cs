@@ -34,7 +34,7 @@ namespace Gazon.World
         public void ResetForShift()
         {
             lateDelivered = false;
-            truckTimer = 1f; // MVP: G.truckT стартует с 1.0, чтобы первая партия приехала быстро
+            truckTimer = 1f; // первая партия — почти сразу
             if (van != null) van.Hide();
         }
 

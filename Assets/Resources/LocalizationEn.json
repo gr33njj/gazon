@@ -21,8 +21,12 @@
    "en": "The van brings boxes → shelve them → hand them over at the pink windows before the customers lose it."
   },
   {
-   "ru": "WASD — ходить    Shift — бег    мышь — осмотр    E — действие\nQ — телефон    R — улыбка    X — спиздить заказ\n1–4 — ответы    Esc — пауза",
-   "en": "WASD — walk    Shift — run    mouse — look    E — use\nQ — phone    R — smile    X — nick a parcel\n1–4 — answers    Esc — pause"
+   "ru": "WASD — ходить    Shift — бег    Пробел — прыжок    E — действие\nQ — телефон    R — улыбка    X — спиздить заказ\n1–4 — ответы    Esc — пауза",
+   "en": "WASD — walk    Shift — run    Space — jump    E — use\nQ — phone    R — smile    X — nick a parcel\n1–4 — answers    Esc — pause"
+  },
+  {
+   "ru": "Прыгать с 16 кг? Спина проголосовала против.",
+   "en": "Jump with 16 kg? Your back voted against it."
   },
   {
    "ru": "Чувствительность мыши",

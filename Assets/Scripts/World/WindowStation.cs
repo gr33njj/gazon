@@ -114,7 +114,7 @@ namespace Gazon.World
             box.HandOver();
             if (customer != null) customer.TipFor(player.GetComponent<PlayerBuffs>());
             player.DropCarriedBox(destroyBox: true);
-            float pay = GameManager.Instance.EarnPay(45f);
+            float pay = GameManager.Instance.EarnPay(50f);
             GameManager.Instance.RecordServed();
             GameManager.Instance.Toast(Loc.F("✅ Выдано! +{0} ₽", pay));
             customer?.CompleteOrderAndLeave();

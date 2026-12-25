@@ -14,7 +14,7 @@ from translations_en import EN
 ROOT = Path(__file__).resolve().parents[2]
 RU = re.compile("[А-Яа-яЁё]")
 TOKEN = re.compile(r'//[^\n]*|/\*.*?\*/|(\$?)"((?:\\.|[^"\\])*)"', re.S)
-SKIP_LINE = re.compile(r"LogError|\[Header|new RackDef|Русский язык")
+SKIP_LINE = re.compile(r"LogError|LogWarning|\[Header|new RackDef|Русский язык")
 SKIP_FILES = {"Loc.cs"}
 
 

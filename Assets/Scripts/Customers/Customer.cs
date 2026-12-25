@@ -14,7 +14,20 @@ namespace Gazon.Customers
     {
         private static readonly List<Customer> ActiveList = new List<Customer>();
         public static IReadOnlyList<Customer> Active => ActiveList;
-        public static int ActiveCount => ActiveList.Count;
+        /// <summary>Сколько клиентов в зале или на подходе. Кто вышел и идёт домой — уже не наш.</summary>
+        public static int ActiveCount
+        {
+            get
+            {
+                int n = 0;
+                foreach (var c in ActiveList)
+                    if (!c.goingHome) n++;
+                return n;
+            }
+        }
+
+        /// <summary>На улице: реплик не слышно, терпение не тает.</summary>
+        public bool Outside { get; private set; } = true;
 
         /// <summary>Для HUD: клиенты в зале, не считая тех, кто уже уходит (MVP: state!=='leave').</summary>
         public static int CountNotLeaving()
@@ -62,6 +75,7 @@ namespace Gazon.Customers
         private float overridePhraseTimer;
         private Vector3 target;
         private bool passedDoor;
+        private bool goingHome;
         private int seat = -1; // место во втором зале
         private CharacterAnimator animator;
         private string noCodePhrase = "";
@@ -130,7 +144,7 @@ namespace Gazon.Customers
 
         private void Update()
         {
-            if (overridePhraseTimer > 0f)
+            if (overridePhraseTimer > 0f && !Outside)
             {
                 overridePhraseTimer -= Time.deltaTime;
                 if (overridePhraseTimer <= 0f && followUp.Length > 0)
@@ -153,6 +167,7 @@ namespace Gazon.Customers
 
         private void UpdateQueue()
         {
+            if (Outside) return; // окно занимают, только когда вошли
             var window = WindowStation.FindFreeWindow();
             if (window != null)
             {
@@ -221,15 +236,30 @@ namespace Gazon.Customers
 
         private void UpdateLeaving()
         {
-            if (Arrived(0.15f))
+            if (!Arrived(0.15f)) return;
+            if (goingHome)
+            {
                 Destroy(gameObject);
+                return;
+            }
+            goingHome = Outside = true;
+            target = RoomLayout.StreetEnd;
         }
 
         private bool Arrived(float distance) => passedDoor && Vector3.Distance(transform.position, target) < distance;
 
         private void MoveTowards(Vector3 targetPos)
         {
-            if (!passedDoor)
+            if (Outside && !goingHome)
+            {
+                targetPos = RoomLayout.DoorFront;
+                if (Vector3.Distance(transform.position, targetPos) < 0.3f)
+                {
+                    Outside = false;
+                    Sfx.Play(Sound.Bell, 0.5f);
+                }
+            }
+            else if (!passedDoor)
             {
                 targetPos = RoomLayout.DoorWaypoint;
                 if (Vector3.Distance(transform.position, targetPos) < 0.3f)
@@ -239,10 +269,11 @@ namespace Gazon.Customers
                 }
             }
 
-            bool atSeat = passedDoor && targetPos.z < 0f && Vector3.Distance(transform.position, targetPos) < 0.05f;
+            bool inside = passedDoor && !Outside;
+            bool atSeat = inside && targetPos.z < 0f && Vector3.Distance(transform.position, targetPos) < 0.05f;
             if (animator != null) animator.Seated = atSeat;
-            bool sitting = passedDoor && RoomLayout.AtHallSeat(transform.position, targetPos); // садится спиной к скамейке
-            if (passedDoor) targetPos = RoomLayout.HallRoute(transform.position, targetPos);
+            bool sitting = inside && RoomLayout.AtHallSeat(transform.position, targetPos); // садится спиной к скамейке
+            if (inside) targetPos = RoomLayout.HallRoute(transform.position, targetPos);
 
             // Раньше клиент двигался без поворота модели — с капсулой это было незаметно,
             // но с реальным гуманоидом (см. SceneBuilder.CreateCustomerPrefab) он бы скользил
@@ -256,7 +287,7 @@ namespace Gazon.Customers
 
             var before = transform.position;
             transform.position = Vector3.MoveTowards(before, targetPos, moveSpeed * Time.deltaTime);
-            if (puddlesLeft > 0 && passedDoor) DripPuddles(Vector3.Distance(before, transform.position));
+            if (puddlesLeft > 0 && inside) DripPuddles(Vector3.Distance(before, transform.position));
         }
 
         // ---------- Грязнулька ----------
@@ -449,7 +480,7 @@ namespace Gazon.Customers
             State = CustomerState.Leaving;
             if (Archetype == CustomerArchetype.Baddie) LeaveAsBaddie();
             passedDoor = false;
-            target = new Vector3(RoomLayout.ExitX, 0f, (RoomLayout.EntranceZ0 + RoomLayout.EntranceZ1) / 2f);
+            target = RoomLayout.DoorFront;
         }
 
         /// <summary>Ещё договаривает последнюю реплику (в том числе по пути к двери).</summary>

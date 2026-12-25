@@ -35,6 +35,7 @@ namespace Gazon.World
         [SerializeField] private GameObject fragileSticker;
         [SerializeField] private GameObject heavySticker;
         [SerializeField] private Transform visual;
+        [SerializeField] private Material[] skins; // разный картон и скотч, на игру не влияет
 
         private bool accepted;
         private Vector3 flightFrom;
@@ -61,6 +62,12 @@ namespace Gazon.World
         private const float PersonWaitSeconds = 35f;
         private float personTimer;
         private Quaternion visualRotation;
+
+        private void Awake()
+        {
+            if (skins == null || skins.Length == 0 || visual == null) return;
+            visual.GetComponentInChildren<Renderer>().sharedMaterial = skins[Random.Range(0, skins.Length)];
+        }
 
         private void OnEnable() => AllBoxes.Add(this);
         private void OnDisable() => AllBoxes.Remove(this);

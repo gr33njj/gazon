@@ -11,18 +11,25 @@ import numpy as np
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'Assets', 'Art', 'Props')
 
-COLORS = {  # имя материала: (цвет, гладкость)
-    'white': ('#eef1f6', .35), 'blue': ('#0b58ea', .4), 'deep': ('#0a45bd', .4), 'glass': ('#25344a', .9), 'dark': ('#2a2c34', .2),
-    'metal': ('#9aa3b0', .6), 'light': ('#ffe9a8', .8), 'red': ('#d8402f', .4), 'rust': ('#9a5531', .05), 'primer': ('#8d9aa8', .1),
-    'orange': ('#f79a1e', .3), 'amber': ('#d97c12', .3), 'card': ('#ee6a1f', .1), 'tape': ('#f2c879', .4), 'wood': ('#a8703f', .2),
+COLORS = {  # имя материала: (цвет, гладкость[, фактура из make_textures.py[, прозрачность]])
+    'white': ('#eef1f6', .35, 'plastic'), 'blue': ('#0b58ea', .4, 'plastic'), 'deep': ('#0a45bd', .4), 'glass': ('#25344a', .9), 'dark': ('#2a2c34', .2, 'plastic'),
+    'metal': ('#9aa3b0', .6, 'brushed'), 'light': ('#ffe9a8', .8), 'red': ('#d8402f', .4), 'rust': ('#9a5531', .05, 'rusty'), 'primer': ('#8d9aa8', .1, 'rusty'),
+    'orange': ('#f79a1e', .3), 'amber': ('#d97c12', .3), 'card': ('#c98f55', .08, 'cardboard'), 'tape': ('#f2c879', .4), 'wood': ('#a8703f', .2, 'wood'),
     'pink': ('#ff3b8d', .15), 'rose': ('#e02a78', .15), 'green': ('#3a9a5b', .2), 'paper': ('#f4efe2', .1),
     'fur': ('#34343d', .15), 'belly': ('#e9e4da', .1), 'eye': ('#e8c23a', .7), 'nose': ('#d98a8a', .2),
+    'pane': ('#cfe6ee', .95, None, .2), 'sofa': ('#a8382f', .05, 'fabric'), 'sofa2': ('#8b2b27', .05, 'fabric'), 'grey': ('#6b7280', .15, 'fabric'),
+    'leaf': ('#3f8f3a', .35), 'leaf2': ('#5fae45', .35), 'clay': ('#b5613a', .1, 'plastic'), 'soil': ('#4a3426', 0.), 'oak': ('#c69a63', .3, 'wood'),
+    'steel': ('#c4cad3', .7, 'brushed'), 'cream': ('#dcd6c4', .3, 'plastic'), 'purple': ('#8c28be', .4, 'plastic'), 'violet': ('#6a1a94', .4, 'plastic'),
+    'warm': ('#ffd9a0', .3), 'screen': ('#1d3f6e', .9), 'bubble': ('#dfeaf2', .85, 'plastic'), 'slat': ('#c3ccd8', .45, 'plastic'), 'deck': ('#d9b27c', .15, 'wood'), 'beam': ('#f0701c', .35, 'plastic'),
 }
+
+GLOW = {'warm': .7, 'screen': .5, 'light': .5}  # светятся сами: доля от своего цвета
 
 
 class Prop:
     def __init__(self):
         self.parts = {}
+        self.uv = None  # своя развёртка (точка, нормаль) -> (u, v) вместо метровой
 
     def tri(self, color, pts):
         """Грани списком точек (по три). Лицо — по часовой стрелке, как в Unity."""
@@ -93,6 +100,12 @@ class Prop:
     def save(self, name):
         blob, views, accs, prims, mats = bytearray(), [], [], [], []
 
+        def flat(p):
+            """Развёртка в метрах по той стороне, куда смотрит грань: фактура повторяется раз в метр."""
+            side = np.abs(np.cross(p[1::3] - p[0::3], p[2::3] - p[0::3])).argmax(1).repeat(3)
+            x, y, z = p.T
+            return np.stack([np.where(side == 0, z, x), -np.where(side == 1, z, y)], 1)
+
         def put(a, ctype, kind, bounds=False):
             while len(blob) % 4:
                 blob.append(0)
@@ -103,17 +116,22 @@ class Prop:
             return len(accs) - 1
         total = 0
         for color, chunks in self.parts.items():
+            u = flat(np.vstack(chunks))
             p = np.vstack(chunks) * [-1, 1, 1]  # glTF зеркален Unity по X; обход граней при этом переворачивается сам:
             n = np.cross(p[1::3] - p[0::3], p[2::3] - p[0::3])  # наружу считали в правой системе
             p = p.reshape(-1, 3, 3)[:, [0, 2, 1]].reshape(-1, 3)
+            u = u.reshape(-1, 3, 2)[:, [0, 2, 1]].reshape(-1, 2)
+            if self.uv:
+                u = np.array([self.uv(q, m) for q, m in zip(p * [-1, 1, 1], np.repeat(n, 3, 0))])
             n = -np.repeat(n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9), 3, 0)
-            key, first, inv = np.unique(np.hstack([p.round(5), n.round(3)]), axis=0, return_index=True, return_inverse=True)
+            key, first, inv = np.unique(np.hstack([p.round(5), n.round(3), u.round(4)]), axis=0, return_index=True, return_inverse=True)
             total += len(p) // 3
-            h, smooth = COLORS[color]
+            h, smooth = COLORS[color][:2]
             rgb = [(int(h[i:i + 2], 16) / 255) for i in (1, 3, 5)]
             linear = [c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4 for c in rgb]
             mats.append(dict(name='Prop_' + color, pbrMetallicRoughness=dict(baseColorFactor=linear + [1], metallicFactor=0, roughnessFactor=1 - smooth)))
-            prims.append(dict(attributes=dict(POSITION=put(p[first].astype('<f4'), 5126, 'VEC3', True), NORMAL=put(n[first].astype('<f4'), 5126, 'VEC3')),
+            prims.append(dict(attributes=dict(POSITION=put(p[first].astype('<f4'), 5126, 'VEC3', True), NORMAL=put(n[first].astype('<f4'), 5126, 'VEC3'),
+                                              TEXCOORD_0=put(u[first].astype('<f4'), 5126, 'VEC2')),
                               indices=put(inv.reshape(-1).astype('<u2'), 5123, 'SCALAR'), material=len(mats) - 1))
         while len(blob) % 4:
             blob.append(0)
@@ -239,10 +257,18 @@ def returns(w=2.2, d=1.1):
 
 
 def parcel():
-    """Коробка заказа 0,4×0,3×0,4: клапаны, скотч и помятый угол."""
+    """Коробка заказа 0,4×0,3×0,4. Всё нарисовано на картинке parcel_*.png: сетка 2×2 — верх, низ, перед/зад, бока."""
     p = Prop()
     p.box('card', (0, 0, 0), (.4, .3, .4), .012)
-    p.box('tape', (0, .0, 0), (.075, .304, .404), .004)
+
+    def uv(q, n):
+        a = int(np.abs(n).argmax())
+        if a == 1:
+            u, v, cell = q[0] / .4, q[2] / .4, (0, 0) if n[1] < 0 else (1, 0)
+        else:
+            u, v, cell = (q[0] if a == 2 else q[2]) / .4, q[1] / .4, (0, 1) if a == 2 else (1, 1)
+        return (cell[0] + .5 + np.clip(u, -.49, .49)) / 2, (cell[1] + .5 - np.clip(v, -.49, .49)) / 2
+    p.uv = uv
     p.save('parcel')
 
 
@@ -289,14 +315,542 @@ def cat():
     p.save('cat')
 
 
+# ---------- Двери ----------
+
+def door_leaf(w=1.33, h=2.36):
+    """Створка раздвижной двери: стекло в алюминии. Центр у пола."""
+    p = Prop()
+    for s in (-1, 1):
+        p.box('metal', (s * (w / 2 - .035), h / 2, 0), (.07, h, .05), .008)
+        p.box('steel', (s * .5, 1.05, -.045), (.03, .5, .03), .008)
+        p.box('steel', (s * .5, 1.05, .045), (.03, .5, .03), .008)
+    for y, t in ((.09, .18), (h - .04, .08)):
+        p.box('metal', (0, y, 0), (w - .1, t, .05), .008)
+    p.box('dark', (0, .02, 0), (w - .02, .03, .06), .006)
+    p.box('pane', (0, h / 2 + .05, 0), (w - .12, h - .24, .012), .002)
+    for z in (-.012, .012):  # полосы, чтобы не входили лбом
+        p.box('blue', (0, 1.42, z), (w - .14, .05, .004), .001)
+        p.box('white', (0, 1.36, z), (w - .14, .025, .004), .001)
+    p.save('door_leaf')
+
+
+def door_frame(w=2.6, h=2.4):
+    """Короб входной двери с датчиком: проём w×h, центр у пола."""
+    p = Prop()
+    for s in (-1, 1):
+        p.box('metal', (s * (w / 2 - .03), h / 2, 0), (.06, h, .24), .01)
+    p.box('metal', (0, h - .03, 0), (w, .06, .24), .01)
+    p.box('steel', (0, h + .07, .17), (w * 2 - .1, .16, .12), .02)  # рельса снаружи
+    p.box('dark', (0, h - .1, -.13), (.26, .08, .07), .02)
+    p.box('red', (.08, h - .1, -.17), (.02, .02, .01), .004)
+    p.box('dark', (0, .006, .02), (w, .012, .3), .003)
+    p.save('door_frame')
+
+
+def gate(w=3.06, h=2.42):
+    """Полотно ворот: ламели, ручка, вмятина от газели и заплатка. Лицо (в зал) — −Z."""
+    p = Prop()
+    n = 11
+    step = h / n
+    for i in range(n):
+        y = step * (i + .5)
+        dent = i in (2, 3)
+        for x0, x1, z in ((-w / 2, -.35, 0), (-.35, .75, .025), (.75, w / 2, 0)) if dent else ((-w / 2, w / 2, 0),):
+            p.box('slat', ((x0 + x1) / 2, y, z), (x1 - x0 + .002, step - .012, .045), .012)
+    p.box('dark', (0, h / 2, .02), (w - .02, h, .02), .004)
+    p.box('dark', (0, .025, 0), (w, .05, .06), .01)
+    p.box('steel', (-.9, .42, -.05), (.34, .035, .035), .01)
+    p.box('primer', (1.0, 1.0, -.026), (.42, .3, .012), .004, ('z', 4))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            p.box('dark', (1.0 + sx * .17, 1.0 + sy * .11, -.034), (.02, .02, .01), .004)
+    p.save('gate')
+
+
+def gate_frame(w=3., h=2.4):
+    """Направляющие, вал и мотор над воротами."""
+    p = Prop()
+    for s in (-1, 1):
+        p.box('metal', (s * (w / 2 + .05), h / 2, 0), (.12, h, .08), .012)
+        p.box('orange', (s * (w / 2 + .05), .35, -.045), (.13, .7, .03), .01)
+        for k in range(3):
+            p.box('dark', (s * (w / 2 + .05), .16 + k * .22, -.062), (.14, .06, .008), .002, ('z', 30))
+    p.box('metal', (0, h + .03, -.02), (w + .3, .08, .1), .012)
+    p.box('cream', (w / 2 + .32, 1.45, -.04), (.2, .3, .1), .015)  # пульт: работает только «вниз»
+    p.box('red', (w / 2 + .32, 1.52, -.095), (.06, .06, .03), .012)
+    p.box('green', (w / 2 + .32, 1.4, -.095), (.06, .06, .03), .012)
+    p.box('tape', (w / 2 + .32, 1.4, -.112), (.13, .035, .006), .001, ('z', 14))
+    p.rod('dark', (w / 2 + .32, 1.6, -.04), (w / 2 + .32, h + .1, -.04), .012, sides=6)
+    p.save('gate_frame')
+
+
+def staff_door(w=1., h=2.3):
+    """Служебный выход: железная дверь с доводчиком и штангой. Лицо в зал — −Z."""
+    p = Prop()
+    p.box('primer', (0, h / 2, .03), (w, h, .06), .01)
+    p.box('dark', (0, h / 2, .0), (w - .12, h - .1, .03), .01)
+    p.box('dark', (0, 1.55, -.02), (w - .34, .9, .015), .006)
+    p.box('dark', (0, .5, -.02), (w - .34, .66, .015), .006)
+    p.box('red', (0, 1.02, -.07), (w - .26, .06, .05), .015)
+    for s in (-1, 1):
+        p.box('steel', (s * .36, 1.02, -.04), (.07, .12, .06), .012)
+    p.box('steel', (.25, 2.16, -.05), (.26, .07, .06), .012)
+    p.rod('steel', (.18, 2.16, -.09), (-.18, 2.2, -.12), .01, sides=5)
+    p.box('steel', (0, .1, -.022), (w - .1, .18, .012), .004)
+    p.save('staff_door')
+
+
+def shop_window(w=2.9, h=1.25):
+    """Окно на улицу: рама, стекло, подоконник. Центр — середина проёма, комната — −Z."""
+    p = Prop()
+    for s in (-1, 0, 1):
+        p.box('white', (s * (w / 2 - .03), 0, 0), (.06, h, .12), .01)
+    for s in (-1, 1):
+        p.box('white', (0, s * (h / 2 - .03), 0), (w, .06, .12), .01)
+    p.box('pane', (0, 0, 0), (w - .1, h - .1, .012), .002)
+    p.box('white', (0, -h / 2 - .02, -.2), (w + .16, .045, .34), .014)
+    for i in range(7):  # жалюзи, одна ламель сдалась
+        p.box('cream', (0, h / 2 - .1 - i * .035, -.08), (w - .12, .008, .05), .002, ('z', 3.5) if i == 6 else ('x', 25))
+    p.save('shop_window')
+
+
+def vilberis():
+    """Вход конкурентов через дорогу: у них и двери ровные, и свет, и козырёк. Лицо — −Z, стена дома — z = 0."""
+    p = Prop()
+    w, h, f = 6.6, 3.25, -.55
+    p.box('violet', (0, h / 2, -.22), (w, h, .5), .04)
+    for x in (-w / 2 + .12, -1.16, 1.16, w / 2 - .12):
+        p.box('purple', (x, h / 2 - .4, f + .04), (.24, h - .8, .16), .02)
+    p.box('purple', (0, h - .45, f - .02), (w + .1, .95, .3), .04)
+    p.box('white', (0, h - .95, f - .05), (w + .1, .05, .32), .01)
+    p.box('dark', (0, .08, f + .02), (w, .16, .2), .02)
+    for s in (-1, 1):
+        p.box('warm', (s * 2.17, 1.35, f + .08), (1.8, 1.9, .04), .01)  # витрины светятся
+        p.box('steel', (s * .53, 1.17, f + .03), (1.0, 2.2, .04), .01)
+        p.box('warm', (s * .53, 1.2, f + .015), (.86, 2.0, .03), .008)
+        p.box('steel', (s * .1, 1.1, f - .03), (.035, .7, .04), .01)
+        for k in range(3):  # полки, на которых всё лежит ровно
+            p.box('white', (s * 2.17, .72 + k * .55, f + .02), (1.7, .035, .14), .008)
+            for m in range(4):
+                p.box(('purple', 'pink', 'white', 'violet')[(m + k) % 4], (s * 2.17 - .6 + m * .4, .84 + k * .55, f + .02), (.24, .2, .12), .012)
+        p.rod('clay', (s * 1.55, .02, f - .5), (s * 1.55, .5, f - .5), .2, .26, sides=10, bevel=.02)
+        p.rod('leaf', (s * 1.55, .48, f - .5), (s * 1.55, 1.35, f - .5), .3, .04, sides=9)
+    # козырёк
+    q = [(-1.5, 2.42, f), (1.5, 2.42, f), (1.5, 2.2, f - .9), (-1.5, 2.2, f - .9)]
+    p.quad('purple', *q, .03)
+    for x in (-1.45, 1.45):
+        p.rod('steel', (x, 2.7, f), (x, 2.24, f - .85), .018, sides=5)
+    p.box('grey', (0, .015, f - .7), (2., .03, 1.), .01)
+    p.save('vilberis')
+
+
+# ---------- Зал ----------
+
+def sofa(w=1.9):
+    """Диван ожидания: просел посередине, один подлокотник держится на скотче. Лицо — −Z."""
+    p = Prop()
+    p.box('sofa2', (0, .22, .02), (w - .1, .2, .74), .03)
+    for s in (-1, 1):
+        p.box('sofa', (s * (w / 2 - .1), .36, 0), (.2, .52, .84), .05)
+        p.box('sofa2', (s * (w / 2 - .1), .3, -.425), (.13, .34, .015), .006)
+        p.box('sofa', (s * .375, .39 - (.02 if s > 0 else 0), -.07), (.73, .17, .66), .05, ('z', s * -1.5))
+        p.box('sofa', (s * .375, .66, .27), (.73, .46, .2), .06, ('x', 11))
+        for z in (-.32, .34):
+            p.rod('dark', (s * (w / 2 - .16), 0, z), (s * (w / 2 - .16), .13, z), .025, .035, sides=8)
+        for k in range(2):  # пуговицы
+            p.box('sofa2', (s * .375 - .16 + k * .32, .7, .155), (.035, .035, .02), .008)
+    p.box('tape', (w / 2 - .1, .45, -.3), (.215, .36, .07), .02)
+    p.box('grey', (-.52, .63, .1), (.36, .32, .12), .05, ('z', 14))
+    p.box('paper', (.3, .49, -.12), (.22, .012, .3), .003, ('y', 24))
+    p.box('red', (.3, .498, -.06), (.2, .006, .06), .001, ('y', 24))
+    p.save('sofa')
+
+
+def ficus():
+    """Фикус в горшке. Часть листьев на полу, в горшке окурок."""
+    p = Prop()
+    rnd = np.random.default_rng(4)
+    p.rod('clay', (0, 0, 0), (0, .34, 0), .15, .2, sides=12, bevel=.015)
+    p.rod('clay', (0, .31, 0), (0, .37, 0), .215, .215, sides=12, bevel=.012)
+    p.rod('soil', (0, .34, 0), (0, .372, 0), .18, sides=12)
+    p.rod('paper', (.1, .37, -.05), (.12, .43, -.08), .008, sides=5)
+    tops = []
+    for k in range(3):
+        a = k * 2.1
+        mid = np.array([np.cos(a) * .06, .75, np.sin(a) * .06])
+        top = np.array([np.cos(a) * .17, 1.12 + k * .09, np.sin(a) * .17])
+        p.rod('wood', (np.cos(a) * .03, .35, np.sin(a) * .03), mid, .018, .014, sides=6)
+        p.rod('wood', mid, top, .014, .007, sides=6)
+        tops += [mid + (top - mid) * t for t in np.linspace(.0, 1, 11)]
+
+    def leaf(at, yaw, droop, size, color):
+        d = np.array([np.cos(yaw), 0, np.sin(yaw)])
+        side = np.array([-d[2], 0, d[0]])
+        a, b = np.asarray(at, float), np.asarray(at) + d * size * .5 + [0, .05 - droop * .03, 0]
+        c = np.asarray(at) + d * size + [0, -droop * size * .7, 0]
+        wide = side * size * .24
+        up = np.array([0, .004, 0])
+        for tri in ((a, b - wide, b), (a, b, b + wide), (b, b - wide, c), (b, c, b + wide)):
+            t = np.array(tri)
+            if np.cross(t[1] - t[0], t[2] - t[0])[1] < 0:
+                t = t[[0, 2, 1]]
+            p.tri(color, t + up).tri(color, t[[0, 2, 1]] - up)
+    for i, at in enumerate(tops):
+        for k in range(2):
+            leaf(at, i * 2.4 + k * 2.9 + rnd.uniform(-.3, .3), rnd.uniform(.3, 1.1), rnd.uniform(.2, .3), 'leaf' if (i + k) % 3 else 'leaf2')
+    for x, z, a in ((.3, -.12, .5), (-.25, -.24, 2.), (.1, -.34, 4.)):
+        p.box('leaf2' if a < 1 else 'tape', (x, .005, z), (.16, .006, .07), .002, ('y', a * 57))
+    p.save('ficus')
+
+
+def bin_():
+    """Урна. Переполнена, на крышке стаканчик."""
+    p = Prop()
+    p.rod('grey', (0, 0, 0), (0, .6, 0), .17, .2, sides=14, bevel=.02)
+    p.rod('dark', (0, .57, 0), (0, .66, 0), .21, .2, sides=14, bevel=.02)
+    for i, (x, z, r) in enumerate(((.06, .02, 20), (-.08, .05, -30), (0, -.08, 50))):
+        p.box('paper' if i else 'card', (x, .68, z), (.13, .09, .11), .03, ('y', r))
+    p.rod('white', (-.05, .7, -.04), (-.07, .81, -.05), .03, .04, sides=10)
+    p.rod('paper', (.27, 0, -.16), (.36, .06, -.2), .035, .03, sides=8)
+    p.save('bin')
+
+
+def coat_rack():
+    """Вешалка: чужая куртка с прошлой зимы и зонт. Хозяева не вернулись."""
+    p = Prop()
+    p.rod('oak', (0, .04, 0), (0, 1.75, 0), .025, .02, sides=8)
+    for k in range(4):
+        a = np.pi / 4 + k * np.pi / 2
+        c, s = np.cos(a), np.sin(a)
+        p.rod('oak', (0, .14, 0), (c * .27, .02, s * .27), .02, .016, sides=6)
+        p.rod('steel', (0, 1.6, 0), (c * .15, 1.68, s * .15), .009, sides=5)
+        p.rod('oak', (c * .14, 1.67, s * .14), (c * .17, 1.72, s * .17), .015, sides=6)
+    p.hull('grey', [[(x * w, y, z * d - .14) for x, z in ((-1, -.6), (-.5, -1), (.5, -1), (1, -.6), (1, .6), (.5, 1), (-.5, 1), (-1, .6))]
+                    for y, w, d in ((.82, .23, .1), (1.05, .21, .11), (1.35, .21, .1), (1.52, .19, .07), (1.62, .06, .04))])
+    p.box('dark', (0, 1.2, -.245), (.02, .72, .012), .004)
+    for s in (-1, 1):
+        p.rod('grey', (s * .18, 1.5, -.14), (s * .27, .95, -.15), .06, .045, sides=8)
+    p.rod('dark', (.25, .02, .1), (.17, .85, .1), .012, .045, sides=8)
+    p.rod('oak', (.17, .85, .1), (.16, .98, .1), .012, sides=6)
+    p.save('coat_rack')
+
+
+# ---------- Угол сотрудника ----------
+
+def desk(w=1.6, d=.75):
+    """Стол сотрудника: тумба, бумаги, кружка, клавиатура без одной клавиши. Лицо (стул) — −Z."""
+    p = Prop()
+    p.box('oak', (0, .73, 0), (w, .04, d), .012)
+    p.box('oak', (-w / 2 + .03, .36, 0), (.04, .7, d - .06), .008)
+    p.box('white', (w / 2 - .23, .36, .02), (.42, .7, d - .1), .012)
+    for k in range(3):
+        p.box('oak', (w / 2 - .23, .15 + k * .22, -d / 2 + .06 - (.05 if k == 1 else 0)), (.39, .2, .03), .01)
+        p.box('steel', (w / 2 - .23, .17 + k * .22, -d / 2 + .035 - (.05 if k == 1 else 0)), (.13, .015, .02), .004)
+    p.box('oak', (-.2, .5, d / 2 - .06), (w - .5, .4, .02), .004)
+    top = .75
+    for k, r in enumerate((3, -7, 12, 1)):
+        p.box('paper', (.02, top + .006 + k * .009, -.08), (.21, .008, .29), .002, ('y', r))
+    p.box('blue', (.12, top + .045, -.02), (.012, .012, .14), .003, ('y', 35))
+    p.rod('red', (-.12, top, -.18), (-.12, top + .1, -.18), .038, .042, sides=12, bevel=.006)
+    p.rod('dark', (-.12, top + .085, -.18), (-.12, top + .101, -.18), .034, sides=12)
+    p.box('red', (-.175, top + .05, -.18), (.03, .06, .014), .005)
+    for k in range(5):  # папка «штрафы» толще всех
+        p.box(('red', 'blue', 'green', 'paper', 'orange')[k], (.36 + k * .062, top + .15, .22), (.09 if k == 0 else .05, .3, .22), .008)
+    p.box('dark', (-.44, top + .012, -.2), (.4, .022, .14), .006)
+    for r in range(3):
+        for c in range(9):
+            if (r, c) != (1, 4):
+                p.box('cream', (-.6 + c * .04, top + .026, -.245 + r * .042), (.032, .01, .032), .003)
+    p.save('desk')
+
+
+def monitor():
+    """Монитор ПВЗ: на экране очередь, на рамке стикер. Лицо — −Z."""
+    p = Prop()
+    p.box('dark', (0, .008, 0), (.2, .016, .16), .005)
+    p.box('dark', (0, .08, .03), (.04, .14, .03), .008)
+    p.box('dark', (0, .25, 0), (.46, .29, .035), .012)
+    p.box('screen', (0, .255, -.018), (.42, .24, .006), .002)
+    for k in range(4):
+        p.box('white', (-.09, .33 - k * .04, -.022), (.18 - (k % 2) * .05, .012, .003), .001)
+        p.box('green' if k else 'red', (.12, .33 - k * .04, -.022), (.05, .018, .003), .001)
+    p.box('blue', (0, .165, -.022), (.4, .03, .003), .001)
+    p.box('eye', (.2, .13, -.02), (.06, .06, .004), .001, ('z', 8))
+    p.save('monitor')
+
+
+def scanner():
+    """Сканер на стойке: на подставке, провод замотан скотчем. Луч — −Z."""
+    p = Prop()
+    p.rod('dark', (0, 0, 0), (0, .02, 0), .07, .06, sides=12)
+    p.rod('steel', (0, .02, 0), (0, .15, .02), .009, sides=6)
+    p.box('blue', (0, .14, .03), (.05, .13, .045), .014, ('x', 14))
+    p.box('dark', (0, .215, -.01), (.075, .06, .13), .018)
+    p.box('red', (0, .215, -.077), (.05, .025, .006), .002)
+    p.box('tape', (0, .13, .03), (.056, .03, .052), .012, ('x', 14))
+    p.rod('dark', (0, .08, .045), (0, .012, .1), .006, sides=5)
+    p.save('scanner')
+
+
+def coffee_machine():
+    """Кофеварка: капает. Лицо — −Z."""
+    p = Prop()
+    p.box('dark', (0, .02, 0), (.26, .04, .3), .01)
+    p.box('dark', (0, .19, .09), (.26, .36, .13), .015)
+    p.box('red', (0, .32, -.02), (.26, .11, .26), .02)
+    p.rod('steel', (0, .27, -.06), (0, .24, -.06), .035, .025, sides=10)
+    p.rod('white', (0, .042, -.06), (0, .12, -.06), .03, .037, sides=10)
+    p.rod('soil', (0, .108, -.06), (0, .121, -.06), .033, sides=10)
+    p.box('steel', (0, .045, -.06), (.2, .008, .15), .002)
+    for k in range(3):
+        p.box(('green', 'orange', 'dark')[k], (-.07 + k * .07, .33, -.152), (.03, .03, .01), .006)
+    p.box('paper', (.06, .36, -.153), (.1, .03, .004), .001, ('z', -5))
+    p.save('coffee_machine')
+
+
+def radio():
+    """Радио: антенна — вешалка для брюк. Лицо — −Z."""
+    p = Prop()
+    p.box('wood', (0, .1, 0), (.36, .2, .12), .015)
+    p.box('dark', (-.08, .1, -.062), (.16, .15, .01), .004)
+    for k in range(5):
+        p.box('cream', (-.08, .05 + k * .025, -.069), (.14, .008, .006), .002)
+    p.box('light', (.1, .14, -.063), (.11, .04, .008), .002)
+    for x in (.065, .135):
+        p.rod('steel', (x, .07, -.058), (x, .07, -.085), .02, sides=10)
+    p.rod('steel', (.14, .2, .02), (.27, .42, .02), .004, sides=5)
+    p.rod('steel', (.27, .42, .02), (.03, .4, .02), .004, sides=5)
+    p.save('radio')
+
+
+def office_chair():
+    """Кресло: сиденье в скотче, пяти колёс из пяти нет. Лицо — −Z."""
+    p = Prop()
+    for k in range(5):
+        a = k * 2 * np.pi / 5
+        c, s = np.cos(a), np.sin(a)
+        p.rod('dark', (0, .09, 0), (c * .27, .065, s * .27), .025, .016, sides=6)
+        if k != 2:
+            p.rod('dark', (c * .27 - s * .012, .03, s * .27 + c * .012), (c * .27 + s * .012, .03, s * .27 - c * .012), .03, sides=9)
+    p.rod('steel', (0, .08, 0), (0, .42, 0), .025, sides=8)
+    p.box('grey', (0, .47, 0), (.48, .09, .46), .035)
+    p.box('tape', (.1, .5, -.05), (.07, .04, .47), .012, ('y', 12))
+    p.box('dark', (0, .6, .23), (.06, .34, .03), .01, ('x', 8))
+    p.box('grey', (0, .84, .25), (.44, .46, .08), .035, ('x', 8))
+    for s in (-1, 1):
+        p.box('dark', (s * .27, .57, .06), (.035, .2, .04), .01)
+        p.box('dark', (s * .27, .68, .0), (.06, .035, .28), .014)
+    p.save('office_chair')
+
+
+# ---------- По стенам ----------
+
+def radiator(n=9):
+    """Чугунная батарея. Зимой холодная, летом нет. Спиной к стене z = 0, лицо — −Z."""
+    p = Prop()
+    for i in range(n):
+        x = (i - (n - 1) / 2) * .085
+        for z in (-.09, -.155):
+            p.rod('cream', (x, .16, z), (x, .66, z), .026, sides=6)
+        p.box('cream', (x, .17, -.122), (.07, .06, .12), .02)
+        p.box('cream', (x, .65, -.122), (.07, .06, .12), .02)
+    e = n * .085 / 2
+    p.rod('cream', (-e, .65, -.122), (-e - .22, .65, -.122), .018, sides=8)
+    p.rod('cream', (-e - .22, .67, -.122), (-e - .22, 0, -.122), .018, sides=8)
+    p.box('red', (-e - .1, .69, -.122), (.09, .02, .03), .006)
+    p.box('sofa2', (.2, .69, -.12), (.26, .03, .2), .01, ('y', 6))  # сохнет чей-то носок
+    p.save('radiator')
+
+
+def aircon():
+    """Кондиционер: сплит из девяностых и трубка в бутылку. Спина — z = 0."""
+    p = Prop()
+    p.box('cream', (0, 0, -.11), (.86, .28, .21), .035)
+    p.box('dark', (0, -.105, -.19), (.74, .035, .06), .008, ('x', 20))
+    for k in range(4):
+        p.box('white', (0, .02 + k * .025, -.218), (.76, .008, .006), .002)
+    p.box('green', (.36, -.06, -.217), (.015, .015, .006), .003)
+    p.rod('white', (.4, -.12, -.05), (.4, -1.35, -.05), .013, sides=6)
+    p.rod('bubble', (.4, -1.62, -.07), (.4, -1.36, -.07), .045, .02, sides=9, bevel=.01)
+    p.save('aircon')
+
+
+def extinguisher():
+    """Огнетушитель. Проверен в 2011. Спина — z = 0."""
+    p = Prop()
+    p.rod('red', (0, .02, -.09), (0, .42, -.09), .075, sides=12, bevel=.025)
+    p.rod('steel', (0, .42, -.09), (0, .48, -.09), .025, sides=8)
+    p.box('dark', (0, .49, -.12), (.03, .025, .13), .008)
+    p.rod('dark', (.03, .45, -.09), (.11, .35, -.1), .011, sides=6)
+    p.rod('dark', (.11, .35, -.1), (.1, .12, -.11), .011, .02, sides=6)
+    p.box('paper', (0, .26, -.166), (.08, .13, .01), .002)
+    p.box('steel', (0, .3, -.01), (.14, .04, .02), .005)
+    p.save('extinguisher')
+
+
+def camera():
+    """Камера СБ: следит за сотрудником, а не за дверью. Спина — z = 0."""
+    p = Prop()
+    p.box('white', (0, 0, -.015), (.1, .1, .03), .01)
+    p.rod('white', (0, 0, -.03), (0, -.04, -.12), .016, sides=6)
+    p.box('white', (0, -.07, -.2), (.09, .08, .24), .02, ('x', -18))
+    p.rod('dark', (0, -.11, -.31), (0, -.117, -.33), .034, sides=10)
+    p.box('red', (.03, -.075, -.318), (.012, .012, .01), .003)
+    p.save('camera')
+
+
+def fuse_box():
+    """Щиток: дверца открыта, пломба сорвана, внутри скотч. Спина — z = 0."""
+    p = Prop()
+    p.box('primer', (0, 0, -.06), (.5, .64, .12), .012)
+    p.box('dark', (0, 0, -.118), (.42, .56, .01), .003)
+    for r in range(2):
+        for c in range(6):
+            p.box('white', (-.15 + c * .06, .12 - r * .22, -.135), (.05, .11, .03), .006)
+            p.box('red' if (r, c) == (1, 4) else 'dark', (-.15 + c * .06, .12 - r * .22 + (.02 if c % 3 else -.02), -.155), (.02, .03, .015), .004)
+    p.box('primer', (-.36, 0, -.25), (.02, .62, .32), .006, ('y', -28))
+    for k, c in enumerate(('red', 'blue', 'green')):
+        p.rod(c, (.05 + k * .03, -.2, -.13), (.14 + k * .02, -.42 - k * .05, -.16), .007, sides=5)
+    p.box('tape', (.09, -.24, -.14), (.14, .04, .03), .008, ('z', 10))
+    p.rod('dark', (0, .32, -.05), (0, 1.1, -.05), .02, sides=6)
+    p.save('fuse_box')
+
+
+def clock():
+    """Часы стоят на 13:47: перерыв не наступит. Спина — z = 0."""
+    p = Prop()
+    p.rod('dark', (0, 0, 0), (0, 0, -.04), .17, sides=20, bevel=.008)
+    p.rod('paper', (0, 0, -.03), (0, 0, -.043), .15, sides=20)
+    for k in range(12):
+        a = k * np.pi / 6
+        p.box('dark', (np.sin(a) * .13, np.cos(a) * .13, -.045), (.01, .022 if k % 3 else .034, .004), .001, ('z', -k * 30))
+    for a, l, t in ((53.5, .08, .014), (282, .115, .009)):
+        r = np.radians(a)
+        p.box('dark', (np.sin(-r) * l / 2 * -1, np.cos(r) * l / 2, -.05), (t, l, .004), .001, ('z', -a))
+    p.box('red', (0, 0, -.054), (.02, .02, .006), .002)
+    p.save('clock')
+
+
+def cooler():
+    """Кулер: воды на два глотка, стаканчики кончились в марте. Лицо — −Z."""
+    p = Prop()
+    p.box('white', (0, .48, 0), (.32, .96, .32), .025)
+    p.box('dark', (0, .72, -.15), (.24, .2, .04), .01)
+    for x, c in ((-.05, 'blue'), (.05, 'red')):
+        p.box(c, (x, .79, -.185), (.035, .035, .05), .008)
+    p.box('steel', (0, .635, -.18), (.2, .015, .08), .004)
+    p.rod('bubble', (0, .96, 0), (0, 1.0, 0), .07, .13, sides=14)
+    p.rod('bubble', (0, 1.0, 0), (0, 1.32, 0), .135, sides=14, bevel=.03)
+    p.rod('screen', (0, .99, 0), (0, 1.04, 0), .137, sides=14)
+    p.box('paper', (0, .4, -.163), (.18, .13, .004), .001, ('z', 4))
+    p.save('cooler')
+
+
+def mop():
+    """Ведро со шваброй: клининг был, видел, ушёл."""
+    p = Prop()
+    p.rod('blue', (0, .02, 0), (0, .3, 0), .13, .17, sides=14, bevel=.01)
+    p.rod('dark', (0, .25, 0), (0, .29, 0), .155, sides=14)
+    p.rod('oak', (.05, .1, .02), (.3, 1.42, .18), .013, sides=7)
+    for k in range(9):
+        a = k * 2 * np.pi / 9
+        p.rod('cream', (.05 + np.cos(a) * .03, .3, .02 + np.sin(a) * .03), (.05 + np.cos(a) * .09, .14, .02 + np.sin(a) * .09), .017, sides=5)
+    p.save('mop')
+
+
+def lamp():
+    """Светильник «Армстронг»: корпус и решётка, сама лампа светится отдельным материалом сцены."""
+    p = Prop()
+    for s in (-1, 1):
+        p.box('white', (0, 0, s * .17), (1.46, .07, .03), .008)
+        p.box('white', (s * .72, 0, 0), (.03, .07, .34), .008)
+    for k in range(7):
+        p.box('steel', (-.54 + k * .18, -.02, 0), (.008, .04, .31), .002)
+    p.save('lamp')
+
+
+def rack(length=6., h=2.44, d=.7, sections=3, boards=(.25, .97, 1.7, 2.42)):
+    """Складской стеллаж: стойки с перфорацией, балки на болтах, настил из ДСП. Верх второй полки = RoomLayout.ShelfBoardY."""
+    p = Prop()
+    step = length / sections
+    for i in range(sections + 1):
+        x = -length / 2 + i * step + (.03 if i == 0 else -.03 if i == sections else 0)
+        for s in (-1, 1):
+            z = s * (d / 2 - .03)
+            p.box('blue', (x, h / 2, z), (.06, h, .05), .008)
+            for k in range(int(h / .2)):
+                p.quad('dark', *[(x + a * .009, .14 + k * .2 + b * .02, z + s * .026) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], .001)
+            p.box('dark', (x, .015, z), (.1, .03, .09), .006)
+        ys = np.linspace(.12, h - .12, 5)
+        for k, (y0, y1) in enumerate(zip(ys, ys[1:])):  # раскосы рамы
+            e = (d / 2 - .05) * (-1) ** k
+            p.rod('blue', (x, y0, -e), (x, y1, e), .011, sides=5)
+        for y in (.12, h - .12):
+            p.box('blue', (x, y, 0), (.03, .03, d - .08), .006)
+    for n, y in enumerate(boards):
+        for i in range(sections):
+            x = -length / 2 + (i + .5) * step
+            tired = n == 0 and i == 1  # нижний настил просел ещё при прошлых хозяевах
+            p.box('deck', (x, y - .012 - (.012 if tired else 0), 0), (step - .02, .024, d - .1), .004, ('z', .5) if tired else None)
+            for s in (-1, 1):
+                z = s * (d / 2 - .016)
+                p.box('beam', (x, y - .05, z), (step - .07, .1, .032), .01)
+                for e in (-1, 1):
+                    p.box('beam', (x + e * (step / 2 - .05), y - .05, z + s * .008), (.05, .16, .03), .008)
+                    for b in (-.045, .045):
+                        at = (x + e * (step / 2 - .05), y - .05 + b, z + s * .0245)
+                        p.quad('steel', *[(at[0] + u * .01, at[1] + v * .01, at[2]) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))], .003)
+    p.save('rack')
+
+
+def supplies():
+    """Упаковка на верхней полке стеллажа: рулоны пупырки, скотч, пустые лотки. На коробку заказа не похоже ничем."""
+    p = Prop()
+    for k, (x, r) in enumerate(((-.62, .19), (-.2, .15))):
+        p.rod('bubble', (x, r, -.3), (x, r, .3), r, sides=14, bevel=.02)
+        p.rod('card', (x, r, -.31), (x, r, .31), .04, sides=8)
+    for k in range(4):
+        p.rod('tape' if k % 2 else 'blue', (.12, .001 + k * .05, .1), (.12, .048 + k * .05, .1), .075, sides=12, bevel=.006)
+    for k in range(3):  # лотки один в другом
+        p.box('green', (.56, .07 + k * .05, 0), (.5, .12, .36), .02)
+    p.box('dark', (.56, .232, 0), (.44, .008, .3), .002)
+    p.save('supplies')
+
+
+def cardboard():
+    """Плоский картон пачкой и плёнка на поддоне: «сдадим, когда приедут». Приедут."""
+    p = Prop()
+    for k in range(9):
+        p.box('card', ((k % 3 - 1) * .02, .02 + k * .032, (k % 2) * .025), (1.0, .026, .76), .006, ('y', (k * 7) % 5 - 2))
+    p.rod('bubble', (-.25, .31, .1), (-.25, .85, .08), .11, sides=12, bevel=.015)
+    p.rod('bubble', (-.25, .83, .08), (-.25, .9, .08), .035, sides=8)
+    p.box('dark', (.1, .315, -.38), (.05, .012, .01), .002)
+    for x in (-.3, .3):
+        p.box('blue', (x, .16, 0), (.03, .33, .82), .004)
+    p.save('cardboard')
+
+
+def scales():
+    """Напольные весы: врут на 2 кг в пользу компании. Лицо — −Z."""
+    p = Prop()
+    p.box('dark', (0, .04, 0), (.56, .05, .46), .015)
+    p.box('steel', (0, .075, 0), (.54, .02, .44), .006)
+    p.rod('steel', (0, .06, .21), (0, .95, .25), .018, sides=8)
+    p.box('blue', (0, 1.0, .23), (.28, .18, .07), .02, ('x', 15))
+    p.box('screen', (0, 1.02, .19), (.2, .08, .01), .003, ('x', 15))
+    p.save('scales')
+
+
+ALL = (van, counter, returns, parcel, curtain, cat, door_leaf, door_frame, gate, gate_frame, staff_door, shop_window, vilberis, sofa, ficus, bin_,
+       coat_rack, desk, monitor, scanner, coffee_machine, radio, office_chair, radiator, aircon, extinguisher, camera, fuse_box, clock, cooler, mop,
+       lamp, rack, supplies, cardboard, scales)
+
+
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
-    van()
-    counter()
-    returns()
-    parcel()
-    curtain()
-    cat()
+    for make in ALL:
+        make()
     with open(os.path.join(OUT, 'props.json'), 'w', encoding='utf-8') as f:  # SceneBuilder красит этим обычные материалы URP
-        json.dump(dict(materials=[dict(name='Prop_' + k, color=c, smoothness=s) for k, (c, s) in COLORS.items()]), f, indent=1)
+        rows = [(k, *v, None, 1)[:5] if len(v) == 2 else (k, *v, 1)[:5] for k, v in COLORS.items()]
+        json.dump(dict(materials=[dict(name='Prop_' + k, color=c, smoothness=s, texture=t or '', alpha=a, glow=GLOW.get(k, 0)) for k, c, s, t, a in rows]), f, indent=1)
         f.write('\n')

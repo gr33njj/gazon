@@ -1,0 +1,22 @@
+# Громкость звуков: 1 — как в файле, 0.5 — вдвое тише, 0 — выключить. Меняй число и сохраняй.
+Click = 1
+PickUp = 1
+Place = 1
+Cash = 1
+Fine = 1
+Good = 1
+Warn = 1
+Angry = 1
+Bell = 1
+Step = 1
+Jump = 1
+Land = 1
+Truck = 1
+Swipe = 1
+QteStart = 1
+ShiftEnd = 1
+Beam = 1
+DoorOpen = 1
+DoorClose = 1
+GateOpen = 1
+GateClose = 1

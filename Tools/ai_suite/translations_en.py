@@ -12,8 +12,9 @@ EN = {
     "Начать смену": "Start shift",
     "Газель привозит коробки → разложи по ячейкам → выдай клиентам в розовых окнах, пока у них не кончилось терпение.":
         "The van brings boxes → shelve them → hand them over at the pink windows before the customers lose it.",
-    "WASD — ходить    Shift — бег    мышь — осмотр    E — действие\nQ — телефон    R — улыбка    X — спиздить заказ\n1–4 — ответы    Esc — пауза":
-        "WASD — walk    Shift — run    mouse — look    E — use\nQ — phone    R — smile    X — nick a parcel\n1–4 — answers    Esc — pause",
+    "WASD — ходить    Shift — бег    Пробел — прыжок    E — действие\nQ — телефон    R — улыбка    X — спиздить заказ\n1–4 — ответы    Esc — пауза":
+        "WASD — walk    Shift — run    Space — jump    E — use\nQ — phone    R — smile    X — nick a parcel\n1–4 — answers    Esc — pause",
+    "Прыгать с 16 кг? Спина проголосовала против.": "Jump with 16 kg? Your back voted against it.",
     "Чувствительность мыши": "Mouse sensitivity",
     "Громкость": "Volume",
     "Выйти на улицу (из игры)": "Go outside (quit)",

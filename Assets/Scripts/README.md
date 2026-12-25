@@ -31,7 +31,7 @@
 - `UI/` — интерфейс на Canvas, целиком из кода: `GameUI` (экраны, телефон, мини-игры, клавиши), `Hud`
   (то, что видно в смене), `ScreenCard` и `UiKit` (кирпичики), `EmojiText` (эмодзи → картинки).
 
-Ещё в `Core/`: `SaveSystem`, `ShiftReset` (уборка зала перед сменой), `GameSettings`, `Sfx` (синтез звуков).
+Ещё в `Core/`: `SaveSystem`, `ShiftReset` (уборка зала перед сменой), `GameSettings`, `Sfx` (звуки из файлов, см. Docs/Sounds.md).
 Внешность людей — `Tools/art/make_people.py`, `Customers/CharacterLook` и `CharacterAnimator`, газель — `World/DeliveryVan`.
 
 ## Как собрать сцену
@@ -64,7 +64,7 @@ CI (`webgl-build.yml`),
 - `UI/` — интерфейс на Canvas, целиком из кода: `GameUI` (экраны, телефон, мини-игры, клавиши), `Hud`
   (то, что видно в смене), `ScreenCard` и `UiKit` (кирпичики), `EmojiText` (эмодзи → картинки).
 
-Ещё в `Core/`: `SaveSystem`, `ShiftReset` (уборка зала перед сменой), `GameSettings`, `Sfx` (синтез звуков).
+Ещё в `Core/`: `SaveSystem`, `ShiftReset` (уборка зала перед сменой), `GameSettings`, `Sfx` (звуки из файлов, см. Docs/Sounds.md).
 Внешность людей — `Customers/CharacterLook` и `CharacterAnimator`, газель — `World/DeliveryVan`.
 
 ## Как собрать сцену

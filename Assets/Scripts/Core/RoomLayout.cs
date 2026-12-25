@@ -40,10 +40,12 @@ namespace Gazon.Core
         public const float RackDepth = 0.7f;
         public const int CellsPerRack = 8;
         public const float CellWidth = RackLength / CellsPerRack;
-        /// <summary>Верх второй полки WarehouseShelving.obj при родной высоте 2.44 м — на ней стоят коробки.</summary>
+        /// <summary>Верх второй полки стеллажа (rack() в Tools/art/make_props.py) — на ней стоят коробки.</summary>
         public const float ShelfBoardY = 0.97f;
         public const float ShelfCellHeight = 0.64f; // до низа следующей полки
         public const float RackHeight = 2.44f;
+        /// <summary>Верх третьей полки: там лежит упаковка, коробок с заказами не бывает.</summary>
+        public const float SupplyBoardY = 1.7f;
         public static readonly Vector3 BoxSize = new Vector3(0.4f, 0.3f, 0.4f);
 
         public const float DockX = 0.5f, DockZ = 2.0f, DockW = 3.8f, DockD = 6.0f;
@@ -68,7 +70,10 @@ namespace Gazon.Core
         public static readonly float[] WindowZ = { 4.5f, 8.5f, 2.75f };
         public const float EntranceZ0 = 5.2f, EntranceZ1 = 7.8f;
         public const float FittingX = 18.8f, FittingZ = 10.6f, FittingW = 2.4f, FittingD = 1.9f;
-        public const float EnterX = 23.5f, ExitX = 24.5f;
+        /// <summary>Окно на улицу рядом с диваном: по Z и по высоте.</summary>
+        public const float ShopWindowZ0 = 1.0f, ShopWindowZ1 = 3.9f, ShopWindowY0 = 1.15f, ShopWindowY1 = 2.4f;
+        /// <summary>По этой линии клиенты идут вдоль дома: появляются и пропадают там, откуда из зала не видно.</summary>
+        public const float SidewalkX = 24f, SidewalkZ0 = -5.5f, SidewalkZ1 = 18.5f;
         public const float CounterTopY = 1.11f;
 
         public static readonly Vector3 PlayerSpawn = new Vector3(13f, 0f, 11.5f);
@@ -78,6 +83,11 @@ namespace Gazon.Core
         /// <summary>Точка сразу за дверью клиентов: через неё идут все маршруты в зал и из зала,
         /// чтобы не срезать путь сквозь стену.</summary>
         public static Vector3 DoorWaypoint => new Vector3(RoomWidth - 0.7f, 0f, (EntranceZ0 + EntranceZ1) / 2f);
+
+        /// <summary>Тротуар напротив входа: здесь клиенты сворачивают к двери и от неё.</summary>
+        public static Vector3 DoorFront => new Vector3(SidewalkX, 0f, (EntranceZ0 + EntranceZ1) / 2f);
+
+        public static Vector3 StreetEnd => new Vector3(SidewalkX, 0f, Random.value < 0.5f ? SidewalkZ0 : SidewalkZ1);
 
         /// <summary>MVP: queuePos(i) — сетка мест в очереди перед стойкой (3 в ряд).</summary>
         public static Vector3 QueueSlot(int index)

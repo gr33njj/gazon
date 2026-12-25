@@ -77,6 +77,10 @@ EN = {
     "поэтому без отпускных": "so no paid leave",
     "РОЗЫСК": "WANTED",
     "чехол Poco X7 Pro Max 48px": "Poco X7 Pro Max 48px case",
+    "НА СЕБЯ": "PULL",
+    "дверь раздвижная. терпите": "it's a sliding door. bear with us",
+    "НЕ СТОЯТЬ ПОД ВОРОТАМИ": "DO NOT STAND UNDER THE GATE",
+    "ворота дороже вас": "the gate costs more than you",
     "МЕСТО\nДЛЯ СЛЁЗ": "CRYING\nCORNER",
     "не более 2 минут": "2 minutes max",
 }
@@ -116,6 +120,8 @@ def draw_texts(out, racks, tr):
     sign("tag", (128, 128), (236, 226, 200), "№ 7", 48, DARK, border=DARK)
     sign("van", (1024, 512), WHITE, "gazon", 220, BLUE, tr("доставим. может быть."))
     sign("billboard", (1024, 512), PURPLE, "VILBERIS", 170, WHITE, tr("нам всё равно, кто вы. приходите работать"))
+    sign("door_pull", (512, 256), WHITE, tr("НА СЕБЯ"), 96, BLUE, tr("дверь раздвижная. терпите"), BLUE)
+    sign("gate", (1024, 256), (255, 214, 60), tr("НЕ СТОЯТЬ ПОД ВОРОТАМИ"), 84, DARK, tr("ворота дороже вас"), DARK)
     sign("toilet", (512, 128), (40, 110, 150), tr("ТУАЛЕТ"), 84)
     sign("heavy", (256, 256), DARK, tr("16 КГ"), 84, (255, 214, 60), tr("тяжёлое. как жизнь"), (255, 214, 60))
     sign("poster_smile", (512, 512), (255, 214, 60), tr("УЛЫБАЙСЯ!"), 90, DARK, tr("это в брендбуке, п. 14.8"), DARK)
@@ -129,6 +135,7 @@ def draw_texts(out, racks, tr):
 def main():
     draw_texts(OUT, "АБВГДЕ", lambda s: s)
     draw_texts(OUT / "en", "ABCDEF", lambda s: EN[s])
+    save_sign(OUT, "vilberis", (1024, 128), PURPLE, "VILBERIS", 108)
     save_sign(OUT, "logo", (1024, 256), BLUE, "gazon", 200)
     # Заглушка: команда заменит на свой постер, поэтому готовый файл не перезаписываем.
     if not (OUT / "toilet_poster.png").exists():

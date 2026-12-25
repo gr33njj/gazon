@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Дописывает в .meta картинок, шрифтов и текстов раздел импортёра, если его нет (guid не меняется).
+"""Дописывает в .meta картинок, шрифтов, звуков и текстов раздел импортёра, если его нет (guid не меняется).
 
 Нужен, когда ассет добавили без Unity: по .meta с одним guid Unity 6.7 импортирует .png и .ttf
 как неизвестный файл, и LoadAssetAtPath<Texture2D> / Resources.Load<Font> возвращают null.
@@ -18,8 +18,34 @@ TTF = ASSETS / "TextMesh Pro/Fonts/LiberationSans.ttf.meta"
 TEXT = ("TextScriptImporter:\n  externalObjects: {}\n  userData: \n  assetBundleName: \n"
         "  assetBundleVariant: \n")
 
+AUDIO = """AudioImporter:
+  externalObjects: {}
+  serializedVersion: 8
+  defaultSettings:
+    serializedVersion: 2
+    loadType: 0
+    sampleRateSetting: 0
+    sampleRateOverride: 44100
+    compressionFormat: 1
+    quality: 1
+    conversionMode: 0
+    preloadAudioData: 1
+  platformSettingOverrides: {}
+  forceToMono: 0
+  normalize: 1
+  loadInBackground: 0
+  ambisonic: 0
+  3D: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+"""
+SOUNDS = (".wav", ".ogg", ".mp3")
+
 
 def importer(path):
+    if path.suffix in SOUNDS:
+        return AUDIO
     if path.suffix == ".txt":
         return TEXT
     template = (PNG if path.suffix == ".png" else TTF).read_text(encoding="utf-8")
@@ -34,11 +60,11 @@ def main():
     fixed = 0
     for folder in ("Art", "Resources"):
         for path in sorted((ASSETS / folder).rglob("*")):
-            if path.suffix not in (".png", ".ttf", ".txt"):
+            if path.suffix not in (".png", ".ttf", ".txt") + SOUNDS:
                 continue
             meta = Path(f"{path}.meta")
             old = meta.read_text(encoding="utf-8") if meta.exists() else ""
-            if re.search(r"^(Texture|TrueTypeFont|TextScript)Importer:", old, re.M):
+            if re.search(r"^(Texture|TrueTypeFont|TextScript|Audio)Importer:", old, re.M):
                 continue
             found = re.search(r"^guid: (\w+)", old, re.M)
             guid = found.group(1) if found else uuid.uuid4().hex

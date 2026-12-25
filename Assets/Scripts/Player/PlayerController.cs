@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Gazon.Player
 {
     /// <summary>
-    /// FPS-движение как в MVP: WASD, Shift — бег, мышь — осмотр (требует CharacterController на объекте).
+    /// FPS-движение как в MVP: WASD, Shift — бег, пробел — прыжок, мышь — осмотр (требует CharacterController на объекте).
     /// Скорость модифицируется бустом с перекура (×1.25) и апгрейдом "микрофон" (×1.05) — см. GameManager/PlayerBuffs.
     /// Движение и осмотр отключаются, пока игра не в состоянии Play или открыта модальная панель (InputLock).
     /// </summary>
@@ -22,9 +22,16 @@ namespace Gazon.Player
         [SerializeField] private float carrySpeedMultiplier = 3.4f / 4.2f; // MVP: 3.4 при carry vs 4.2 без
 
         private const float StepLength = 1.7f;
+        // Прыжок на полметра: перепрыгнуть коробку можно, забраться на стойку — нет.
+        private const float Gravity = 18f, JumpSpeed = 4.3f;
+        private const float StickSpeed = 2f; // лёгкий прижим, иначе isGrounded мигает
 
         private float pitch;
         private float stepDistance;
+        private float fallSpeed; // вверх — плюс
+        private float stepOffset;
+        private bool airborne;
+        private bool couldAct; // пробел, которым дожали подъём тяжёлой, — не прыжок
         private float sensitivityScale = 1f;
         private bool cursorWasLocked;
         private bool seated;
@@ -39,6 +46,7 @@ namespace Gazon.Player
             interaction = GetComponent<PlayerInteraction>();
             buffs = GetComponent<PlayerBuffs>();
             controller = GetComponent<CharacterController>();
+            stepOffset = controller.stepOffset;
             // Иначе при взгляде вниз луч взаимодействия упирается в капсулу самого игрока.
             gameObject.layer = LayerMask.NameToLayer("Ignore Raycast");
             ReloadSettings();
@@ -58,7 +66,10 @@ namespace Gazon.Player
         {
             UpdateCursor();
             if (CanLook) HandleLook();
-            if (CanAct) HandleMove();
+            bool canAct = CanAct;
+            // Открыл телефон в прыжке — всё равно приземляйся.
+            if (canAct || airborne) HandleMove(canAct);
+            couldAct = canAct;
         }
 
         /// <summary>Курсор свободен в меню и на панелях с кнопками (телефон, мини-игры), в остальное время захвачен.</summary>
@@ -90,6 +101,7 @@ namespace Gazon.Player
             standPosition = transform.position;
             controller.enabled = false; // унитаз — препятствие, капсулу из него вытолкнуло бы
             transform.position = position;
+            Land();
             transform.rotation = Quaternion.Euler(0f, yaw, 0f);
             pitch = 0f;
             playerCamera.transform.localPosition = new Vector3(0f, eyeHeight, 0f);
@@ -113,6 +125,7 @@ namespace Gazon.Player
             transform.position = RoomLayout.PlayerSpawn;
             transform.rotation = Quaternion.Euler(0f, RoomLayout.PlayerSpawnYaw, 0f);
             controller.enabled = true;
+            Land();
             pitch = 0f;
             if (playerCamera != null) playerCamera.transform.localEulerAngles = Vector3.zero;
         }
@@ -131,10 +144,18 @@ namespace Gazon.Player
             }
         }
 
-        private void HandleMove()
+        private void Land()
         {
-            float h = Input.GetAxisRaw("Horizontal");
-            float v = Input.GetAxisRaw("Vertical");
+            airborne = false;
+            fallSpeed = -StickSpeed;
+            controller.stepOffset = stepOffset;
+        }
+
+        private void HandleMove(bool canAct)
+        {
+            if (!controller.enabled) return;
+            float h = canAct ? Input.GetAxisRaw("Horizontal") : 0f;
+            float v = canAct ? Input.GetAxisRaw("Vertical") : 0f;
             var move = (transform.right * h + transform.forward * v);
             if (move.sqrMagnitude > 1f) move.Normalize();
 
@@ -146,12 +167,33 @@ namespace Gazon.Player
             if (GameManager.Instance.MicUpgrade) speed *= 1.05f;
             speed *= GameManager.Instance.ShiftSpeed;
 
-            controller.SimpleMove(move * speed);
+            if (canAct && couldAct && !airborne && Input.GetKeyDown(KeyCode.Space)) Jump();
+            fallSpeed -= Gravity * Time.deltaTime;
+            controller.Move((move * speed + Vector3.up * fallSpeed) * Time.deltaTime);
+            if (controller.isGrounded && fallSpeed <= 0f)
+            {
+                if (airborne) Sfx.Play(Sound.Land);
+                Land();
+            }
+            if (airborne) return;
 
             stepDistance += move.magnitude * speed * Time.deltaTime;
             if (stepDistance < StepLength) return;
             stepDistance = 0f;
             Sfx.Play(Sound.Step);
+        }
+
+        private void Jump()
+        {
+            if (interaction != null && interaction.CarriedBox != null && interaction.CarriedBox.IsHeavy)
+            {
+                GameManager.Instance.Toast("Прыгать с 16 кг? Спина проголосовала против.", "warn");
+                return;
+            }
+            airborne = true;
+            controller.stepOffset = 0f; // иначе в прыжке ещё и «шагнёт» на стол, а с него за стойку
+            fallSpeed = JumpSpeed;
+            Sfx.Play(Sound.Jump);
         }
     }
 }

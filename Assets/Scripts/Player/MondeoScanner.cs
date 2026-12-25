@@ -92,7 +92,7 @@ namespace Gazon.Player
 
             float nearest = float.MaxValue;
             foreach (var customer in Customer.Active)
-                if (customer.State != CustomerState.Leaving && Crosses(ray, customer.transform.position, reach, ref nearest))
+                if (!customer.Outside && customer.State != CustomerState.Leaving && Crosses(ray, customer.transform.position, reach, ref nearest))
                     aimedCustomer = customer;
             var courier = CourierSpawner.Instance != null ? CourierSpawner.Instance.Current : null;
             if (courier != null && Crosses(ray, courier.position, reach, ref nearest))

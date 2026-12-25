@@ -17,7 +17,6 @@ namespace Gazon.Customers
         [SerializeField] private Customer[] femalePrefabs;
         [SerializeField] private Customer babkaPrefab;
         [SerializeField] private Customer baddiePrefab;
-        [SerializeField] private Transform entryPoint;
         [SerializeField] private GameObject catPrefab;
         [SerializeField] private int maxActiveCustomers = 8;
 
@@ -36,7 +35,7 @@ namespace Gazon.Customers
             ResetForShift();
         }
 
-        public void ResetForShift() => spawnTimer = 5f; // MVP: G.custT стартует с 5
+        public void ResetForShift() => spawnTimer = 4f; // и ещё секунд пять он идёт по улице
 
         private void Update()
         {
@@ -70,9 +69,8 @@ namespace Gazon.Customers
             float basePatience = ArchetypeBasePatience(archetype) - Mathf.Min(GameManager.Instance.Day * 1.5f, 10f);
 
             bool female = archetype != CustomerArchetype.Normal || (guest != EventGuest.Grandpa && Random.value < 0.5f);
-            var customer = Instantiate(guest == EventGuest.Grandpa ? GrandpaPrefab() : PickPrefab(archetype, female), entryPoint.position,
+            var customer = Instantiate(guest == EventGuest.Grandpa ? GrandpaPrefab() : PickPrefab(archetype, female), RoomLayout.StreetEnd,
                 Quaternion.Euler(0f, -90f, 0f));
-            Sfx.Play(Sound.Bell, 0.5f);
 
             int queueIndex = 0;
             foreach (var c in Customer.Active)

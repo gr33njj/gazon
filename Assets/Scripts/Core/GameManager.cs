@@ -610,13 +610,13 @@ namespace Gazon.Core
         /// <summary>MVP: Math.max(120, 180-(day-1)*5).</summary>
         public static float ShiftDurationForDay(int forDay) => Mathf.Max(120f, 180f - (forDay - 1) * 5f);
 
-        /// <summary>MVP: Math.max(30, 48-day*2).</summary>
-        public static float TruckIntervalForDay(int forDay) => Mathf.Max(30f, 48f - forDay * 2f);
+        /// <summary>Чуть реже, чем в MVP (там 30 и 48): на первых днях не успевали разложить партию.</summary>
+        public static float TruckIntervalForDay(int forDay) => Mathf.Max(36f, 56f - forDay * 2f);
 
         /// <summary>MVP: Math.min(4+day*2, 12).</summary>
         public static int BoxesPerTruckForDay(int forDay) => Mathf.Min(4 + forDay * 2, 12);
 
-        /// <summary>MVP: Math.max(3.2, 8-day).</summary>
-        public static float CustomerSpawnIntervalForDay(int forDay) => Mathf.Max(3.2f, 8f - forDay);
+        /// <summary>Чуть реже, чем в MVP (там 3.2 и 8).</summary>
+        public static float CustomerSpawnIntervalForDay(int forDay) => Mathf.Max(4.2f, 9.5f - forDay);
     }
 }
