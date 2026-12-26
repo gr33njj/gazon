@@ -24,6 +24,7 @@ namespace Gazon.World
 
         private float truckTimer;
         private bool lateDelivered;
+        private bool personDelivered; // чёрная пятница: одна из коробок дышит
 
         private void Awake()
         {
@@ -33,7 +34,7 @@ namespace Gazon.World
 
         public void ResetForShift()
         {
-            lateDelivered = false;
+            lateDelivered = personDelivered = false;
             truckTimer = 1f; // первая партия — почти сразу
             if (van != null) van.Hide();
         }
@@ -91,8 +92,11 @@ namespace Gazon.World
                 GameManager.Instance.Toast("🚚 Склад забит. Водитель посмотрел, вздохнул и уехал с коробками.", "warn");
                 return;
             }
-            int count = Mathf.Min(GameManager.BoxesPerTruckForDay(GameManager.Instance.Day), room);
-            if (Unload(count, late: false) && courierSpawner != null)
+            var events = GameManager.Instance.Events;
+            int count = Mathf.Min(Mathf.RoundToInt(GameManager.BoxesPerTruckForDay(GameManager.Instance.Day) * events.Current.boxesMultiplier), room);
+            if (!Unload(count, late: false)) return;
+            if (events.Driverless) GameManager.Instance.Toast("👻 Коробки выгрузились сами. Хрупкое тоже. Виноватых нет.");
+            else if (courierSpawner != null)
             {
                 courierSpawner.SpawnCourier();
                 GameManager.Instance.Toast("📦🔥 Кажется, «хрупкое» летело особенно красиво. Курьер с вопросом.", "warn");
@@ -120,7 +124,14 @@ namespace Gazon.World
 
                 bool fragile = Random.value < 0.3f;
                 bool dented = fragile && Random.value < 0.4f;
-                bool heavy = GameManager.Instance.Day > 1 && Random.value < HeavyChance;
+                bool heavy = GameManager.Instance.Day > 1 && Random.value < HeavyChance * (GameManager.Instance.Events.WantsHeavy ? 2f : 1f);
+                if (!personDelivered && GameManager.Instance.Events.Current.key == "friday")
+                {
+                    personDelivered = true;
+                    fragile = dented = heavy = false;
+                    box.PutPersonInside();
+                    GameManager.Instance.Toast("🖤 Одна коробка дышит. Поставьте на полку, за ней придут.", "warn");
+                }
                 box.ConfigureDelivery(fragile, dented, heavy, late);
                 if (fragile) hadFragile = true;
             }

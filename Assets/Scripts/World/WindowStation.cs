@@ -72,6 +72,8 @@ namespace Gazon.World
         {
             if (CurrentCustomer == null) return;
             var box = player.CarriedBox;
+            var events = GameManager.Instance.Events;
+            events.Signal(ShiftSignal.Spoke);
 
             if (box == null)
             {
@@ -97,7 +99,8 @@ namespace Gazon.World
             }
 
             // MVP: attemptHandOver — 30% шанс QTE перед выдачей.
-            if (CurrentCustomer.Guest == EventGuest.Blogger || Random.value < 0.3f) // при блогере — всегда: он за этим и пришёл
+            // При блогере — всегда: он за этим и пришёл. Со сломанным сканером — первые три.
+            if (events.TakeManualHandOver() || CurrentCustomer.Guest == EventGuest.Blogger || Random.value < 0.3f)
                 MinigameController.Instance.StartQte(this, CurrentCustomer, box, player);
             else
                 CompleteHandOver(box, player);

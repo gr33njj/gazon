@@ -40,6 +40,7 @@ namespace Gazon.World
         public void StartVisit()
         {
             if (!CanStart) return;
+            GameManager.Instance.Events.Signal(ShiftSignal.ToiletUsed);
             IsActive = true;
             elapsed = 0f;
             InputLock.ToiletActive = true;

@@ -97,7 +97,7 @@ namespace Gazon.Customers
             ColorName = CustomerColors.Names[color];
             NeedsCode = needsCode;
             Item = item;
-            Guessed = archetype != CustomerArchetype.Babka;
+            Guessed = archetype != CustomerArchetype.Babka || GameManager.Instance.Events.GranniesRemember;
 
             State = CustomerState.Queue;
             target = QueuePlace(queueIndex);
@@ -107,7 +107,10 @@ namespace Gazon.Customers
                 babkaPhrase = ContentDatabase.RandomDialogueLine("babka_wait", "babka");
 
             string spawnCategory = IsRelative ? "relative_spawn" : archetype == CustomerArchetype.Normal ? "spawn" : archetype.ToDbName() + "_spawn";
-            SetPhrase(ContentDatabase.RandomDialogueLine(spawnCategory, archetype.ToDbName()), 4f);
+            if (archetype == CustomerArchetype.Babka && Guessed) SetPhrase(ContentDatabase.RandomDialogueLine("babka_remembers"), 5f);
+            else if (archetype == CustomerArchetype.Normal && !IsRelative && GameManager.Instance.Events.Calm)
+                SetPhrase(ContentDatabase.RandomDialogueLine("calm"), 5f);
+            else SetPhrase(ContentDatabase.RandomDialogueLine(spawnCategory, archetype.ToDbName()), 4f);
 
             animator = GetComponent<CharacterAnimator>();
             var look = GetComponent<CharacterLook>();
@@ -124,7 +127,13 @@ namespace Gazon.Customers
         {
             Guest = guest;
             Patience = MaxPatience = MaxPatience + 15f; // чтобы успеть его заметить
-            string kind = guest == EventGuest.SecretShopper ? "secret" : guest == EventGuest.Blogger ? "blogger" : "grandpa";
+            string kind = guest switch
+            {
+                EventGuest.SecretShopper => "secret",
+                EventGuest.Blogger => "blogger",
+                EventGuest.WeddingGuest => "wedding",
+                _ => "grandpa"
+            };
             SetPhrase(ContentDatabase.RandomDialogueLine("guest_" + kind), 6f);
             if (guest == EventGuest.Grandpa)
             {
@@ -138,7 +147,7 @@ namespace Gazon.Customers
 
         private void SetPhrase(string phrase, float seconds)
         {
-            overridePhrase = phrase;
+            overridePhrase = GameManager.Instance.Events.Quiet ? "…" : phrase;
             overridePhraseTimer = seconds;
         }
 
@@ -366,11 +375,11 @@ namespace Gazon.Customers
         }
 
         /// <summary>Клиент уходит, не получив заказ (например, бабушка не угадала товар дважды).</summary>
-        public void LeaveWithoutOrder()
+        public void LeaveWithoutOrder(string category = "babka_leave")
         {
             if (OrderBox != null) OrderBox.OrderedBy = null;
             AssignedWindow?.ClearCustomer(this);
-            SetPhrase(ContentDatabase.RandomDialogueLine("babka_leave", "babka"), 2.5f);
+            SetPhrase(ContentDatabase.RandomDialogueLine(category, Archetype.ToDbName()), 2.5f);
             Leave();
         }
 
@@ -473,6 +482,7 @@ namespace Gazon.Customers
             AssignedWindow?.ClearCustomer(this);
             if (Guest != EventGuest.None) GameManager.Instance.Events.GuestLeft(this, served: false);
             Leave();
+            GameManager.Instance.Events.Signal(ShiftSignal.Angry);
         }
 
         private void Leave()

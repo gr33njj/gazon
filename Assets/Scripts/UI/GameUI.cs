@@ -126,7 +126,7 @@ namespace Gazon.UI
 
             if (gm.State == GameState.Event)
             {
-                var options = ContentDatabase.GetEventOptions(gm.Events.Current.key);
+                var options = ContentDatabase.GetEventOptions(gm.Events.Card.key);
                 if (number >= 0 && number < options.Count) gm.Events.Choose(options[number]);
                 else if (options.Count == 1 && (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Space)))
                     gm.Events.Choose(options[0]);
@@ -516,7 +516,7 @@ namespace Gazon.UI
         private void ShowEvent()
         {
             var gm = GameManager.Instance;
-            var current = gm.Events.Current;
+            var current = gm.Events.Card;
             var options = ContentDatabase.GetEventOptions(current.key);
             string title = EmojiText.Split(current.title, out string icon);
             var card = new ScreenCard(canvas, 720f, 262f + options.Count * 64f, dim: 0.8f)
@@ -583,12 +583,15 @@ namespace Gazon.UI
             string dimon = gm.Events.ChoiceIn("dimon");
             string debt = dimon == "give" ? "Димон вернул долг до копейки. Чехлами Poco X7 Pro Max 48px."
                 : dimon == "refuse" ? "Димон помнит, что вы не заняли. Поздравил, подписался «номер скрыт»." : "";
-            screen = new ScreenCard(canvas, 680f, 450f, dim: 0.92f)
+            string sasha = gm.Events.ChoiceIn("note8") == null ? ""
+                : "Димон про чемодан: «Саша? Знал. Хороший был. Временный». Его билет сдали, вернули 25 ₽.";
+            screen = new ScreenCard(canvas, 680f, 500f, dim: 0.92f)
                 .Title("мечта сбылась")
                 .Text(gm.Character.goal, 30f, 21, UiKit.Ink, UiKit.Style.Bold)
                 .Text(gm.Character.ending, 124f, 19, UiKit.Ink)
                 .Text(Loc.F("На счёте осталось {0} ₽. Приложение уже придумывает, за что их списать.", Mathf.FloorToInt(gm.Money)), 48f, 17)
                 .Text(debt, 42f, 17)
+                .Text(sasha, 46f, 17)
                 .Button("Проснуться", gm.GoToMenu)
                 .Root;
             primaryAction = gm.GoToMenu;

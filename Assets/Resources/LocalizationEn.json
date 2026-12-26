@@ -2135,6 +2135,862 @@
   {
    "ru": "Димон помнит, что вы не заняли. Поздравил, подписался «номер скрыт».",
    "en": "Dimon remembers you didn't lend. He sent congratulations, signed “number withheld”."
+  },
+  {
+   "ru": "👪 Глава 2. «Семья»",
+   "en": "👪 Chapter 2. “Family”"
+  },
+  {
+   "ru": "Приложение заметило, что у вас есть деньги, и теперь вы ему родной. Каждую смену без происшествий оно будет давать задание. «Отказаться можно. Мы запомним».",
+   "en": "The app noticed you have money, so now you are family. On every uneventful shift it will hand you a task. “You may refuse. We will remember.”"
+  },
+  {
+   "ru": "Обнять телефон",
+   "en": "Hug the phone"
+  },
+  {
+   "ru": "👪 Телефон обнял в ответ. Списалось 0 ₽, но с намёком.",
+   "en": "👪 The phone hugged you back. Charged 0 ₽, but with a hint."
+  },
+  {
+   "ru": "🔎 Глава 3. «Кто такой Саша»",
+   "en": "🔎 Chapter 3. “Who is Sasha”"
+  },
+  {
+   "ru": "Бейдж, бутерброд, подпись в журнале. Саша был тут до вас и что-то прятал. По одной записке за смену, на нижних полках стеллажей. Всего их восемь.",
+   "en": "The badge, the sandwich, the signature in the log. Sasha was here before you and kept hiding things. One note per shift, on the bottom shelves of the racks. Eight in all."
+  },
+  {
+   "ru": "Посмотреть под полками",
+   "en": "Look under the shelves"
+  },
+  {
+   "ru": "🔎 Под полками нашлись пыль, тапок и дурное предчувствие.",
+   "en": "🔎 Under the shelves: dust, a slipper and a bad feeling."
+  },
+  {
+   "ru": "🟣 Глава 4. «Конкуренты»",
+   "en": "🟣 Chapter 4. “Competition”"
+  },
+  {
+   "ru": "VILBERIS напротив раздаёт за визит по пакету. Теперь ваши клиенты смотрят в окно и злятся на десятую часть быстрее. Пакет, говорят, хороший, с ручками.",
+   "en": "VILBERIS across the road gives out a free bag per visit. Your customers now stare out of the window and get angry a tenth faster. They say it is a good bag, with handles."
+  },
+  {
+   "ru": "Тоже хотеть пакет",
+   "en": "Want the bag too"
+  },
+  {
+   "ru": "🟣 Сходили на разведку. Пакет взяли. Он порвался, но красиво.",
+   "en": "🟣 You went to scout. Took a bag. It tore, but beautifully."
+  },
+  {
+   "ru": "🧳 Глава 5. «Чемодан»",
+   "en": "🧳 Chapter 5. “The suitcase”"
+  },
+  {
+   "ru": "Приложение увидело ваш счёт и предлагает остаться навсегда. В пакет входят кружка «Я тут живу», место на доске и на кладбище. Второе с видом на первое.",
+   "en": "The app has seen your balance and offers you to stay forever. The package includes an “I live here” mug, a spot on the wall of fame and one at the cemetery. The second overlooks the first."
+  },
+  {
+   "ru": "Сказать «подумаю»: +1000 ₽ на размышления",
+   "en": "Say “I will think”: +1000 ₽ for thinking"
+  },
+  {
+   "ru": "🧳 Аванс пришёл. Думать разрешили только о хорошем.",
+   "en": "🧳 The advance arrived. Only good thoughts are allowed."
+  },
+  {
+   "ru": "Взять кружку: +0,3 ★",
+   "en": "Take the mug: +0.3 ★"
+  },
+  {
+   "ru": "🧳 Кружка протекает. Поддержка ответила: «Она скучает».",
+   "en": "🧳 The mug leaks. Support says: “It misses you.”"
+  },
+  {
+   "ru": "🎖 Повышение до «старшего»",
+   "en": "🎖 Promoted to “senior”"
+  },
+  {
+   "ru": "Вас повышают. Подчинённых нет, зарплата та же, зато вы отвечаете за чужие ошибки. Чужих тоже нет, поэтому штрафы сегодня в полтора раза больше. Премия 500 ₽ сразу.",
+   "en": "You are being promoted. No subordinates, same pay, but you answer for other people’s mistakes. There are no other people, so today’s fines are half as big again. A 500 ₽ bonus right away."
+  },
+  {
+   "ru": "Согласиться: +500 ₽, штрафы ×1,5",
+   "en": "Accept: +500 ₽, fines ×1.5"
+  },
+  {
+   "ru": "🎖 Вы старший. Самый старший из одного.",
+   "en": "🎖 You are the senior one. The most senior of one."
+  },
+  {
+   "ru": "Отказаться",
+   "en": "Refuse"
+  },
+  {
+   "ru": "🎖 Отказ записан как «боится ответственности». Зато честно.",
+   "en": "🎖 Recorded as “afraid of responsibility”. At least it is honest."
+  },
+  {
+   "ru": "📋 Инспекция труда",
+   "en": "📋 Labour inspection"
+  },
+  {
+   "ru": "Пришёл инспектор: проверить, оформлены ли сотрудники. Вы оформлены как Саша. Санёк не оформлен вовсе и медленно садится в коробку.",
+   "en": "An inspector came to check that the staff are registered. You are registered as Sasha. Sanyok is not registered at all and is slowly climbing into a box."
+  },
+  {
+   "ru": "Закрыть коробку: Санёк будет должен",
+   "en": "Close the box: Sanyok will owe you"
+  },
+  {
+   "ru": "📋 Инспектор забрал свой заказ. Санёк просидел в коробке до обеда и попросил ещё.",
+   "en": "📋 The inspector collected his own order. Sanyok sat in the box till noon and asked for more."
+  },
+  {
+   "ru": "Показать Санька: +300 ₽ и −0,1 ★",
+   "en": "Show him Sanyok: +300 ₽ and −0.1 ★"
+  },
+  {
+   "ru": "📋 Премия за честность. Санёк назвался Сашей. Инспектор записал второго.",
+   "en": "📋 A bonus for honesty. Sanyok said his name was Sasha. The inspector wrote down a second one."
+  },
+  {
+   "ru": "🔦 Отключили свет",
+   "en": "🔦 Power cut"
+  },
+  {
+   "ru": "За свет не платили с 2019 года, и это наконец заметили. Работаем с фонариком телефона. Штраф за телефон при клиентах никто не отменял.",
+   "en": "Nobody has paid for electricity since 2019 and someone finally noticed. Work by the light of your phone. The fine for using a phone near customers still applies."
+  },
+  {
+   "ru": "Включить фонарик",
+   "en": "Turn on the torch"
+  },
+  {
+   "ru": "🔦 Заряда 100%. У телефона, не у вас.",
+   "en": "🔦 Battery at 100%. The phone’s, not yours."
+  },
+  {
+   "ru": "📻 Рация Марины ответила",
+   "en": "📻 Marina’s radio replied"
+  },
+  {
+   "ru": "Рация молчала шесть лет, Марина носила её для солидности. Сегодня оттуда сказали: «Принято. Это Саша. Вынеси мусор».",
+   "en": "The radio had been silent for six years, Marina wore it for authority. Today it said: “Copy that. This is Sasha. Take out the rubbish.”"
+  },
+  {
+   "ru": "Вынести мусор: −20 сек смены",
+   "en": "Take it out: −20 s of the shift"
+  },
+  {
+   "ru": "📻 В мусоре лежала 1000 ₽ и список «кому верить». Список пустой.",
+   "en": "📻 There was 1000 ₽ in the rubbish and a list, “who to trust”. The list is blank."
+  },
+  {
+   "ru": "Выключить рацию",
+   "en": "Switch the radio off"
+  },
+  {
+   "ru": "📻 Выключили. Ответила: «Принято».",
+   "en": "📻 You switched it off. It replied: “Copy that.”"
+  },
+  {
+   "ru": "💐 Свадьба в ПВЗ",
+   "en": "💐 A wedding at the pickup point"
+  },
+  {
+   "ru": "Он познакомился с ней в вашей очереди. Очередь стояла четыре дня. Гости с цветами идут за заказами разом, злятся вполовину медленнее и платят чуть щедрее. Горько.",
+   "en": "He met her in your queue. The queue lasted four days. The guests come with flowers, all at once, get angry half as fast and pay a little more. Kiss the bride."
+  },
+  {
+   "ru": "Крикнуть «Горько!»",
+   "en": "Shout “Kiss!”"
+  },
+  {
+   "ru": "💐 Букет поймал терминал оплаты. Следующий он.",
+   "en": "💐 The card terminal caught the bouquet. It is next."
+  },
+  {
+   "ru": "🖼 Доска почёта",
+   "en": "🖼 Wall of fame"
+  },
+  {
+   "ru": "Вы лучший сотрудник месяца из одного. Приложение дарит 1500 ₽ на рамку. Рамка стоит 1499. Сдачу велено сдать.",
+   "en": "You are employee of the month, out of one. The app gives you 1500 ₽ for a frame. The frame costs 1499. You must return the change."
+  },
+  {
+   "ru": "Купить рамку: +0,3 ★ и 1 ₽",
+   "en": "Buy the frame: +0.3 ★ and 1 ₽"
+  },
+  {
+   "ru": "🖼 Повесили. В рамке фото Саши: другого в базе нет.",
+   "en": "🖼 It is up. The photo is of Sasha: there is no other in the database."
+  },
+  {
+   "ru": "Оставить деньги: +1500 ₽ и −0,1 ★",
+   "en": "Keep the money: +1500 ₽ and −0.1 ★"
+  },
+  {
+   "ru": "🖼 На доске пустое место с подписью «он знает за что».",
+   "en": "🖼 An empty spot on the wall reads “he knows what for”."
+  },
+  {
+   "ru": "🖤 Чёрная пятница",
+   "en": "🖤 Black Friday"
+  },
+  {
+   "ru": "Сегодня среда, но скидкам всё равно. Коробок вдвое больше, клиенты идут чаще, выплаты в полтора раза выше. Одна из коробок дышит. Поставьте её на полку, за ней придут.",
+   "en": "It is Wednesday, but the discounts do not care. Twice the boxes, more customers, pay is half as high again. One of the boxes is breathing. Shelve it, someone will come for it."
+  },
+  {
+   "ru": "Размять спину",
+   "en": "Stretch your back"
+  },
+  {
+   "ru": "🖤 Спина хрустнула. Записана как бой товара.",
+   "en": "🖤 Your back cracked. Logged as damaged goods."
+  },
+  {
+   "ru": "🪦 Похороны кулера",
+   "en": "🪦 Funeral of the water cooler"
+  },
+  {
+   "ru": "Кулер отмучился. В начале смены объявят минуту молчания: 60 секунд не выдавать заказы и не разговаривать с клиентами. Дотерпите — +0,2 ★. Он бы дотерпел.",
+   "en": "The cooler has passed on. Early in the shift there will be a minute of silence: 60 seconds without handing over orders or talking to customers. Last it out for +0.2 ★. It would have."
+  },
+  {
+   "ru": "Снять кепку",
+   "en": "Take off your cap"
+  },
+  {
+   "ru": "🪦 Кепки нет. Сняли бейдж. Стало легче.",
+   "en": "🪦 You have no cap. You took off the badge. It felt lighter."
+  },
+  {
+   "ru": "🎂 Юбилей ПВЗ",
+   "en": "🎂 The pickup point’s anniversary"
+  },
+  {
+   "ru": "Точке десять лет. Привезли торт, на нём свечи: по одной за каждого уволенного. Торт не видно.",
+   "en": "The place is ten years old. A cake arrived with candles, one for every employee fired. You cannot see the cake."
+  },
+  {
+   "ru": "Зажечь все: +1500 ₽ и пожарные на 30 сек",
+   "en": "Light them all: +1500 ₽ and firemen for 30 s"
+  },
+  {
+   "ru": "🎂 Пожарные потушили торт. Один купил чехол. +1500 ₽ на ремонт торта.",
+   "en": "🎂 The firemen put out the cake. One bought a case. +1500 ₽ to repair the cake."
+  },
+  {
+   "ru": "Съесть молча: +0,2 ★",
+   "en": "Eat in silence: +0.2 ★"
+  },
+  {
+   "ru": "🎂 Ваша свеча уже стояла. С краю, новая.",
+   "en": "🎂 Your candle was already there. At the edge, brand new."
+  },
+  {
+   "ru": "🤒 Приложение заболело",
+   "en": "🤒 The app is ill"
+  },
+  {
+   "ru": "У приложения температура сервера 39. Сегодня ваши штрафы приходят другим людям, а вам — чужие благодарности. Один день счастья. Больничный оно себе не дало.",
+   "en": "The app has a server temperature of 39. Today your fines go to other people and you get someone else’s thanks. One happy day. It refused itself sick leave."
+  },
+  {
+   "ru": "Пожелать ему болеть подольше",
+   "en": "Wish it a long illness"
+  },
+  {
+   "ru": "🤒 «Спасибо за заботу». Пришло и вам, и ему.",
+   "en": "🤒 “Thank you for caring.” Delivered to both of you."
+  },
+  {
+   "ru": "🪟 Коллекторы открыли окно",
+   "en": "🪟 The debt collectors opened a window"
+  },
+  {
+   "ru": "Коллекторы Данила устали ждать и открыли у вас своё окошко. Клиентов на четверть меньше: у каждого просят поручительство. Оставшиеся вежливы и доплачивают, лишь бы уйти.",
+   "en": "Danil’s debt collectors got tired of waiting and opened a hatch at your place. A quarter fewer customers: each is asked to act as guarantor. The rest are polite and pay extra just to leave."
+  },
+  {
+   "ru": "Не подписывать ничего",
+   "en": "Sign nothing"
+  },
+  {
+   "ru": "🪟 Подписали за вас. Почерк Санька.",
+   "en": "🪟 Someone signed for you. It is Sanyok’s handwriting."
+  },
+  {
+   "ru": "🧊 Холодильник открыли",
+   "en": "🧊 The fridge has been opened"
+  },
+  {
+   "ru": "Внутри бухгалтерия. Живая. С 2019 года сидит и считает, никто не сказал, что можно домой. Говорит, вам недоплатили за сверхурочные.",
+   "en": "Accounting is inside. Alive. She has been counting in there since 2019, nobody told her she could go home. She says you were underpaid for overtime."
+  },
+  {
+   "ru": "Взять сверхурочные: +2000 ₽",
+   "en": "Take the overtime: +2000 ₽"
+  },
+  {
+   "ru": "🧊 Выдала наличными. Купюры холодные, зато свежие.",
+   "en": "🧊 Paid in cash. The notes are cold but fresh."
+  },
+  {
+   "ru": "Отпустить её домой: +0,5 ★",
+   "en": "Let her go home: +0.5 ★"
+  },
+  {
+   "ru": "🧊 Вышла, посмотрела на улицу и вернулась. Попросила закрыть дверцу.",
+   "en": "🧊 She stepped out, looked at the street and went back in. Asked you to shut the door."
+  },
+  {
+   "ru": "🧠 Баба Зина всё вспомнила",
+   "en": "🧠 Granny Zina remembers everything"
+  },
+  {
+   "ru": "Сегодня бабушки помнят всё: свой заказ, чужие заказы, ваш пароль и где вы были в четверг. Придут четыре. «Крокодил» отменяется.",
+   "en": "Today the grannies remember everything: their order, other people’s orders, your password and where you were on Thursday. Four will come. No charades."
+  },
+  {
+   "ru": "Сменить пароль",
+   "en": "Change the password"
+  },
+  {
+   "ru": "🧠 «Новый тоже слабый», — сказала баба Зина.",
+   "en": "🧠 “The new one is weak too,” said Granny Zina."
+  },
+  {
+   "ru": "🪪 Вы — Саша",
+   "en": "🪪 You are Sasha"
+  },
+  {
+   "ru": "Приложение окончательно вас перепутало. Все штрафы этой смены выписаны Саше. Осторожно: Саша — это вы, но только по документам.",
+   "en": "The app has finally mixed you up for good. All of today’s fines go to Sasha. Careful: Sasha is you, but only on paper."
+  },
+  {
+   "ru": "Откликнуться на «Саша»",
+   "en": "Answer to “Sasha”"
+  },
+  {
+   "ru": "🪪 Откликнулись двое.",
+   "en": "🪪 Two people answered."
+  },
+  {
+   "ru": "⏰ Посылка тикает",
+   "en": "⏰ A ticking parcel"
+  },
+  {
+   "ru": "Одна из посылок тикает. На этикетке «не кантовать, не вскрывать, не паниковать». Третье уже нарушено.",
+   "en": "One of the parcels is ticking. The label says “do not tip, do not open, do not panic”. The third has been violated."
+  },
+  {
+   "ru": "Вынести к мусорке: −15 сек смены",
+   "en": "Carry it to the bins: −15 s of the shift"
+  },
+  {
+   "ru": "⏰ Вынесли, легли, ждёте. Зазвонил будильник. Мусорка проснулась.",
+   "en": "⏰ You carried it out, lay down and waited. An alarm clock rang. The bins woke up."
+  },
+  {
+   "ru": "Вскрыть: −30 ₽",
+   "en": "Open it: −30 ₽"
+  },
+  {
+   "ru": "⏰ Внутри будильник. Он опоздал на смену, штраф пополам.",
+   "en": "⏰ An alarm clock. It was late for its shift, you split the fine."
+  },
+  {
+   "ru": "📏 Гробовщик снимает мерки",
+   "en": "📏 The undertaker is measuring"
+  },
+  {
+   "ru": "Похоронный дом съехал, а мастер остался. Просит постоять смирно: «Мне для статистики». Сантиметр у него уже на вашей шее.",
+   "en": "The funeral parlour moved out, the craftsman stayed. He asks you to stand still: “It’s for statistics.” His tape is already round your neck."
+  },
+  {
+   "ru": "Постоять смирно: −10 сек, +120 ₽ задатка",
+   "en": "Stand still: −10 s, +120 ₽ deposit"
+  },
+  {
+   "ru": "📏 «Пока скидка», — сказал он и записал вас карандашом.",
+   "en": "📏 “Discount for now,” he said and wrote you down in pencil."
+  },
+  {
+   "ru": "Не стоять",
+   "en": "Do not stand still"
+  },
+  {
+   "ru": "📏 «Ничего, я на глаз». Глаз у него намётан.",
+   "en": "📏 “Never mind, I’ll eyeball it.” He has a good eye."
+  },
+  {
+   "ru": "🚶 Живая очередь",
+   "en": "🚶 A living queue"
+  },
+  {
+   "ru": "Клиенты сдружились и завели общий чат. Терпят вдвое дольше, но если психанёт один, от окон уйдут все. Чат называется «Поминки по посылкам».",
+   "en": "The customers made friends and started a group chat. They wait twice as long, but if one snaps, everyone leaves the windows. The chat is called “Parcel Memorial”."
+  },
+  {
+   "ru": "Попроситься в чат",
+   "en": "Ask to join the chat"
+  },
+  {
+   "ru": "🚶 Заявка отклонена. Админ — бабушка.",
+   "en": "🚶 Request denied. The admin is a granny."
+  },
+  {
+   "ru": "🔫 Сканер вас просканировал",
+   "en": "🔫 The scanner scanned you"
+  },
+  {
+   "ru": "Сканер признал вас товаром. Срок годности истёк, к выдаче не готов. Первые три заказа придётся выдать вручную: поймайте нужную клавишу.",
+   "en": "The scanner decided you are goods. Expired, not ready for pickup. The first three orders must be handed over manually: catch the right key."
+  },
+  {
+   "ru": "Отклеить с себя штрихкод",
+   "en": "Peel off your barcode"
+  },
+  {
+   "ru": "🔫 Штрихкод не отклеился. Скидка 70%.",
+   "en": "🔫 The barcode would not come off. 70% off."
+  },
+  {
+   "ru": "🚨 Пожарная тревога",
+   "en": "🚨 Fire alarm"
+  },
+  {
+   "ru": "Тревога учебная. По инструкции все остаются внутри и делают вид. Перекур и туалет сегодня — оставление поста, 50 ₽.",
+   "en": "It is a drill. The instructions say everyone stays inside and pretends. Smoke breaks and the toilet count as leaving your post today, 50 ₽."
+  },
+  {
+   "ru": "Гореть на работе",
+   "en": "Burn at work"
+  },
+  {
+   "ru": "🚨 Условно вы уже сгорели. Приложение соболезнует баллами.",
+   "en": "🚨 Officially you have already burned. The app sends condolence points."
+  },
+  {
+   "ru": "📞 Возврат от вдовы",
+   "en": "📞 A widow’s return"
+  },
+  {
+   "ru": "Вдова сдаёт тапки, костюм и телефон покойного. Телефон звонит. На экране приложение: спрашивает, почему он не на смене.",
+   "en": "A widow returns the slippers, suit and phone of the deceased. The phone is ringing. It is the app: asking why he is not on shift."
+  },
+  {
+   "ru": "Ответить за него: −10 сек, +0,1 ★",
+   "en": "Answer for him: −10 s, +0.1 ★"
+  },
+  {
+   "ru": "📞 Приложение приняло объяснение, но попросило справку. От него.",
+   "en": "📞 The app accepted the explanation but asked for a note. From him."
+  },
+  {
+   "ru": "Сбросить: −50 ₽",
+   "en": "Hang up: −50 ₽"
+  },
+  {
+   "ru": "📞 Прогул записан. Почему-то на вас.",
+   "en": "📞 Absence recorded. For some reason, yours."
+  },
+  {
+   "ru": "🤫 День тишины",
+   "en": "🤫 Day of silence"
+  },
+  {
+   "ru": "Сегодня шуметь нельзя. Клиенты молчат, злятся чуть медленнее, а штрафы приходят шёпотом и вдвое меньше.",
+   "en": "No noise today. Customers keep quiet, get angry a little slower, and fines arrive in a whisper, half the size."
+  },
+  {
+   "ru": "🪪 Перепутали бейджи",
+   "en": "🪪 The badges got mixed up"
+  },
+  {
+   "ru": "Прачечная вернула жилеты, бейджи внутри чужие. Приложение верит бейджу, спина тоже. До конца смены у вас умения и слабости другого сотрудника.",
+   "en": "The laundry returned the vests with the wrong badges. The app believes the badge, and so does your back. Until the shift ends you have someone else’s skills and weaknesses."
+  },
+  {
+   "ru": "Надеть что дали",
+   "en": "Wear what you got"
+  },
+  {
+   "ru": "🪪 На бейдже всё равно «Саша», но другой.",
+   "en": "🪪 The badge still says “Sasha”, but a different one."
+  },
+  {
+   "ru": "👻 Газель без водителя",
+   "en": "👻 A van without a driver"
+  },
+  {
+   "ru": "Коробки приедут сами: водитель ушёл в IT, а машина привыкла. Груза на треть больше, зато и претензий к «хрупкому» предъявить некому.",
+   "en": "The boxes will arrive on their own: the driver went into IT, the van is used to it. A third more cargo, but nobody to complain about “fragile”."
+  },
+  {
+   "ru": "Поздороваться с газелью",
+   "en": "Greet the van"
+  },
+  {
+   "ru": "👻 Моргнула фарой. Второй нет.",
+   "en": "👻 It winked a headlight. It has no other."
+  },
+  {
+   "ru": "😇 Дней без происшествий: 1",
+   "en": "😇 Days without incident: 1"
+  },
+  {
+   "ru": "Счётчик впервые показал единицу. До конца смены клиенты спокойные, вежливые и спрашивают, как вы. Именно это и пугает.",
+   "en": "The counter shows a one for the first time. Until the shift ends customers are calm, polite and ask how you are. That is the scary part."
+  },
+  {
+   "ru": "Ждать подвоха",
+   "en": "Wait for the catch"
+  },
+  {
+   "ru": "😇 Подвоха нет. Это и записали как происшествие.",
+   "en": "😇 There is no catch. That was logged as an incident."
+  },
+  {
+   "ru": "📋 Задание: чистая работа",
+   "en": "📋 Task: clean work"
+  },
+  {
+   "ru": "Выдать 8 заказов подряд, чтобы никто не ушёл злым. Премия 200 ₽, с разрядом больше. Прошлый рекорд — 7. Человек уже не с нами. Уволился.",
+   "en": "Hand over 8 orders in a row with nobody leaving angry. The bonus is 200 ₽, more with your grade. The record is 7. He is no longer with us. He quit."
+  },
+  {
+   "ru": "Взяться",
+   "en": "Take it on"
+  },
+  {
+   "ru": "📋 Задание принято. Следим с любовью.",
+   "en": "📋 Task accepted. We are watching with love."
+  },
+  {
+   "ru": "📱 «Хорошо». С точкой. Мы запомнили.",
+   "en": "📱 “Fine.” With a full stop. We will remember."
+  },
+  {
+   "ru": "📋 Задание: цифровой детокс",
+   "en": "📋 Task: digital detox"
+  },
+  {
+   "ru": "Ни разу за смену не открыть телефон. Премия 200 ₽, с разрядом больше. Задание пришло в телефон, этот раз не считается. Наверное.",
+   "en": "Do not open your phone all shift. The bonus is 200 ₽, more with your grade. The task came to your phone, that time does not count. Probably."
+  },
+  {
+   "ru": "📋 Задание: здоровая спина",
+   "en": "📋 Task: a healthy back"
+  },
+  {
+   "ru": "Поднять 2 тяжёлые коробки и ни одной не уронить на себя. Премия 200 ₽, с разрядом больше. Страховка покрывает коробку.",
+   "en": "Lift 2 heavy boxes without a single failed attempt. The bonus is 200 ₽, more with your grade. The insurance covers the box."
+  },
+  {
+   "ru": "📋 Задание: железная воля",
+   "en": "📋 Task: iron will"
+  },
+  {
+   "ru": "Не ходить в туалет до конца смены. Премия 300 ₽, с разрядом больше. Приложение желает удачи и уже заказало химчистку.",
+   "en": "Do not go to the toilet until the shift ends. The bonus is 300 ₽, more with your grade. The app wishes you luck and has already booked the dry cleaner."
+  },
+  {
+   "ru": "📋 Задание: искренность",
+   "en": "📋 Task: sincerity"
+  },
+  {
+   "ru": "Трижды улыбнуться [R], когда у окна кто-то стоит. Премия 150 ₽, с разрядом больше. Для улыбки нужен дофамин: рилсы в телефоне [Q]. Искренность проверит нейросеть.",
+   "en": "Smile [R] three times while someone is at the window. The bonus is 150 ₽, more with your grade. Smiling needs dopamine: reels on the phone [Q]. A neural network will check your sincerity."
+  },
+  {
+   "ru": "📋 Задание: тетрис",
+   "en": "📋 Task: tetris"
+  },
+  {
+   "ru": "Разложить по полкам 10 новых коробок. Премия 150 ₽, с разрядом больше. Линии не исчезают, очки не начисляются.",
+   "en": "Shelve 10 new boxes. The bonus is 150 ₽, more with your grade. Lines do not disappear and there is no score."
+  },
+  {
+   "ru": "📜 Записка Саши, 1 из 8",
+   "en": "📜 Sasha’s note, 1 of 8"
+  },
+  {
+   "ru": "Если ты это читаешь, бейдж теперь у тебя. Не ешь бутерброд. Я серьёзно. Саша.",
+   "en": "If you are reading this, the badge is yours now. Do not eat the sandwich. I mean it. Sasha."
+  },
+  {
+   "ru": "Сложить в карман",
+   "en": "Pocket it"
+  },
+  {
+   "ru": "📜 Поздно. Бутерброд вы ели во вторник.",
+   "en": "📜 Too late. You ate the sandwich on Tuesday."
+  },
+  {
+   "ru": "📜 Записка Саши, 2 из 8",
+   "en": "📜 Sasha’s note, 2 of 8"
+  },
+  {
+   "ru": "Коплю на Питер, на один билет. Димон сказал, у него раскладушка. Раскладушка уехала раньше Димона.",
+   "en": "I am saving up for St Petersburg, one ticket. Dimon says he has a camp bed. The camp bed moved there before Dimon did."
+  },
+  {
+   "ru": "Посчитать раскладушки",
+   "en": "Count the camp beds"
+  },
+  {
+   "ru": "📜 Вы тоже копите. Совпадение, решили вы.",
+   "en": "📜 You are saving up too. A coincidence, you decided."
+  },
+  {
+   "ru": "📜 Записка Саши, 3 из 8",
+   "en": "📜 Sasha’s note, 3 of 8"
+  },
+  {
+   "ru": "Третье окно не открывать. Там сижу я, когда приходят спрашивать, где я.",
+   "en": "Do not open window three. That is where I sit when they come asking where I am."
+  },
+  {
+   "ru": "Помахать третьему окну",
+   "en": "Wave at window three"
+  },
+  {
+   "ru": "📜 Занавеска помахала в ответ.",
+   "en": "📜 The curtain waved back."
+  },
+  {
+   "ru": "📜 Записка Саши, 4 из 8",
+   "en": "📜 Sasha’s note, 4 of 8"
+  },
+  {
+   "ru": "Сегодня оштрафовали за то, что нашёл ошибку в штрафе. Ошибка была в мою пользу. Штраф нет.",
+   "en": "Today they fined me for finding a mistake in a fine. The mistake was in my favour. The fine was not."
+  },
+  {
+   "ru": "Проверить свои штрафы",
+   "en": "Check your own fines"
+  },
+  {
+   "ru": "📜 Ошибок нет. За проверку штраф, но потом.",
+   "en": "📜 No mistakes. There is a fine for checking, but later."
+  },
+  {
+   "ru": "📜 Записка Саши, 5 из 8",
+   "en": "📜 Sasha’s note, 5 of 8"
+  },
+  {
+   "ru": "Санёк ворует. Я сказал ему, что так нельзя. Он украл у меня эту мысль и дал совет.",
+   "en": "Sanyok steals. I told him it was wrong. He stole that thought and gave it back to me as advice."
+  },
+  {
+   "ru": "Проверить карманы",
+   "en": "Check your pockets"
+  },
+  {
+   "ru": "📜 В кармане пусто и записка «от души».",
+   "en": "📜 The pocket is empty except for a note, “with love”."
+  },
+  {
+   "ru": "📜 Записка Саши, 6 из 8",
+   "en": "📜 Sasha’s note, 6 of 8"
+  },
+  {
+   "ru": "Накопил 100 000. Приложение прислало торт и новую графу в договоре. Торт был в графе.",
+   "en": "I have saved 100,000. The app sent a cake and a new clause in the contract. The cake was in the clause."
+  },
+  {
+   "ru": "Перечитать договор",
+   "en": "Reread the contract"
+  },
+  {
+   "ru": "📜 Договор стал длиннее, пока вы читали.",
+   "en": "📜 The contract got longer while you read it."
+  },
+  {
+   "ru": "📜 Записка Саши, 7 из 8",
+   "en": "📜 Sasha’s note, 7 of 8"
+  },
+  {
+   "ru": "149 975. Завтра куплю билет. Надо только доработать смену и ни разу не улыбнуться.",
+   "en": "149,975. Tomorrow I buy the ticket. I only need to finish the shift and not smile once."
+  },
+  {
+   "ru": "Не улыбаться",
+   "en": "Do not smile"
+  },
+  {
+   "ru": "📜 Осталась одна записка. Почерк торопится.",
+   "en": "📜 One note left. The handwriting is in a hurry."
+  },
+  {
+   "ru": "📜 Записка Саши, 8 из 8",
+   "en": "📜 Sasha’s note, 8 of 8"
+  },
+  {
+   "ru": "Не хватило 25 ₽. Списали за улыбку: я обрадовался билету. Чемодан в холодильнике, за бухгалтерией. Билет не сгорел, он с открытой датой. Езжай за меня.",
+   "en": "I was 25 ₽ short. They fined me for smiling: I was happy about the ticket. The suitcase is in the fridge, behind accounting. The ticket is still good, the date is open. Go for me."
+  },
+  {
+   "ru": "Забрать чемодан: +2000 ₽",
+   "en": "Take the suitcase: +2000 ₽"
+  },
+  {
+   "ru": "🧳 В чемодане 2000 ₽, носки и открытка: «Питер. Тут тоже есть ПВЗ».",
+   "en": "🧳 Inside: 2000 ₽, socks and a postcard: “St Petersburg. They have a pickup point here too.”"
+  },
+  {
+   "ru": "Как вы сегодня? Мне правда интересно",
+   "en": "How are you today? I actually want to know"
+  },
+  {
+   "ru": "Не торопитесь, я и постоять могу",
+   "en": "No rush, I like standing"
+  },
+  {
+   "ru": "У вас уставший вид. Присядьте, я подожду",
+   "en": "You look tired. Sit down, I'll wait"
+  },
+  {
+   "ru": "Коробка мятая? Ничего, я тоже",
+   "en": "The box is crumpled? That's all right, so am I"
+  },
+  {
+   "ru": "Я вам чай принёс. Он нормальный, честно",
+   "en": "I brought you tea. It's normal tea, honest"
+  },
+  {
+   "ru": "Горько! Простите, я за заказом",
+   "en": "Kiss the bride! Sorry, I'm here for a parcel"
+  },
+  {
+   "ru": "Мы от невесты. Она до сих пор в очереди",
+   "en": "We're with the bride. She's still in the queue"
+  },
+  {
+   "ru": "Подарок у вас в ячейке, а мы уже на свадьбе",
+   "en": "The gift is in your cell and the wedding has started"
+  },
+  {
+   "ru": "Тамада сказал получить заказ на скорость",
+   "en": "The toastmaster made parcel pickup a race"
+  },
+  {
+   "ru": "Плакал весь ряд стеллажей",
+   "en": "There wasn't a dry shelf in the house"
+  },
+  {
+   "ru": "Ячейку помню. И твою смену в четверг помню",
+   "en": "I remember the cell. And I remember your Thursday shift"
+  },
+  {
+   "ru": "Мой заказ синий, а у того мужчины развод",
+   "en": "Mine is the blue one, and that man is getting divorced"
+  },
+  {
+   "ru": "Пароль у тебя слабый, внучок",
+   "en": "Your password is weak, dearie"
+  },
+  {
+   "ru": "Я всё вспомнила. Лучше бы не вспоминала",
+   "en": "I remembered everything. I wish I hadn't"
+  },
+  {
+   "ru": "В чате решили уходить",
+   "en": "The chat voted to leave"
+  },
+  {
+   "ru": "Я с ними. Админ сказал",
+   "en": "I'm with them. Admin's orders"
+  },
+  {
+   "ru": "Из солидарности, ничего личного",
+   "en": "Solidarity, nothing personal"
+  },
+  {
+   "ru": "📱 Задание выполнено. Премия +{0} ₽. Приложение гордится. Собой.",
+   "en": "📱 Task done. Bonus +{0} ₽. The app is proud. Of itself."
+  },
+  {
+   "ru": "📱 Задание провалено. Приложение не злится. Оно записало.",
+   "en": "📱 Task failed. The app is not angry. It has made a note."
+  },
+  {
+   "ru": "Задание: {0} из {1}",
+   "en": "Task: {0} of {1}"
+  },
+  {
+   "ru": "Задание: пока держитесь",
+   "en": "Task: holding on so far"
+  },
+  {
+   "ru": "Молчание: {0}с",
+   "en": "Silence: {0}s"
+  },
+  {
+   "ru": "Без сканера: ещё {0}",
+   "en": "No scanner: {0} more"
+  },
+  {
+   "ru": "Записка под полками",
+   "en": "A note under the shelves"
+  },
+  {
+   "ru": "🪦 Минута молчания. Не выдавать, не говорить, не вздыхать.",
+   "en": "🪦 A minute of silence. No parcels, no talking, no sighing."
+  },
+  {
+   "ru": "🪦 Вы заговорили. Кулер бы промолчал.",
+   "en": "🪦 You spoke. The cooler would have kept quiet."
+  },
+  {
+   "ru": "🪦 Дотерпели. Кулер молчал дольше всех. +0.2 ★",
+   "en": "🪦 You made it. The cooler was quiet the longest. +0.2 ★"
+  },
+  {
+   "ru": "Оставили пост во время учебной тревоги",
+   "en": "Left your post during a fire drill"
+  },
+  {
+   "ru": "🚶 Чат проголосовал: уходят все. Один был против, но он бот.",
+   "en": "🚶 The chat voted: everyone leaves. One was against, but he is a bot."
+  },
+  {
+   "ru": "👻 Коробки выгрузились сами. Хрупкое тоже. Виноватых нет.",
+   "en": "👻 The boxes unloaded themselves. The fragile ones too. Nobody to blame."
+  },
+  {
+   "ru": "🖤 Одна коробка дышит. Поставьте на полку, за ней придут.",
+   "en": "🖤 One box is breathing. Shelve it, someone will come for it."
+  },
+  {
+   "ru": "🪪 {0}. Штраф выписан Саше. Это вы, но платит он.",
+   "en": "🪪 {0}. The fine went to Sasha. That is you, but he pays."
+  },
+  {
+   "ru": "🤒 {0}. Штраф ушёл незнакомому человеку. Удачи ему.",
+   "en": "🤒 {0}. The fine went to a stranger. Good luck to them."
+  },
+  {
+   "ru": "🤒 Вам чужая благодарность: «{0}». +{1} ₽",
+   "en": "🤒 Someone else's thanks for you: “{0}”. +{1} ₽"
+  },
+  {
+   "ru": "🪪 На бейдже «{0}». Спина уже поверила.",
+   "en": "🪪 The badge says “{0}”. Your back already believes it."
+  },
+  {
+   "ru": "Прочитать записку Саши",
+   "en": "Read Sasha's note"
+  },
+  {
+   "ru": "Димон про чемодан: «Саша? Знал. Хороший был. Временный». Его билет сдали, вернули 25 ₽.",
+   "en": "Dimon on the suitcase: “Sasha? Knew him. Good guy. Temporary.” You returned his ticket and got 25 ₽ back."
   }
  ]
 }

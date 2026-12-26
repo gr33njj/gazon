@@ -156,10 +156,17 @@ namespace Gazon.Core
         public string key;
         public string kind;
         public int day;
+        public int fromMoney;
         public string title;
         public string text;
         public float speedMultiplier;
         public float patienceMultiplier;
+        public float spawnMultiplier;
+        public float payMultiplier;
+        public float fineMultiplier;
+        public float boxesMultiplier;
+        public int goal;
+        public int reward;
     }
 
     [Serializable]
@@ -173,6 +180,7 @@ namespace Gazon.Core
         public float rating;
         public int cases;
         public int heat;
+        public int seconds;
     }
 
     [Serializable]
@@ -307,7 +315,11 @@ namespace Gazon.Core
             EnsureLoaded();
             foreach (var e in data.events)
                 if (e.key == key) return e;
-            return new EventData { key = "", kind = "", title = "", text = "", speedMultiplier = 1f, patienceMultiplier = 1f };
+            return new EventData
+            {
+                key = "", kind = "", title = "", text = "", speedMultiplier = 1f, patienceMultiplier = 1f,
+                spawnMultiplier = 1f, payMultiplier = 1f, fineMultiplier = 1f, boxesMultiplier = 1f
+            };
         }
 
         public static List<EventOptionData> GetEventOptions(string eventKey)

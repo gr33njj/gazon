@@ -106,7 +106,8 @@ namespace Gazon.Core
         public bool MatUpgrade => matUpgrade;
         public bool MicUpgrade => micUpgrade;
         public bool TroikaUpgrade => troikaUpgrade;
-        public CharacterData Character => character;
+        /// <summary>Чьи числа действуют сейчас: в смене «Перепутали бейджи» — чужие.</summary>
+        public CharacterData Character => state == GameState.Play || state == GameState.Paused ? Events.Wearing(character) : character;
         public ScannerData Scanner => ContentDatabase.GetScanner(scannerLevel);
         public bool HasNextScanner => scannerLevel + 1 < ContentDatabase.Scanners.Count;
         public ScannerData NextScanner => ContentDatabase.GetScanner(scannerLevel + 1);
@@ -121,7 +122,7 @@ namespace Gazon.Core
         public Garage Garage { get; private set; }
         /// <summary>Вчерашний вечер и сегодняшнее событие вместе.</summary>
         public float ShiftSpeed => home.speedMultiplier * Events.Current.speedMultiplier;
-        public float ShiftPatience => home.patienceMultiplier * Events.Current.patienceMultiplier;
+        public float ShiftPatience => home.patienceMultiplier * Events.PatienceMultiplier;
         public float ReturnSeconds => Scanner.returnSeconds * (Garage.HotScanner ? 0.5f : 1f);
 
         private void Awake()
@@ -168,7 +169,7 @@ namespace Gazon.Core
         /// <summary>Сдельная оплата (приёмка, выдача, возврат): растёт с разрядом и помещением. Возвращает сумму для тоста.</summary>
         public float EarnPay(float baseAmount)
         {
-            float amount = Mathf.Round(baseAmount * PayMultiplierForDay(day) * Premises.payMultiplier);
+            float amount = Mathf.Round(baseAmount * PayMultiplierForDay(day) * Premises.payMultiplier * Events.Current.payMultiplier);
             Earn(amount);
             return amount;
         }
@@ -191,6 +192,12 @@ namespace Gazon.Core
 
         public void Fine(float amount, string reason)
         {
+            amount = Mathf.Round(amount * Events.FineMultiplier);
+            if (amount <= 0f)
+            {
+                Toast(Events.FreeFineToast(reason), "good");
+                return;
+            }
             money -= amount;
             finesTotal += amount;
             OnMoneyChanged?.Invoke(money);
@@ -205,7 +212,12 @@ namespace Gazon.Core
             OnRatingChanged?.Invoke(rating);
         }
 
-        public void RecordServed() => servedCount++;
+        public void RecordServed()
+        {
+            servedCount++;
+            Events.Signal(ShiftSignal.Served);
+        }
+
         public void RecordAngryCustomer() => angryCount++;
         public void RecordReturnProcessed() => returnsDone++;
 
@@ -431,6 +443,17 @@ namespace Gazon.Core
                 Toast("🕵 По залу ходит проверяющий в штатском. Воровать вдвое опаснее.", "warn");
         }
 
+        /// <summary>Находка посреди смены: карточка открыта — время стоит.</summary>
+        public void OpenCard()
+        {
+            ShiftReset.CancelModals();
+            SetState(GameState.Event);
+        }
+
+        public void CloseCard() => SetState(GameState.Play);
+
+        public void AddShiftTime(float seconds) => shiftTimeRemaining = Mathf.Max(30f, shiftTimeRemaining + seconds);
+
         private void Update()
         {
             if (state != GameState.Play) return;
@@ -474,7 +497,7 @@ namespace Gazon.Core
             if (UnityEngine.Random.value < 0.35f)
             {
                 var f = ContentDatabase.RandomFine(onlyAbsurd: true);
-                if (!string.IsNullOrEmpty(f.reason) && !Events.SashaTakes(f.reason)) Fine(f.amount, f.reason);
+                if (!string.IsNullOrEmpty(f.reason) && !Events.TakesAbsurdFine(f.reason, f.amount)) Fine(f.amount, f.reason);
             }
         }
 
@@ -491,7 +514,7 @@ namespace Gazon.Core
                 Fine(25f, "Залипание в телефон при клиентах");
         }
 
-        private static bool AnyCustomerAtWindow()
+        public static bool AnyCustomerAtWindow()
         {
             foreach (var c in Customer.Active)
                 if (c.State == CustomerState.AtWindow) return true;

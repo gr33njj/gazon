@@ -6,6 +6,7 @@ namespace Gazon.Customers
         None,
         SecretShopper,
         Blogger,
-        Grandpa
+        Grandpa,
+        WeddingGuest
     }
 }

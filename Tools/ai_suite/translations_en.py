@@ -598,4 +598,434 @@ EN = {
     "Димон вернул долг до копейки. Чехлами Poco X7 Pro Max 48px.": "Dimon paid back every kopeck. In Poco X7 Pro Max 48px cases.",
     "Димон помнит, что вы не заняли. Поздравил, подписался «номер скрыт».":
         "Dimon remembers you didn't lend. He sent congratulations, signed “number withheld”.",
+
+    # ---------- События: вторая партия ----------
+    "👪 Глава 2. «Семья»":
+        "👪 Chapter 2. “Family”",
+    "Приложение заметило, что у вас есть деньги, и теперь вы ему родной. Каждую смену без происшествий оно будет давать задание. «Отказаться можно. Мы запомним».":
+        "The app noticed you have money, so now you are family. On every uneventful shift it will hand you a task. “You may refuse. We will remember.”",
+    "Обнять телефон":
+        "Hug the phone",
+    "👪 Телефон обнял в ответ. Списалось 0 ₽, но с намёком.":
+        "👪 The phone hugged you back. Charged 0 ₽, but with a hint.",
+    "🔎 Глава 3. «Кто такой Саша»":
+        "🔎 Chapter 3. “Who is Sasha”",
+    "Бейдж, бутерброд, подпись в журнале. Саша был тут до вас и что-то прятал. По одной записке за смену, на нижних полках стеллажей. Всего их восемь.":
+        "The badge, the sandwich, the signature in the log. Sasha was here before you and kept hiding things. One note per shift, on the bottom shelves of the racks. Eight in all.",
+    "Посмотреть под полками":
+        "Look under the shelves",
+    "🔎 Под полками нашлись пыль, тапок и дурное предчувствие.":
+        "🔎 Under the shelves: dust, a slipper and a bad feeling.",
+    "🟣 Глава 4. «Конкуренты»":
+        "🟣 Chapter 4. “Competition”",
+    "VILBERIS напротив раздаёт за визит по пакету. Теперь ваши клиенты смотрят в окно и злятся на десятую часть быстрее. Пакет, говорят, хороший, с ручками.":
+        "VILBERIS across the road gives out a free bag per visit. Your customers now stare out of the window and get angry a tenth faster. They say it is a good bag, with handles.",
+    "Тоже хотеть пакет":
+        "Want the bag too",
+    "🟣 Сходили на разведку. Пакет взяли. Он порвался, но красиво.":
+        "🟣 You went to scout. Took a bag. It tore, but beautifully.",
+    "🧳 Глава 5. «Чемодан»":
+        "🧳 Chapter 5. “The suitcase”",
+    "Приложение увидело ваш счёт и предлагает остаться навсегда. В пакет входят кружка «Я тут живу», место на доске и на кладбище. Второе с видом на первое.":
+        "The app has seen your balance and offers you to stay forever. The package includes an “I live here” mug, a spot on the wall of fame and one at the cemetery. The second overlooks the first.",
+    "Сказать «подумаю»: +1000 ₽ на размышления":
+        "Say “I will think”: +1000 ₽ for thinking",
+    "🧳 Аванс пришёл. Думать разрешили только о хорошем.":
+        "🧳 The advance arrived. Only good thoughts are allowed.",
+    "Взять кружку: +0,3 ★":
+        "Take the mug: +0.3 ★",
+    "🧳 Кружка протекает. Поддержка ответила: «Она скучает».":
+        "🧳 The mug leaks. Support says: “It misses you.”",
+    "🎖 Повышение до «старшего»":
+        "🎖 Promoted to “senior”",
+    "Вас повышают. Подчинённых нет, зарплата та же, зато вы отвечаете за чужие ошибки. Чужих тоже нет, поэтому штрафы сегодня в полтора раза больше. Премия 500 ₽ сразу.":
+        "You are being promoted. No subordinates, same pay, but you answer for other people’s mistakes. There are no other people, so today’s fines are half as big again. A 500 ₽ bonus right away.",
+    "Согласиться: +500 ₽, штрафы ×1,5":
+        "Accept: +500 ₽, fines ×1.5",
+    "🎖 Вы старший. Самый старший из одного.":
+        "🎖 You are the senior one. The most senior of one.",
+    "Отказаться":
+        "Refuse",
+    "🎖 Отказ записан как «боится ответственности». Зато честно.":
+        "🎖 Recorded as “afraid of responsibility”. At least it is honest.",
+    "📋 Инспекция труда":
+        "📋 Labour inspection",
+    "Пришёл инспектор: проверить, оформлены ли сотрудники. Вы оформлены как Саша. Санёк не оформлен вовсе и медленно садится в коробку.":
+        "An inspector came to check that the staff are registered. You are registered as Sasha. Sanyok is not registered at all and is slowly climbing into a box.",
+    "Закрыть коробку: Санёк будет должен":
+        "Close the box: Sanyok will owe you",
+    "📋 Инспектор забрал свой заказ. Санёк просидел в коробке до обеда и попросил ещё.":
+        "📋 The inspector collected his own order. Sanyok sat in the box till noon and asked for more.",
+    "Показать Санька: +300 ₽ и −0,1 ★":
+        "Show him Sanyok: +300 ₽ and −0.1 ★",
+    "📋 Премия за честность. Санёк назвался Сашей. Инспектор записал второго.":
+        "📋 A bonus for honesty. Sanyok said his name was Sasha. The inspector wrote down a second one.",
+    "🔦 Отключили свет":
+        "🔦 Power cut",
+    "За свет не платили с 2019 года, и это наконец заметили. Работаем с фонариком телефона. Штраф за телефон при клиентах никто не отменял.":
+        "Nobody has paid for electricity since 2019 and someone finally noticed. Work by the light of your phone. The fine for using a phone near customers still applies.",
+    "Включить фонарик":
+        "Turn on the torch",
+    "🔦 Заряда 100%. У телефона, не у вас.":
+        "🔦 Battery at 100%. The phone’s, not yours.",
+    "📻 Рация Марины ответила":
+        "📻 Marina’s radio replied",
+    "Рация молчала шесть лет, Марина носила её для солидности. Сегодня оттуда сказали: «Принято. Это Саша. Вынеси мусор».":
+        "The radio had been silent for six years, Marina wore it for authority. Today it said: “Copy that. This is Sasha. Take out the rubbish.”",
+    "Вынести мусор: −20 сек смены":
+        "Take it out: −20 s of the shift",
+    "📻 В мусоре лежала 1000 ₽ и список «кому верить». Список пустой.":
+        "📻 There was 1000 ₽ in the rubbish and a list, “who to trust”. The list is blank.",
+    "Выключить рацию":
+        "Switch the radio off",
+    "📻 Выключили. Ответила: «Принято».":
+        "📻 You switched it off. It replied: “Copy that.”",
+    "💐 Свадьба в ПВЗ":
+        "💐 A wedding at the pickup point",
+    "Он познакомился с ней в вашей очереди. Очередь стояла четыре дня. Гости с цветами идут за заказами разом, злятся вполовину медленнее и платят чуть щедрее. Горько.":
+        "He met her in your queue. The queue lasted four days. The guests come with flowers, all at once, get angry half as fast and pay a little more. Kiss the bride.",
+    "Крикнуть «Горько!»":
+        "Shout “Kiss!”",
+    "💐 Букет поймал терминал оплаты. Следующий он.":
+        "💐 The card terminal caught the bouquet. It is next.",
+    "🖼 Доска почёта":
+        "🖼 Wall of fame",
+    "Вы лучший сотрудник месяца из одного. Приложение дарит 1500 ₽ на рамку. Рамка стоит 1499. Сдачу велено сдать.":
+        "You are employee of the month, out of one. The app gives you 1500 ₽ for a frame. The frame costs 1499. You must return the change.",
+    "Купить рамку: +0,3 ★ и 1 ₽":
+        "Buy the frame: +0.3 ★ and 1 ₽",
+    "🖼 Повесили. В рамке фото Саши: другого в базе нет.":
+        "🖼 It is up. The photo is of Sasha: there is no other in the database.",
+    "Оставить деньги: +1500 ₽ и −0,1 ★":
+        "Keep the money: +1500 ₽ and −0.1 ★",
+    "🖼 На доске пустое место с подписью «он знает за что».":
+        "🖼 An empty spot on the wall reads “he knows what for”.",
+    "🖤 Чёрная пятница":
+        "🖤 Black Friday",
+    "Сегодня среда, но скидкам всё равно. Коробок вдвое больше, клиенты идут чаще, выплаты в полтора раза выше. Одна из коробок дышит. Поставьте её на полку, за ней придут.":
+        "It is Wednesday, but the discounts do not care. Twice the boxes, more customers, pay is half as high again. One of the boxes is breathing. Shelve it, someone will come for it.",
+    "Размять спину":
+        "Stretch your back",
+    "🖤 Спина хрустнула. Записана как бой товара.":
+        "🖤 Your back cracked. Logged as damaged goods.",
+    "🪦 Похороны кулера":
+        "🪦 Funeral of the water cooler",
+    "Кулер отмучился. В начале смены объявят минуту молчания: 60 секунд не выдавать заказы и не разговаривать с клиентами. Дотерпите — +0,2 ★. Он бы дотерпел.":
+        "The cooler has passed on. Early in the shift there will be a minute of silence: 60 seconds without handing over orders or talking to customers. Last it out for +0.2 ★. It would have.",
+    "Снять кепку":
+        "Take off your cap",
+    "🪦 Кепки нет. Сняли бейдж. Стало легче.":
+        "🪦 You have no cap. You took off the badge. It felt lighter.",
+    "🎂 Юбилей ПВЗ":
+        "🎂 The pickup point’s anniversary",
+    "Точке десять лет. Привезли торт, на нём свечи: по одной за каждого уволенного. Торт не видно.":
+        "The place is ten years old. A cake arrived with candles, one for every employee fired. You cannot see the cake.",
+    "Зажечь все: +1500 ₽ и пожарные на 30 сек":
+        "Light them all: +1500 ₽ and firemen for 30 s",
+    "🎂 Пожарные потушили торт. Один купил чехол. +1500 ₽ на ремонт торта.":
+        "🎂 The firemen put out the cake. One bought a case. +1500 ₽ to repair the cake.",
+    "Съесть молча: +0,2 ★":
+        "Eat in silence: +0.2 ★",
+    "🎂 Ваша свеча уже стояла. С краю, новая.":
+        "🎂 Your candle was already there. At the edge, brand new.",
+    "🤒 Приложение заболело":
+        "🤒 The app is ill",
+    "У приложения температура сервера 39. Сегодня ваши штрафы приходят другим людям, а вам — чужие благодарности. Один день счастья. Больничный оно себе не дало.":
+        "The app has a server temperature of 39. Today your fines go to other people and you get someone else’s thanks. One happy day. It refused itself sick leave.",
+    "Пожелать ему болеть подольше":
+        "Wish it a long illness",
+    "🤒 «Спасибо за заботу». Пришло и вам, и ему.":
+        "🤒 “Thank you for caring.” Delivered to both of you.",
+    "🪟 Коллекторы открыли окно":
+        "🪟 The debt collectors opened a window",
+    "Коллекторы Данила устали ждать и открыли у вас своё окошко. Клиентов на четверть меньше: у каждого просят поручительство. Оставшиеся вежливы и доплачивают, лишь бы уйти.":
+        "Danil’s debt collectors got tired of waiting and opened a hatch at your place. A quarter fewer customers: each is asked to act as guarantor. The rest are polite and pay extra just to leave.",
+    "Не подписывать ничего":
+        "Sign nothing",
+    "🪟 Подписали за вас. Почерк Санька.":
+        "🪟 Someone signed for you. It is Sanyok’s handwriting.",
+    "🧊 Холодильник открыли":
+        "🧊 The fridge has been opened",
+    "Внутри бухгалтерия. Живая. С 2019 года сидит и считает, никто не сказал, что можно домой. Говорит, вам недоплатили за сверхурочные.":
+        "Accounting is inside. Alive. She has been counting in there since 2019, nobody told her she could go home. She says you were underpaid for overtime.",
+    "Взять сверхурочные: +2000 ₽":
+        "Take the overtime: +2000 ₽",
+    "🧊 Выдала наличными. Купюры холодные, зато свежие.":
+        "🧊 Paid in cash. The notes are cold but fresh.",
+    "Отпустить её домой: +0,5 ★":
+        "Let her go home: +0.5 ★",
+    "🧊 Вышла, посмотрела на улицу и вернулась. Попросила закрыть дверцу.":
+        "🧊 She stepped out, looked at the street and went back in. Asked you to shut the door.",
+    "🧠 Баба Зина всё вспомнила":
+        "🧠 Granny Zina remembers everything",
+    "Сегодня бабушки помнят всё: свой заказ, чужие заказы, ваш пароль и где вы были в четверг. Придут четыре. «Крокодил» отменяется.":
+        "Today the grannies remember everything: their order, other people’s orders, your password and where you were on Thursday. Four will come. No charades.",
+    "Сменить пароль":
+        "Change the password",
+    "🧠 «Новый тоже слабый», — сказала баба Зина.":
+        "🧠 “The new one is weak too,” said Granny Zina.",
+    "🪪 Вы — Саша":
+        "🪪 You are Sasha",
+    "Приложение окончательно вас перепутало. Все штрафы этой смены выписаны Саше. Осторожно: Саша — это вы, но только по документам.":
+        "The app has finally mixed you up for good. All of today’s fines go to Sasha. Careful: Sasha is you, but only on paper.",
+    "Откликнуться на «Саша»":
+        "Answer to “Sasha”",
+    "🪪 Откликнулись двое.":
+        "🪪 Two people answered.",
+    "⏰ Посылка тикает":
+        "⏰ A ticking parcel",
+    "Одна из посылок тикает. На этикетке «не кантовать, не вскрывать, не паниковать». Третье уже нарушено.":
+        "One of the parcels is ticking. The label says “do not tip, do not open, do not panic”. The third has been violated.",
+    "Вынести к мусорке: −15 сек смены":
+        "Carry it to the bins: −15 s of the shift",
+    "⏰ Вынесли, легли, ждёте. Зазвонил будильник. Мусорка проснулась.":
+        "⏰ You carried it out, lay down and waited. An alarm clock rang. The bins woke up.",
+    "Вскрыть: −30 ₽":
+        "Open it: −30 ₽",
+    "⏰ Внутри будильник. Он опоздал на смену, штраф пополам.":
+        "⏰ An alarm clock. It was late for its shift, you split the fine.",
+    "📏 Гробовщик снимает мерки":
+        "📏 The undertaker is measuring",
+    "Похоронный дом съехал, а мастер остался. Просит постоять смирно: «Мне для статистики». Сантиметр у него уже на вашей шее.":
+        "The funeral parlour moved out, the craftsman stayed. He asks you to stand still: “It’s for statistics.” His tape is already round your neck.",
+    "Постоять смирно: −10 сек, +120 ₽ задатка":
+        "Stand still: −10 s, +120 ₽ deposit",
+    "📏 «Пока скидка», — сказал он и записал вас карандашом.":
+        "📏 “Discount for now,” he said and wrote you down in pencil.",
+    "Не стоять":
+        "Do not stand still",
+    "📏 «Ничего, я на глаз». Глаз у него намётан.":
+        "📏 “Never mind, I’ll eyeball it.” He has a good eye.",
+    "🚶 Живая очередь":
+        "🚶 A living queue",
+    "Клиенты сдружились и завели общий чат. Терпят вдвое дольше, но если психанёт один, от окон уйдут все. Чат называется «Поминки по посылкам».":
+        "The customers made friends and started a group chat. They wait twice as long, but if one snaps, everyone leaves the windows. The chat is called “Parcel Memorial”.",
+    "Попроситься в чат":
+        "Ask to join the chat",
+    "🚶 Заявка отклонена. Админ — бабушка.":
+        "🚶 Request denied. The admin is a granny.",
+    "🔫 Сканер вас просканировал":
+        "🔫 The scanner scanned you",
+    "Сканер признал вас товаром. Срок годности истёк, к выдаче не готов. Первые три заказа придётся выдать вручную: поймайте нужную клавишу.":
+        "The scanner decided you are goods. Expired, not ready for pickup. The first three orders must be handed over manually: catch the right key.",
+    "Отклеить с себя штрихкод":
+        "Peel off your barcode",
+    "🔫 Штрихкод не отклеился. Скидка 70%.":
+        "🔫 The barcode would not come off. 70% off.",
+    "🚨 Пожарная тревога":
+        "🚨 Fire alarm",
+    "Тревога учебная. По инструкции все остаются внутри и делают вид. Перекур и туалет сегодня — оставление поста, 50 ₽.":
+        "It is a drill. The instructions say everyone stays inside and pretends. Smoke breaks and the toilet count as leaving your post today, 50 ₽.",
+    "Гореть на работе":
+        "Burn at work",
+    "🚨 Условно вы уже сгорели. Приложение соболезнует баллами.":
+        "🚨 Officially you have already burned. The app sends condolence points.",
+    "📞 Возврат от вдовы":
+        "📞 A widow’s return",
+    "Вдова сдаёт тапки, костюм и телефон покойного. Телефон звонит. На экране приложение: спрашивает, почему он не на смене.":
+        "A widow returns the slippers, suit and phone of the deceased. The phone is ringing. It is the app: asking why he is not on shift.",
+    "Ответить за него: −10 сек, +0,1 ★":
+        "Answer for him: −10 s, +0.1 ★",
+    "📞 Приложение приняло объяснение, но попросило справку. От него.":
+        "📞 The app accepted the explanation but asked for a note. From him.",
+    "Сбросить: −50 ₽":
+        "Hang up: −50 ₽",
+    "📞 Прогул записан. Почему-то на вас.":
+        "📞 Absence recorded. For some reason, yours.",
+    "🤫 День тишины":
+        "🤫 Day of silence",
+    "Сегодня шуметь нельзя. Клиенты молчат, злятся чуть медленнее, а штрафы приходят шёпотом и вдвое меньше.":
+        "No noise today. Customers keep quiet, get angry a little slower, and fines arrive in a whisper, half the size.",
+    "🪪 Перепутали бейджи":
+        "🪪 The badges got mixed up",
+    "Прачечная вернула жилеты, бейджи внутри чужие. Приложение верит бейджу, спина тоже. До конца смены у вас умения и слабости другого сотрудника.":
+        "The laundry returned the vests with the wrong badges. The app believes the badge, and so does your back. Until the shift ends you have someone else’s skills and weaknesses.",
+    "Надеть что дали":
+        "Wear what you got",
+    "🪪 На бейдже всё равно «Саша», но другой.":
+        "🪪 The badge still says “Sasha”, but a different one.",
+    "👻 Газель без водителя":
+        "👻 A van without a driver",
+    "Коробки приедут сами: водитель ушёл в IT, а машина привыкла. Груза на треть больше, зато и претензий к «хрупкому» предъявить некому.":
+        "The boxes will arrive on their own: the driver went into IT, the van is used to it. A third more cargo, but nobody to complain about “fragile”.",
+    "Поздороваться с газелью":
+        "Greet the van",
+    "👻 Моргнула фарой. Второй нет.":
+        "👻 It winked a headlight. It has no other.",
+    "😇 Дней без происшествий: 1":
+        "😇 Days without incident: 1",
+    "Счётчик впервые показал единицу. До конца смены клиенты спокойные, вежливые и спрашивают, как вы. Именно это и пугает.":
+        "The counter shows a one for the first time. Until the shift ends customers are calm, polite and ask how you are. That is the scary part.",
+    "Ждать подвоха":
+        "Wait for the catch",
+    "😇 Подвоха нет. Это и записали как происшествие.":
+        "😇 There is no catch. That was logged as an incident.",
+    "📋 Задание: чистая работа":
+        "📋 Task: clean work",
+    "Выдать 8 заказов подряд, чтобы никто не ушёл злым. Премия 200 ₽, с разрядом больше. Прошлый рекорд — 7. Человек уже не с нами. Уволился.":
+        "Hand over 8 orders in a row with nobody leaving angry. The bonus is 200 ₽, more with your grade. The record is 7. He is no longer with us. He quit.",
+    "Взяться":
+        "Take it on",
+    "📋 Задание принято. Следим с любовью.":
+        "📋 Task accepted. We are watching with love.",
+    "📱 «Хорошо». С точкой. Мы запомнили.":
+        "📱 “Fine.” With a full stop. We will remember.",
+    "📋 Задание: цифровой детокс":
+        "📋 Task: digital detox",
+    "Ни разу за смену не открыть телефон. Премия 200 ₽, с разрядом больше. Задание пришло в телефон, этот раз не считается. Наверное.":
+        "Do not open your phone all shift. The bonus is 200 ₽, more with your grade. The task came to your phone, that time does not count. Probably.",
+    "📋 Задание: здоровая спина":
+        "📋 Task: a healthy back",
+    "Поднять 2 тяжёлые коробки и ни одной не уронить на себя. Премия 200 ₽, с разрядом больше. Страховка покрывает коробку.":
+        "Lift 2 heavy boxes without a single failed attempt. The bonus is 200 ₽, more with your grade. The insurance covers the box.",
+    "📋 Задание: железная воля":
+        "📋 Task: iron will",
+    "Не ходить в туалет до конца смены. Премия 300 ₽, с разрядом больше. Приложение желает удачи и уже заказало химчистку.":
+        "Do not go to the toilet until the shift ends. The bonus is 300 ₽, more with your grade. The app wishes you luck and has already booked the dry cleaner.",
+    "📋 Задание: искренность":
+        "📋 Task: sincerity",
+    "Трижды улыбнуться [R], когда у окна кто-то стоит. Премия 150 ₽, с разрядом больше. Для улыбки нужен дофамин: рилсы в телефоне [Q]. Искренность проверит нейросеть.":
+        "Smile [R] three times while someone is at the window. The bonus is 150 ₽, more with your grade. Smiling needs dopamine: reels on the phone [Q]. A neural network will check your sincerity.",
+    "📋 Задание: тетрис":
+        "📋 Task: tetris",
+    "Разложить по полкам 10 новых коробок. Премия 150 ₽, с разрядом больше. Линии не исчезают, очки не начисляются.":
+        "Shelve 10 new boxes. The bonus is 150 ₽, more with your grade. Lines do not disappear and there is no score.",
+    "📜 Записка Саши, 1 из 8":
+        "📜 Sasha’s note, 1 of 8",
+    "Если ты это читаешь, бейдж теперь у тебя. Не ешь бутерброд. Я серьёзно. Саша.":
+        "If you are reading this, the badge is yours now. Do not eat the sandwich. I mean it. Sasha.",
+    "Сложить в карман":
+        "Pocket it",
+    "📜 Поздно. Бутерброд вы ели во вторник.":
+        "📜 Too late. You ate the sandwich on Tuesday.",
+    "📜 Записка Саши, 2 из 8":
+        "📜 Sasha’s note, 2 of 8",
+    "Коплю на Питер, на один билет. Димон сказал, у него раскладушка. Раскладушка уехала раньше Димона.":
+        "I am saving up for St Petersburg, one ticket. Dimon says he has a camp bed. The camp bed moved there before Dimon did.",
+    "Посчитать раскладушки":
+        "Count the camp beds",
+    "📜 Вы тоже копите. Совпадение, решили вы.":
+        "📜 You are saving up too. A coincidence, you decided.",
+    "📜 Записка Саши, 3 из 8":
+        "📜 Sasha’s note, 3 of 8",
+    "Третье окно не открывать. Там сижу я, когда приходят спрашивать, где я.":
+        "Do not open window three. That is where I sit when they come asking where I am.",
+    "Помахать третьему окну":
+        "Wave at window three",
+    "📜 Занавеска помахала в ответ.":
+        "📜 The curtain waved back.",
+    "📜 Записка Саши, 4 из 8":
+        "📜 Sasha’s note, 4 of 8",
+    "Сегодня оштрафовали за то, что нашёл ошибку в штрафе. Ошибка была в мою пользу. Штраф нет.":
+        "Today they fined me for finding a mistake in a fine. The mistake was in my favour. The fine was not.",
+    "Проверить свои штрафы":
+        "Check your own fines",
+    "📜 Ошибок нет. За проверку штраф, но потом.":
+        "📜 No mistakes. There is a fine for checking, but later.",
+    "📜 Записка Саши, 5 из 8":
+        "📜 Sasha’s note, 5 of 8",
+    "Санёк ворует. Я сказал ему, что так нельзя. Он украл у меня эту мысль и дал совет.":
+        "Sanyok steals. I told him it was wrong. He stole that thought and gave it back to me as advice.",
+    "Проверить карманы":
+        "Check your pockets",
+    "📜 В кармане пусто и записка «от души».":
+        "📜 The pocket is empty except for a note, “with love”.",
+    "📜 Записка Саши, 6 из 8":
+        "📜 Sasha’s note, 6 of 8",
+    "Накопил 100 000. Приложение прислало торт и новую графу в договоре. Торт был в графе.":
+        "I have saved 100,000. The app sent a cake and a new clause in the contract. The cake was in the clause.",
+    "Перечитать договор":
+        "Reread the contract",
+    "📜 Договор стал длиннее, пока вы читали.":
+        "📜 The contract got longer while you read it.",
+    "📜 Записка Саши, 7 из 8":
+        "📜 Sasha’s note, 7 of 8",
+    "149 975. Завтра куплю билет. Надо только доработать смену и ни разу не улыбнуться.":
+        "149,975. Tomorrow I buy the ticket. I only need to finish the shift and not smile once.",
+    "Не улыбаться":
+        "Do not smile",
+    "📜 Осталась одна записка. Почерк торопится.":
+        "📜 One note left. The handwriting is in a hurry.",
+    "📜 Записка Саши, 8 из 8":
+        "📜 Sasha’s note, 8 of 8",
+    "Не хватило 25 ₽. Списали за улыбку: я обрадовался билету. Чемодан в холодильнике, за бухгалтерией. Билет не сгорел, он с открытой датой. Езжай за меня.":
+        "I was 25 ₽ short. They fined me for smiling: I was happy about the ticket. The suitcase is in the fridge, behind accounting. The ticket is still good, the date is open. Go for me.",
+    "Забрать чемодан: +2000 ₽":
+        "Take the suitcase: +2000 ₽",
+    "🧳 В чемодане 2000 ₽, носки и открытка: «Питер. Тут тоже есть ПВЗ».":
+        "🧳 Inside: 2000 ₽, socks and a postcard: “St Petersburg. They have a pickup point here too.”",
+    "Как вы сегодня? Мне правда интересно":
+        "How are you today? I actually want to know",
+    "Не торопитесь, я и постоять могу":
+        "No rush, I like standing",
+    "У вас уставший вид. Присядьте, я подожду":
+        "You look tired. Sit down, I'll wait",
+    "Коробка мятая? Ничего, я тоже":
+        "The box is crumpled? That's all right, so am I",
+    "Я вам чай принёс. Он нормальный, честно":
+        "I brought you tea. It's normal tea, honest",
+    "Горько! Простите, я за заказом":
+        "Kiss the bride! Sorry, I'm here for a parcel",
+    "Мы от невесты. Она до сих пор в очереди":
+        "We're with the bride. She's still in the queue",
+    "Подарок у вас в ячейке, а мы уже на свадьбе":
+        "The gift is in your cell and the wedding has started",
+    "Тамада сказал получить заказ на скорость":
+        "The toastmaster made parcel pickup a race",
+    "Плакал весь ряд стеллажей":
+        "There wasn't a dry shelf in the house",
+    "Ячейку помню. И твою смену в четверг помню":
+        "I remember the cell. And I remember your Thursday shift",
+    "Мой заказ синий, а у того мужчины развод":
+        "Mine is the blue one, and that man is getting divorced",
+    "Пароль у тебя слабый, внучок":
+        "Your password is weak, dearie",
+    "Я всё вспомнила. Лучше бы не вспоминала":
+        "I remembered everything. I wish I hadn't",
+    "В чате решили уходить":
+        "The chat voted to leave",
+    "Я с ними. Админ сказал":
+        "I'm with them. Admin's orders",
+    "Из солидарности, ничего личного":
+        "Solidarity, nothing personal",
+    "📱 Задание выполнено. Премия +{0} ₽. Приложение гордится. Собой.":
+        "📱 Task done. Bonus +{0} ₽. The app is proud. Of itself.",
+    "📱 Задание провалено. Приложение не злится. Оно записало.":
+        "📱 Task failed. The app is not angry. It has made a note.",
+    "Задание: {0} из {1}":
+        "Task: {0} of {1}",
+    "Задание: пока держитесь":
+        "Task: holding on so far",
+    "Молчание: {0}с":
+        "Silence: {0}s",
+    "Без сканера: ещё {0}":
+        "No scanner: {0} more",
+    "Записка под полками":
+        "A note under the shelves",
+    "🪦 Минута молчания. Не выдавать, не говорить, не вздыхать.":
+        "🪦 A minute of silence. No parcels, no talking, no sighing.",
+    "🪦 Вы заговорили. Кулер бы промолчал.":
+        "🪦 You spoke. The cooler would have kept quiet.",
+    "🪦 Дотерпели. Кулер молчал дольше всех. +0.2 ★":
+        "🪦 You made it. The cooler was quiet the longest. +0.2 ★",
+    "Оставили пост во время учебной тревоги":
+        "Left your post during a fire drill",
+    "🚶 Чат проголосовал: уходят все. Один был против, но он бот.":
+        "🚶 The chat voted: everyone leaves. One was against, but he is a bot.",
+    "👻 Коробки выгрузились сами. Хрупкое тоже. Виноватых нет.":
+        "👻 The boxes unloaded themselves. The fragile ones too. Nobody to blame.",
+    "🖤 Одна коробка дышит. Поставьте на полку, за ней придут.":
+        "🖤 One box is breathing. Shelve it, someone will come for it.",
+    "🪪 {0}. Штраф выписан Саше. Это вы, но платит он.":
+        "🪪 {0}. The fine went to Sasha. That is you, but he pays.",
+    "🤒 {0}. Штраф ушёл незнакомому человеку. Удачи ему.":
+        "🤒 {0}. The fine went to a stranger. Good luck to them.",
+    "🤒 Вам чужая благодарность: «{0}». +{1} ₽":
+        "🤒 Someone else's thanks for you: “{0}”. +{1} ₽",
+    "🪪 На бейдже «{0}». Спина уже поверила.":
+        "🪪 The badge says “{0}”. Your back already believes it.",
+    "Прочитать записку Саши":
+        "Read Sasha's note",
+    "Димон про чемодан: «Саша? Знал. Хороший был. Временный». Его билет сдали, вернули 25 ₽.":
+        "Dimon on the suitcase: “Sasha? Knew him. Good guy. Temporary.” You returned his ticket and got 25 ₽ back.",
 }

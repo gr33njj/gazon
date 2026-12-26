@@ -57,7 +57,7 @@ namespace Gazon.UI
             objectiveText.offsetMin = new Vector2(14f, 0f);
             objective = UiKit.Label(objectiveText, "", 17, Color.white, TextAnchor.MiddleLeft, UiKit.Style.Bold);
 
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < 9; i++)
             {
                 var pill = UiKit.Rect("Buff", Root, UiKit.TopRight, -16f, -16f - i * 42f, 260f, 36f);
                 UiKit.Fill(pill, UiKit.Glass, 12f);
@@ -184,6 +184,7 @@ namespace Gazon.UI
             if (b == null) return;
 
             int used = 0;
+            foreach (var (icon, text) in GameManager.Instance.Events.Status()) SetBuff(used++, icon, text);
             if (b.Dopamine > 0f) SetBuff(used++, "1f48a", Loc.F("Дофамин {0}с — улыбка [R]", Mathf.CeilToInt(b.Dopamine)));
             if (b.IsSmiling) SetBuff(used++, "1f601", Loc.F("Улыбаешься {0}с", Mathf.CeilToInt(b.Smiling)));
             if (b.HasSpeedBuff) SetBuff(used++, "26a1", Loc.F("Энергетик {0}с", Mathf.CeilToInt(b.SpeedBuff)));

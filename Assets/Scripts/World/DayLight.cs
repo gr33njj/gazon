@@ -54,23 +54,59 @@ namespace Gazon.World
         private float progress;
         private int graphics; // 0 — ещё не применяли
 
+        // «Отключили свет»: лампы не горят, фон втрое темнее, светит только телефон в руке сотрудника.
+        private const float BlackoutAmbient = 0.3f, BlackoutSun = 0.6f;
+        private bool blackout;
+        private Light torch;
+
         private bool Fast => graphics == 1;
 
         private void Start() => ApplyGraphics();
 
         private void Update()
         {
-            if (graphics != GameSettings.Graphics) ApplyGraphics(); // меняется и на паузе
             var gm = GameManager.Instance;
+            bool dark = gm != null && gm.Events.Blackout && gm.State != GameState.Menu;
+            if (dark != blackout) SwitchPower(!dark);
+            if (graphics != GameSettings.Graphics) ApplyGraphics(); // меняется и на паузе
             if (gm == null || gm.State != GameState.Play) return;
             Refresh(1f - Mathf.Clamp01(gm.ShiftTimeRemaining / GameManager.ShiftDurationForDay(gm.Day)));
+        }
+
+        private void SwitchPower(bool on)
+        {
+            blackout = !on;
+            // Плафоны светятся сами, без ламп: гасим и их, но не трогаем общий материал.
+            var unlit = new MaterialPropertyBlock();
+            unlit.SetColor("_EmissionColor", Color.black);
+            foreach (var root in gameObject.scene.GetRootGameObjects())
+                foreach (var shade in root.GetComponentsInChildren<Renderer>(true))
+                    if (shade.sharedMaterial != null && shade.sharedMaterial.name == "Lamp") shade.SetPropertyBlock(on ? null : unlit);
+            if (torch == null && Camera.main != null) torch = CreateTorch(Camera.main.transform);
+            if (torch != null) torch.enabled = !on;
+            ApplyGraphics();
+        }
+
+        private static Light CreateTorch(Transform eyes)
+        {
+            var light = new GameObject("PhoneTorch").AddComponent<Light>();
+            light.transform.SetParent(eyes, false);
+            light.transform.localPosition = new Vector3(0.18f, -0.15f, 0.1f);
+            light.type = LightType.Spot;
+            light.range = 14f;
+            light.spotAngle = 62f;
+            light.innerSpotAngle = 26f;
+            light.intensity = 9f;
+            light.color = Hex(0xEAF2FF);
+            light.shadows = LightShadows.None;
+            return light;
         }
 
         private void ApplyGraphics()
         {
             graphics = GameSettings.Graphics;
             foreach (Transform lamp in streetLight.transform.parent) // «Lights»: лампы зала и фонарь
-                if (lamp != streetLight.transform) lamp.gameObject.SetActive(!Fast);
+                if (lamp != streetLight.transform) lamp.gameObject.SetActive(!Fast && !blackout);
             sun.shadows = Fast ? LightShadows.Hard : LightShadows.Soft;
             if (Camera.main != null)
             {
@@ -102,8 +138,9 @@ namespace Gazon.World
             t = t * t * (3f - 2f * t);
 
             sun.color = Color.Lerp(from.sun, to.sun, t);
-            sun.intensity = Mathf.Lerp(from.sunIntensity, to.sunIntensity, t) * (Fast ? FastSun : 1f);
+            sun.intensity = Mathf.Lerp(from.sunIntensity, to.sunIntensity, t) * (Fast ? FastSun : 1f) * (blackout ? BlackoutSun : 1f);
             var ambient = Fast ? Color.Lerp(FastNoon, FastDusk, progress) : Color.white;
+            if (blackout) ambient *= BlackoutAmbient;
             sun.transform.rotation = Quaternion.Euler(Mathf.Lerp(from.sunHeight, to.sunHeight, t), -28f, 0f);
             streetLight.intensity = Mathf.Lerp(from.streetLight, to.streetLight, t);
             RenderSettings.ambientSkyColor = Color.Lerp(from.ambientSky, to.ambientSky, t) * ambient;

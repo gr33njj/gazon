@@ -91,6 +91,7 @@ namespace Gazon.World
         {
             if (box.IsPerson) return;
             GameManager.Instance.EarnPay(10f);
+            GameManager.Instance.Events.Signal(ShiftSignal.Shelved);
             // MVP: помятая (fragile+dented) коробка при укладке — штраф 20₽ "спасибо курьеру".
             if (box.IsDented && !GameManager.Instance.TryForgiveDent())
                 GameManager.Instance.Fine(20f, "Помятая коробка (спасибо курьеру)");

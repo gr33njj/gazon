@@ -63,6 +63,7 @@ namespace Gazon.Player
         public bool TrySmile()
         {
             if (dopamine <= 0f) return false;
+            if (!IsSmiling && GameManager.AnyCustomerAtWindow()) GameManager.Instance.Events.Signal(ShiftSignal.Smiled);
             smiling = GameManager.Instance.Character.smileSeconds;
             return true;
         }

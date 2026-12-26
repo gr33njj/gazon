@@ -242,6 +242,7 @@ namespace Gazon.Core
             var box = LiftBox;
             var player = liftPlayer;
             CancelLift();
+            GameManager.Instance.Events.Signal(ShiftSignal.Lifted);
             box.Take(player);
         }
 
@@ -255,6 +256,7 @@ namespace Gazon.Core
             LiftElapsed += Time.deltaTime;
             if (LiftElapsed < LiftDuration) return;
             CancelLift();
+            GameManager.Instance.Events.Signal(ShiftSignal.LiftFailed);
             GameManager.Instance.Toast("🏋 Не поднял. Спина передаёт привет.", "warn");
         }
 

@@ -29,6 +29,7 @@ namespace Gazon.World
         public void StartBreak()
         {
             if (!CanStart) return;
+            GameManager.Instance.Events.Signal(ShiftSignal.SmokeBreak);
             IsActive = true;
             elapsed = 0f;
             InputLock.SmokeActive = true;

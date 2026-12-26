@@ -150,12 +150,19 @@ CREATE TABLE premises (                     -- ремонт и расширен�
 CREATE TABLE events (                       -- события смены: карточка с выбором, порядок строк = очередь показа
   uuid                TEXT PRIMARY KEY REFERENCES entities(uuid),
   key                 TEXT NOT NULL UNIQUE,  -- особые правила по ключу: ShiftEvents.cs
-  kind                TEXT NOT NULL CHECK (kind IN ('day','random','night','raid')),
+  kind                TEXT NOT NULL CHECK (kind IN ('day','random','night','raid','act','task','note')),
   day                 INTEGER NOT NULL DEFAULT 0, -- для 'day': с какого дня (опоздавшие показываются по одному в смену)
+  from_money          INTEGER NOT NULL DEFAULT 0, -- для 'act': с каких денег на счету
   title               TEXT NOT NULL,
   text                TEXT NOT NULL,
   speed_multiplier    REAL NOT NULL DEFAULT 1,
-  patience_multiplier REAL NOT NULL DEFAULT 1
+  patience_multiplier REAL NOT NULL DEFAULT 1,
+  spawn_multiplier    REAL NOT NULL DEFAULT 1, -- к паузе между клиентами: меньше 1 — идут чаще
+  pay_multiplier      REAL NOT NULL DEFAULT 1,
+  fine_multiplier     REAL NOT NULL DEFAULT 1, -- 0 — штрафы уходят другим
+  boxes_multiplier    REAL NOT NULL DEFAULT 1, -- к партии в газели
+  goal                INTEGER NOT NULL DEFAULT 0, -- для 'task': сколько раз; 0 — просто не нарушить до конца смены
+  reward              INTEGER NOT NULL DEFAULT 0  -- для 'task': премия, умножается на разряд
 );
 
 CREATE TABLE event_options (                -- кнопки карточки
@@ -168,6 +175,7 @@ CREATE TABLE event_options (                -- кнопки карточки
   rating    REAL NOT NULL DEFAULT 0,
   cases     INTEGER NOT NULL DEFAULT 0,
   heat      INTEGER NOT NULL DEFAULT 0,      -- палево, %
+  seconds   INTEGER NOT NULL DEFAULT 0,      -- к длине смены
   UNIQUE (event_key, key)
 );
 
