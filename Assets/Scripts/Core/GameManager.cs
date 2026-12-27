@@ -137,6 +137,7 @@ namespace Gazon.Core
             FrameLimit.Apply(GameState.Menu);
             Garage = new Garage(this);
             Events = gameObject.AddComponent<ShiftEvents>();
+            gameObject.AddComponent<StillFrame>();
             var save = SaveSystem.Load();
             purple = save?.purple ?? false; // чтобы меню сразу было нужного цвета
             character = ContentDatabase.GetCharacter(save?.character);
