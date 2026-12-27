@@ -44,19 +44,28 @@ mergeInto(LibraryManager.library, {
 
     // ---------- Потолок кадров. Application.targetFrameRate здесь не годится: Unity считает любой монитор 60-герцовым,
     // и на 144 Гц «60» превратились бы в 144. Скрытую вкладку браузер останавливает сам, это здесь сохраняется.
-    var raf = window.requestAnimationFrame.bind(window);
-    window.requestAnimationFrame = function (callback) {
-      return raf(function step(t) {
-        if (g.lost) return; // рисовать некуда, крутить игру вхолостую незачем
-        var gap = g.fps > 0 ? 1000 / g.fps : 0;
-        if (gap && t < g.due - 1) { raf(step); return; }
-        g.due = t - g.due > gap ? t + gap : g.due + gap;
-        if (g.last) g.worst = Math.max(g.worst, t - g.last);
-        g.last = t;
-        g.frames++;
-        callback(t);
+    // Кадр выдаём сразу всем, кто его просил: рядом с игрой Unity крутит ещё замер частоты монитора, и по одному они отбирали бы кадры друг у друга.
+    var raf = window.requestAnimationFrame.bind(window), waiting = [], asked = false, lastId = 0;
+    function step(t) {
+      if (g.lost) return; // рисовать некуда, крутить игру вхолостую незачем
+      var gap = g.fps > 0 ? 1000 / g.fps : 0;
+      if (gap && t < g.due - 1) { raf(step); return; }
+      g.due = t - g.due > gap ? t + gap : g.due + gap;
+      if (g.last) g.worst = Math.max(g.worst, t - g.last);
+      g.last = t;
+      g.frames++;
+      var now = waiting;
+      waiting = []; asked = false;
+      now.forEach(function (w) {
+        try { w.callback(t); } catch (e) { setTimeout(function () { throw e; }); } // ошибка одного не должна останавливать остальных
       });
+    }
+    window.requestAnimationFrame = function (callback) {
+      waiting.push({ id: ++lastId, callback: callback });
+      if (!asked) { asked = true; raf(step); }
+      return lastId;
     };
+    window.cancelAnimationFrame = function (id) { waiting = waiting.filter(function (w) { return w.id !== id; }); };
 
     // ---------- Что пишем
     var canvas = Module.canvas || document.querySelector('canvas'), since = performance.now();
