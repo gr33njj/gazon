@@ -13,6 +13,9 @@ namespace Gazon.Core
         public const float RoomDepth = 13f;   // Z
         public const float RoomHeight = 3.2f;
         public const float EyeHeight = 1.7f;
+        /// <summary>Светильники главного зала: над окнами выдачи и проходами между стеллажами.
+        /// Те же числа — в lamps() (make_props.py) и shade_*() (make_textures.py).</summary>
+        public static readonly float[] LampX = { 2.75f, 8.25f, 13.75f, 19.25f }, LampZ = { 4.6f, 8.6f };
 
         public struct RackDef
         {

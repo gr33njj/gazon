@@ -2,7 +2,7 @@
  "materials": [
   {
    "name": "Prop_white",
-   "color": "#eef1f6",
+   "color": "#e2dccf",
    "smoothness": 0.35,
    "texture": "plastic",
    "alpha": 1,
@@ -10,7 +10,7 @@
   },
   {
    "name": "Prop_blue",
-   "color": "#0b58ea",
+   "color": "#2a57ad",
    "smoothness": 0.4,
    "texture": "plastic",
    "alpha": 1,
@@ -18,7 +18,7 @@
   },
   {
    "name": "Prop_deep",
-   "color": "#0a45bd",
+   "color": "#1f4590",
    "smoothness": 0.4,
    "texture": "",
    "alpha": 1,
@@ -82,7 +82,7 @@
   },
   {
    "name": "Prop_orange",
-   "color": "#f79a1e",
+   "color": "#d98a2c",
    "smoothness": 0.3,
    "texture": "",
    "alpha": 1,
@@ -122,7 +122,7 @@
   },
   {
    "name": "Prop_pink",
-   "color": "#ff3b8d",
+   "color": "#d8447f",
    "smoothness": 0.15,
    "texture": "",
    "alpha": 1,
@@ -130,7 +130,7 @@
   },
   {
    "name": "Prop_rose",
-   "color": "#e02a78",
+   "color": "#b93468",
    "smoothness": 0.15,
    "texture": "",
    "alpha": 1,
@@ -258,7 +258,7 @@
   },
   {
    "name": "Prop_steel",
-   "color": "#c4cad3",
+   "color": "#b2b3b3",
    "smoothness": 0.7,
    "texture": "brushed",
    "alpha": 1,
@@ -322,7 +322,7 @@
   },
   {
    "name": "Prop_slat",
-   "color": "#c3ccd8",
+   "color": "#aeb3b6",
    "smoothness": 0.45,
    "texture": "plastic",
    "alpha": 1,
@@ -330,7 +330,7 @@
   },
   {
    "name": "Prop_deck",
-   "color": "#d9b27c",
+   "color": "#b8935f",
    "smoothness": 0.15,
    "texture": "wood",
    "alpha": 1,
@@ -338,7 +338,7 @@
   },
   {
    "name": "Prop_beam",
-   "color": "#f0701c",
+   "color": "#c9642b",
    "smoothness": 0.35,
    "texture": "plastic",
    "alpha": 1,

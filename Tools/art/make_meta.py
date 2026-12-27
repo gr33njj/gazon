@@ -53,6 +53,8 @@ def importer(path):
     if "Emoji" in path.parts:  # иконки интерфейса: прозрачный фон, края не заворачиваются
         block = block.replace("alphaIsTransparency: 0", "alphaIsTransparency: 1")
         block = block.replace("wrapU: 0", "wrapU: 1").replace("wrapV: 0", "wrapV: 1")
+    if path.stem.startswith("shade_"):  # множители яркости, а не цвет: без пересчёта из sRGB
+        block = block.replace("sRGBTexture: 1", "sRGBTexture: 0")
     return block
 
 

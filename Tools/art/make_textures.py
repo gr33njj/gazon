@@ -179,6 +179,94 @@ def paving():
     grey("paving", value)
 
 
+# ---------- Нарисованный свет (SceneBuilder.Shade): 128 — без изменений, темнее — тень и грязь, светлее — пятно от лампы.
+# Картинка на всю комнату, без повтора. Координаты — из RoomLayout.cs: подвинул мебель там — поправь здесь ----------
+
+ROOM_W, ROOM_D = 22., 13.
+LAMPS = [(x, z) for x in (2.75, 8.25, 13.75, 19.25) for z in (4.6, 8.6)]
+RACKS = [(6.5, z, 12.5, z + .7) for z in (3., 6., 9.)]  # А, Б, В: Г докупают позже
+SOLID = [(16., 2., 16.6, 11.), (.8, 11., 3., 12.1), (18.8, 10.6, 21.2, 12.5)]  # стойка, возвраты, примерочная
+
+
+def shade(name, k):
+    """k — множитель яркости 0..2."""
+    a = np.clip(k * 128 + np.random.default_rng(3).uniform(-.8, .8, k.shape), 0, 255)  # шум прячет ступеньки
+    grey(name, a[::-1])  # v растёт вверх, строки картинки — вниз
+
+
+def plan(width):
+    """Координаты X, Z каждой точки картинки width×width/2."""
+    z, x = np.mgrid[:width // 2, :width]
+    return (x + .5) / width * ROOM_W, (z + .5) / (width // 2) * ROOM_D
+
+
+def away(x, z, box):
+    """Расстояние до прямоугольника, внутри 0."""
+    return np.hypot(np.maximum(0, np.maximum(box[0] - x, x - box[2])), np.maximum(0, np.maximum(box[1] - z, z - box[3])))
+
+
+def pools(x, z, radius):
+    return sum(np.exp(-((x - a) ** 2 + (z - b) ** 2) / radius ** 2) for a, b in LAMPS)
+
+
+def edges(x, z):
+    return np.minimum(np.minimum(x, ROOM_W - x), np.minimum(z, ROOM_D - z))
+
+
+def room_noise(width, cells):
+    return noise(width, cells)[:width // 2]
+
+
+def shade_floor():
+    n = 1024
+    x, z = plan(n)
+    k = .8 + .5 * np.clip(pools(x, z, 2.5), 0, 1.2)
+    k *= 1 - .42 * np.exp(-edges(x, z) / .45)
+    for box in SOLID:
+        k *= 1 - .5 * np.exp(-away(x, z, box) / .28)
+    for box in RACKS:  # под стеллажом темно, но не черно: ножки тонкие
+        k *= 1 - .45 * np.exp(-away(x, z, box) / .25)
+    # Где ходят, там затёрто: от двери к окнам и от ворот вдоль стеллажей.
+    def path(x0, z0, x1, z1, w):
+        t = np.clip(((x - x0) * (x1 - x0) + (z - z0) * (z1 - z0)) / ((x1 - x0) ** 2 + (z1 - z0) ** 2), 0, 1)
+        return np.exp(-(((x - x0 - t * (x1 - x0)) ** 2 + (z - z0 - t * (z1 - z0)) ** 2) / w ** 2))
+    worn = np.maximum.reduce([path(22, 6.5, 17.5, 4.5, .7), path(22, 6.5, 17.5, 8.5, .7), path(4, 4.9, 15, 4.9, .6), path(4, 7.9, 15, 7.9, .6), path(14.3, 3, 14.3, 10.5, .7)])
+    blots = np.clip(room_noise(n, 16) * .6 + room_noise(n, 64) * .5 - .15, 0, 1)
+    k *= 1 - blots * (.13 + .16 * worn) - .05 * worn
+    marks = np.clip(streaks(n, 34, 46, 2), 0, 1)[:n // 2]
+    k *= 1 - marks * .2
+    for a, b, r in ((15.1, 10.4, .3), (4.9, 9.9, .42), (19.9, 3.3, .24), (13.4, 1.2, .35)):  # пролитое, которое «само высохнет»
+        ring = np.hypot(x - a, (z - b) * 1.15) + room_noise(n, 32) * .05
+        k *= 1 - .2 * np.exp(-((ring - r) / .035) ** 2) - .1 * (ring < r)
+    shade("shade_floor", k)
+
+
+def shade_ceiling():
+    n = 1024
+    x, z = plan(n)
+    z = ROOM_D - z  # потолок смотрит вниз, картинка идёт навстречу Z
+    k = .72 + .42 * np.clip(pools(x, z, 1.7), 0, 1.2)
+    k *= 1 - .45 * np.exp(-edges(x, z) / .5)
+    k *= 1 - .1 * np.clip(room_noise(n, 8), 0, 1)
+    for a, b, r in ((11.3, 11.2, .75), (17.1, 1.5, .5), (5.4, 6.4, .4)):  # соседи сверху затопили
+        ring = np.hypot(x - a, z - b) + room_noise(n, 32) * .16 + room_noise(n, 16) * .14
+        k *= 1 - .3 * np.exp(-((ring - r) / .05) ** 2) - .13 * (ring < r)
+    shade("shade_ceiling", k)
+
+
+def shade_wall():
+    """8 м × высота комнаты, по длине повторяется."""
+    n = 1024
+    y = (np.arange(n // 2)[:, None] + .5) / (n // 2) * 3.2
+    k = np.interp(y, (0, .9, 1.15, 1.7, 2.3, 2.85, 3.2), (.66, .86, 1.04, 1.18, 1.1, .9, .66)) * np.ones((1, n))
+    drip = np.clip(np.repeat(noise(n, 128)[:1], n // 2, 0) * .8 + np.repeat(noise(n, 32)[:1], n // 2, 0) * .5 - .45, 0, 1)
+    k *= 1 - drip * np.clip((y - 1.6) / 1.6, 0, 1) * .28
+    blots = np.clip(room_noise(n, 16) * .7 + room_noise(n, 64) * .4 - .25, 0, 1)
+    k *= 1 - blots * .16
+    hands = np.exp(-((y - 1.3) / .22) ** 2) * np.clip(room_noise(n, 32) + .1, 0, 1)
+    shade("shade_wall", k * (1 - hands * .15))
+
+
 # ---------- Коробки заказов: сетка 2×2 — верх, низ, перед/зад, бока (см. parcel() в make_props.py) ----------
 
 def parcels():
@@ -248,4 +336,5 @@ def parcels():
 if __name__ == "__main__":
     floor(), wall(), ceiling(), asphalt()
     plastic(), brushed(), rusty(), cardboard(), wood(), fabric(), paving(), parcels()
+    shade_floor(), shade_ceiling(), shade_wall()
     print("OK:", ", ".join(sorted(p.name for p in OUT.glob("*.png"))))

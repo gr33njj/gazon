@@ -12,15 +12,15 @@ import numpy as np
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'Assets', 'Art', 'Props')
 
 COLORS = {  # имя материала: (цвет, гладкость[, фактура из make_textures.py[, прозрачность]])
-    'white': ('#eef1f6', .35, 'plastic'), 'blue': ('#0b58ea', .4, 'plastic'), 'deep': ('#0a45bd', .4), 'glass': ('#25344a', .9), 'dark': ('#2a2c34', .2, 'plastic'),
+    'white': ('#e2dccf', .35, 'plastic'), 'blue': ('#2a57ad', .4, 'plastic'), 'deep': ('#1f4590', .4), 'glass': ('#25344a', .9), 'dark': ('#2a2c34', .2, 'plastic'),
     'metal': ('#9aa3b0', .6, 'brushed'), 'light': ('#ffe9a8', .8), 'red': ('#d8402f', .4), 'rust': ('#9a5531', .05, 'rusty'), 'primer': ('#8d9aa8', .1, 'rusty'),
-    'orange': ('#f79a1e', .3), 'amber': ('#d97c12', .3), 'card': ('#c98f55', .08, 'cardboard'), 'tape': ('#f2c879', .4), 'wood': ('#a8703f', .2, 'wood'),
-    'pink': ('#ff3b8d', .15), 'rose': ('#e02a78', .15), 'green': ('#3a9a5b', .2), 'paper': ('#f4efe2', .1),
+    'orange': ('#d98a2c', .3), 'amber': ('#d97c12', .3), 'card': ('#c98f55', .08, 'cardboard'), 'tape': ('#f2c879', .4), 'wood': ('#a8703f', .2, 'wood'),
+    'pink': ('#d8447f', .15), 'rose': ('#b93468', .15), 'green': ('#3a9a5b', .2), 'paper': ('#f4efe2', .1),
     'fur': ('#34343d', .15), 'belly': ('#e9e4da', .1), 'eye': ('#e8c23a', .7), 'nose': ('#d98a8a', .2),
     'pane': ('#cfe6ee', .95, None, .2), 'sofa': ('#a8382f', .05, 'fabric'), 'sofa2': ('#8b2b27', .05, 'fabric'), 'grey': ('#6b7280', .15, 'fabric'),
     'leaf': ('#3f8f3a', .35), 'leaf2': ('#5fae45', .35), 'clay': ('#b5613a', .1, 'plastic'), 'soil': ('#4a3426', 0.), 'oak': ('#c69a63', .3, 'wood'),
-    'steel': ('#c4cad3', .7, 'brushed'), 'cream': ('#dcd6c4', .3, 'plastic'), 'purple': ('#8c28be', .4, 'plastic'), 'violet': ('#6a1a94', .4, 'plastic'),
-    'warm': ('#ffd9a0', .3), 'screen': ('#1d3f6e', .9), 'void': ('#050507', 0.), 'bubble': ('#dfeaf2', .85, 'plastic'), 'slat': ('#c3ccd8', .45, 'plastic'), 'deck': ('#d9b27c', .15, 'wood'), 'beam': ('#f0701c', .35, 'plastic'),
+    'steel': ('#b2b3b3', .7, 'brushed'), 'cream': ('#dcd6c4', .3, 'plastic'), 'purple': ('#8c28be', .4, 'plastic'), 'violet': ('#6a1a94', .4, 'plastic'),
+    'warm': ('#ffd9a0', .3), 'screen': ('#1d3f6e', .9), 'void': ('#050507', 0.), 'bubble': ('#dfeaf2', .85, 'plastic'), 'slat': ('#aeb3b6', .45, 'plastic'), 'deck': ('#b8935f', .15, 'wood'), 'beam': ('#c9642b', .35, 'plastic'),
 }
 
 GLOW = {'warm': .7, 'screen': .5, 'light': .5}  # светятся сами: доля от своего цвета
@@ -774,8 +774,8 @@ def mop():
 def lamps():
     """Корпуса и решётки всех светильников зала одной моделью (так рисуется быстрее). Места — как у ламп в SceneBuilder.BuildRoom."""
     p = Prop()
-    for x in (3, 7, 11, 15, 19):
-        for z in (2.2, 6.5, 10.8):
+    for x in (2.75, 8.25, 13.75, 19.25):
+        for z in (4.6, 8.6):
             for s in (-1, 1):
                 p.box('white', (x, 0, z + s * .17), (1.46, .07, .03), 0)
                 p.box('white', (x + s * .72, 0, z), (.03, .07, .34), 0)

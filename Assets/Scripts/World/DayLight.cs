@@ -13,28 +13,29 @@ namespace Gazon.World
     {
         private struct Look
         {
-            public Color sun, sky, ambientSky, ambientEquator, ambientGround;
+            public Color sun, sky, haze, ambientSky, ambientEquator, ambientGround;
             public float sunIntensity, sunHeight, streetLight;
         }
 
         private static readonly Look Noon = new Look
         {
-            sun = Hex(0xFFF4E2), sunIntensity = 0.6f, sunHeight = 62f, sky = Hex(0xA9CBE8), streetLight = 0f,
-            ambientSky = Hex(0x8E96A5), ambientEquator = Hex(0x989AA0), ambientGround = Hex(0xBBB7AF)
+            sun = Hex(0xFFEBD0), sunIntensity = 0.42f, sunHeight = 62f, sky = Hex(0xB7C4C9), haze = Hex(0xA9A79F), streetLight = 0f,
+            ambientSky = Hex(0x777B8C), ambientEquator = Hex(0x7F7F88), ambientGround = Hex(0x968F88)
         };
 
         private static readonly Look Sunset = new Look
         {
-            sun = Hex(0xFFD2A4), sunIntensity = 0.34f, sunHeight = 48f, sky = Hex(0xF0B48C), streetLight = 1f,
-            ambientSky = Hex(0x82808F), ambientEquator = Hex(0x8F898B), ambientGround = Hex(0xB3ABA1)
+            sun = Hex(0xFFC38C), sunIntensity = 0.26f, sunHeight = 48f, sky = Hex(0xE0A47C), haze = Hex(0xA08A7C), streetLight = 1f,
+            ambientSky = Hex(0x6B6A7F), ambientEquator = Hex(0x74707C), ambientGround = Hex(0x8C837C)
         };
 
         private static readonly Look Dusk = new Look
         {
-            sun = Hex(0x9FB0E8), sunIntensity = 0.1f, sunHeight = 55f, sky = Hex(0x2F3A5E), streetLight = 7f,
-            ambientSky = Hex(0x626A80), ambientEquator = Hex(0x747682), ambientGround = Hex(0xA19B91)
+            sun = Hex(0x9FB0E8), sunIntensity = 0.08f, sunHeight = 55f, sky = Hex(0x2B3350), haze = Hex(0x4D4C5C), streetLight = 7f,
+            ambientSky = Hex(0x51566C), ambientEquator = Hex(0x5E6070), ambientGround = Hex(0x7A7472)
         };
 
+        private const float HazeDensity = 0.022f; // в дальнем углу зала дымки около четверти
         private const float SunsetAt = 0.65f;     // доля смены
         private const float ReflectionStep = 0.1f; // отражения переснимаем десять раз за смену, а не каждый кадр
 
@@ -44,7 +45,7 @@ namespace Gazon.World
 
         // Быстрый режим: ламп нет, вместо них ярче фон и солнце, а к вечеру фон теплее, как от ламп.
         private const float FastSun = 1.35f;
-        private static readonly Color FastNoon = new Color(1.22f, 1.22f, 1.22f), FastDusk = new Color(1.28f, 1.22f, 1.13f);
+        private static readonly Color FastNoon = new Color(1.22f, 1.22f, 1.22f), FastDusk = new Color(1.5f, 1.36f, 1.12f);
 
         // Порядок в списке PC_RPAsset: PC_Renderer с затенением углов (SSAO) и PC_Fast_Renderer без него —
         // на Intel UHD 630 оно одно стоило 12–16 мс кадра.
@@ -146,6 +147,10 @@ namespace Gazon.World
             RenderSettings.ambientSkyColor = Color.Lerp(from.ambientSky, to.ambientSky, t) * ambient;
             RenderSettings.ambientEquatorColor = Color.Lerp(from.ambientEquator, to.ambientEquator, t) * ambient;
             RenderSettings.ambientGroundColor = Color.Lerp(from.ambientGround, to.ambientGround, t) * ambient;
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fogDensity = HazeDensity;
+            RenderSettings.fogColor = Color.Lerp(from.haze, to.haze, t) * (blackout ? BlackoutAmbient : 1f);
             if (Camera.main != null) Camera.main.backgroundColor = Color.Lerp(from.sky, to.sky, t);
         }
 
