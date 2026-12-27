@@ -5,7 +5,7 @@ namespace Gazon.Core
 {
     /// <summary>
     /// Потолок нагрузки на видеокарту. Без него игра рисует столько кадров, сколько успеет, и сильнее всего — на паузе, где мир
-    /// стоит и мешать некому: в превью от этого у одного игрока перезагрузился компьютер, у другого упал браузер.
+    /// стоит. Нужен сам по себе; что вылеты в превью были из-за этого, не доказано (Docs/Decisions.md, 2026-12-27).
     /// </summary>
     public static class FrameLimit
     {
@@ -18,7 +18,12 @@ namespace Gazon.Core
         public static void Apply(GameState state)
         {
             QualitySettings.vSyncCount = 0; // иначе targetFrameRate не действует
-            Application.targetFrameRate = state == GameState.Play ? PlayFps : IdleFps;
+            int fps = state == GameState.Play ? PlayFps : IdleFps;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            WebRuntime.LimitFrames(fps); // targetFrameRate в браузере врёт на мониторах быстрее 60 Гц
+#else
+            Application.targetFrameRate = fps;
+#endif
         }
 
         /// <summary>Интерфейс рисуется поверх в полном разрешении, поэтому буквы остаются чёткими.</summary>
