@@ -4,47 +4,61 @@ using UnityEngine.UI;
 
 namespace Gazon.UI
 {
-    /// <summary>Карточка полноэкранного меню: элементы кладутся сверху вниз, курсор Y ведёт она сама.</summary>
+    /// <summary>Карточка полноэкранного меню: элементы кладутся сверху вниз и появляются по очереди, высота считается сама.</summary>
     public class ScreenCard
     {
-        private const float Padding = 36f;
+        private const float Padding = 34f, Bottom = 24f, Step = 0.035f;
 
         public RectTransform Root { get; }
         private readonly RectTransform card;
         private readonly float inner;
-        private float y = -26f;
+        private readonly bool animate;
+        private float y = -28f, delay;
 
-        public ScreenCard(Transform parent, float width, float height, float dim = 0.55f)
+        /// <param name="animate">false — карточку перерисовали после нажатия, второй раз выезжать незачем.</param>
+        public ScreenCard(Transform parent, float width, float dim = 0.45f, bool animate = true)
         {
+            this.animate = animate;
             Root = UiKit.Stretch("Screen", parent);
-            UiKit.Fill(Root, new Color(0.05f, 0.06f, 0.1f, dim), blocksClicks: true);
-            card = UiKit.Rect("Card", Root, UiKit.Center, 0f, 0f, width, height);
-            UiKit.Fill(card, UiKit.Card, 24f);
+            UiKit.Fill(Root, new Color(UiKit.Night.r, UiKit.Night.g, UiKit.Night.b, dim), blocksClicks: true);
+            card = UiKit.Rect("Card", Root, UiKit.Center, 0f, 0f, width, 0f);
+            UiKit.Fill(card, UiKit.Card, 22f);
+            // Полоска скотча: карточка — тоже посылка.
+            UiKit.Fill(UiKit.Rect("Tape", card, UiKit.Top, 0f, 5f, 96f, 10f), UiKit.Accent, 3f);
             inner = width - Padding * 2f;
+            if (animate) UiMotion.Enter(card, new Vector2(0f, -26f), duration: 0.22f);
         }
 
         private RectTransform Next(string name, float height, float gap)
         {
             var rect = UiKit.Rect(name, card, UiKit.TopLeft, Padding, y, inner, height);
-            y -= height + gap;
+            Advance(height + gap);
+            if (animate) UiMotion.Enter(rect, new Vector2(0f, -12f), delay += Step);
             return rect;
         }
 
-        public ScreenCard Title(string text, int size = 46)
+        private void Advance(float height)
         {
-            UiKit.Label(Next("Title", size * 1.2f, 4f), text, size, UiKit.Accent, TextAnchor.MiddleLeft, UiKit.Style.Title);
+            y -= height;
+            card.sizeDelta = new Vector2(card.sizeDelta.x, Bottom - y);
+        }
+
+        public ScreenCard Title(string text, int size = 32)
+        {
+            UiKit.Label(Next("Title", size * 1.3f, 8f), text, size, UiKit.Ink, TextAnchor.MiddleLeft, UiKit.Style.Title);
             return this;
         }
 
         public ScreenCard Icon(string emoji, float size)
         {
-            UiKit.Icon(UiKit.Rect("Emoji", card, UiKit.TopLeft, Padding, y, size, size), emoji);
-            y -= size + 4f;
+            if (string.IsNullOrEmpty(emoji)) return this;
+            UiKit.Icon(UiKit.Rect("Emoji", Next("Icon", size, 6f), UiKit.Left, 0f, 0f, size, size), emoji);
             return this;
         }
 
-        public ScreenCard Text(string text, float height, int size = 18, Color? color = null, UiKit.Style style = UiKit.Style.Body)
+        public ScreenCard Text(string text, float height, int size = 17, Color? color = null, UiKit.Style style = UiKit.Style.Body)
         {
+            if (string.IsNullOrEmpty(text)) return this;
             UiKit.Label(Next("Text", height, 8f), text, size, color ?? UiKit.Muted, TextAnchor.UpperLeft, style);
             return this;
         }
@@ -53,43 +67,26 @@ namespace Gazon.UI
         public ScreenCard Row(string caption, string value, Color? valueColor = null)
         {
             string text = EmojiText.Split(caption, out string icon);
-            var row = Next("Row", 30f, 4f);
-            UiKit.Icon(UiKit.Rect("Icon", row, UiKit.Left, 0f, 0f, 24f, 24f), icon);
-            UiKit.Label(UiKit.Rect("Caption", row, UiKit.Left, 34f, 0f, inner * 0.6f, 30f), text, 18, UiKit.Ink);
-            UiKit.Label(UiKit.Rect("Value", row, new Vector2(1f, 0.5f), 0f, 0f, inner * 0.38f, 30f), value, 20,
+            var row = Next("Row", 32f, 2f);
+            UiKit.Fill(UiKit.Rect("Rule", row, UiKit.Bottom, 0f, 0f, inner, 1f), new Color(1f, 1f, 1f, 0.07f));
+            UiKit.Icon(UiKit.Rect("Icon", row, UiKit.Left, 0f, 0f, 22f, 22f), icon);
+            UiKit.Label(UiKit.Rect("Caption", row, UiKit.Left, 34f, 0f, inner * 0.6f, 30f), text, 17, UiKit.Muted);
+            UiKit.Label(UiKit.Rect("Value", row, new Vector2(1f, 0.5f), 0f, 0f, inner * 0.38f, 30f), value, 19,
                 valueColor ?? UiKit.Ink, TextAnchor.MiddleRight, UiKit.Style.Bold);
             return this;
         }
 
         public ScreenCard Space(float height)
         {
-            y -= height;
+            Advance(height);
             return this;
         }
 
-        public ScreenCard Button(string text, Action onClick, bool primary = true, float height = 50f,
+        public ScreenCard Button(string text, Action onClick, bool primary = true, float height = 48f,
             TextAnchor align = TextAnchor.MiddleCenter, bool enabled = true)
         {
-            UiKit.Button(Next("Button", height, 10f), text, primary ? 20 : 17, primary ? UiKit.Accent : UiKit.Soft,
+            UiKit.Button(Next("Button", height, 8f), text, primary ? 19 : 16, primary ? UiKit.Accent : UiKit.Soft,
                 primary ? Color.white : UiKit.Ink, onClick, enabled: enabled, align: align);
-            return this;
-        }
-
-        /// <summary>«Подпись  −  7  +». Значение перечитывается после каждого нажатия.</summary>
-        public ScreenCard Stepper(string caption, Func<int> get, Action<int> set)
-        {
-            var row = Next("Stepper", 36f, 6f);
-            UiKit.Label(UiKit.Rect("Caption", row, UiKit.Left, 0f, 0f, inner * 0.6f, 36f), caption, 18, UiKit.Ink);
-            var right = new Vector2(1f, 0.5f);
-            Text value = UiKit.Label(UiKit.Rect("Value", row, right, -46f, 0f, 44f, 36f), get().ToString(), 20,
-                UiKit.Ink, TextAnchor.MiddleCenter, UiKit.Style.Bold);
-            void Change(int delta)
-            {
-                set(get() + delta);
-                value.text = get().ToString();
-            }
-            UiKit.Button(UiKit.Rect("Minus", row, right, -94f, 0f, 40f, 36f), "−", 22, UiKit.Soft, UiKit.Ink, () => Change(-1));
-            UiKit.Button(UiKit.Rect("Plus", row, right, 0f, 0f, 40f, 36f), "+", 22, UiKit.Soft, UiKit.Ink, () => Change(1));
             return this;
         }
     }

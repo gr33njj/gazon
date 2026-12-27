@@ -1,4 +1,5 @@
 using System;
+using System.Text.RegularExpressions;
 using Gazon.Core;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -13,19 +14,24 @@ namespace Gazon.UI
             TopRight = new Vector2(1f, 1f), Center = new Vector2(0.5f, 0.5f), BottomLeft = Vector2.zero,
             Bottom = new Vector2(0.5f, 0f), BottomRight = new Vector2(1f, 0f), Left = new Vector2(0f, 0.5f);
 
-        public static readonly Color Ink = new Color32(28, 32, 44, 255), Muted = new Color32(108, 115, 132, 255),
-            Glass = new Color32(20, 24, 36, 205), Card = Color.white, Soft = new Color32(236, 239, 246, 255),
-            Pink = new Color32(255, 59, 141, 255), Bad = new Color32(226, 54, 54, 255),
-            Warn = new Color32(245, 158, 20, 255), Good = new Color32(30, 165, 90, 255);
+        /// <summary>Тёмная тема. Ink — основной текст, Night — то, что темнее панелей, Glass — панель поверх зала, Soft — кнопка.</summary>
+        public static readonly Color Ink = new Color32(238, 241, 247, 255), Muted = new Color32(158, 167, 188, 255),
+            Night = new Color32(9, 11, 17, 255), Glass = new Color32(13, 15, 23, 190), Card = new Color32(20, 23, 33, 238),
+            Soft = new Color32(50, 56, 76, 255), Pink = new Color32(232, 44, 122, 255), Bad = new Color32(236, 72, 72, 255),
+            Warn = new Color32(245, 166, 35, 255), Good = new Color32(62, 201, 122, 255), GoodFill = new Color32(24, 128, 72, 255);
 
-        /// <summary>Фирменный цвет: синий gazon или фиолетовый VILBERIS.</summary>
-        public static Color Accent => GameManager.Instance != null && GameManager.Instance.Purple
-            ? new Color32(140, 40, 190, 255) : new Color32(0, 91, 255, 255);
+        private static bool Purple => GameManager.Instance != null && GameManager.Instance.Purple;
+
+        /// <summary>Фирменный цвет: синий gazon или фиолетовый VILBERIS. Для заливки; текстом на тёмном не читается.</summary>
+        public static Color Accent => Purple ? new Color32(140, 40, 190, 255) : new Color32(20, 92, 255, 255);
+
+        /// <summary>Он же для текста на тёмном.</summary>
+        public static Color AccentText => Purple ? new Color32(205, 140, 255, 255) : new Color32(120, 166, 255, 255);
 
         private static Font title, body, bold;
-        private static Font TitleFont => title != null ? title : title = Resources.Load<Font>("Fonts/RussoOne-Regular");
-        private static Font BodyFont => body != null ? body : body = Resources.Load<Font>("Fonts/FiraSans-Medium");
-        private static Font BoldFont => bold != null ? bold : bold = Resources.Load<Font>("Fonts/FiraSans-Bold");
+        private static Font TitleFont => title != null ? title : title = Resources.Load<Font>("Fonts/Unbounded-ExtraBold");
+        private static Font BodyFont => body != null ? body : body = Resources.Load<Font>("Fonts/Onest-Medium");
+        private static Font BoldFont => bold != null ? bold : bold = Resources.Load<Font>("Fonts/Onest-Bold");
 
         public enum Style { Body, Bold, Title }
 
@@ -115,11 +121,11 @@ namespace Gazon.UI
             image.enabled = image.texture != null;
         }
 
-        /// <summary>Кнопка с подписью; эмодзи в начале подписи становится иконкой слева.</summary>
+        /// <summary>Кнопка с подписью. Эмодзи в начале подписи становится иконкой слева, «[1]» в начале или «[F]» в конце — значком клавиши.</summary>
         public static Button Button(RectTransform rect, string caption, int size, Color color, Color textColor,
             Action onClick, bool enabled = true, TextAnchor align = TextAnchor.MiddleCenter)
         {
-            var image = Fill(rect, enabled ? color : Soft, 12f, blocksClicks: true);
+            var image = Fill(rect, enabled ? color : new Color(Soft.r, Soft.g, Soft.b, 0.35f), 12f, blocksClicks: true);
             var button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
             button.interactable = enabled;
@@ -127,8 +133,9 @@ namespace Gazon.UI
             navigation.mode = Navigation.Mode.None; // пробел/Enter не должны повторно жать последнюю кнопку
             button.navigation = navigation;
             var colors = button.colors;
-            colors.highlightedColor = new Color(0.88f, 0.88f, 0.88f);
-            colors.pressedColor = new Color(0.72f, 0.72f, 0.72f);
+            colors.normalColor = new Color(0.86f, 0.86f, 0.86f); // под курсором кнопка светлеет, а не темнеет
+            colors.highlightedColor = Color.white;
+            colors.pressedColor = new Color(0.68f, 0.68f, 0.68f);
             colors.disabledColor = Color.white;
             button.colors = colors;
             button.onClick.AddListener(() =>
@@ -138,14 +145,66 @@ namespace Gazon.UI
             });
 
             string text = EmojiText.Split(caption, out string icon);
-            var labelRect = Stretch("Label", rect);
             float padding = rect.sizeDelta.x < 100f ? 4f : 14f; // на узких вкладках телефона слова рвались
-            labelRect.offsetMin = new Vector2(icon != null ? 46f : padding, 0f);
-            labelRect.offsetMax = new Vector2(-padding, 0f);
+            float left = padding, right = padding;
+            if (icon != null)
+            {
+                Icon(Rect("Icon", rect, Left, 14f, 0f, 26f, 26f), icon);
+                left = 46f;
+            }
+            var key = KeyAtStart.Match(text);
+            if (key.Success)
+            {
+                left += KeyLine.Cap(rect, Left, left, key.Groups[1].Value, 24f) + 10f;
+                text = text.Substring(key.Length);
+            }
+            key = KeyAtEnd.Match(text);
+            if (key.Success)
+            {
+                right += KeyLine.Cap(rect, new Vector2(1f, 0.5f), -right, key.Groups[1].Value, 24f) + 8f;
+                text = text.Substring(0, key.Index);
+            }
+            var labelRect = Stretch("Label", rect);
+            labelRect.offsetMin = new Vector2(left, 0f);
+            labelRect.offsetMax = new Vector2(-right, 0f);
             Label(labelRect, text, size, enabled ? textColor : Muted, align, Style.Bold);
-            if (icon != null) Icon(Rect("Icon", rect, Left, 14f, 0f, 26f, 26f), icon);
             return button;
         }
+
+        private static readonly Regex KeyAtStart = new Regex(@"^\[([^\]]{1,2})\]\s*"), KeyAtEnd = new Regex(@"\s*\[([^\]]{1,2})\]$");
+
+        /// <summary>Тень от левого края вправо: под меню темно, а зал справа виден.</summary>
+        public static void SideShade(Transform parent, float width)
+        {
+            if (fade == null)
+            {
+                fade = new Texture2D(64, 1, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+                for (int x = 0; x < 64; x++) fade.SetPixel(x, 0, new Color(1f, 1f, 1f, Mathf.SmoothStep(1f, 0f, x / 63f)));
+                fade.Apply();
+            }
+            var rect = Rect("Shade", parent, Left, 0f, 0f, width, 0f);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = new Vector2(0f, 1f);
+            var image = rect.gameObject.AddComponent<RawImage>();
+            image.texture = fade;
+            image.color = new Color(Night.r, Night.g, Night.b, 0.96f);
+            image.raycastTarget = false;
+        }
+
+        /// <summary>Штрихкод-украшение: полоски разной ширины.</summary>
+        public static void Barcode(Transform parent, Vector2 anchor, float x, float y, float width, float height, Color color)
+        {
+            var root = Rect("Barcode", parent, anchor, x, y, width, height);
+            float at = 0f;
+            for (int i = 0; at < width - 4f; i++)
+            {
+                float bar = 1.5f + i * 7 % 4;
+                Fill(Rect("Bar", root, BottomLeft, at, 0f, bar, height), color);
+                at += bar + 2f + i * 5 % 3;
+            }
+        }
+
+        private static Texture2D fade;
 
         // ---------- Скруглённый 9-slice, нарисованный кодом ----------
 

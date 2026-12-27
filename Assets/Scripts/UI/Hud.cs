@@ -16,21 +16,39 @@ namespace Gazon.UI
         public RectTransform Root { get; }
 
         private readonly RectTransform canvas;
-        private readonly Text day, time, money, rating, dock, hall, cases, need, objective, prompt;
+        private readonly Text day, time, money, rating, dock, hall, cases;
+        private static readonly Color WarnBack = new Color32(168, 98, 0, 235); // белый текст на ярко-жёлтом не читается
         private static readonly Color CrosshairColor = new Color(1f, 1f, 1f, 0.85f);
-        private readonly Image timePill, needPill, crosshair;
-        private readonly RectTransform beamPill;
-        private readonly Image beamBack;
-        private readonly Text beamLabel;
-        private readonly RectTransform promptPill, holdFill, holdBar, smile;
-        private readonly List<(RectTransform root, RawImage icon, Text text)> buffs = new List<(RectTransform, RawImage, Text)>();
+        private readonly Image clockBack, dayImage, crosshair, beamBack;
+        private readonly RectTransform dayFill, casesGroup, holdFill, holdBar, smile;
+        private readonly KeyLine objective, prompt, beam, help;
+        private readonly List<Buff> buffs = new List<Buff>();
         private readonly List<Bubble> bubbles = new List<Bubble>();
+        private readonly List<Speaker> speakers = new List<Speaker>();
+        private readonly List<Rect> taken = new List<Rect>();
+        private float shownMoney = float.NaN, moneyFlash;
+        private Color flashColor;
+
+        private class Buff
+        {
+            public RectTransform root;
+            public Image back;
+            public RawImage icon;
+            public KeyLine text;
+        }
 
         private class Bubble
         {
             public RectTransform root, patience;
             public Image background, patienceImage;
             public Text text;
+        }
+
+        private struct Speaker
+        {
+            public Customer who;
+            public Vector3 view;
+            public int rank; // 0 — ждёт ответа у окна, 1 — просто у окна, 2 — болтает
         }
 
         public Hud(RectTransform canvas)
@@ -41,65 +59,64 @@ namespace Gazon.UI
             // Реплики — первыми, чтобы остальной HUD рисовался поверх них.
             for (int i = 0; i < 10; i++) bubbles.Add(CreateBubble());
 
-            float x = 16f;
-            day = Pill("1f4c5", 112f, ref x, out _);
-            time = Pill("23f1", 100f, ref x, out timePill);
-            money = Pill("1f4b0", 140f, ref x, out _);
-            rating = Pill("2b50", 90f, ref x, out _);
-            dock = Pill("1f4e6", 80f, ref x, out _);
-            hall = Pill("1f9cd", 80f, ref x, out _);
-            cases = Pill("1f4f1", 80f, ref x, out _);
-            need = Pill("1f6bd", 100f, ref x, out needPill); // 🚽
+            // Слева — деньги и рейтинг, под ними мелко то, что в зале.
+            var wallet = UiKit.Rect("Wallet", Root, UiKit.TopLeft, 16f, -14f, 262f, 46f);
+            UiKit.Fill(wallet, UiKit.Glass, 14f);
+            money = Counter(wallet, "1f4b0", 12f, 170f, 24f, 22);
+            rating = Counter(wallet, "2b50", 178f, 78f, 20f, 18);
+            var counts = UiKit.Rect("Counts", Root, UiKit.TopLeft, 16f, -64f, 262f, 28f);
+            dock = Counter(counts, "1f4e6", 12f, 64f, 18f, 15);
+            hall = Counter(counts, "1f9cd", 82f, 64f, 18f, 15);
+            cases = Counter(counts, "1f4f1", 152f, 64f, 18f, 15);
+            casesGroup = (RectTransform)cases.transform.parent;
 
-            var objectivePill = UiKit.Rect("Objective", Root, UiKit.TopLeft, 16f, -62f, 460f, 40f);
-            UiKit.Fill(objectivePill, UiKit.Accent, 12f);
-            var objectiveText = UiKit.Stretch("Text", objectivePill);
-            objectiveText.offsetMin = new Vector2(14f, 0f);
-            objective = UiKit.Label(objectiveText, "", 17, Color.white, TextAnchor.MiddleLeft, UiKit.Style.Bold);
+            // По центру — время, полоска оставшейся смены и текущая задача.
+            var clock = UiKit.Rect("Clock", Root, UiKit.Top, 0f, -14f, 150f, 62f);
+            clockBack = UiKit.Fill(clock, UiKit.Glass, 14f);
+            time = UiKit.Label(UiKit.Rect("Time", clock, UiKit.Top, 0f, -4f, 150f, 34f), "", 24, UiKit.Ink, TextAnchor.MiddleCenter, UiKit.Style.Title);
+            day = UiKit.Label(UiKit.Rect("Day", clock, UiKit.Top, 0f, -36f, 150f, 16f), "", 12, UiKit.Muted, TextAnchor.MiddleCenter, UiKit.Style.Bold);
+            Bar(clock, UiKit.Bottom, 0f, 4f, 118f, 3f, UiKit.AccentText, out dayFill);
+            dayImage = dayFill.GetComponent<Image>();
+            objective = Pill("Objective", UiKit.Top, 0f, -84f, 34f, 16);
 
-            for (int i = 0; i < 9; i++)
+            for (int i = 0; i < 10; i++)
             {
-                var pill = UiKit.Rect("Buff", Root, UiKit.TopRight, -16f, -16f - i * 42f, 260f, 36f);
-                UiKit.Fill(pill, UiKit.Glass, 12f);
-                var icon = UiKit.Icon(UiKit.Rect("Icon", pill, UiKit.Left, 10f, 0f, 22f, 22f), null);
-                var text = UiKit.Label(UiKit.Rect("Text", pill, UiKit.Left, 40f, 0f, 214f, 36f), "", 16, Color.white);
-                buffs.Add((pill, icon, text));
+                var buff = new Buff { text = Pill("Buff", UiKit.TopRight, 0f, 0f, 32f, 14, padding: 38f) };
+                buff.root = buff.text.Root;
+                buff.back = buff.root.GetComponent<Image>();
+                buff.icon = UiKit.Icon(UiKit.Rect("Icon", Root, UiKit.TopRight, 0f, 0f, 20f, 20f), null);
+                buffs.Add(buff);
             }
 
             crosshair = UiKit.Fill(UiKit.Rect("Crosshair", Root, UiKit.Center, 0f, 0f, 6f, 6f), CrosshairColor, 3f);
-            beamPill = UiKit.Rect("Beam", Root, UiKit.Center, 0f, 46f, 390f, 32f);
-            beamBack = UiKit.Fill(beamPill, UiKit.Glass, 10f);
-            beamLabel = UiKit.Label(UiKit.Stretch("Text", beamPill), "", 16, Color.white, TextAnchor.MiddleCenter, UiKit.Style.Bold);
+            beam = Pill("Beam", UiKit.Center, 0f, 46f, 34f, 15);
+            beamBack = beam.Root.GetComponent<Image>();
+            prompt = Pill("Prompt", UiKit.Center, 0f, -58f, 42f, 18);
+            holdBar = Bar(Root, UiKit.Center, 0f, -92f, 200f, 8f, UiKit.Good, out holdFill);
 
-            promptPill = UiKit.Rect("Prompt", Root, UiKit.Center, 0f, -58f, 420f, 40f);
-            UiKit.Fill(promptPill, UiKit.Glass, 12f);
-            var key = UiKit.Rect("Key", promptPill, UiKit.Left, 6f, 0f, 28f, 28f);
-            UiKit.Fill(key, Color.white, 8f);
-            UiKit.Label(UiKit.Stretch("E", key), "E", 18, UiKit.Ink, TextAnchor.MiddleCenter, UiKit.Style.Bold);
-            var promptText = UiKit.Stretch("Text", promptPill);
-            promptText.offsetMin = new Vector2(34f, 0f);
-            prompt = UiKit.Label(promptText, "", 18, Color.white, TextAnchor.MiddleCenter, UiKit.Style.Bold);
-
-            holdBar = Bar(Root, UiKit.Center, 0f, -92f, 200f, 10f, UiKit.Good, out holdFill);
-
-            smile = UiKit.Rect("Smile", Root, UiKit.Top, 0f, -66f, 72f, 72f);
+            smile = UiKit.Rect("Smile", Root, UiKit.Top, 0f, -128f, 72f, 72f);
             UiKit.Icon(smile, "1f601");
 
-            var keys = UiKit.Rect("Keys", Root, UiKit.BottomRight, -16f, 12f, 510f, 28f);
-            UiKit.Fill(keys, UiKit.Glass, 10f);
-            UiKit.Label(UiKit.Stretch("Text", keys),
-                "E действие · Q телефон · R улыбка · X спиздить · Shift бег · Esc пауза", 14,
-                Color.white, TextAnchor.MiddleCenter);
+            help = Pill("Help", UiKit.BottomRight, -16f, 14f, 36f, 14);
+            help.Set("[E] действие  [Q] телефон  [R] улыбка  [X] спиздить  [Esc] пауза");
         }
 
-        private Text Pill(string icon, float width, ref float x, out Image background)
+        private KeyLine Pill(string name, Vector2 anchor, float x, float y, float height, int size, float padding = 14f)
         {
-            var pill = UiKit.Rect("Pill", Root, UiKit.TopLeft, x, -16f, width, 38f);
-            background = UiKit.Fill(pill, UiKit.Glass, 12f);
-            UiKit.Icon(UiKit.Rect("Icon", pill, UiKit.Left, 10f, 0f, 22f, 22f), icon);
-            x += width + 8f;
-            return UiKit.Label(UiKit.Rect("Text", pill, UiKit.Left, 40f, 0f, width - 46f, 38f), "", 18, Color.white,
+            var line = new KeyLine(name, Root, anchor, x, y, height, size, UiKit.Ink, padding);
+            UiKit.Fill(line.Root, UiKit.Glass, 12f);
+            return line;
+        }
+
+        /// <summary>Иконка с числом. Возвращает подпись, её родитель — вся пара.</summary>
+        private static Text Counter(Transform parent, string icon, float x, float width, float iconSize, int size)
+        {
+            var root = UiKit.Rect("Counter", parent, UiKit.Left, x, 0f, width, iconSize + 10f);
+            UiKit.Icon(UiKit.Rect("Icon", root, UiKit.Left, 0f, 0f, iconSize, iconSize), icon);
+            var label = UiKit.Label(UiKit.Rect("Text", root, UiKit.Left, iconSize + 7f, 0f, width - iconSize - 7f, iconSize + 10f), "", size, UiKit.Ink,
                 TextAnchor.MiddleLeft, UiKit.Style.Bold);
+            label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            return label;
         }
 
         public static RectTransform Bar(Transform parent, Vector2 anchor, float x, float y, float w, float h,
@@ -116,10 +133,10 @@ namespace Gazon.UI
 
         private Bubble CreateBubble()
         {
-            var b = new Bubble { root = UiKit.Rect("Bubble", Root, UiKit.BottomLeft, 0f, 0f, 190f, 46f) };
+            var b = new Bubble { root = UiKit.Rect("Bubble", Root, UiKit.BottomLeft, 0f, 0f, BubbleWidth, BubbleHeight) };
             b.root.pivot = UiKit.Bottom;
-            b.background = UiKit.Fill(b.root, Color.white, 14f);
-            b.text = UiKit.Label(UiKit.Stretch("Text", b.root, 5f), "", 15, UiKit.Ink, TextAnchor.MiddleCenter, UiKit.Style.Bold);
+            b.background = UiKit.Fill(b.root, UiKit.Card, 14f);
+            b.text = UiKit.Label(UiKit.Stretch("Text", b.root, 5f), "", 14, UiKit.Ink, TextAnchor.MiddleCenter, UiKit.Style.Bold);
             Bar(b.root, UiKit.Bottom, 0f, -9f, 110f, 6f, UiKit.Good, out b.patience);
             b.patienceImage = b.patience.GetComponent<Image>();
             b.root.gameObject.SetActive(false);
@@ -130,25 +147,25 @@ namespace Gazon.UI
         {
             var gm = GameManager.Instance;
             int seconds = Mathf.Max(0, Mathf.CeilToInt(gm.ShiftTimeRemaining));
+            bool hurry = seconds <= LowTime;
             day.text = Loc.F("День {0}", gm.Day);
             time.text = $"{seconds / 60}:{seconds % 60:00}";
-            timePill.color = seconds <= LowTime ? UiKit.Bad : UiKit.Glass;
-            money.text = Mathf.RoundToInt(gm.Money) + " ₽";
+            clockBack.color = hurry ? new Color(UiKit.Bad.r, UiKit.Bad.g, UiKit.Bad.b, 0.85f) : UiKit.Glass;
+            day.color = hurry ? Color.white : UiKit.Muted;
+            dayImage.color = hurry ? Color.white : UiKit.AccentText;
+            SetBar(dayFill, gm.ShiftTimeRemaining / GameManager.ShiftDurationForDay(gm.Day));
+            RefreshMoney(gm.Money);
             rating.text = Loc.Rating(gm.Rating);
             dock.text = Box.CountOnDock().ToString();
             hall.text = Customer.CountNotLeaving().ToString();
+            casesGroup.gameObject.SetActive(gm.CasesInventory > 0);
             cases.text = gm.CasesInventory.ToString();
-            if (ToiletController.Instance != null)
-            {
-                float level = ToiletController.Instance.Need;
-                need.text = Mathf.FloorToInt(level * 100f) + "%";
-                needPill.color = level > 0.85f ? UiKit.Bad : level > 0.6f ? UiKit.Warn : UiKit.Glass;
-            }
-            objective.text = Loc.T(Objective());
+            objective.Set(Objective());
+            help.Root.gameObject.SetActive(gm.Day == 1 && !InputLock.PhoneOpen); // дальше клавиши есть в настройках
 
             bool hasPrompt = !string.IsNullOrEmpty(currentPrompt);
-            promptPill.gameObject.SetActive(hasPrompt);
-            if (hasPrompt) prompt.text = Loc.T(currentPrompt);
+            prompt.Root.gameObject.SetActive(hasPrompt);
+            if (hasPrompt) prompt.Set("[E] " + Loc.T(currentPrompt));
 
             var player = PlayerInteraction.Instance;
             bool holding = player != null && player.IsHolding;
@@ -158,6 +175,25 @@ namespace Gazon.UI
             RefreshBeam();
             RefreshBuffs();
             RefreshBubbles();
+        }
+
+        /// <summary>Деньги докручиваются до нового числа, цвет говорит, радоваться или нет.</summary>
+        private void RefreshMoney(float actual)
+        {
+            if (float.IsNaN(shownMoney)) shownMoney = actual;
+            if (Mathf.Abs(shownMoney - actual) > 0.5f)
+            {
+                flashColor = actual > shownMoney ? UiKit.Good : UiKit.Bad;
+                moneyFlash = 1f;
+                shownMoney = Mathf.MoveTowards(shownMoney, actual, Mathf.Max(60f, Mathf.Abs(actual - shownMoney) * 8f) * Time.unscaledDeltaTime);
+            }
+            else
+            {
+                shownMoney = actual;
+                moneyFlash = Mathf.MoveTowards(moneyFlash, 0f, Time.unscaledDeltaTime * 2f);
+            }
+            money.text = Mathf.RoundToInt(shownMoney) + " ₽";
+            money.color = Color.Lerp(UiKit.Ink, flashColor, moneyFlash);
         }
 
         /// <summary>Прицел MONDEO: зелёный — товар, красный — человек.</summary>
@@ -170,11 +206,11 @@ namespace Gazon.UI
             crosshair.rectTransform.sizeDelta = Vector2.one * (aim == MondeoScanner.AimKind.None ? 6f : 12f);
 
             bool ready = aim != MondeoScanner.AimKind.None && mondeo.CooldownLeft <= 0f;
-            beamPill.gameObject.SetActive(ready);
+            beam.Root.gameObject.SetActive(ready);
             if (!ready) return;
             bool human = aim == MondeoScanner.AimKind.Human;
             beamBack.color = human ? UiKit.Bad : UiKit.Glass;
-            beamLabel.text = Loc.T(human ? "[ЛКМ] ОСТОРОЖНО: примешь человека" : "[ЛКМ] Принять товар");
+            beam.Set(human ? "[ЛКМ] ОСТОРОЖНО: примешь человека" : "[ЛКМ] Принять товар");
         }
 
         private void RefreshBuffs()
@@ -184,6 +220,10 @@ namespace Gazon.UI
             if (b == null) return;
 
             int used = 0;
+            // Туалет напоминает о себе, только когда пора задуматься.
+            float level = ToiletController.Instance != null ? ToiletController.Instance.Need : 0f;
+            if (level > 0.5f)
+                SetBuff(used++, "1f6bd", Loc.F("Терпишь {0}%", Mathf.FloorToInt(level * 100f)), level > 0.85f ? UiKit.Bad : level > 0.7f ? WarnBack : UiKit.Glass);
             foreach (var (icon, text) in GameManager.Instance.Events.Status()) SetBuff(used++, icon, text);
             if (b.Dopamine > 0f) SetBuff(used++, "1f48a", Loc.F("Дофамин {0}с — улыбка [R]", Mathf.CeilToInt(b.Dopamine)));
             if (b.IsSmiling) SetBuff(used++, "1f601", Loc.F("Улыбаешься {0}с", Mathf.CeilToInt(b.Smiling)));
@@ -196,56 +236,105 @@ namespace Gazon.UI
                 if (mondeo.Locked) SetBuff(used++, "26a0", Loc.T("MONDEO на проверке"));
                 else if (mondeo.CooldownLeft > 0f) SetBuff(used++, "1f4e6", Loc.F("MONDEO: заряд {0}с", Mathf.CeilToInt(mondeo.CooldownLeft)));
             }
+            // Телефон занимает правый край — список уезжает левее и ниже часов.
+            float right = InputLock.PhoneOpen ? -390f : -16f, top = InputLock.PhoneOpen ? -130f : -14f;
             for (int i = 0; i < buffs.Count; i++)
             {
-                buffs[i].root.gameObject.SetActive(i < used);
-                // Телефон занимает правый край — список уезжает левее и ниже верхних плашек.
-                buffs[i].root.anchoredPosition = InputLock.PhoneOpen
-                    ? new Vector2(-390f, -62f - i * 42f)
-                    : new Vector2(-16f, -16f - i * 42f);
+                var buff = buffs[i];
+                buff.root.gameObject.SetActive(i < used);
+                buff.icon.gameObject.SetActive(i < used);
+                if (i >= used) continue;
+                float y = top - i * 38f;
+                buff.root.anchoredPosition = new Vector2(right, y);
+                buff.icon.rectTransform.anchoredPosition = new Vector2(right - buff.root.sizeDelta.x + 32f, y - 6f);
             }
         }
 
-        private void SetBuff(int index, string icon, string text)
+        private void SetBuff(int index, string icon, string text) => SetBuff(index, icon, text, UiKit.Glass);
+
+        private void SetBuff(int index, string icon, string text, Color back)
         {
+            if (index >= buffs.Count) return;
             UiKit.SetIcon(buffs[index].icon, icon);
-            buffs[index].text.text = text;
+            buffs[index].text.Set(text);
+            buffs[index].back.color = back;
         }
 
+        // ---------- Реплики ----------
+
+        private const float BubbleWidth = 218f, BubbleHeight = 46f, BubbleGap = 6f;
+
+        /// <summary>
+        /// Место сначала получают те, кто у окна, и первым — кто ждёт ответа. Кому не хватило места, того поднимаем выше;
+        /// чужая болтовня места не требует: мельче, бледнее, а если загораживает вопрос — молчит.
+        /// </summary>
         private void RefreshBubbles()
         {
-            var camera = Camera.main;
             int used = 0;
+            speakers.Clear();
+            taken.Clear();
+            var camera = Camera.main;
             if (camera != null)
-            {
                 foreach (var c in Customer.Active)
                 {
-                    if (used >= bubbles.Count) break;
-                    if (c.Outside || (c.State == CustomerState.Leaving && !c.IsTalking)) continue;
+                    bool atWindow = c.State == CustomerState.AtWindow;
+                    if (c.Outside || (!atWindow && !c.IsTalking)) continue;
                     var view = camera.WorldToViewportPoint(c.transform.position + Vector3.up * 2.0f);
                     if (view.z <= 0.3f || view.x < -0.1f || view.x > 1.1f || view.y < -0.1f || view.y > 1.1f) continue;
-
-                    var b = bubbles[used++];
-                    // Вьюпорт → координаты канваса: не зависит ни от разрешения, ни от масштаба UI.
-                    b.root.anchoredPosition = new Vector2(view.x * canvas.rect.width, view.y * canvas.rect.height);
-                    b.root.localScale = Vector3.one * Mathf.Clamp(6f / view.z, 0.55f, 1f);
-
-                    bool alert = c.BubbleIsAlert();
-                    b.background.color = alert ? UiKit.Pink : Color.white;
-                    b.text.color = alert ? Color.white : UiKit.Ink;
-                    b.text.text = EmojiText.Split(c.CurrentBubble(), out _);
-
-                    bool waiting = c.State == CustomerState.AtWindow;
-                    b.patience.parent.gameObject.SetActive(waiting);
-                    if (waiting)
-                    {
-                        float left = c.Patience / c.MaxPatience;
-                        SetBar(b.patience, left);
-                        b.patienceImage.color = left > 0.5f ? UiKit.Good : left > 0.25f ? UiKit.Warn : UiKit.Bad;
-                    }
+                    speakers.Add(new Speaker { who = c, view = view, rank = !atWindow ? 2 : c.BubbleIsAlert() ? 0 : 1 });
                 }
+            speakers.Sort((a, b) => a.rank != b.rank ? a.rank.CompareTo(b.rank) : a.view.z.CompareTo(b.view.z));
+
+            foreach (var speaker in speakers)
+            {
+                if (used >= bubbles.Count) break;
+                bool chatter = speaker.rank == 2;
+                float scale = Mathf.Clamp(6f / speaker.view.z, 0.55f, 1f) * (chatter ? 0.8f : 1f);
+                float width = BubbleWidth * scale, height = (BubbleHeight + 10f) * scale;
+                // Вьюпорт → координаты канваса: не зависит ни от разрешения, ни от масштаба UI.
+                float x = speaker.view.x * canvas.rect.width, y = speaker.view.y * canvas.rect.height;
+                if (!chatter) // вопрос не должен уйти за край или под верхние плашки
+                {
+                    x = Mathf.Clamp(x, width / 2f + 8f, canvas.rect.width - width / 2f - 8f);
+                    y = Mathf.Min(y, canvas.rect.height - 130f - height);
+                }
+                if (!FindPlace(x - width / 2f, ref y, width, height, canPush: !chatter)) continue;
+
+                var c = speaker.who;
+                var b = bubbles[used++];
+                b.root.anchoredPosition = new Vector2(x, y);
+                b.root.localScale = Vector3.one * scale;
+                bool alert = speaker.rank == 0;
+                b.background.color = alert ? UiKit.Pink : chatter ? UiKit.Glass : UiKit.Card;
+                b.text.color = alert ? Color.white : chatter ? UiKit.Muted : UiKit.Ink;
+                b.text.text = EmojiText.Split(c.CurrentBubble(), out _);
+
+                b.patience.parent.gameObject.SetActive(!chatter);
+                if (chatter) continue;
+                float left = c.Patience / c.MaxPatience;
+                SetBar(b.patience, left);
+                b.patienceImage.color = left > 0.5f ? UiKit.Good : left > 0.25f ? UiKit.Warn : UiKit.Bad;
             }
             for (int i = 0; i < bubbles.Count; i++) bubbles[i].root.gameObject.SetActive(i < used);
+        }
+
+        private bool FindPlace(float x, ref float y, float width, float height, bool canPush)
+        {
+            // Каждый занятый прямоугольник поднимает не больше раза: после подъёма ниже он уже не мешает.
+            for (int pass = 0; pass <= taken.Count; pass++)
+            {
+                bool free = true;
+                foreach (var other in taken)
+                {
+                    if (x >= other.xMax || x + width <= other.xMin || y >= other.yMax || y + height <= other.yMin) continue;
+                    if (!canPush) return false;
+                    y = other.yMax + BubbleGap;
+                    free = false;
+                }
+                if (free) break;
+            }
+            taken.Add(new Rect(x, y, width, height));
+            return true;
         }
 
         private static string Objective()

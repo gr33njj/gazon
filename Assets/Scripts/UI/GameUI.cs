@@ -27,7 +27,9 @@ namespace Gazon.UI
         private Hud hud;
         private RectTransform toastRoot;
         private RectTransform screen;       // меню, пауза, итоги и т.п.
-        private bool choosingCharacter;     // поверх меню открыт выбор персонажа
+        private enum Overlay { None, Characters, Settings }
+        private Overlay overlay;            // что открыто поверх меню или паузы
+        private MenuList menu;              // пункты главного меню или паузы
         private RectTransform phone;
         private RectTransform minigame;     // крокодил или «Глаз Бога»
         private RectTransform qte, qteFill;
@@ -87,8 +89,10 @@ namespace Gazon.UI
             screen = phone = minigame = null;
             shownMinigame = null;
             toasts.Clear();
+            bool settings = overlay == Overlay.Settings; // язык меняют именно оттуда
             BuildCanvas();
             ShowScreen();
+            if (settings) ShowSettings(false);
         }
 
         // ==================== ВВОД ====================
@@ -108,7 +112,7 @@ namespace Gazon.UI
 
             if (Input.GetKeyDown(KeyCode.Escape))
             {
-                if (choosingCharacter) ShowScreen();
+                if (overlay != Overlay.None) ShowScreen();
                 else if (InputLock.PhoneOpen) InputLock.PhoneOpen = false;
                 else if (mc.BabkaTarget != null) mc.CloseBabka();
                 else if (mc.EyeTarget != null) mc.CloseEye();
@@ -149,7 +153,15 @@ namespace Gazon.UI
                 return;
             }
 
-            if (choosingCharacter)
+            if (menu != null)
+            {
+                menu.HandleKeys();
+                return;
+            }
+
+            if (overlay == Overlay.Settings) return;
+
+            if (overlay == Overlay.Characters)
             {
                 if (number >= 0 && number < ContentDatabase.Characters.Count) Choose(ContentDatabase.Characters[number].key);
                 return;
@@ -222,9 +234,8 @@ namespace Gazon.UI
         private void Refresh(GameManager gm)
         {
             bool playing = gm.State == GameState.Play;
-            bool showHud = playing || gm.State == GameState.Paused;
-            Show(hud.Root, showHud);
-            if (showHud) hud.Refresh(playing ? currentPrompt : "");
+            Show(hud.Root, playing);
+            if (playing) hud.Refresh(InputLock.AnyOpen ? "" : currentPrompt);
 
             if (InputLock.PhoneOpen && phone == null) BuildPhone();
             if (!InputLock.PhoneOpen && phone != null) Remove(ref phone);
@@ -280,7 +291,14 @@ namespace Gazon.UI
             string text = EmojiText.Split(message, out string icon);
             UiKit.Icon(UiKit.Rect("Icon", root, UiKit.Left, 14f, 0f, 26f, 26f), icon);
             float left = icon != null ? 50f : 18f;
-            UiKit.Label(UiKit.Rect("Text", root, UiKit.Left, left, 0f, 460f - left, 48f), text, 16, Color.white);
+            if (KeyLine.HasKeys(text))
+            {
+                var line = new KeyLine("Text", root, UiKit.Left, left, 0f, 48f, 15, UiKit.Ink);
+                line.Set(text);
+                root.sizeDelta = new Vector2(Mathf.Max(root.sizeDelta.x, left + line.Root.sizeDelta.x + 14f), 48f);
+            }
+            else UiKit.Label(UiKit.Rect("Text", root, UiKit.Left, left, 0f, 460f - left, 48f), text, text.Length > 90 ? 14 : 16, UiKit.Ink);
+            UiMotion.Enter(root, Vector2.zero, duration: 0.2f, scale: 0.92f); // место тостам раздаёт RefreshToasts
 
             toasts.Add((root, Time.unscaledTime + ToastSeconds));
             if (toasts.Count > 6) RemoveToast(0);
@@ -297,12 +315,14 @@ namespace Gazon.UI
             for (int i = toasts.Count - 1; i >= 0; i--)
                 if (Time.unscaledTime > toasts[i].expire) RemoveToast(i);
             // В смене — столбиком слева снизу; поверх экранов — вверху по центру, чтобы не закрывать карточку.
-            bool overCard = GameManager.Instance.State != GameState.Play;
+            // В главном меню там логотип, поэтому над лентой.
+            var state = GameManager.Instance.State;
+            bool overCard = state != GameState.Play;
             for (int i = 0; i < toasts.Count; i++)
             {
                 int row = toasts.Count - 1 - i;
                 toasts[i].root.anchoredPosition = overCard
-                    ? new Vector2((canvas.rect.width - 470f) / 2f, canvas.rect.height - 64f - row * 54f)
+                    ? new Vector2((canvas.rect.width - 470f) / 2f, state == GameState.Menu ? 196f + row * 54f : canvas.rect.height - 56f - row * 50f)
                     : new Vector2(16f, 16f + row * 54f);
             }
             toastRoot.SetAsLastSibling();
@@ -314,7 +334,8 @@ namespace Gazon.UI
         {
             Remove(ref screen);
             primaryAction = null;
-            choosingCharacter = false;
+            menu = null;
+            overlay = Overlay.None;
 
             // Итоги дня должны сохранить тост с результатом инвентаризации, остальным чужие тосты ни к чему.
             var state = GameManager.Instance.State;
@@ -340,30 +361,32 @@ namespace Gazon.UI
         {
             var gm = GameManager.Instance;
             var save = SaveSystem.Load();
-            var card = new ScreenCard(canvas, 620f, save != null ? 660f : 610f)
-                .Title(gm.Purple ? "vilberis" : "gazon", 72)
-                .Text("Симулятор ПВЗ. Клиент всегда прав. К сожалению.", 26f);
+            screen = MainMenu.Create(canvas, save, gm.Purple);
+            menu = MenuList.Create(screen, 64f, -206f, save != null ? 5 : 4);
+            if (save != null) menu.Add("Продолжить", Loc.F("День {0}, {1} ₽. Очередь помнит вас в лицо.", save.day, Mathf.RoundToInt(save.money)), gm.ContinueGame);
+            menu.Add("Начало игры", save != null ? "Новая смена с чистого листа. Старый прогресс сгорит." : "Коробки → полки → розовые окна. Пока у клиентов не кончилось терпение.",
+                    ShowCharacters)
+                .Add("Мультиплеер", "Страдать вчетвером. Напарники уже в пути, трек-номера нет.",
+                    () => gm.Toast("📦 Друзья задерживаются на сортировке. Мультиплеер ещё делаем", "warn"), badge: "скоро")
+                .Add("Настройки", "Мышь, звук, графика, язык и управление.", ShowSettings)
+                .Add("Выход из игры", "На улицу. Там тоже очередь, но не к вам.", Quit);
+        }
 
-            if (save != null)
-            {
-                card.Button(Loc.F("Продолжить — день {0}, {1} ₽", save.day, Mathf.RoundToInt(save.money)), gm.ContinueGame);
-                card.Button("Новая игра (прогресс сгорит)", ShowCharacters, primary: false, height: 42f);
-                primaryAction = gm.ContinueGame;
-            }
-            else
-            {
-                card.Button("Начать смену", ShowCharacters);
-                primaryAction = ShowCharacters;
-            }
+        private static void Quit()
+        {
+            if (Application.platform == RuntimePlatform.WebGLPlayer)
+                GameManager.Instance.Toast("🚪 Из браузера не выпустим. Закройте вкладку сами, как взрослый человек", "warn");
+            else Application.Quit();
+        }
 
-            card.Space(6f)
-                .Text("Газель привозит коробки → разложи по ячейкам → выдай клиентам в розовых окнах, " +
-                      "пока у них не кончилось терпение.", 48f, 17, UiKit.Ink)
-                .Text("WASD — ходить    Shift — бег    Пробел — прыжок    E — действие\n" +
-                      "Q — телефон    R — улыбка    X — спиздить заказ\n" +
-                      "1–4 — ответы    Esc — пауза", 70f, 16);
-            AddSettings(card);
-            screen = card.Root;
+        private void ShowSettings() => ShowSettings(true);
+
+        private void ShowSettings(bool animate)
+        {
+            Remove(ref screen);
+            menu = null;
+            overlay = Overlay.Settings;
+            screen = SettingsScreen.Create(canvas, ShowScreen, () => ShowSettings(false), animate);
         }
 
         /// <summary>Выбор персонажа перед новой игрой: все открыты сразу, навыки — таблица characters.</summary>
@@ -371,14 +394,15 @@ namespace Gazon.UI
         {
             Remove(ref screen);
             primaryAction = null;
-            choosingCharacter = true;
+            menu = null;
+            overlay = Overlay.Characters;
 
             screen = UiKit.Stretch("Characters", canvas);
-            UiKit.Fill(screen, new Color(0.05f, 0.06f, 0.1f, 0.85f), blocksClicks: true);
-            UiKit.Label(UiKit.Rect("Title", screen, UiKit.Top, 0f, -16f, 1200f, 50f), "кто сегодня на смене?", 40, Color.white,
+            UiKit.Fill(screen, new Color(UiKit.Night.r, UiKit.Night.g, UiKit.Night.b, 0.72f), blocksClicks: true);
+            UiKit.Label(UiKit.Rect("Title", screen, UiKit.Top, 0f, -16f, 1200f, 50f), "кто сегодня на смене?", 30, Color.white,
                 TextAnchor.MiddleCenter, UiKit.Style.Title);
             UiKit.Label(UiKit.Rect("Hint", screen, UiKit.Top, 0f, -66f, 1200f, 26f),
-                "Уволить можно любого. Начни с того, кого не жалко.", 17, Color.white, TextAnchor.MiddleCenter);
+                "Уволить можно любого. Начни с того, кого не жалко.", 17, UiKit.Muted, TextAnchor.MiddleCenter);
 
             var list = ContentDatabase.Characters;
             const float width = 296f, step = 308f;
@@ -387,17 +411,18 @@ namespace Gazon.UI
                 var c = list[i];
                 var card = UiKit.Rect("Character", screen, UiKit.Top, (i - (list.Count - 1) / 2f) * step, -100f, width, 550f);
                 UiKit.Fill(card, UiKit.Card, 20f);
+                UiMotion.Enter(card, new Vector2(0f, -60f), i * 0.07f, 0.35f);
                 string name = EmojiText.Split(c.name, out string icon);
                 UiKit.Icon(UiKit.Rect("Icon", card, UiKit.TopLeft, 16f, -14f, 48f, 48f), icon);
-                UiKit.Label(UiKit.Rect("Name", card, UiKit.TopLeft, 76f, -12f, 208f, 28f), name, 22, UiKit.Accent,
+                UiKit.Label(UiKit.Rect("Name", card, UiKit.TopLeft, 76f, -12f, 208f, 28f), name, 17, UiKit.Ink,
                     TextAnchor.MiddleLeft, UiKit.Style.Title);
                 UiKit.Label(UiKit.Rect("Role", card, UiKit.TopLeft, 76f, -40f, 208f, 24f), c.title, 14, UiKit.Muted);
                 Line(card, -74f, 92f, c.story, UiKit.Ink);
                 Line(card, -170f, 94f, c.skill, UiKit.Good, "+ +");
                 Line(card, -268f, 58f, c.plus, UiKit.Good, "+");
                 Line(card, -330f, 58f, c.minus, UiKit.Bad, "−");
-                Line(card, -392f, 44f, c.quote, UiKit.Ink);
-                Line(card, -440f, 40f, c.goal, UiKit.Accent, "→");
+                Line(card, -392f, 44f, c.quote, UiKit.Muted);
+                Line(card, -440f, 40f, c.goal, UiKit.AccentText, "→");
                 string key = c.key;
                 UiKit.Button(UiKit.Rect("Choose", card, UiKit.Bottom, 0f, 14f, width - 32f, 44f), Loc.F("[{0}] Выбрать", i + 1), 18,
                     UiKit.Accent, Color.white, () => Choose(key));
@@ -417,39 +442,28 @@ namespace Gazon.UI
 
         private static void Choose(string key) => GameManager.Instance.StartNewGame(key);
 
-        private static void AddSettings(ScreenCard card)
-        {
-            card.Stepper("Чувствительность мыши", () => GameSettings.Sensitivity, v =>
-                {
-                    GameSettings.Sensitivity = v;
-                    if (PlayerController.Instance != null) PlayerController.Instance.ReloadSettings();
-                })
-                .Stepper("Громкость", () => GameSettings.Volume, v => GameSettings.Volume = v)
-                .Stepper("Графика: 1 быстро, 2 красиво", () => GameSettings.Graphics, v => GameSettings.Graphics = v);
-            card.Button(Loc.English ? "Русский язык" : "English", () => Loc.English = !Loc.English,
-                primary: false, height: 40f);
-            if (Application.platform != RuntimePlatform.WebGLPlayer)
-                card.Button("Выйти на улицу (из игры)", Application.Quit, primary: false, height: 40f);
-        }
-
         private void ShowPause()
         {
             var gm = GameManager.Instance;
-            var card = new ScreenCard(canvas, 520f, 490f)
-                .Title("пауза")
-                .Text("Очередь не рассасывается даже на обеде.", 26f)
-                .Button("Продолжить", gm.TogglePause)
-                .Button("В меню (день начнётся заново)", gm.GoToMenu, primary: false, height: 42f)
-                .Space(6f);
-            AddSettings(card);
-            primaryAction = gm.TogglePause;
-            screen = card.Root;
+            screen = UiKit.Stretch("Screen", canvas);
+            UiKit.Fill(screen, new Color(UiKit.Night.r, UiKit.Night.g, UiKit.Night.b, 0.4f), blocksClicks: true);
+            UiKit.SideShade(screen, 900f);
+            var title = UiKit.Rect("Title", screen, UiKit.TopLeft, 64f, -170f, 560f, 64f);
+            UiKit.Label(title, "пауза", 50, UiKit.Ink, TextAnchor.MiddleLeft, UiKit.Style.Title);
+            UiMotion.Enter(title, new Vector2(-60f, 0f));
+            var motto = UiKit.Rect("Motto", screen, UiKit.TopLeft, 64f, -238f, 560f, 26f);
+            UiKit.Label(motto, "Очередь не рассасывается даже на обеде.", 17, UiKit.Muted);
+            UiMotion.Enter(motto, Vector2.zero, 0.1f);
+            menu = MenuList.Create(screen, 64f, -290f, 3)
+                .Add("Продолжить", Loc.F("День {0}, на счету {1} ₽.", gm.Day, Mathf.RoundToInt(gm.Money)), gm.TogglePause)
+                .Add("Настройки", "Мышь, звук, графика, язык и управление.", ShowSettings)
+                .Add("В главное меню", "День начнётся заново. Клиенты этого не заметят.", gm.GoToMenu);
         }
 
         private void ShowNightInventory()
         {
             var inventory = NightInventoryController.Instance;
-            var card = new ScreenCard(canvas, 760f, 480f, dim: 0.85f)
+            var card = new ScreenCard(canvas, 760f, dim: 0.7f)
                 .Title("ночная смена")
                 .Text("Инвентаризация: не сходится 1 товар. Пересмотри записи с камер и найди подозрительный кадр.", 48f);
             for (int i = 0; i < inventory.CurrentFrames.Count; i++)
@@ -465,7 +479,7 @@ namespace Gazon.UI
         private void ShowSummary()
         {
             var gm = GameManager.Instance;
-            var card = new ScreenCard(canvas, 560f, 560f, dim: 0.75f)
+            var card = new ScreenCard(canvas, 540f)
                 .Title("смена окончена")
                 .Text(Loc.F("День {0}. Ноги отваливаются, но вы держитесь.", gm.Day), 26f)
                 .Row("📦 Выдано заказов", gm.ServedCount.ToString())
@@ -476,7 +490,7 @@ namespace Gazon.UI
                 .Row("💰 Заработано за день", $"{Mathf.RoundToInt(gm.DayEarned)} ₽", UiKit.Good)
                 .Row("⭐ Рейтинг", Loc.Rating(gm.Rating))
                 .Space(6f)
-                .Text(Loc.F("Звание дня: {0}", EmojiText.Split(gm.CurrentRankTitle(), out _)), 28f, 20, UiKit.Accent, UiKit.Style.Bold)
+                .Text(Loc.F("Звание дня: {0}", EmojiText.Split(gm.CurrentRankTitle(), out _)), 28f, 19, UiKit.AccentText, UiKit.Style.Bold)
                 .Button("Домой →", gm.GoHome)
                 .Button("В меню", gm.GoToMenu, primary: false, height: 42f);
             primaryAction = gm.GoHome;
@@ -487,7 +501,7 @@ namespace Gazon.UI
         {
             var gm = GameManager.Instance;
             var activities = ContentDatabase.HomeActivities;
-            var card = new ScreenCard(canvas, 760f, 252f + (activities.Count + (gm.Garage.Open ? 1 : 0)) * 70f, dim: 0.85f)
+            var card = new ScreenCard(canvas, 760f, dim: 0.7f)
                 .Title("дома")
                 .Text("Вечер. Единственные часы, за которые вас не штрафуют. Чем займёмся?", 32f);
             for (int i = 0; i < activities.Count; i++)
@@ -519,9 +533,9 @@ namespace Gazon.UI
             var current = gm.Events.Card;
             var options = ContentDatabase.GetEventOptions(current.key);
             string title = EmojiText.Split(current.title, out string icon);
-            var card = new ScreenCard(canvas, 720f, 262f + options.Count * 64f, dim: 0.8f)
+            var card = new ScreenCard(canvas, 720f, dim: 0.6f)
                 .Icon(icon, 56f)
-                .Title(title, 34)
+                .Title(title, 24)
                 .Text(current.text, 104f, 18, UiKit.Ink);
             for (int i = 0; i < options.Count; i++)
             {
@@ -532,12 +546,14 @@ namespace Gazon.UI
             screen = card.Root;
         }
 
-        private void ShowGarage()
+        private void ShowGarage() => ShowGarage(true);
+
+        private void ShowGarage(bool animate)
         {
             var gm = GameManager.Instance;
             var garage = gm.Garage;
             var deals = ContentDatabase.GarageDeals;
-            var card = new ScreenCard(canvas, 760f, 336f + deals.Count * 66f, dim: 0.85f)
+            var card = new ScreenCard(canvas, 760f, dim: 0.7f, animate: animate)
                 .Title("гараж санька")
                 .Text(garage.Quote, 28f, 18, UiKit.Ink)
                 .Text(Loc.F("На счету {0} ₽, чехлов {1}. Палево {2}%: с 50% по залу ходит проверяющий, на 100% обыск.",
@@ -574,7 +590,7 @@ namespace Gazon.UI
         private void RedrawGarage()
         {
             Remove(ref screen);
-            ShowGarage();
+            ShowGarage(false);
         }
 
         private void ShowDreamEnding()
@@ -585,7 +601,7 @@ namespace Gazon.UI
                 : dimon == "refuse" ? "Димон помнит, что вы не заняли. Поздравил, подписался «номер скрыт»." : "";
             string sasha = gm.Events.ChoiceIn("note8") == null ? ""
                 : "Димон про чемодан: «Саша? Знал. Хороший был. Временный». Его билет сдали, вернули 25 ₽.";
-            screen = new ScreenCard(canvas, 680f, 500f, dim: 0.92f)
+            screen = new ScreenCard(canvas, 680f, dim: 0.75f)
                 .Title("мечта сбылась")
                 .Text(gm.Character.goal, 30f, 21, UiKit.Ink, UiKit.Style.Bold)
                 .Text(gm.Character.ending, 124f, 19, UiKit.Ink)
@@ -599,7 +615,7 @@ namespace Gazon.UI
 
         private void ShowFired()
         {
-            screen = new ScreenCard(canvas, 600f, 340f, dim: 0.85f)
+            screen = new ScreenCard(canvas, 600f, dim: 0.7f)
                 .Title("вы уволены")
                 .Text(firedReason, 52f, 19, UiKit.Ink)
                 .Text("Единственная вакансия в городе — VILBERIS. Ваш опыт оценили в 50% денег. Чехлы и апгрейды изъяты.", 52f)
@@ -610,7 +626,7 @@ namespace Gazon.UI
 
         private void ShowIrlEnding()
         {
-            screen = new ScreenCard(canvas, 640f, 420f, dim: 0.9f)
+            screen = new ScreenCard(canvas, 640f, dim: 0.75f)
                 .Title("поздравляем")
                 .Text("Вы купили точку ПВЗ в своём городе. Ирл.", 30f, 21, UiKit.Ink, UiKit.Style.Bold)
                 .Text("Теперь у вас: ИП, кассовая дисциплина, договор субаренды, проверки, " +
@@ -644,11 +660,13 @@ namespace Gazon.UI
 
         private void BuildPhone()
         {
+            bool opening = phone == null;
             Remove(ref phone);
             phone = UiKit.Rect("Phone", canvas, UiKit.BottomRight, -24f, 40f, 350f, 590f);
-            UiKit.Fill(phone, UiKit.Ink, 24f, blocksClicks: true);
-            var display = UiKit.Stretch("Display", phone, 10f);
-            UiKit.Fill(display, UiKit.Card, 18f);
+            UiKit.Fill(phone, new Color32(70, 77, 100, 255), 26f, blocksClicks: true);
+            if (opening) UiMotion.Enter(phone, new Vector2(0f, -320f), duration: 0.3f);
+            var display = UiKit.Stretch("Display", phone, 5f);
+            UiKit.Fill(display, new Color32(16, 18, 27, 255), 22f);
 
             Tab(display, 0, "Рилсы", PhoneTab.Reels);
             Tab(display, 1, "Хавчик", PhoneTab.Food);
@@ -660,14 +678,15 @@ namespace Gazon.UI
             else if (phoneTab == PhoneTab.Premises) BuildPremises(display);
             else if (phoneTab == PhoneTab.Food) BuildFood(display);
             else BuildReels(display);
-            UiKit.Label(UiKit.Rect("Hint", display, UiKit.Bottom, 0f, 8f, 300f, 36f),
-                "[Q] — убрать телефон. ПВЗ тем временем живёт своей жизнью.", 13, UiKit.Muted, TextAnchor.MiddleCenter);
+            new KeyLine("Hint", display, UiKit.Bottom, 0f, 28f, 22f, 13, UiKit.Muted).Set("[Q] убрать телефон");
+            UiKit.Label(UiKit.Rect("Joke", display, UiKit.Bottom, 0f, 8f, 320f, 18f), "ПВЗ тем временем живёт своей жизнью.", 12, UiKit.Muted,
+                TextAnchor.MiddleCenter);
         }
 
         private void Tab(RectTransform display, int index, string caption, PhoneTab tab)
         {
             bool active = phoneTab == tab;
-            UiKit.Button(UiKit.Rect("Tab", display, UiKit.TopLeft, 6f + index * 64f, -10f, 62f, 40f), caption, 13,
+            UiKit.Button(UiKit.Rect("Tab", display, UiKit.TopLeft, 9f + index * 65f, -12f, 62f, 38f), caption, 12,
                 active ? UiKit.Accent : UiKit.Soft, active ? Color.white : UiKit.Ink, () =>
                 {
                     phoneTab = tab;
@@ -675,10 +694,12 @@ namespace Gazon.UI
                 });
         }
 
+        private static readonly Color PhoneRow = new Color32(32, 36, 51, 255);
+
         private void BuildReels(RectTransform display)
         {
             var reel = UiKit.Rect("Reel", display, UiKit.Top, 0f, -62f, 310f, 380f);
-            UiKit.Fill(reel, UiKit.Ink, 16f);
+            UiKit.Fill(reel, new Color32(34, 38, 54, 255), 16f);
             EmojiText.Split(currentReel.emoji, out string icon);
             UiKit.Icon(UiKit.Rect("Emoji", reel, UiKit.Center, 0f, 60f, 130f, 130f), icon);
             UiKit.Label(UiKit.Rect("Text", reel, UiKit.Center, 0f, -90f, 270f, 110f), currentReel.text, 21, Color.white,
@@ -694,7 +715,7 @@ namespace Gazon.UI
             foreach (var item in ContentDatabase.Consumables)
             {
                 var row = UiKit.Rect("Food", display, UiKit.Top, 0f, y, 310f, 152f);
-                UiKit.Fill(row, UiKit.Soft, 12f);
+                UiKit.Fill(row, PhoneRow, 12f);
                 string name = EmojiText.Split(item.name, out string icon);
                 UiKit.Icon(UiKit.Rect("Icon", row, UiKit.TopLeft, 12f, -12f, 36f, 36f), icon);
                 UiKit.Label(UiKit.Rect("Name", row, UiKit.TopLeft, 58f, -12f, 244f, 36f), name, 17, UiKit.Ink,
@@ -754,7 +775,7 @@ namespace Gazon.UI
         private static void UpgradeCard(RectTransform display, float y, string caption, string name, string about, string stats)
         {
             var row = UiKit.Rect("Card", display, UiKit.Top, 0f, y, 310f, 180f);
-            UiKit.Fill(row, UiKit.Soft, 12f);
+            UiKit.Fill(row, PhoneRow, 12f);
             UiKit.Label(UiKit.Rect("Caption", row, UiKit.TopLeft, 12f, -8f, 288f, 20f), caption, 13, UiKit.Muted);
             UiKit.Label(UiKit.Rect("Name", row, UiKit.TopLeft, 12f, -30f, 288f, 30f), name, 20, UiKit.Ink,
                 TextAnchor.MiddleLeft, UiKit.Style.Bold);
@@ -773,8 +794,8 @@ namespace Gazon.UI
                 string key = upgrade.key;
                 bool bought = gm.IsUpgradeBought(key);
                 var row = UiKit.Rect("Upgrade", display, UiKit.Top, 0f, y, 310f, 112f);
-                UiKit.Fill(row, UiKit.Soft, 12f);
-                UiKit.Label(UiKit.Rect("Name", row, UiKit.TopLeft, 12f, -8f, 190f, 24f), upgrade.name, 15, UiKit.Ink,
+                UiKit.Fill(row, PhoneRow, 12f);
+                UiKit.Label(UiKit.Rect("Name", row, UiKit.TopLeft, 12f, -8f, 198f, 24f), upgrade.name, 14, UiKit.Ink,
                     TextAnchor.MiddleLeft, UiKit.Style.Bold);
                 UiKit.Label(UiKit.Rect("About", row, UiKit.TopLeft, 12f, -38f, 288f, 68f), upgrade.description, 13,
                     UiKit.Muted, TextAnchor.UpperLeft);
@@ -785,7 +806,7 @@ namespace Gazon.UI
             }
 
             UiKit.Button(UiKit.Rect("Case", display, UiKit.Top, 0f, y, 310f, 42f),
-                Loc.F("📱 Продать чехол +150 ₽ ({0} шт.)", gm.CasesInventory), 15, UiKit.Good, Color.white,
+                Loc.F("📱 Продать чехол +150 ₽ ({0} шт.)", gm.CasesInventory), 15, UiKit.GoodFill, Color.white,
                 () => { gm.SellCase(); BuildPhone(); }, enabled: gm.CasesInventory > 0);
             UiKit.Button(UiKit.Rect("Irl", display, UiKit.Top, 0f, y - 48f, 310f, 42f),
                 "🏪 Точка ПВЗ ирл — 400 000 ₽", 15, UiKit.Pink, Color.white,
@@ -812,11 +833,12 @@ namespace Gazon.UI
         {
             minigame = UiKit.Rect("Minigame", canvas, UiKit.BottomRight, -16f, 52f, 560f, 292f);
             UiKit.Fill(minigame, UiKit.Card, 20f, blocksClicks: true);
+            UiMotion.Enter(minigame, new Vector2(60f, 0f), duration: 0.2f);
             string title = EmojiText.Split(caption, out string icon);
             UiKit.Icon(UiKit.Rect("Icon", minigame, UiKit.TopLeft, 24f, -18f, 34f, 34f), icon);
-            UiKit.Label(UiKit.Rect("Title", minigame, UiKit.TopLeft, 68f, -16f, 460f, 38f), title, 23, UiKit.Accent,
+            UiKit.Label(UiKit.Rect("Title", minigame, UiKit.TopLeft, 68f, -16f, 460f, 38f), title, 17, UiKit.Ink,
                 TextAnchor.MiddleLeft, UiKit.Style.Title);
-            UiKit.Label(UiKit.Rect("Text", minigame, UiKit.TopLeft, 24f, -58f, 512f, 48f), text, 18, UiKit.Ink);
+            UiKit.Label(UiKit.Rect("Text", minigame, UiKit.TopLeft, 24f, -58f, 512f, 48f), text, 17, UiKit.Muted);
             return minigame;
         }
 
@@ -855,7 +877,7 @@ namespace Gazon.UI
             qte = UiKit.Rect("Qte", canvas, UiKit.Center, 0f, 110f, 150f, 170f);
             var key = UiKit.Rect("Key", qte, UiKit.Top, 0f, 0f, 130f, 130f);
             UiKit.Fill(key, UiKit.Pink, 24f);
-            qteLetter = UiKit.Label(UiKit.Stretch("Letter", key), "F", 84, Color.white, TextAnchor.MiddleCenter, UiKit.Style.Title);
+            qteLetter = UiKit.Label(UiKit.Stretch("Letter", key), "F", 72, Color.white, TextAnchor.MiddleCenter, UiKit.Style.Title);
             Hud.Bar(qte, UiKit.Bottom, 0f, 12f, 150f, 14f, Color.white, out qteFill);
             Show(qte, false);
         }
@@ -864,7 +886,7 @@ namespace Gazon.UI
         {
             lift = UiKit.Rect("Lift", canvas, UiKit.Center, 0f, 120f, 420f, 130f);
             UiKit.Fill(lift, UiKit.Glass, 20f);
-            UiKit.Label(UiKit.Rect("Text", lift, UiKit.Top, 0f, -14f, 400f, 40f), "ДОЛБИ ПРОБЕЛ!", 32, Color.white,
+            UiKit.Label(UiKit.Rect("Text", lift, UiKit.Top, 0f, -14f, 400f, 40f), "ДОЛБИ ПРОБЕЛ!", 24, Color.white,
                 TextAnchor.MiddleCenter, UiKit.Style.Title);
             Hud.Bar(lift, UiKit.Top, 0f, -66f, 360f, 24f, UiKit.Good, out liftFill);
             Hud.Bar(lift, UiKit.Top, 0f, -102f, 360f, 8f, UiKit.Warn, out liftTime);
@@ -876,7 +898,7 @@ namespace Gazon.UI
         {
             toilet = UiKit.Rect("Toilet", canvas, UiKit.Bottom, 60f, 60f, 360f, 84f);
             UiKit.Fill(toilet, UiKit.Glass, 20f);
-            UiKit.Label(UiKit.Rect("Text", toilet, UiKit.Top, 0f, -12f, 350f, 34f), "Идёт важный процесс", 24, Color.white,
+            UiKit.Label(UiKit.Rect("Text", toilet, UiKit.Top, 0f, -12f, 350f, 34f), "Идёт важный процесс", 17, Color.white,
                 TextAnchor.MiddleCenter, UiKit.Style.Title);
             Hud.Bar(toilet, UiKit.Top, 0f, -56f, 300f, 12f, UiKit.Warn, out toiletFill);
             Show(toilet, false);
@@ -887,7 +909,7 @@ namespace Gazon.UI
             smoke = UiKit.Stretch("Smoke", canvas);
             UiKit.Fill(smoke, new Color(0.03f, 0.03f, 0.05f, 0.88f));
             UiKit.Icon(UiKit.Rect("Icon", smoke, UiKit.Center, 0f, 90f, 96f, 96f), "1f6ac");
-            UiKit.Label(UiKit.Rect("Text", smoke, UiKit.Center, 0f, 10f, 800f, 40f), "Перекур. ПВЗ «закрыт»", 30,
+            UiKit.Label(UiKit.Rect("Text", smoke, UiKit.Center, 0f, 10f, 800f, 40f), "Перекур. ПВЗ «закрыт»", 26,
                 Color.white, TextAnchor.MiddleCenter, UiKit.Style.Title);
             Hud.Bar(smoke, UiKit.Center, 0f, -34f, 320f, 14f, UiKit.Warn, out smokeFill);
             Show(smoke, false);

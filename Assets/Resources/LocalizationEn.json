@@ -5,26 +5,6 @@
    "en": "Pickup point simulator. The customer is always right. Sadly."
   },
   {
-   "ru": "Продолжить — день {0}, {1} ₽",
-   "en": "Continue — day {0}, {1} ₽"
-  },
-  {
-   "ru": "Новая игра (прогресс сгорит)",
-   "en": "New game (progress goes up in smoke)"
-  },
-  {
-   "ru": "Начать смену",
-   "en": "Start shift"
-  },
-  {
-   "ru": "Газель привозит коробки → разложи по ячейкам → выдай клиентам в розовых окнах, пока у них не кончилось терпение.",
-   "en": "The van brings boxes → shelve them → hand them over at the pink windows before the customers lose it."
-  },
-  {
-   "ru": "WASD — ходить    Shift — бег    Пробел — прыжок    E — действие\nQ — телефон    R — улыбка    X — спиздить заказ\n1–4 — ответы    Esc — пауза",
-   "en": "WASD — walk    Shift — run    Space — jump    E — use\nQ — phone    R — smile    X — nick a parcel\n1–4 — answers    Esc — pause"
-  },
-  {
    "ru": "Прыгать с 16 кг? Спина проголосовала против.",
    "en": "Jump with 16 kg? Your back voted against it."
   },
@@ -37,10 +17,6 @@
    "en": "Volume"
   },
   {
-   "ru": "Выйти на улицу (из игры)",
-   "en": "Go outside (quit)"
-  },
-  {
    "ru": "пауза",
    "en": "paused"
   },
@@ -51,10 +27,6 @@
   {
    "ru": "Продолжить",
    "en": "Resume"
-  },
-  {
-   "ru": "В меню (день начнётся заново)",
-   "en": "Main menu (the day restarts)"
   },
   {
    "ru": "ночная смена",
@@ -163,10 +135,6 @@
   {
    "ru": "Донат",
    "en": "Shop"
-  },
-  {
-   "ru": "[Q] — убрать телефон. ПВЗ тем временем живёт своей жизнью.",
-   "en": "[Q] — put the phone away. Meanwhile the pickup point lives its own life."
   },
   {
    "ru": "Свайп [F]",
@@ -319,10 +287,6 @@
   {
    "ru": "Лучше уже некуда. Дальше только статья.",
    "en": "It doesn't get better than this. The next level is prison."
-  },
-  {
-   "ru": "Графика: 1 быстро, 2 красиво",
-   "en": "Graphics: 1 fast, 2 pretty"
   },
   {
    "ru": "MONDEO RGB3000",
@@ -597,8 +561,8 @@
    "en": "Took the first loan for a “Get into IT” course. The rest were to win it back. The system works, the casino just hasn't understood it yet."
   },
   {
-   "ru": "Незаметно вскрывает упаковку [X]: чехол у него, а коробка остаётся на полке. Попадается вдвое реже",
-   "en": "Quietly opens parcels [X]: he gets the case, the box stays on the shelf. Gets caught half as often"
+   "ru": "Незаметно вскрывает упаковку (клавиша X): чехол у него, а коробка остаётся на полке. Попадается вдвое реже",
+   "en": "Quietly opens parcels (X key): he gets the case, the box stays on the shelf. Gets caught half as often"
   },
   {
    "ru": "В «Глазе Бога» два варианта вместо трёх",
@@ -807,10 +771,6 @@
   {
    "ru": "Перекур. ПВЗ «закрыт»",
    "en": "Smoke break. We're “closed”"
-  },
-  {
-   "ru": "E действие · Q телефон · R улыбка · X спиздить · Shift бег · Esc пауза",
-   "en": "E use · Q phone · R smile · X nick · Shift run · Esc pause"
   },
   {
    "ru": "День {0}",
@@ -2991,6 +2951,246 @@
   {
    "ru": "Димон про чемодан: «Саша? Знал. Хороший был. Временный». Его билет сдали, вернули 25 ₽.",
    "en": "Dimon on the suitcase: “Sasha? Knew him. Good guy. Temporary.” You returned his ticket and got 25 ₽ back."
+  },
+  {
+   "ru": "ПРИНЯТО",
+   "en": "ACCEPTED"
+  },
+  {
+   "ru": "ПОМЯТО",
+   "en": "DENTED"
+  },
+  {
+   "ru": "ОПЯТЬ ЧЕХОЛ",
+   "en": "PHONE CASE. AGAIN"
+  },
+  {
+   "ru": "ТИКАЕТ",
+   "en": "TICKING"
+  },
+  {
+   "ru": "ПУСТО",
+   "en": "EMPTY"
+  },
+  {
+   "ru": "ЧУЖОЕ",
+   "en": "NOT YOURS"
+  },
+  {
+   "ru": "ВОЗВРАТ",
+   "en": "RETURN"
+  },
+  {
+   "ru": "ЛУЧШЕ НЕ ЗНАТЬ",
+   "en": "DON'T ASK"
+  },
+  {
+   "ru": "День {0}, {1} ₽. Очередь помнит вас в лицо.",
+   "en": "Day {0}, {1} ₽. The queue remembers your face."
+  },
+  {
+   "ru": "Начало игры",
+   "en": "New game"
+  },
+  {
+   "ru": "Новая смена с чистого листа. Старый прогресс сгорит.",
+   "en": "A fresh start. Your old progress burns."
+  },
+  {
+   "ru": "Коробки → полки → розовые окна. Пока у клиентов не кончилось терпение.",
+   "en": "Boxes → shelves → pink windows. Before the customers lose it."
+  },
+  {
+   "ru": "Мультиплеер",
+   "en": "Multiplayer"
+  },
+  {
+   "ru": "Страдать вчетвером. Напарники уже в пути, трек-номера нет.",
+   "en": "Suffering for four. Your partners are in transit, no tracking number."
+  },
+  {
+   "ru": "📦 Друзья задерживаются на сортировке. Мультиплеер ещё делаем",
+   "en": "📦 Your friends are stuck at sorting. Multiplayer is still in the works"
+  },
+  {
+   "ru": "скоро",
+   "en": "soon"
+  },
+  {
+   "ru": "Настройки",
+   "en": "Settings"
+  },
+  {
+   "ru": "Мышь, звук, графика, язык и управление.",
+   "en": "Mouse, sound, graphics, language and controls."
+  },
+  {
+   "ru": "Выход из игры",
+   "en": "Quit game"
+  },
+  {
+   "ru": "На улицу. Там тоже очередь, но не к вам.",
+   "en": "Go outside. There is a queue there too, just not for you."
+  },
+  {
+   "ru": "🚪 Из браузера не выпустим. Закройте вкладку сами, как взрослый человек",
+   "en": "🚪 The browser won't let you go. Close the tab yourself, like an adult"
+  },
+  {
+   "ru": "День {0}, на счету {1} ₽.",
+   "en": "Day {0}, {1} ₽ in the account."
+  },
+  {
+   "ru": "В главное меню",
+   "en": "Main menu"
+  },
+  {
+   "ru": "День начнётся заново. Клиенты этого не заметят.",
+   "en": "The day restarts. The customers won't notice."
+  },
+  {
+   "ru": "[Q] убрать телефон",
+   "en": "[Q] put the phone away"
+  },
+  {
+   "ru": "ПВЗ тем временем живёт своей жизнью.",
+   "en": "The pickup point carries on without you."
+  },
+  {
+   "ru": "[E] действие  [Q] телефон  [R] улыбка  [X] спиздить  [Esc] пауза",
+   "en": "[E] use  [Q] phone  [R] smile  [X] nick  [Esc] pause"
+  },
+  {
+   "ru": "Терпишь {0}%",
+   "en": "Holding it {0}%"
+  },
+  {
+   "ru": "ЛКМ",
+   "en": "LMB"
+  },
+  {
+   "ru": "накладная",
+   "en": "waybill"
+  },
+  {
+   "ru": "вакансия",
+   "en": "vacancy"
+  },
+  {
+   "ru": "Груз",
+   "en": "Cargo"
+  },
+  {
+   "ru": "Смена",
+   "en": "Shift"
+  },
+  {
+   "ru": "На счету",
+   "en": "Account"
+  },
+  {
+   "ru": "Рейтинг",
+   "en": "Rating"
+  },
+  {
+   "ru": "Опыт",
+   "en": "Experience"
+  },
+  {
+   "ru": "не нужен",
+   "en": "not needed"
+  },
+  {
+   "ru": "Совесть",
+   "en": "Conscience"
+  },
+  {
+   "ru": "мешает",
+   "en": "a hindrance"
+  },
+  {
+   "ru": "Соцпакет",
+   "en": "Benefits"
+  },
+  {
+   "ru": "пакет",
+   "en": "a plastic bag"
+  },
+  {
+   "ru": "Карьера",
+   "en": "Career"
+  },
+  {
+   "ru": "до стойки и обратно",
+   "en": "to the counter and back"
+  },
+  {
+   "ru": "ПОКА НЕ УВОЛЕН",
+   "en": "NOT FIRED YET"
+  },
+  {
+   "ru": "СРОЧНО",
+   "en": "URGENT"
+  },
+  {
+   "ru": "[W] [A] [S] [D] ходить",
+   "en": "[W] [A] [S] [D] walk"
+  },
+  {
+   "ru": "[Shift] бег",
+   "en": "[Shift] run"
+  },
+  {
+   "ru": "[Пробел] прыжок",
+   "en": "[Space] jump"
+  },
+  {
+   "ru": "[E] действие",
+   "en": "[E] use"
+  },
+  {
+   "ru": "[Q] телефон",
+   "en": "[Q] phone"
+  },
+  {
+   "ru": "[R] улыбка",
+   "en": "[R] smile"
+  },
+  {
+   "ru": "[X] спиздить заказ",
+   "en": "[X] nick a parcel"
+  },
+  {
+   "ru": "[1] – [4] ответы",
+   "en": "[1] – [4] answers"
+  },
+  {
+   "ru": "[Esc] пауза",
+   "en": "[Esc] pause"
+  },
+  {
+   "ru": "[ЛКМ] луч MONDEO, если повезло",
+   "en": "[LMB] MONDEO beam, if you got lucky"
+  },
+  {
+   "ru": "настройки",
+   "en": "settings"
+  },
+  {
+   "ru": "Графика",
+   "en": "Graphics"
+  },
+  {
+   "ru": "Быстро",
+   "en": "Fast"
+  },
+  {
+   "ru": "Красиво",
+   "en": "Pretty"
+  },
+  {
+   "ru": "управление",
+   "en": "controls"
   }
  ]
 }
