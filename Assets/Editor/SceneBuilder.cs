@@ -565,7 +565,7 @@ namespace Gazon.EditorTools
             var rack = Group($"Shelf_{letter}", parent);
             rack.position = position;
 
-            const int sections = 3;
+            const int sections = RoomLayout.RackSections;
             const float sectionLength = RoomLayout.RackLength / sections;
             OwnModel("rack", rack, Vector3.zero);
 
@@ -575,7 +575,7 @@ namespace Gazon.EditorTools
 
             float half = RoomLayout.RackDepth / 2f, end = RoomLayout.RackLength / 2f;
             float signY = RoomLayout.RackHeight + 0.3f;
-            WallDecor("supplies", rack, new Vector3((index % sections - 1) * sectionLength, RoomLayout.SupplyBoardY, 0f), index % 2 * 180f);
+            WallDecor("supplies", rack, new Vector3((index % sections - (sections - 1) / 2f) * sectionLength, RoomLayout.SupplyBoardY, 0f), index % 2 * 180f);
             Sign(rack, $"rack_{index}", new Vector3(0f, signY, half), Vector3.forward, 0.5f, 0.5f);
             Sign(rack, $"rack_{index}", new Vector3(0f, signY, -half), Vector3.back, 0.5f, 0.5f);
             Sign(rack, $"rack_{index}", new Vector3(end + 0.03f, 1.75f, 0f), Vector3.right, 0.5f, 0.5f);

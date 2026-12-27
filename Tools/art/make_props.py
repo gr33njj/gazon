@@ -800,8 +800,9 @@ def underpass(w=2.2, h=2.9, d=2.8):
     p.save('underpass')
 
 
-def rack(length=6., h=2.44, d=.7, sections=3, boards=(.25, .97, 1.7, 2.42)):
-    """Складской стеллаж: стойки с перфорацией, балки на болтах, настил из ДСП. Верх второй полки = RoomLayout.ShelfBoardY."""
+def rack(length=6., h=2.44, d=.7, sections=2, boards=(.25, .97, 1.7, 2.42)):
+    """Складской стеллаж: стойки с перфорацией, балки на болтах, настил из ДСП. Верх второй полки = RoomLayout.ShelfBoardY.
+    Секций столько (RoomLayout.RackSections), чтобы восемь ячеек делились на них поровну: иначе стойка пройдёт сквозь коробку."""
     p = Prop()
     step = length / sections
     for i in range(sections + 1):

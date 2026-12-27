@@ -42,6 +42,8 @@ namespace Gazon.Core
         public const float RackLength = 6f;
         public const float RackDepth = 0.7f;
         public const int CellsPerRack = 8;
+        /// <summary>Делитель CellsPerRack: стойки между секциями должны стоять между ячейками, а не внутри. То же число — в rack() (make_props.py).</summary>
+        public const int RackSections = 2;
         public const float CellWidth = RackLength / CellsPerRack;
         /// <summary>Верх второй полки стеллажа (rack() в Tools/art/make_props.py) — на ней стоят коробки.</summary>
         public const float ShelfBoardY = 0.97f;
