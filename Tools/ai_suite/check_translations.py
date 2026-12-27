@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 RU = re.compile("[А-Яа-яЁё]")
 TOKEN = re.compile(r'//[^\n]*|/\*.*?\*/|(\$?)"((?:\\.|[^"\\])*)"', re.S)
 SKIP_LINE = re.compile(r"LogError|LogWarning|\[Header|new RackDef|Русский язык")
-SKIP_FILES = {"Loc.cs"}
+SKIP_FILES = {"Loc.cs", "WebRuntime.cs"}  # второй пишет журнал для нас, игрок его текста не видит
 
 
 def code_strings(path):
