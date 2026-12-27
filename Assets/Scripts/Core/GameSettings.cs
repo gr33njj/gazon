@@ -32,9 +32,12 @@ namespace Gazon.Core
         /// на UHD 630 со всеми лампами выходило около 20 кадров в секунду.</summary>
         public static int Graphics
         {
-            get => PlayerPrefs.GetInt(GraphicsKey, IsWeakGpu ? 1 : 2);
+            get => PlayerPrefs.GetInt(GraphicsKey, IsWeakGpu || IsBrowser ? 1 : 2);
             set { PlayerPrefs.SetInt(GraphicsKey, Mathf.Clamp(value, 1, 2)); PlayerPrefs.Save(); }
         }
+
+        /// <summary>Браузер часто берёт встроенную видеокарту, даже если в компьютере есть вторая, мощнее.</summary>
+        private static bool IsBrowser => Application.platform == RuntimePlatform.WebGLPlayer;
 
         private static bool IsWeakGpu =>
             SystemInfo.graphicsDeviceName.Contains("Intel") && !SystemInfo.graphicsDeviceName.Contains("Arc");

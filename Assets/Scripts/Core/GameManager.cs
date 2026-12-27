@@ -134,6 +134,7 @@ namespace Gazon.Core
             }
             Instance = this;
             Time.timeScale = 0f; // стартуем в меню
+            FrameLimit.Apply(GameState.Menu);
             Garage = new Garage(this);
             Events = gameObject.AddComponent<ShiftEvents>();
             var save = SaveSystem.Load();
@@ -147,6 +148,7 @@ namespace Gazon.Core
             // Вне смены мир стоит: иначе на паузе и в меню у клиентов таяло терпение,
             // а коробки на приёмке копили штраф за просрочку.
             Time.timeScale = s == GameState.Play ? 1f : 0f;
+            FrameLimit.Apply(s);
             OnStateChanged?.Invoke(s);
         }
 
@@ -456,6 +458,7 @@ namespace Gazon.Core
 
         private void Update()
         {
+            FrameLimit.FitResolution();
             if (state != GameState.Play) return;
 
             shiftTimeRemaining -= Time.deltaTime;
