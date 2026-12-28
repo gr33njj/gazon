@@ -38,6 +38,8 @@ namespace Gazon.Player
 
         // Целиться в коробку точно в край не нужно: если луч промахнулся, берём ближайшую к прицелу в этом радиусе.
         private const float AimHelp = 0.22f;
+        // Насколько дальше обычного можно отойти, не бросив начатое.
+        private const float HoldSlack = 1f;
         private static readonly RaycastHit[] Near = new RaycastHit[24];
 
         private void Awake()
@@ -60,7 +62,7 @@ namespace Gazon.Player
                 return;
             }
 
-            currentTarget = FindTarget();
+            if (!KeepsHolding()) currentTarget = FindTarget();
             string prompt = currentTarget?.GetPrompt(this) ?? string.Empty;
             OnPromptChanged?.Invoke(prompt);
 
@@ -86,6 +88,8 @@ namespace Gazon.Player
                 if (holdTimer >= holdable.HoldDuration)
                 {
                     ResetHold();
+                    // Цель могла исчезнуть (лужа вытерта), а швабра смотрит на Target ещё в этом же кадре.
+                    currentTarget = null;
                     holdable.Interact(this);
                 }
             }
@@ -94,6 +98,11 @@ namespace Gazon.Player
                 ResetHold();
             }
         }
+
+        /// <summary>Начал держать E — дальше целиться не нужно, лишь бы не отпустил и не ушёл.</summary>
+        private bool KeepsHolding() =>
+            IsHolding && Input.GetKey(KeyCode.E) && currentTarget is MonoBehaviour target && target != null
+            && Vector3.Distance(playerCamera.transform.position, target.transform.position) < interactRange + HoldSlack;
 
         private void ResetHold()
         {
