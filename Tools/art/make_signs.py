@@ -85,6 +85,12 @@ EN = {
     "ворота дороже вас": "the gate costs more than you",
     "МЕСТО\nДЛЯ СЛЁЗ": "CRYING\nCORNER",
     "не более 2 минут": "2 minutes max",
+    "ЗАЙМЫ ДО ЗАРПЛАТЫ": "LOANS TILL PAYDAY",
+    "зарплата до займов": "payday till loans",
+    "ЕЩЁ ОДИН ПВЗ": "ONE MORE PICKUP POINT",
+    "их теперь больше, чем посылок": "there are more of us than parcels",
+    "ЛОМБАРД «НАДЕЖДА»": "HOPE PAWNSHOP",
+    "принимаем последней": "we take it last",
 }
 
 
@@ -123,6 +129,9 @@ def draw_texts(out, racks, tr):
     sign("van", (1024, 512), WHITE, "gazon", 220, BLUE, tr("доставим. может быть."))
     sign("billboard", (1024, 512), PURPLE, "VILBERIS", 170, WHITE, tr("нам всё равно, кто вы. приходите работать"))
     sign("underpass", (1024, 256), BLUE, tr("ПЕРЕХОД"), 110, WHITE, tr("на новый уровень закрыт"))
+    sign("shop_loans", (1024, 256), (28, 120, 62), tr("ЗАЙМЫ ДО ЗАРПЛАТЫ"), 92, (255, 226, 90), tr("зарплата до займов"))
+    sign("shop_pvz", (1024, 256), (200, 60, 40), tr("ЕЩЁ ОДИН ПВЗ"), 104, WHITE, tr("их теперь больше, чем посылок"))
+    sign("shop_pawn", (1024, 256), (50, 46, 60), tr("ЛОМБАРД «НАДЕЖДА»"), 92, (240, 214, 150), tr("принимаем последней"))
     sign("door_pull", (512, 256), WHITE, tr("НА СЕБЯ"), 96, BLUE, tr("дверь раздвижная. терпите"), BLUE)
     sign("gate", (1024, 256), (255, 214, 60), tr("НЕ СТОЯТЬ ПОД ВОРОТАМИ"), 84, DARK, tr("ворота дороже вас"), DARK)
     sign("toilet", (512, 128), (40, 110, 150), tr("ТУАЛЕТ"), 84)

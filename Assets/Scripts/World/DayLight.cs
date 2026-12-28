@@ -5,7 +5,7 @@ using UnityEngine.Rendering.Universal;
 namespace Gazon.World
 {
     /// <summary>
-    /// Время суток: смена начинается днём и к концу темнеет. Солнце гаснет и рыжеет, лампы под потолком
+    /// Время суток: за смену проходят утро, день, вечер и ночь. Солнце гаснет и рыжеет, лампы под потолком
     /// горят всегда, поэтому вечером в зале уютно, а на улице уже нет. Цвет ламп не меняется:
     /// по кофте клиента надо узнавать и в «Глазе Бога» под самый вечер.
     /// </summary>
@@ -15,32 +15,52 @@ namespace Gazon.World
         {
             public Color sun, sky, haze, ambientSky, ambientEquator, ambientGround;
             public float sunIntensity, sunHeight, streetLight;
+            public float city, windows; // сколько дня на улице и света в чужих окнах
         }
+
+        private static readonly Look Morning = new Look
+        {
+            sun = Hex(0xFFD9AE), sunIntensity = 0.32f, sunHeight = 50f, sky = Hex(0xE6CDB4), haze = Hex(0xB9AFA6), streetLight = 0.6f,
+            ambientSky = Hex(0x74788C), ambientEquator = Hex(0x7C7C88), ambientGround = Hex(0x918A85), city = 0.86f, windows = 0.35f
+        };
 
         private static readonly Look Noon = new Look
         {
             sun = Hex(0xFFEBD0), sunIntensity = 0.42f, sunHeight = 62f, sky = Hex(0xB7C4C9), haze = Hex(0xA9A79F), streetLight = 0f,
-            ambientSky = Hex(0x777B8C), ambientEquator = Hex(0x7F7F88), ambientGround = Hex(0x968F88)
+            ambientSky = Hex(0x777B8C), ambientEquator = Hex(0x7F7F88), ambientGround = Hex(0x968F88), city = 1f, windows = 0f
         };
 
         private static readonly Look Sunset = new Look
         {
             sun = Hex(0xFFC38C), sunIntensity = 0.26f, sunHeight = 48f, sky = Hex(0xE0A47C), haze = Hex(0xA08A7C), streetLight = 1f,
-            ambientSky = Hex(0x6B6A7F), ambientEquator = Hex(0x74707C), ambientGround = Hex(0x8C837C)
+            ambientSky = Hex(0x6B6A7F), ambientEquator = Hex(0x74707C), ambientGround = Hex(0x8C837C), city = 0.72f, windows = 0.3f
         };
 
         private static readonly Look Dusk = new Look
         {
             sun = Hex(0x9FB0E8), sunIntensity = 0.08f, sunHeight = 55f, sky = Hex(0x2B3350), haze = Hex(0x4D4C5C), streetLight = 7f,
-            ambientSky = Hex(0x51566C), ambientEquator = Hex(0x5E6070), ambientGround = Hex(0x7A7472)
+            ambientSky = Hex(0x51566C), ambientEquator = Hex(0x5E6070), ambientGround = Hex(0x7A7472), city = 0.55f, windows = 0.9f
+        };
+
+        // Ночью гаснет только улица: в зале видно не хуже, чем в сумерках, иначе не прочитать ячейки и не узнать кофту.
+        private static readonly Look Night = new Look
+        {
+            sun = Hex(0x8FA2E0), sunIntensity = 0.05f, sunHeight = 58f, sky = Hex(0x0B1022), haze = Hex(0x262A3C), streetLight = 8f,
+            ambientSky = Hex(0x4D5269), ambientEquator = Hex(0x5B5D6E), ambientGround = Hex(0x787270), city = 0.4f, windows = 1f
+        };
+
+        /// <summary>Доля смены → вид. Между соседними — плавный переход, между двумя полуднями просто день.</summary>
+        private static readonly (float at, Look look)[] Day =
+        {
+            (0f, Morning), (0.16f, Noon), (0.42f, Noon), (0.64f, Sunset), (0.8f, Dusk), (0.94f, Night), (1f, Night)
         };
 
         private const float HazeDensity = 0.022f; // в дальнем углу зала дымки около четверти
-        private const float SunsetAt = 0.65f;     // доля смены
         private const float ReflectionStep = 0.1f; // отражения переснимаем десять раз за смену, а не каждый кадр
 
         [SerializeField] private Light sun;
         [SerializeField] private Light streetLight;
+        [SerializeField] private City city;
         [SerializeField] private ReflectionProbe reflections;
 
         // Быстрый режим: ламп нет, вместо них ярче фон и солнце, а к вечеру фон теплее, как от ламп.
@@ -132,11 +152,10 @@ namespace Gazon.World
         /// <param name="progress">0 — начало смены, 1 — конец.</param>
         public void Apply(float progress)
         {
-            bool evening = progress > SunsetAt;
-            Look from = evening ? Sunset : Noon, to = evening ? Dusk : Sunset;
-            // До середины смены просто день, дальше плавно к закату.
-            float t = evening ? (progress - SunsetAt) / (1f - SunsetAt) : Mathf.Clamp01((progress - 0.3f) / (SunsetAt - 0.3f));
-            t = t * t * (3f - 2f * t);
+            int next = 1;
+            while (next < Day.Length - 1 && progress > Day[next].at) next++;
+            Look from = Day[next - 1].look, to = Day[next].look;
+            float t = Mathf.SmoothStep(0f, 1f, (progress - Day[next - 1].at) / (Day[next].at - Day[next - 1].at));
 
             sun.color = Color.Lerp(from.sun, to.sun, t);
             sun.intensity = Mathf.Lerp(from.sunIntensity, to.sunIntensity, t) * (Fast ? FastSun : 1f) * (blackout ? BlackoutSun : 1f);
@@ -144,6 +163,9 @@ namespace Gazon.World
             if (blackout) ambient *= BlackoutAmbient;
             sun.transform.rotation = Quaternion.Euler(Mathf.Lerp(from.sunHeight, to.sunHeight, t), -28f, 0f);
             streetLight.intensity = Mathf.Lerp(from.streetLight, to.streetLight, t);
+            // Фон в быстром режиме ярче — улице это лишнее.
+            float brighter = Fast ? Mathf.Lerp(FastNoon.g, FastDusk.g, progress) : 1f;
+            city.Shade(Mathf.Lerp(from.city, to.city, t) / brighter, Mathf.Lerp(from.windows, to.windows, t));
             RenderSettings.ambientSkyColor = Color.Lerp(from.ambientSky, to.ambientSky, t) * ambient;
             RenderSettings.ambientEquatorColor = Color.Lerp(from.ambientEquator, to.ambientEquator, t) * ambient;
             RenderSettings.ambientGroundColor = Color.Lerp(from.ambientGround, to.ambientGround, t) * ambient;

@@ -20,7 +20,7 @@ COLORS = {  # имя материала: (цвет, гладкость[, фак�
     'pane': ('#cfe6ee', .95, None, .2), 'sofa': ('#a8382f', .05, 'fabric'), 'sofa2': ('#8b2b27', .05, 'fabric'), 'grey': ('#6b7280', .15, 'fabric'),
     'leaf': ('#3f8f3a', .35), 'leaf2': ('#5fae45', .35), 'clay': ('#b5613a', .1, 'plastic'), 'soil': ('#4a3426', 0.), 'oak': ('#c69a63', .3, 'wood'),
     'steel': ('#b2b3b3', .7, 'brushed'), 'cream': ('#dcd6c4', .3, 'plastic'), 'purple': ('#8c28be', .4, 'plastic'), 'violet': ('#6a1a94', .4, 'plastic'),
-    'warm': ('#ffd9a0', .3), 'screen': ('#1d3f6e', .9), 'void': ('#050507', 0.), 'bubble': ('#dfeaf2', .85, 'plastic'), 'slat': ('#aeb3b6', .45, 'plastic'), 'deck': ('#b8935f', .15, 'wood'), 'beam': ('#c9642b', .35, 'plastic'),
+    'warm': ('#ffd9a0', .3), 'screen': ('#1d3f6e', .9), 'void': ('#050507', 0.), 'bubble': ('#dfeaf2', .85, 'plastic'), 'slat': ('#aeb3b6', .45, 'plastic'), 'facade': ('#ffffff', .1, 'facade'), 'roof': ('#5a5650', .05), 'road': ('#50545d', .15, 'plastic'), 'stone': ('#a9a69e', .1, 'plastic'), 'bulb': ('#ffdfa6', .3), 'bark': ('#5b4636', .05), 'moss': ('#5d7a48', .05), 'deck': ('#b8935f', .15, 'wood'), 'beam': ('#c9642b', .35, 'plastic'),
 }
 
 GLOW = {'warm': .7, 'screen': .5, 'light': .5}  # светятся сами: доля от своего цвета
@@ -767,6 +767,116 @@ def bucket():
     p.save('bucket')
 
 
+def window(name, w, h=1.25, bars=False):
+    """Окно попроще: рама, стекло, подоконник. Решётка — с той стороны, чтобы не украли двор."""
+    p = Prop()
+    for s in (-1, 0, 1):
+        p.box('white', (s * (w / 2 - .03), 0, 0), (.06, h, .12), .01)
+    for s in (-1, 1):
+        p.box('white', (0, s * (h / 2 - .03), 0), (w, .06, .12), .01)
+    p.box('pane', (0, 0, 0), (w - .1, h - .1, .012), .002)
+    p.box('white', (0, -h / 2 - .02, -.2), (w + .16, .045, .34), .014)
+    if bars:
+        n = round(w / .18)
+        for i in range(1, n):
+            p.rod('dark', (-w / 2 + i * w / n, -h / 2, .09), (-w / 2 + i * w / n, h / 2, .09), .009, sides=5)
+        for y in (-.2, .2):
+            p.box('dark', (0, y * h, .09), (w, .025, .014), 0)
+    p.save(name)
+
+
+def windows():
+    window('window_street', 2.)
+    window('window_yard', 1.6, bars=True)
+
+
+# ---------- Город. Координаты сразу мировые: каждая модель ставится в ноль ----------
+
+ROAD = (25.5, 31.)  # дорога по X
+ENDS = (-78, 90)     # улица по Z, дальше стоят дома
+
+
+def tree(p, x, z, h=4.5):
+    p.rod('bark', (x, -.1, z), (x, h * .5, z), .13, .08, sides=5)
+    p.rod('moss', (x, h * .3, z), (x, h * .62, z), h * .13, h * .27, sides=7)
+    p.rod('moss', (x, h * .62, z), (x, h, z), h * .27, h * .07, sides=7)
+
+
+def street():
+    """Дорога, дальний тротуар, фонари и деревья одной моделью: дальше фонаря уже не мебель, а фон."""
+    p = Prop()
+    a, b = ENDS
+    mid, length = (a + b) / 2, b - a
+    p.box('road', (sum(ROAD) / 2, -.1, mid), (ROAD[1] - ROAD[0], .1, length), 0)
+    for x, w in ((ROAD[0], .16), (ROAD[1], .16)):
+        p.box('cream', (x, -.04, mid), (w, .12, length), 0)
+    p.box('stone', (32.45, -.06, mid), (2.9, .1, length), 0)
+    for z0, z1 in ((a, -21), (33, b)):  # ближний тротуар за тем, что выложен плиткой
+        p.box('stone', (23.85, -.07, (z0 + z1) / 2), (3.3, .1, z1 - z0), 0)
+    for z in np.arange(a + 2, b, 4.):
+        p.box('white', (sum(ROAD) / 2, -.046, z), (.12, .01, 1.8), 0)
+    for k in range(6):  # зебра
+        p.box('white', (25.95 + k * .92, -.045, 10.5), (.5, .01, 2.6), 0)
+    for z in np.arange(-68, 88, 13.):
+        p.rod('dark', (31.2, 0, z), (31.2, 4.7, z), .06, .045, sides=6)
+        p.rod('dark', (31.2, 4.68, z), (30.1, 4.85, z), .035, sides=5)
+        p.box('bulb', (29.95, 4.82, z), (.5, .08, .2), 0)
+        tree(p, 31.3, z + 6.2, 4. + (z * 7 % 3) * .5)
+    for z in (-26, -34, -43, -55, 37, 46, 56, 70):
+        tree(p, 23.2, z, 5.)
+    p.save('street')
+
+
+HOUSES = [  # (x, z, ширина по X, глубина по Z, этажей): углы кратны трём метрам, иначе окно режется пополам
+    (36, -57, 12, 36, 5), (36, 33, 12, 36, 5),                                            # продолжение ряда через дорогу
+    (51, -48, 12, 30, 9), (51, -12, 12, 36, 9), (54, 30, 12, 30, 9), (51, 66, 12, 30, 12),  # второй ряд
+    (72, -27, 15, 15, 16), (75, 9, 15, 15, 14), (72, 48, 15, 15, 16),                      # и третий, уже в дымке
+    (15, -90, 36, 12, 9), (15, 90, 36, 12, 9),                                             # концы улицы
+    (-39, -36, 12, 36, 9), (-39, 6, 12, 39, 9), (-24, 51, 21, 12, 5), (-24, -57, 21, 12, 5), (-60, -12, 15, 15, 16), (-60, 27, 15, 15, 14),
+    (-3, 72, 15, 12, 9), (-3, -78, 15, 12, 9)]                                              # чтобы двор не кончался небом
+
+
+def houses():
+    """Панельки до самого горизонта. Окна — на картинке facade.png, вечером загораются (World/City.cs)."""
+    p = Prop()
+    p.uv = lambda q, n: ((q[2] if abs(n[0]) > .5 else q[0]) / 12, -q[1] / 11.2)
+    for x, z, w, d, floors in HOUSES:
+        h = floors * 2.8
+        c = (x + w / 2, z + d / 2)
+        p.box('facade', (c[0], h / 2 - .2, c[1]), (w, h, d), 0)
+        p.box('roof', (c[0], h + .1, c[1]), (w + .5, .4, d + .5), 0)
+        p.box('roof', (c[0], h + 1.2, c[1] + d * .2), (3, 2, 4), 0)
+        for k in (-.3, .1):
+            p.rod('roof', (c[0] + 1, h, c[1] + d * k), (c[0] + 1, h + 3.4, c[1] + d * k), .05, sides=4)
+    p.save('houses')
+
+
+def yard():
+    """Двор за воротами приёмки: гаражи, бетонный забор, турник, на котором выбивают ковры и мечты."""
+    p = Prop()
+    doors = ('rust', 'green', 'primer', 'blue', 'rust', 'primer')
+    for z0, count in ((13, 6), (-25, 6)):
+        for k in range(count):
+            z = z0 + k * 3.4
+            p.box('primer', (-10.5, 1.15, z + 1.6), (5.4, 2.5, 3.2), .03)
+            p.box('roof', (-10.5, 2.46, z + 1.6), (5.7, .12, 3.4), 0)
+            p.box(doors[k], (-7.77, 1.02, z + 1.6), (.06, 2.05, 2.6), .01)
+            p.box('dark', (-7.735, 1.02, z + 1.6), (.02, 2.05, .03), 0)
+    for z in np.arange(-48, 48, 2.6):  # забор ПО-2, узнаётся с закрытыми глазами
+        p.box('stone', (-20.5, 1.1, z + 1.3), (.14, 2.4, 2.5), .02)
+        for r in range(3):
+            for c in range(4):
+                p.hull('cream', [[(-20.43, .45 + r * .65 + dy, z + .4 + c * .6 + dz) for dy, dz in ((-.26, 0), (0, .24), (.26, 0), (0, -.24))],
+                                 [(-20.34, .45 + r * .65 + dy, z + .4 + c * .6 + dz) for dy, dz in ((-.02, 0), (0, .02), (.02, 0), (0, -.02))]], caps=False)
+    for x, z in ((-16.5, 14.5), (-14.6, 14.5)):
+        p.rod('steel', (x, -.1, z), (x, 2.3, z), .04, sides=5)
+    p.rod('steel', (-16.5, 2.25, 14.5), (-14.6, 2.25, 14.5), .03, sides=5)
+    p.quad('red', (-16.3, 2.3, 14.5), (-14.9, 2.3, 14.5), (-14.9, .9, 14.52), (-16.3, .9, 14.52), .015)
+    for x, z in ((-5.6, 11.6), (-6.2, -3.4), (-18.8, 12), (-18.6, -4), (-5.2, 36), (-5.4, -32)):
+        tree(p, x, z, 5.2)
+    p.save('yard')
+
+
 def mop():
     """Швабра тряпкой вниз. Ноль — низ черенка, наклон как в ведре."""
     p = Prop()
@@ -879,7 +989,7 @@ def scales():
 
 
 ALL = (van, counter, returns, parcel, curtain, cat, door_leaf, door_frame, gate, gate_frame, staff_door, shop_window, vilberis, sofa, ficus, bin_,
-       coat_rack, desk, monitor, scanner, coffee_machine, radio, office_chair, radiator, aircon, extinguisher, camera, fuse_box, clock, cooler, bucket, mop,
+       coat_rack, desk, monitor, scanner, coffee_machine, radio, office_chair, radiator, aircon, extinguisher, camera, fuse_box, clock, cooler, windows, street, houses, yard, bucket, mop,
        lamps, underpass, rack, supplies, cardboard, scales)
 
 

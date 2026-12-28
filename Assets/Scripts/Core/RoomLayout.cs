@@ -77,6 +77,8 @@ namespace Gazon.Core
         public const float FittingX = 18.8f, FittingZ = 10.6f, FittingW = 2.4f, FittingD = 1.9f;
         /// <summary>Окно на улицу рядом с диваном: по Z и по высоте.</summary>
         public const float ShopWindowZ0 = 1.0f, ShopWindowZ1 = 3.9f, ShopWindowY0 = 1.15f, ShopWindowY1 = 2.4f;
+        /// <summary>Ещё два окна той же высоты: на улицу за примерочной и во двор у стола возвратов.</summary>
+        public const float SideWindowZ0 = 10.5f, SideWindowZ1 = 12.5f, YardWindowZ0 = 8.5f, YardWindowZ1 = 10.1f;
         /// <summary>По этой линии клиенты идут вдоль дома. Концы — внутри подземных переходов (underpass в make_props.py):
         /// вход, метр темноты, а за ней их создают и убирают, поэтому из зала этого не видно ни под каким углом.</summary>
         public const float SidewalkX = 24f, UnderpassZ0 = -5f, UnderpassZ1 = 17.5f, UnderpassDepth = 1.8f;

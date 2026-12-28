@@ -329,6 +329,62 @@
    "glow": 0
   },
   {
+   "name": "Prop_facade",
+   "color": "#ffffff",
+   "smoothness": 0.1,
+   "texture": "facade",
+   "alpha": 1,
+   "glow": 0
+  },
+  {
+   "name": "Prop_roof",
+   "color": "#5a5650",
+   "smoothness": 0.05,
+   "texture": "",
+   "alpha": 1,
+   "glow": 0
+  },
+  {
+   "name": "Prop_road",
+   "color": "#50545d",
+   "smoothness": 0.15,
+   "texture": "plastic",
+   "alpha": 1,
+   "glow": 0
+  },
+  {
+   "name": "Prop_stone",
+   "color": "#a9a69e",
+   "smoothness": 0.1,
+   "texture": "plastic",
+   "alpha": 1,
+   "glow": 0
+  },
+  {
+   "name": "Prop_bulb",
+   "color": "#ffdfa6",
+   "smoothness": 0.3,
+   "texture": "",
+   "alpha": 1,
+   "glow": 0
+  },
+  {
+   "name": "Prop_bark",
+   "color": "#5b4636",
+   "smoothness": 0.05,
+   "texture": "",
+   "alpha": 1,
+   "glow": 0
+  },
+  {
+   "name": "Prop_moss",
+   "color": "#5d7a48",
+   "smoothness": 0.05,
+   "texture": "",
+   "alpha": 1,
+   "glow": 0
+  },
+  {
    "name": "Prop_deck",
    "color": "#b8935f",
    "smoothness": 0.15,

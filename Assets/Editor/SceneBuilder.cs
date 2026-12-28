@@ -82,8 +82,7 @@ namespace Gazon.EditorTools
             BuildSmokeDoor(player.GetComponent<PlayerBuffs>());
             BuildCustomerSpawner(malePrefabs, femalePrefabs, babkaPrefab, baddiePrefab);
             BuildCellHighlight();
-            BuildStreet();
-            BuildLighting();
+            BuildLighting(BuildStreet());
             BuildPremises();
 
             EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
@@ -169,7 +168,7 @@ namespace Gazon.EditorTools
 
         // ---------- Освещение ----------
 
-        private static void BuildLighting()
+        private static void BuildLighting(Gazon.World.City city)
         {
             // Солнце светит сквозь потолок (он не отбрасывает тень, см. BuildRoom): в закрытой
             // коробке направленный свет иначе не попадал внутрь вообще — отсюда была мрачная картинка.
@@ -217,8 +216,8 @@ namespace Gazon.EditorTools
             SetPrivateField(day, "sun", sun);
             SetPrivateField(day, "streetLight", streetLight);
             SetPrivateField(day, "reflections", probe);
+            SetPrivateField(day, "city", city);
             day.Apply(0f); // в редакторе сцена стоит в утреннем свете
-
             BuildPostProcessing();
         }
 
@@ -339,6 +338,17 @@ namespace Gazon.EditorTools
             ground.transform.localPosition = new Vector3(w / 2f, -0.05f, d / 2f);
             ground.AddComponent<BoxCollider>().size = new Vector3(w, 0.1f, d);
 
+            // Стена вдоль Z с окном: куски слева, справа, под и над ним.
+            void WindowWall(float x, string model, float yaw, float z0, float z1, float open0, float open1)
+            {
+                float low = RoomLayout.ShopWindowY0, high = RoomLayout.ShopWindowY1;
+                WallBox(root, wall, x, 0f, x + t, h, z0, open0);
+                WallBox(root, wall, x, 0f, x + t, low, open0, open1);
+                WallBox(root, wall, x, high, x + t, h, open0, open1);
+                WallBox(root, wall, x, 0f, x + t, h, open1, z1);
+                OwnModel(model, root, new Vector3(x + t / 2f, (low + high) / 2f, (open0 + open1) / 2f), yaw);
+            }
+
             // Стены: сплошные куски вокруг проёмов + перемычки над ними.
             float smoke0 = RoomLayout.SmokeDoorX - 0.5f, smoke1 = RoomLayout.SmokeDoorX + 0.5f;
             WallBox(root, wall, -t, 0f, smoke0, h, -t, 0f);
@@ -360,15 +370,10 @@ namespace Gazon.EditorTools
             WallBox(root, wall, smoke0, 2.3f, smoke1, h, -t, 0f);
             WallBox(root, wall, -t, 0f, w + t, h, d, d + t);
             WallBox(root, wall, -t, 0f, 0f, h, 0f, RoomLayout.DoorZ0);
-            WallBox(root, wall, -t, 0f, 0f, h, RoomLayout.DoorZ1, d);
+            WindowWall(-t, "window_yard", -90f, RoomLayout.DoorZ1, d, RoomLayout.YardWindowZ0, RoomLayout.YardWindowZ1);
             WallBox(root, wall, -t, 2.4f, 0f, h, RoomLayout.DoorZ0, RoomLayout.DoorZ1);
-            float shop0 = RoomLayout.ShopWindowZ0, shop1 = RoomLayout.ShopWindowZ1;
-            WallBox(root, wall, w, 0f, w + t, h, 0f, shop0);
-            WallBox(root, wall, w, 0f, w + t, RoomLayout.ShopWindowY0, shop0, shop1);
-            WallBox(root, wall, w, RoomLayout.ShopWindowY1, w + t, h, shop0, shop1);
-            WallBox(root, wall, w, 0f, w + t, h, shop1, RoomLayout.EntranceZ0);
-            OwnModel("shop_window", root, new Vector3(w + t / 2f, (RoomLayout.ShopWindowY0 + RoomLayout.ShopWindowY1) / 2f, (shop0 + shop1) / 2f), 90f);
-            WallBox(root, wall, w, 0f, w + t, h, RoomLayout.EntranceZ1, d);
+            WindowWall(w, "shop_window", 90f, 0f, RoomLayout.EntranceZ0, RoomLayout.ShopWindowZ0, RoomLayout.ShopWindowZ1);
+            WindowWall(w, "window_street", 90f, RoomLayout.EntranceZ1, d, RoomLayout.SideWindowZ0, RoomLayout.SideWindowZ1);
             WallBox(root, wall, w, 2.4f, w + t, h, RoomLayout.EntranceZ0, RoomLayout.EntranceZ1);
 
             // Низ стен крашеный, как в любом честном подъезде: краска, синяя полоса, плинтус.
@@ -974,15 +979,20 @@ namespace Gazon.EditorTools
 
         // ---------- Улица ----------
 
-        private static void BuildStreet()
+        private static Gazon.World.City BuildStreet()
         {
             var root = Group("Street");
-            Panel(root, "Ground", CreateMaterial("Asphalt", HexColor(0x8E949E), TextureFolder + "/asphalt.png", new Vector2(30f, 30f)),
-                new Vector3(12f, -0.1f, 6f), new Vector3(90f, 0.1f, 90f), collider: false);
-
-            const float roadX = 28.5f, tile = 6f;
-            for (float z = -21f; z <= 33f; z += tile)
-                Prop(root, City + "road_straight.gltf", new Vector3(roadX, -0.05f, z), tile);
+            Panel(root, "Ground", CreateMaterial("Asphalt", HexColor(0x8E949E), TextureFolder + "/asphalt.png", new Vector2(90f, 90f)),
+                new Vector3(12f, -0.11f, 6f), new Vector3(270f, 0.1f, 270f), collider: false);
+            // Дальше домов земля уходит в дымку, поэтому края у неё не видно.
+            foreach (var part in new[] { "street", "houses", "yard" })
+            {
+                NoShadows(OwnModel(part, root, Vector3.zero));
+            }
+            var facade = PropMaterial("facade");
+            facade.SetTexture("_EmissionMap", AssetDatabase.LoadAssetAtPath<Texture2D>(TextureFolder + "/facade_lit.png"));
+            Glows(facade, Color.black); // окна зажигает City
+            Glows(PropMaterial("bulb"), Color.black);
 
             string[] buildings = { "building_A", "building_C", "building_B", "building_D", "building_F" };
             for (int i = 0; i < buildings.Length; i++)
@@ -1002,14 +1012,76 @@ namespace Gazon.EditorTools
                 Sign(underpass, "underpass", new Vector3(0f, 2.68f, -0.08f), Vector3.back, 1.7f, 0.425f);
             }
 
-            Prop(root, City + "car_taxi.gltf", new Vector3(27.2f, 0f, 1f), 3.8f);
-            Prop(root, City + "car_hatchback.gltf", new Vector3(29.8f, 0f, 12.5f), 3.8f, 180f);
+            Sign(root, "shop_loans", new Vector3(34.2f, 3.3f, -3.5f), Vector3.left, 4.4f, 1.1f);
+            Sign(root, "shop_pawn", new Vector3(34.2f, 3.3f, 15.5f), Vector3.left, 4.4f, 1.1f);
+            Sign(root, "shop_pvz", new Vector3(34.2f, 3.3f, 25f), Vector3.left, 4.4f, 1.1f);
+
+            // На одной полосе скорость одна, иначе машины проедут друг сквозь друга.
+            var headlights = new List<Object>();
+            BuildCar(root, "car_taxi", 1f, 9f, headlights);
+            BuildCar(root, "car_sedan", -46f, 9f, headlights);
+            BuildCar(root, "car_hatchback", 22f, -8f, headlights);
+            BuildCar(root, "car_police", 63f, -8f, headlights);
+            BuildPasserby(root, "M_uncle", 32.3f, 14f, 1.3f);
+            BuildPasserby(root, "F_office", 32.3f, -12f, 1.3f);
+            BuildPasserby(root, "M_gop", 31.8f, 40f, -1.2f);
+            BuildPasserby(root, "F_mother", 31.8f, -40f, -1.2f);
+            Prop(root, City + "car_stationwagon.gltf", new Vector3(-5.6f, 0f, 1f), 3.8f, 8f);
             Prop(root, City + "streetlight.gltf", new Vector3(25.2f, 0f, 3.6f), 4.2f);
             Prop(root, City + "bench.gltf", new Vector3(23.2f, 0f, 9.4f), 1.8f, 90f);
             Prop(root, City + "bush.gltf", new Vector3(23f, 0f, 4.2f), 1.1f);
             Prop(root, City + "firehydrant.gltf", new Vector3(24.8f, 0f, 9.6f), 0.8f);
             Prop(root, City + "dumpster.gltf", new Vector3(-4.6f, 0f, 9.5f), 2f, 90f);
             Prop(root, City + "building_E.gltf", new Vector3(-13f, -0.05f, 4.5f), 11f, 90f);
+
+            var city = root.gameObject.AddComponent<Gazon.World.City>();
+            SetPrivateField(city, "headlights", headlights.ToArray());
+            return city;
+        }
+
+        private const float LaneThere = 29.6f, LaneBack = 27f;
+
+        /// <summary>Машина едет по своей полосе туда или обратно; фары включает City.</summary>
+        private static void BuildCar(Transform root, string model, float z, float speed, List<Object> headlights)
+        {
+            var car = Group("Car", root);
+            car.localPosition = new Vector3(speed > 0f ? LaneThere : LaneBack, 0f, z);
+            Prop(car, City + model + ".gltf", Vector3.zero, 3.8f);
+            NoShadows(car);
+            var lights = Group("Headlights", car);
+            foreach (float x in new[] { -0.55f, 0.55f })
+                Panel(lights, "Headlight", LampMaterial(), new Vector3(x, 0.62f, 1.9f), new Vector3(0.26f, 0.16f, 0.06f), collider: false)
+                    .GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+            headlights.Add(lights.gameObject);
+            car.localRotation = Quaternion.Euler(0f, speed > 0f ? 0f : 180f, 0f);
+            SetPrivateField(car.gameObject.AddComponent<StreetLoop>(), "speed", speed);
+        }
+
+        private static void BuildPasserby(Transform root, string model, float x, float z, float speed)
+        {
+            var person = new GameObject("Passerby_" + model);
+            person.transform.SetParent(root, false);
+            person.transform.localPosition = new Vector3(x, 0f, z);
+            BuildCharacter(person, model);
+            NoShadows(person.transform);
+            person.transform.localRotation = Quaternion.Euler(0f, speed > 0f ? 0f : 180f, 0f);
+            SetPrivateField(person.AddComponent<StreetLoop>(), "speed", speed);
+        }
+
+        /// <summary>Городу тени не нужны: их не разглядеть, а слабая видеокарта за них платит.</summary>
+        private static void NoShadows(Transform root)
+        {
+            foreach (var renderer in root.GetComponentsInChildren<Renderer>()) renderer.shadowCastingMode = ShadowCastingMode.Off;
+        }
+
+        private static void Glows(Material material, Color color)
+        {
+            material.EnableKeyword("_EMISSION");
+            // Без этого флага URP гасит свечение при следующей загрузке материала (BaseShaderGUI смотрит только на него).
+            // 8 = RealtimeDirectEmission; числом, потому что имя появилось только в новых версиях Unity.
+            material.globalIlluminationFlags = (MaterialGlobalIlluminationFlags)8;
+            material.SetColor("_EmissionColor", color);
+            EditorUtility.SetDirty(material);
         }
 
         // ---------- Префабы ----------
@@ -1174,16 +1246,22 @@ namespace Gazon.EditorTools
                 renderer.sharedMaterials = renderer.sharedMaterials.Select(imported =>
                 {
                     var paint = imported == null ? null : props.materials.FirstOrDefault(m => m.name == imported.name);
-                    if (paint == null) return imported;
-                    var color = ParseColor(paint.color);
-                    color.a = paint.alpha;
-                    return CreateMaterial(paint.name, color, paint.texture.Length > 0 ? $"{TextureFolder}/{paint.texture}.png" : null,
-                        smoothness: paint.smoothness, emission: paint.glow > 0f ? ParseColor(paint.color) * paint.glow : (Color?)null);
+                    return paint == null ? imported : PropMaterial(paint);
                 }).ToArray();
             foreach (var renderer in model.GetComponentsInChildren<Renderer>())
                 if (renderer.sharedMaterials.Any(m => m != null && m.color.a < 1f)) renderer.shadowCastingMode = ShadowCastingMode.Off;
             return model;
         }
+
+        private static Material PropMaterial(PropsFile.Paint paint)
+        {
+            var color = ParseColor(paint.color);
+            color.a = paint.alpha;
+            return CreateMaterial(paint.name, color, paint.texture.Length > 0 ? $"{TextureFolder}/{paint.texture}.png" : null,
+                smoothness: paint.smoothness, emission: paint.glow > 0f ? ParseColor(paint.color) * paint.glow : (Color?)null);
+        }
+
+        private static Material PropMaterial(string name) => PropMaterial(props.materials.First(m => m.name == "Prop_" + name));
 
         /// <summary>Мелочь на стенах, полках и столах. Теней не отбрасывает: их не видно, а кадр они удлиняют.</summary>
         private static void WallDecor(string name, Transform parent, Vector3 localPosition, float yaw)
@@ -1325,14 +1403,7 @@ namespace Gazon.EditorTools
                 material.mainTextureScale = tiling ?? Vector2.one;
             }
             if (color.a < 1f) MakeTransparent(material);
-            if (emission.HasValue)
-            {
-                material.EnableKeyword("_EMISSION");
-                // Без этого флага URP гасит свечение при следующей загрузке материала (BaseShaderGUI смотрит только на него).
-                // 8 = RealtimeDirectEmission; числом, потому что имя появилось только в новых версиях Unity.
-                material.globalIlluminationFlags = (MaterialGlobalIlluminationFlags)8;
-                material.SetColor("_EmissionColor", emission.Value);
-            }
+            if (emission.HasValue) Glows(material, emission.Value);
             EditorUtility.SetDirty(material);
             return material;
         }

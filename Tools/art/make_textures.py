@@ -188,6 +188,40 @@ RACKS = [(6.5, z, 12.5, z + .7) for z in (3., 6., 9.)]  # А, Б, В: Г док�
 SOLID = [(16., 2., 16.6, 11.), (.8, 11., 3., 12.1), (18.8, 10.6, 21.2, 12.5)]  # стойка, возвраты, примерочная
 
 
+def facade():
+    """Панелька: 4 окна на 4 этажа, 12 × 11,2 м. facade_lit — те же окна вечером: кто дома, а кто на смене."""
+    n, cell = 512, 128
+    rng = np.random.default_rng(11)
+    day, lit = Image.new("RGB", (n, n), (178, 172, 160)), Image.new("RGB", (n, n), (0, 0, 0))
+    d, e = ImageDraw.Draw(day), ImageDraw.Draw(lit)
+    glow = [(255, 196, 110), (255, 214, 150), (255, 170, 90), (120, 160, 255)]
+    home = set(rng.permutation(16)[:7].tolist())
+    for k in range(16):
+        x, y = k % 4 * cell, k // 4 * cell
+        v = int(rng.integers(-9, 10))
+        d.rectangle((x, y, x + cell, y + cell), fill=(178 + v, 172 + v, 160 + v))
+        d.rectangle((x, y, x + cell, y + 3), fill=(112, 108, 102))
+        d.rectangle((x, y, x + 3, y + cell), fill=(122, 118, 112))
+        wide = k % 4 in (1, 2)
+        x0, x1, y0, y1 = x + (26 if wide else 38), x + (106 if wide else 92), y + 34, y + 94
+        d.rectangle((x0 - 5, y0 - 5, x1 + 5, y1 + 5), fill=(214, 210, 200))
+        d.rectangle((x0, y0, x1, y1), fill=(66, 78, 96))
+        d.polygon([(x0, y1), (x0 + 22, y0), (x0 + 38, y0), (x0 + 12, y1)], fill=(88, 102, 122))
+        if k in home:
+            e.rectangle((x0, y0, x1, y1), fill=glow[int(rng.integers(0, 4))])
+            if rng.random() < .5:  # штора
+                e.rectangle((x0, y0, x0 + 16, y1), fill=(150, 80, 50))
+        for img in (d, e):
+            img.rectangle(((x0 + x1) // 2 - 2, y0, (x0 + x1) // 2 + 2, y1), fill=(214, 210, 200) if img is d else (0, 0, 0))
+        if wide and k // 4 % 2 == 0:  # балкон, на нём чья-то жизнь
+            tint = [(150, 96, 74), (96, 124, 112), (150, 140, 96)][int(rng.integers(0, 3))]
+            d.rectangle((x0 - 9, y1 - 14, x1 + 9, y1 + 18), fill=tint)
+            e.rectangle((x0 - 9, y1 - 14, x1 + 9, y1 + 18), fill=(0, 0, 0))
+        d.rectangle((x0 + 4, y1 + 20, x0 + 8, min(y1 + 20 + int(rng.integers(4, 13)), y + cell - 1)), fill=(150, 144, 134))
+    save("facade", np.asarray(day).astype(float) + noise(n, 64)[..., None] * 7)
+    save("facade_lit", np.asarray(lit).astype(float))
+
+
 def shade(name, k):
     """k — множитель яркости 0..2."""
     a = np.clip(k * 128 + np.random.default_rng(3).uniform(-.8, .8, k.shape), 0, 255)  # шум прячет ступеньки
@@ -335,6 +369,6 @@ def parcels():
 
 if __name__ == "__main__":
     floor(), wall(), ceiling(), asphalt()
-    plastic(), brushed(), rusty(), cardboard(), wood(), fabric(), paving(), parcels()
+    plastic(), brushed(), rusty(), cardboard(), wood(), fabric(), paving(), parcels(), facade()
     shade_floor(), shade_ceiling(), shade_wall()
     print("OK:", ", ".join(sorted(p.name for p in OUT.glob("*.png"))))
