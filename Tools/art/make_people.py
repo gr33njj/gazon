@@ -209,9 +209,9 @@ def build(folder, name, spec):
     area = np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]])
     n = np.zeros_like(p)
     for k in range(3):
-        np.add.at(n, t[:, k], area)  # грани не сварены в исходнике — так вид остаётся гранёным
+        np.add.at(n, t[:, k], area)
     n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
-    n = heal(p, n, t)
+    n = smooth(p, heal(p, n, t), slot, t)
     write(os.path.join(OUT, name + '.glb'), name, p, n, slot, w, t, joint)
     return len(t), float(p[:, 1].max())
 
@@ -247,8 +247,10 @@ class Face:
 def reshape(p, w, joint, b):
     """Кости ездят и тянутся, живот раздувается полем. Все числа — множители к исходнику."""
     leg, torso, arm, neck = b.get('leg', 1), b.get('torso', 1), b.get('arm', 1), b.get('neck', 1)
-    limb, wide, head = b.get('limb', 1), b.get('wide', 1), b.get('head', 1.3)
-    hand, foot, shoulders = b.get('hand', 1.0), b.get('foot', 1.1), b.get('shoulders', wide)
+    # Стиль «плотнее»: крепкие руки и ноги, большие ладони и обувь. Общий для всех, личное — в PEOPLE.
+    neck *= .85
+    limb, wide, head = max(b.get('limb', 1) * 1.24, 1.12), b.get('wide', 1) * 1.06, b.get('head', 1.3) * 1.04
+    hand, foot, shoulders = b.get('hand', 1.3), b.get('foot', 1.36), b.get('shoulders', wide)
     deep = b.get('deep', wide)
 
     scale, length = {}, {}
@@ -510,7 +512,7 @@ PEOPLE = {
     'M_office': dict(base='M_Suit', wear=['eyes'], map={'Tie': 'top3', 'Suit': 'top', 'legs/Suit': 'pants', 'White': 'top2', 'Black': 'shoe'},
                      body=dict(leg=1.17, limb=.86, wide=.88, arm=1.1, torso=1.06, head=1.24, neck=1.5), colors=dict(pants='#2b2d36')),
     'M_tourist': dict(base='M_Adventurer', wear=['eyes'], map={'body/LightGreen': 'top', 'Green': 'extra', 'LightGreen': 'extra', 'Grey': 'shoe', 'Black': 'shoe2', 'Brown': 'pants', 'Brown2': 'extra2',
-                                                                'feet/Black': 'shoe', 'head/Brown': 'eye', 'backpack/Brown': 'extra2', 'backpack/Green': 'extra'},
+                                                                'feet/Black': 'shoe', 'legs/Brown2': 'pants', 'head/Brown': 'eye', 'backpack/Brown': 'extra2', 'backpack/Green': 'extra'},
                       body=dict(leg=.98, limb=1.16, wide=1.2, head=1.3, belly=.03), colors=dict(extra='#6d7a4a', extra2='#8a6a48')),
     'M_gop': dict(base='M_Casual_2', wear=['eyes', 'ushanka', 'stripes'], map={'LightBrown': 'top', 'Red_Dark': 'shoe', 'White': 'shoe2', 'LightBlue': 'pants'},
                   body=dict(leg=.9, limb=.95, wide=1.02, arm=1.08, head=1.36, neck=.8), colors=dict(extra='#4a3a30', extra2='#8d7a68', pants='#23252e', shoe='#e9e6de')),
@@ -554,6 +556,18 @@ def heal(p, n, t):
         for v in t[f][bad[t[f]]]:
             n[v] = face[f] / size[f]
     return n
+
+
+def smooth(p, n, slot, t):
+    """В исходнике грани не сварены. Сглаживаем внутри одного цвета, кроме резких углов: тело мягкое, а вырезы и подошвы чёткие."""
+    area = np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]])
+    key = np.unique(np.hstack([p.round(4), slot[:, None]]), axis=0, return_inverse=True)[1].reshape(-1)
+    total = np.zeros((key.max() + 1, 3))
+    for k in range(3):
+        np.add.at(total, key[t[:, k]], area)
+    total /= np.maximum(np.linalg.norm(total, axis=1, keepdims=True), 1e-12)
+    soft = total[key]
+    return np.where((soft * n).sum(1, keepdims=True) > .55, soft, n)
 
 
 def write(path, name, p, n, slot, w, t, joint):

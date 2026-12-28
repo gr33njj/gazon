@@ -690,7 +690,7 @@ namespace Gazon.EditorTools
             Blocker(root, new Vector3(x, RoomLayout.CounterTopY / 2f, z), new Vector3(RoomLayout.CounterW, RoomLayout.CounterTopY, RoomLayout.CounterD));
             // Подсветка под столешницей со стороны клиентов.
             Panel(root, "CounterLed", CreateMaterial("CounterLed", Color.white, emission: HexColor(0x7FB4FF) * 2f),
-                new Vector3(x + RoomLayout.CounterW / 2f + 0.03f, RoomLayout.CounterTopY - 0.075f, z),
+                new Vector3(x + RoomLayout.CounterW / 2f + 0.03f, RoomLayout.CounterTopY - 0.112f, z),
                 new Vector3(0.03f, 0.02f, RoomLayout.CounterD), collider: false);
             // Вывеска на стойке остаётся gazon и после ребрендинга — «ребрендинг не завезли», шутка из MVP.
             Sign(root, "logo", new Vector3(x + RoomLayout.CounterW / 2f + 0.05f, 0.55f, 6.5f), Vector3.right, 2.4f, 0.6f);

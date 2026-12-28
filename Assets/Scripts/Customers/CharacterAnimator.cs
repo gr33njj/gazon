@@ -50,6 +50,7 @@ namespace Gazon.Customers
         private class Limbs
         {
             public Bone thigh, calf, foot, upperArm, lowerArm, hand;
+            public float pitch;   // наклон стопы, какой хочет походка
             public float outward; // в какую сторону от тела рука; 0 — руки нет
         }
 
@@ -64,6 +65,7 @@ namespace Gazon.Customers
         private Vector3 pelvisRest;
         private Transform leftFoot, rightFoot;
         private float footRest; // высота щиколотки в позе покоя
+        private const float ToeReach = 0.3f; // от щиколотки до носка
         private float sitDrop;     // на столько метров опускается таз, чтобы сесть на скамейку
         private float legLength = LegLength;
         private const float LegLength = 0.86f; // при такой ноге шаг ровно MetersPerCycle / 2
@@ -158,7 +160,8 @@ namespace Gazon.Customers
                 float raised = kick * (i == 0 ? 1f : 0.8f); // ноги взлетают вразнобой
                 Turn(limb.thigh, X(Mathf.Lerp(thigh, -86f, sit) + raised));
                 Turn(limb.calf, X(knee + raised + bend));
-                Turn(limb.foot, X(knee * 0.4f + raised + bend));
+                limb.pitch = knee * 0.4f + raised + bend;
+                Turn(limb.foot, X(limb.pitch));
 
                 if (outward == 0f) continue;
                 float arm = 22f * swing * sign - Stoop * 0.3f - 22f * sit;
@@ -208,6 +211,17 @@ namespace Gazon.Customers
             if (fall >= 0f || pelvis == null || leftFoot == null || rightFoot == null) return;
             float lowest = Mathf.Min(transform.InverseTransformPoint(leftFoot.position).y, transform.InverseTransformPoint(rightFoot.position).y);
             pelvis.position += transform.TransformVector(Vector3.up * ((footRest - lowest) * (1f - sit)));
+            foreach (var limb in limbs) KeepToeUp(limb);
+        }
+
+        /// <summary>Пятка поднялась — носок упирается в пол, а не уходит сквозь него.</summary>
+        private void KeepToeUp(Limbs limb)
+        {
+            float ankle = transform.InverseTransformPoint(limb.foot.transform.position).y;
+            float reach = Mathf.Sqrt(footRest * footRest + ToeReach * ToeReach);
+            if (ankle >= reach) return;
+            float limit = (Mathf.Asin(Mathf.Max(ankle, footRest) / reach) - Mathf.Atan2(footRest, ToeReach)) * Mathf.Rad2Deg;
+            if (limb.pitch > limit) Turn(limb.foot, X(limit));
         }
 
         private static Quaternion X(float degrees) => Quaternion.AngleAxis(degrees, Vector3.right);

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Лепит крупные вещи ПВЗ в одном стиле с людьми: гранёные, со скошенными рёбрами. Чужих моделей внутри нет.
+"""Лепит крупные вещи ПВЗ в одном стиле с людьми: толстые, с мягкими скруглёнными краями. Чужих моделей внутри нет.
 
     python3 Tools/art/make_props.py
 
@@ -27,8 +27,9 @@ GLOW = {'warm': .7, 'screen': .5, 'light': .5}  # светятся сами: д�
 
 
 class Prop:
-    def __init__(self):
+    def __init__(self, soft=True):
         self.parts = {}
+        self.soft = soft  # фон за окнами остаётся гранёным: его края всё равно не видно
         self.uv = None  # своя развёртка (точка, нормаль) -> (u, v) вместо метровой
 
     def tri(self, color, pts):
@@ -62,6 +63,10 @@ class Prop:
         """Брусок со снятыми фасками; at — центр. spin — поворот (ось, градусы) вокруг центра."""
         s = np.asarray(size, float) / 2
         b = min(bevel, s.min() * .9)
+        if self.soft:  # крупное — мягче, а мелочи хватит прежней фаски: иначе папка похожа на карандаш
+            b = max(b, min(bevel * 1.9, s.min() * .45))
+            if b >= .024:
+                return self.pillow(color, at, s, b, spin)
         if s.min() < .02 and bevel <= .012:  # тоньше 4 см фаски не видно, а граней без них вчетверо меньше
             b = 0
 
@@ -75,6 +80,19 @@ class Prop:
         if spin:
             m = turn(*spin)
             rings = [r @ m.T for r in rings]
+        return self.hull(color, [r + np.asarray(at, float) for r in rings])
+
+    def pillow(self, color, at, s, b, spin):
+        """Брусок с настоящим скруглением радиуса b, s — половины размеров."""
+        arc = np.linspace(0, np.pi / 2, 4 if b >= .03 else 3)
+        levels = [(b * (1 - np.sin(t)), b * (1 - np.cos(t))) for t in arc]  # (отступ внутрь, высота от края)
+        rings = []
+        for k, y in [(k, y - s[1]) for k, y in levels] + [(k, s[1] - y) for k, y in levels[::-1]]:
+            r = b - k
+            rings.append(np.array([(sx * (s[0] - b) + r * np.cos(t + q), y, sz * (s[2] - b) + r * np.sin(t + q))
+                                   for sx, sz, q in ((1, 1, 0), (-1, 1, np.pi / 2), (-1, -1, np.pi), (1, -1, np.pi * 1.5)) for t in arc]))
+        if spin:
+            rings = [r @ turn(*spin).T for r in rings]
         return self.hull(color, [r + np.asarray(at, float) for r in rings])
 
     def rod(self, color, a, b, r0, r1=None, sides=12, bevel=0.):
@@ -137,6 +155,8 @@ class Prop:
             if self.uv:
                 u = np.array([self.uv(q, m) for q, m in zip(p * [-1, 1, 1], np.repeat(n, 3, 0))])
             n = -np.repeat(n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9), 3, 0)
+            if self.soft:
+                n = soften(p, n)
             key, first, inv = np.unique(np.hstack([p.round(5), n.round(3), u.round(4)]), axis=0, return_index=True, return_inverse=True)
             total += len(p) // 3
             h, smooth = COLORS[color][:2]
@@ -156,6 +176,26 @@ class Prop:
             f.write(struct.pack('<III', 0x46546C67, 2, 28 + len(js) + len(blob)) + struct.pack('<II', len(js), 0x4E4F534A) + js
                     + struct.pack('<II', len(blob), 0x004E4942) + bytes(blob))
         print(f'{name:10} {total:5} тр, материалов {len(mats)}')
+
+
+def soften(p, n):
+    """Нормаль вершины тянется к самой большой из сходящихся граней: плоскость остаётся ровной, а фаска выглядит круглой.
+    Треугольников не прибавляется. Рёбра острее 60° не трогаем."""
+    size = np.linalg.norm(np.cross(p[1::3] - p[0::3], p[2::3] - p[0::3]), axis=1)
+    plane = np.unique(np.hstack([n[::3].round(2), (n[::3] * p[::3]).sum(1, keepdims=True).round(3)]), axis=0, return_inverse=True)[1].reshape(-1)
+    size = np.bincount(plane, size)[plane].repeat(3)
+    at = np.unique(p.round(4), axis=0, return_inverse=True)[1].reshape(-1)
+    order = np.argsort(at, kind='stable')
+    out = n.copy()
+    for g in np.split(order, np.flatnonzero(np.diff(at[order])) + 1):
+        _, first = np.unique(n[g].round(2), axis=0, return_index=True)
+        u, w = n[g][first], size[g][first] ** 2
+        for i in g:
+            m = (u * (w * ((u @ n[i]) > .5))[:, None]).sum(0)
+            length = np.linalg.norm(m)
+            if length > 1e-12:
+                out[i] = m / length
+    return out
 
 
 def turn(axis, degrees):
@@ -239,8 +279,8 @@ def counter(w=.6, d=9.):
             for k in range(3):
                 skew = 5 if (i, k) == (3, 1) else 0  # этот ящик заело ещё при открытии
                 p.box('white', (-w / 2 + .01 - (.05 if skew else 0), .24 + k * .28, z), (.05, .25, step - .09), .015, ('y', skew) if skew else None)
-                p.box('metal', (-w / 2 - .03 - (.05 if skew else 0), .28 + k * .28, z), (.03, .025, .2), .008)
-    p.box('white', (0, 1.075, 0), (w + .2, .07, d + .2), .025)
+                p.box('metal', (-w / 2 - .03 - (.05 if skew else 0), .28 + k * .28, z), (.035, .038, .22), .008)
+    p.box('white', (0, 1.06, 0), (w + .2, .1, d + .2), .025)
     for s in (-1, 1):
         p.box('metal', (0, .5, s * (d / 2)), (w - .1, .06, .03), .01)
     p.save('counter')
@@ -253,11 +293,11 @@ def returns(w=2.2, d=1.1):
         p.box('orange', (s * (w / 2 - .27), .43, .0), (.5, .84, d - .1), .025)
     p.box('amber', (0, .45, .12), (w - .5, .8, d - .36), .02)
     p.box('dark', (0, .04, 0), (w - .06, .08, d - .06), .02)
-    p.box('white', (0, .865, 0), (w, .07, d), .025)
+    p.box('white', (0, .845, 0), (w + .04, .11, d + .04), .028)
     f = -d / 2 + .05
     for k in range(3):
         p.box('amber', (-w / 2 + .27, .22 + k * .235, f - .008), (.42, .205, .03), .012)
-        p.box('metal', (-w / 2 + .27, .26 + k * .235, f - .035), (.16, .022, .03), .007)
+        p.box('metal', (-w / 2 + .27, .26 + k * .235, f - .035), (.18, .036, .035), .008)
     # щель для возвратов: жуёт не глядя
     p.box('metal', (w / 2 - .27, .56, f - .01), (.42, .22, .03), .012)
     p.box('dark', (w / 2 - .27, .56, f - .02), (.34, .1, .03), .01)
@@ -335,8 +375,8 @@ def door_leaf(w=1.33, h=2.36):
     p = Prop()
     for s in (-1, 1):
         p.box('metal', (s * (w / 2 - .035), h / 2, 0), (.07, h, .05), .008)
-        p.box('steel', (s * .5, 1.05, -.045), (.03, .5, .03), .008)
-        p.box('steel', (s * .5, 1.05, .045), (.03, .5, .03), .008)
+        p.box('steel', (s * .5, 1.05, -.045), (.044, .52, .036), .008)
+        p.box('steel', (s * .5, 1.05, .045), (.044, .52, .036), .008)
     for y, t in ((.09, .18), (h - .04, .08)):
         p.box('metal', (0, y, 0), (w - .1, t, .05), .008)
     p.box('dark', (0, .02, 0), (w - .02, .03, .06), .006)
@@ -372,7 +412,7 @@ def gate(w=3.06, h=2.42):
             p.box('slat', ((x0 + x1) / 2, y, z), (x1 - x0 + .002, step - .012, .045), .012)
     p.box('dark', (0, h / 2, .02), (w - .02, h, .02), .004)
     p.box('dark', (0, .025, 0), (w, .05, .06), .01)
-    p.box('steel', (-.9, .42, -.05), (.34, .035, .035), .01)
+    p.box('steel', (-.9, .42, -.05), (.36, .055, .045), .012)
     p.box('primer', (1.0, 1.0, -.026), (.42, .3, .012), .004, ('z', 4))
     for sx in (-1, 1):
         for sy in (-1, 1):
@@ -404,7 +444,7 @@ def staff_door(w=1., h=2.3):
     p.box('dark', (0, h / 2, .0), (w - .12, h - .1, .03), .01)
     p.box('dark', (0, 1.55, -.02), (w - .34, .9, .015), .006)
     p.box('dark', (0, .5, -.02), (w - .34, .66, .015), .006)
-    p.box('red', (0, 1.02, -.07), (w - .26, .06, .05), .015)
+    p.box('red', (0, 1.02, -.07), (w - .26, .08, .06), .018)
     for s in (-1, 1):
         p.box('steel', (s * .36, 1.02, -.04), (.07, .12, .06), .012)
     p.box('steel', (.25, 2.16, -.05), (.26, .07, .06), .012)
@@ -421,7 +461,7 @@ def shop_window(w=2.9, h=1.25):
     for s in (-1, 1):
         p.box('white', (0, s * (h / 2 - .03), 0), (w, .06, .12), .01)
     p.box('pane', (0, 0, 0), (w - .1, h - .1, .012), .002)
-    p.box('white', (0, -h / 2 - .02, -.2), (w + .16, .045, .34), .014)
+    p.box('white', (0, -h / 2 - .032, -.2), (w + .16, .07, .34), .016)
     for i in range(7):  # жалюзи, одна ламель сдалась
         p.box('cream', (0, h / 2 - .1 - i * .035, -.08), (w - .12, .008, .05), .002, ('z', 3.5) if i == 6 else ('x', 25))
     p.save('shop_window')
@@ -429,7 +469,7 @@ def shop_window(w=2.9, h=1.25):
 
 def vilberis():
     """Вход конкурентов через дорогу: у них и двери ровные, и свет, и козырёк. Лицо — −Z, стена дома — z = 0."""
-    p = Prop()
+    p = Prop(soft=False)
     w, h, f = 6.6, 3.25, -.55
     p.box('violet', (0, h / 2, -.22), (w, h, .5), .04)
     for x in (-w / 2 + .12, -1.16, 1.16, w / 2 - .12):
@@ -531,20 +571,20 @@ def bin_():
 def coat_rack():
     """Вешалка: чужая куртка с прошлой зимы и зонт. Хозяева не вернулись."""
     p = Prop()
-    p.rod('oak', (0, .04, 0), (0, 1.75, 0), .025, .02, sides=8)
+    p.rod('oak', (0, .04, 0), (0, 1.75, 0), .036, .03, sides=10, bevel=.008)
     for k in range(4):
         a = np.pi / 4 + k * np.pi / 2
         c, s = np.cos(a), np.sin(a)
-        p.rod('oak', (0, .14, 0), (c * .27, .02, s * .27), .02, .016, sides=6)
-        p.rod('steel', (0, 1.6, 0), (c * .15, 1.68, s * .15), .009, sides=5)
-        p.rod('oak', (c * .14, 1.67, s * .14), (c * .17, 1.72, s * .17), .015, sides=6)
+        p.rod('oak', (0, .14, 0), (c * .27, .028, s * .27), .03, .026, sides=8)
+        p.rod('steel', (0, 1.6, 0), (c * .15, 1.68, s * .15), .016, sides=6)
+        p.rod('oak', (c * .14, 1.67, s * .14), (c * .17, 1.72, s * .17), .024, sides=8)
     p.hull('grey', [[(x * w, y, z * d - .14) for x, z in ((-1, -.6), (-.5, -1), (.5, -1), (1, -.6), (1, .6), (.5, 1), (-.5, 1), (-1, .6))]
                     for y, w, d in ((.82, .23, .1), (1.05, .21, .11), (1.35, .21, .1), (1.52, .19, .07), (1.62, .06, .04))])
     p.box('dark', (0, 1.2, -.245), (.02, .72, .012), .004)
     for s in (-1, 1):
         p.rod('grey', (s * .18, 1.5, -.14), (s * .27, .95, -.15), .06, .045, sides=8)
     p.rod('dark', (.25, .02, .1), (.17, .85, .1), .012, .045, sides=8)
-    p.rod('oak', (.17, .85, .1), (.16, .98, .1), .012, sides=6)
+    p.rod('oak', (.17, .85, .1), (.16, .98, .1), .018, sides=8)
     p.save('coat_rack')
 
 
@@ -553,12 +593,12 @@ def coat_rack():
 def desk(w=1.6, d=.75):
     """Стол сотрудника: тумба, бумаги, кружка, клавиатура без одной клавиши. Лицо (стул) — −Z."""
     p = Prop()
-    p.box('oak', (0, .73, 0), (w, .04, d), .012)
-    p.box('oak', (-w / 2 + .03, .36, 0), (.04, .7, d - .06), .008)
-    p.box('white', (w / 2 - .23, .36, .02), (.42, .7, d - .1), .012)
+    p.box('oak', (0, .72, 0), (w, .06, d), .014)
+    p.box('oak', (-w / 2 + .04, .355, 0), (.06, .69, d - .06), .012)
+    p.box('white', (w / 2 - .23, .355, .02), (.42, .69, d - .1), .012)
     for k in range(3):
         p.box('oak', (w / 2 - .23, .15 + k * .22, -d / 2 + .06 - (.05 if k == 1 else 0)), (.39, .2, .03), .01)
-        p.box('steel', (w / 2 - .23, .17 + k * .22, -d / 2 + .035 - (.05 if k == 1 else 0)), (.13, .015, .02), .004)
+        p.box('steel', (w / 2 - .23, .17 + k * .22, -d / 2 + .035 - (.05 if k == 1 else 0)), (.14, .026, .024), .006)
     p.box('oak', (-.2, .5, d / 2 - .06), (w - .5, .4, .02), .004)
     top = .75
     for k, r in enumerate((3, -7, 12, 1)):
@@ -581,7 +621,7 @@ def monitor():
     """Монитор ПВЗ: на экране очередь, на рамке стикер. Лицо — −Z."""
     p = Prop()
     p.box('dark', (0, .008, 0), (.2, .016, .16), .005)
-    p.box('dark', (0, .08, .03), (.04, .14, .03), .008)
+    p.box('dark', (0, .08, .03), (.06, .14, .04), .01)
     p.box('dark', (0, .25, 0), (.46, .29, .035), .012)
     p.box('screen', (0, .255, -.018), (.42, .24, .006), .002)
     for k in range(4):
@@ -596,12 +636,12 @@ def scanner():
     """Сканер на стойке: на подставке, провод замотан скотчем. Луч — −Z."""
     p = Prop()
     p.rod('dark', (0, 0, 0), (0, .02, 0), .07, .06, sides=12)
-    p.rod('steel', (0, .02, 0), (0, .15, .02), .009, sides=6)
+    p.rod('steel', (0, .02, 0), (0, .15, .02), .015, sides=8)
     p.box('blue', (0, .14, .03), (.05, .13, .045), .014, ('x', 14))
     p.box('dark', (0, .215, -.01), (.075, .06, .13), .018)
     p.box('red', (0, .215, -.077), (.05, .025, .006), .002)
     p.box('tape', (0, .13, .03), (.056, .03, .052), .012, ('x', 14))
-    p.rod('dark', (0, .08, .045), (0, .012, .1), .006, sides=5)
+    p.rod('dark', (0, .08, .045), (0, .012, .1), .009, sides=6)
     p.save('scanner')
 
 
@@ -642,17 +682,17 @@ def office_chair():
     for k in range(5):
         a = k * 2 * np.pi / 5
         c, s = np.cos(a), np.sin(a)
-        p.rod('dark', (0, .09, 0), (c * .27, .065, s * .27), .025, .016, sides=6)
+        p.rod('dark', (0, .09, 0), (c * .27, .065, s * .27), .034, .026, sides=8)
         if k != 2:
             p.rod('dark', (c * .27 - s * .012, .03, s * .27 + c * .012), (c * .27 + s * .012, .03, s * .27 - c * .012), .03, sides=9)
-    p.rod('steel', (0, .08, 0), (0, .42, 0), .025, sides=8)
-    p.box('grey', (0, .47, 0), (.48, .09, .46), .035)
-    p.box('tape', (.1, .5, -.05), (.07, .04, .47), .012, ('y', 12))
+    p.rod('steel', (0, .08, 0), (0, .42, 0), .034, sides=10)
+    p.box('grey', (0, .47, 0), (.5, .11, .48), .035)
+    p.box('tape', (.1, .5, -.05), (.07, .07, .49), .012, ('y', 12))
     p.box('dark', (0, .6, .23), (.06, .34, .03), .01, ('x', 8))
-    p.box('grey', (0, .84, .25), (.44, .46, .08), .035, ('x', 8))
+    p.box('grey', (0, .84, .25), (.46, .48, .1), .035, ('x', 8))
     for s in (-1, 1):
-        p.box('dark', (s * .27, .57, .06), (.035, .2, .04), .01)
-        p.box('dark', (s * .27, .68, .0), (.06, .035, .28), .014)
+        p.box('dark', (s * .27, .57, .06), (.05, .2, .05), .012)
+        p.box('dark', (s * .27, .68, .0), (.08, .05, .29), .016)
     p.save('office_chair')
 
 
@@ -664,12 +704,12 @@ def radiator(n=9):
     for i in range(n):
         x = (i - (n - 1) / 2) * .085
         for z in (-.09, -.155):
-            p.rod('cream', (x, .16, z), (x, .66, z), .026, sides=6)
+            p.rod('cream', (x, .16, z), (x, .66, z), .033, sides=6)
         p.box('cream', (x, .17, -.122), (.07, .06, .12), .02)
         p.box('cream', (x, .65, -.122), (.07, .06, .12), .02)
     e = n * .085 / 2
-    p.rod('cream', (-e, .65, -.122), (-e - .22, .65, -.122), .018, sides=8)
-    p.rod('cream', (-e - .22, .67, -.122), (-e - .22, 0, -.122), .018, sides=8)
+    p.rod('cream', (-e, .65, -.122), (-e - .22, .65, -.122), .025, sides=8)
+    p.rod('cream', (-e - .22, .67, -.122), (-e - .22, 0, -.122), .025, sides=8)
     p.box('red', (-e - .1, .69, -.122), (.09, .02, .03), .006)
     p.box('sofa2', (.2, .69, -.12), (.26, .03, .2), .01, ('y', 6))  # сохнет чей-то носок
     p.save('radiator')
@@ -694,8 +734,8 @@ def extinguisher():
     p.rod('red', (0, .02, -.09), (0, .42, -.09), .075, sides=12, bevel=.025)
     p.rod('steel', (0, .42, -.09), (0, .48, -.09), .025, sides=8)
     p.box('dark', (0, .49, -.12), (.03, .025, .13), .008)
-    p.rod('dark', (.03, .45, -.09), (.11, .35, -.1), .011, sides=6)
-    p.rod('dark', (.11, .35, -.1), (.1, .12, -.11), .011, .02, sides=6)
+    p.rod('dark', (.03, .45, -.09), (.11, .35, -.1), .016, sides=6)
+    p.rod('dark', (.11, .35, -.1), (.1, .12, -.11), .016, .024, sides=6)
     p.box('paper', (0, .26, -.166), (.08, .13, .01), .002)
     p.box('steel', (0, .3, -.01), (.14, .04, .02), .005)
     p.save('extinguisher')
@@ -705,7 +745,7 @@ def camera():
     """Камера СБ: следит за сотрудником, а не за дверью. Спина — z = 0."""
     p = Prop()
     p.box('white', (0, 0, -.015), (.1, .1, .03), .01)
-    p.rod('white', (0, 0, -.03), (0, -.04, -.12), .016, sides=6)
+    p.rod('white', (0, 0, -.03), (0, -.04, -.12), .023, sides=8)
     p.box('white', (0, -.07, -.2), (.09, .08, .24), .02, ('x', -18))
     p.rod('dark', (0, -.11, -.31), (0, -.117, -.33), .034, sides=10)
     p.box('red', (.03, -.075, -.318), (.012, .012, .01), .003)
@@ -725,7 +765,7 @@ def fuse_box():
     for k, c in enumerate(('red', 'blue', 'green')):
         p.rod(c, (.05 + k * .03, -.2, -.13), (.14 + k * .02, -.42 - k * .05, -.16), .007, sides=5)
     p.box('tape', (.09, -.24, -.14), (.14, .04, .03), .008, ('z', 10))
-    p.rod('dark', (0, .32, -.05), (0, 1.55, -.05), .02, sides=6)
+    p.rod('dark', (0, .32, -.05), (0, 1.55, -.05), .026, sides=8)
     p.save('fuse_box')
 
 
@@ -775,13 +815,13 @@ def window(name, w, h=1.25, bars=False):
     for s in (-1, 1):
         p.box('white', (0, s * (h / 2 - .03), 0), (w, .06, .12), .01)
     p.box('pane', (0, 0, 0), (w - .1, h - .1, .012), .002)
-    p.box('white', (0, -h / 2 - .02, -.2), (w + .16, .045, .34), .014)
+    p.box('white', (0, -h / 2 - .032, -.2), (w + .16, .07, .34), .016)
     if bars:
         n = round(w / .18)
         for i in range(1, n):
-            p.rod('dark', (-w / 2 + i * w / n, -h / 2, .09), (-w / 2 + i * w / n, h / 2, .09), .009, sides=5)
+            p.rod('dark', (-w / 2 + i * w / n, -h / 2, .09), (-w / 2 + i * w / n, h / 2, .09), .015, sides=6)
         for y in (-.2, .2):
-            p.box('dark', (0, y * h, .09), (w, .025, .014), 0)
+            p.box('dark', (0, y * h, .09), (w, .04, .024), .005)
     p.save(name)
 
 
@@ -812,7 +852,7 @@ def tree(p, x, z, h=4.5):
 
 def street():
     """Дорога, дальний тротуар, фонари и деревья одной моделью: дальше фонаря уже не мебель, а фон."""
-    p = Prop()
+    p = Prop(soft=False)
     a, b = ENDS
     mid, length = (a + b) / 2, b - a
     p.box('road', (sum(ROAD) / 2, -.1, mid), (ROAD[1] - ROAD[0], .1, length), 0)
@@ -846,7 +886,7 @@ HOUSES = [  # (x, z, ширина по X, глубина по Z, этажей): 
 
 def houses():
     """Панельки до самого горизонта. Окна — на картинке facade.png, вечером загораются (World/City.cs)."""
-    p = Prop()
+    p = Prop(soft=False)
     p.uv = lambda q, n: ((q[2] if abs(n[0]) > .5 else q[0]) / 12, -q[1] / 11.2)
     for x, z, w, d, floors in HOUSES:
         h = floors * 2.8
@@ -861,7 +901,7 @@ def houses():
 
 def rival_house():
     """Дом, в котором сидит Vilberis. Готовые дома не подошли: у них лавочки ровно там, где вход."""
-    p = Prop()
+    p = Prop(soft=False)
     x, z, w, d, h = 34.4, 1.5, 9., 9., 11.2
     p.uv = lambda q, n: ((q[2] - z if abs(n[0]) > .5 else q[0] - x) / 12, -q[1] / 11.2)
     p.box('facade_brick', (x + w / 2, h / 2, z + d / 2), (w, h, d), 0)
@@ -872,7 +912,7 @@ def rival_house():
 
 def yard():
     """Двор за воротами приёмки: гаражи, бетонный забор, турник, на котором выбивают ковры и мечты."""
-    p = Prop()
+    p = Prop(soft=False)
     doors = ('rust', 'green', 'primer', 'blue', 'rust', 'primer')
     for z0, count in ((13, 6), (-25, 6)):
         for k in range(count):
@@ -899,10 +939,10 @@ def yard():
 def mop():
     """Швабра тряпкой вниз. Ноль — низ черенка, наклон как в ведре."""
     p = Prop()
-    p.rod('oak', (0, 0, 0), (.25, 1.32, .16), .013, sides=7)
+    p.rod('oak', (0, 0, 0), (.25, 1.32, .16), .019, sides=8)
     for k in range(9):
         a = k * 2 * np.pi / 9
-        p.rod('cream', (np.cos(a) * .03, .2, np.sin(a) * .03), (np.cos(a) * .09, .04, np.sin(a) * .09), .017, sides=5)
+        p.rod('cream', (np.cos(a) * .03, .2, np.sin(a) * .03), (np.cos(a) * .09, .04, np.sin(a) * .09), .022, sides=6)
     p.save('mop')
 
 
@@ -921,7 +961,7 @@ def lamps():
 
 def underpass(w=2.2, h=2.9, d=2.8):
     """Подземный переход: отсюда клиенты приходят и сюда пропадают. Вход — −Z, внутри темно, за темнотой их и создают."""
-    p = Prop()
+    p = Prop(soft=False)
     for s in (-1, 1):
         p.box('cream', (s * (w / 2 - .06), h / 2, d / 2), (.12, h, d), .02)
         p.box('blue', (s * (w / 2 - .06), .6, -.01), (.14, 1.2, .03), .004)
@@ -943,29 +983,29 @@ def rack(length=6., h=2.44, d=.7, sections=2, boards=(.25, .97, 1.7, 2.42)):
     for i in range(sections + 1):
         x = -length / 2 + i * step + (.03 if i == 0 else -.03 if i == sections else 0)
         for s in (-1, 1):
-            z = s * (d / 2 - .03)
-            p.box('blue', (x, h / 2, z), (.06, h, .05), 0)
+            z = s * (d / 2 - .04)
+            p.box('blue', (x, h / 2, z), (.085, h, .07), .008)
             for k in range(int(h / .2)):
-                p.tile('dark', (x, .14 + k * .2, z + s * .0265), .018, .04, s)
-            p.box('dark', (x, .015, z), (.1, .03, .09), 0)
+                p.tile('dark', (x, .14 + k * .2, z + s * .036), .024, .05, s)
+            p.box('dark', (x, .018, z), (.15, .036, .12), .008)
         ys = np.linspace(.12, h - .12, 5)
         for k, (y0, y1) in enumerate(zip(ys, ys[1:])):  # раскосы рамы
-            e = (d / 2 - .05) * (-1) ** k
-            p.rod('blue', (x, y0, -e), (x, y1, e), .011, sides=4)
+            e = (d / 2 - .06) * (-1) ** k
+            p.rod('blue', (x, y0, -e), (x, y1, e), .018, sides=6)
         for y in (.12, h - .12):
-            p.box('blue', (x, y, 0), (.03, .03, d - .08), .006)
+            p.box('blue', (x, y, 0), (.045, .045, d - .1), .008)
     for n, y in enumerate(boards):
         for i in range(sections):
             x = -length / 2 + (i + .5) * step
             tired = n == 0 and i == 1  # нижний настил просел ещё при прошлых хозяевах
             p.box('deck', (x, y - .012 - (.012 if tired else 0), 0), (step - .02, .024, d - .1), .004, ('z', .5) if tired else None)
             for s in (-1, 1):
-                z = s * (d / 2 - .016)
-                p.box('beam', (x, y - .05, z), (step - .07, .1, .032), 0)
+                z = s * (d / 2 - .025)
+                p.box('beam', (x, y - .055, z), (step - .09, .11, .05), .008)
                 for e in (-1, 1):
-                    p.box('beam', (x + e * (step / 2 - .05), y - .05, z + s * .008), (.05, .16, .03), 0)
+                    p.box('beam', (x + e * (step / 2 - .05), y - .05, z + s * .011), (.07, .18, .04), .007)
                     for b in (-.045, .045):
-                        p.tile('steel', (x + e * (step / 2 - .05), y - .05 + b, z + s * .024), .02, .02, s)
+                        p.tile('steel', (x + e * (step / 2 - .05), y - .05 + b, z + s * .0315), .028, .028, s)
     p.save('rack')
 
 
@@ -999,9 +1039,9 @@ def cardboard():
 def scales():
     """Напольные весы: врут на 2 кг в пользу компании. Лицо — −Z."""
     p = Prop()
-    p.box('dark', (0, .04, 0), (.56, .05, .46), .015)
+    p.box('dark', (0, .035, 0), (.58, .07, .48), .015)
     p.box('steel', (0, .075, 0), (.54, .02, .44), .006)
-    p.rod('steel', (0, .06, .21), (0, .95, .25), .018, sides=8)
+    p.rod('steel', (0, .06, .21), (0, .95, .25), .028, sides=10)
     p.box('blue', (0, 1.0, .23), (.28, .18, .07), .02, ('x', 15))
     p.box('screen', (0, 1.02, .19), (.2, .08, .01), .003, ('x', 15))
     p.save('scales')
