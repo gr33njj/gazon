@@ -27,6 +27,9 @@ namespace Gazon.Player
         private const float Gravity = 18f, JumpSpeed = 4.3f;
         private const float StickSpeed = 2f; // лёгкий прижим, иначе isGrounded мигает
 
+        // Захватывая мышь, браузер может прислать путь от кнопки до центра одним рывком — смена началась бы взглядом в потолок.
+        private const float LookDelay = 0.15f;
+        private float lookFrom;
         private float pitch;
         private float stepDistance;
         private float fallSpeed; // вверх — плюс
@@ -73,7 +76,7 @@ namespace Gazon.Player
             UpdateCursor();
             if (fall >= 0f) UpdateFall();
             else if (slipRest > 0f) slipRest -= Time.deltaTime;
-            if (CanLook) HandleLook();
+            if (CanLook && Time.unscaledTime >= lookFrom) HandleLook();
             bool canAct = CanAct;
             // Открыл телефон в прыжке — всё равно приземляйся.
             if (canAct || airborne) HandleMove(canAct);
@@ -96,7 +99,11 @@ namespace Gazon.Player
             }
 
             var mode = wantLock ? CursorLockMode.Locked : CursorLockMode.None;
-            if (Cursor.lockState != mode) Cursor.lockState = mode;
+            if (Cursor.lockState != mode)
+            {
+                Cursor.lockState = mode;
+                lookFrom = Time.unscaledTime + LookDelay;
+            }
             if (Cursor.visible == wantLock) Cursor.visible = !wantLock;
             cursorWasLocked = wantLock && Cursor.lockState == CursorLockMode.Locked;
         }
