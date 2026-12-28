@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace Gazon.World
@@ -12,14 +13,18 @@ namespace Gazon.World
         private const string Facade = "Prop_facade", Bulb = "Prop_bulb";
         private const float HeadlightsAt = 0.6f;
         private static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
+        private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         private static readonly string[] ColorNames = { "_BaseColor", "baseColorFactor", "_Color" }; // URP, glTFast, старые шейдеры
         private static readonly Color BulbColor = new Color(1f, 0.86f, 0.62f);
 
         [SerializeField] private GameObject[] headlights;
+        [SerializeField] private Transform van; // ездит отдельно от города, но темнеть должна с ним
 
         private readonly List<(Material material, int property, Color color)> paints = new List<(Material, int, Color)>();
         private readonly List<Material> facades = new List<Material>();
         private readonly List<Material> bulbs = new List<Material>();
+        private Renderer[] vanSigns = { };
+        private MaterialPropertyBlock vanSignColor;
 
         public float Daylight { get; private set; } = 1f;
         public float Windows { get; private set; }
@@ -27,7 +32,7 @@ namespace Gazon.World
         private void Start()
         {
             var copies = new Dictionary<Material, Material>();
-            foreach (var renderer in GetComponentsInChildren<Renderer>(true))
+            foreach (var renderer in GetComponentsInChildren<Renderer>(true).Concat(van.GetComponentsInChildren<Renderer>(true)))
             {
                 if (renderer.GetComponent<LocalizedSign>() != null) continue; // вывески светятся и меняются вместе с языком
                 var materials = renderer.sharedMaterials;
@@ -39,6 +44,9 @@ namespace Gazon.World
                 }
                 renderer.sharedMaterials = materials;
             }
+            // Надписи на бортах не светятся. Материал у них меняется с языком, поэтому красим поверх него.
+            vanSigns = van.GetComponentsInChildren<LocalizedSign>(true).Select(sign => sign.GetComponent<Renderer>()).ToArray();
+            vanSignColor = new MaterialPropertyBlock();
             Shade(Daylight, Windows);
         }
 
@@ -65,6 +73,11 @@ namespace Gazon.World
             Windows = windows;
             foreach (var (material, property, color) in paints)
                 material.SetColor(property, new Color(color.r * daylight, color.g * daylight, color.b * daylight, color.a));
+            foreach (var sign in vanSigns)
+            {
+                vanSignColor.SetColor(BaseColor, new Color(daylight, daylight, daylight));
+                sign.SetPropertyBlock(vanSignColor);
+            }
             foreach (var facade in facades) facade.SetColor(EmissionColor, Color.white * windows);
             foreach (var bulb in bulbs) bulb.SetColor(EmissionColor, BulbColor * (windows * 2f));
             foreach (var light in headlights)

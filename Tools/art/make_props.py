@@ -796,6 +796,14 @@ ROAD = (25.5, 31.)  # дорога по X
 ENDS = (-78, 90)     # улица по Z, дальше стоят дома
 
 
+def street_tree(p, x, z, h):
+    """Подстрижено снизу: крона выше голов, под ней ходят прохожие."""
+    low, wide = 2.35, 2.35 + (h - 2.35) * .4
+    p.rod('bark', (x, -.1, z), (x, low + .5, z), .1, .07, sides=5)
+    p.rod('moss', (x, low, z), (x, wide, z), .6, 1.2, sides=7)
+    p.rod('moss', (x, wide, z), (x, h, z), 1.2, .3, sides=7)
+
+
 def tree(p, x, z, h=4.5):
     p.rod('bark', (x, -.1, z), (x, h * .5, z), .13, .08, sides=5)
     p.rod('moss', (x, h * .3, z), (x, h * .62, z), h * .13, h * .27, sides=7)
@@ -821,7 +829,7 @@ def street():
         p.rod('dark', (31.2, 0, z), (31.2, 4.7, z), .06, .045, sides=6)
         p.rod('dark', (31.2, 4.68, z), (30.1, 4.85, z), .035, sides=5)
         p.box('bulb', (29.95, 4.82, z), (.5, .08, .2), 0)
-        tree(p, 31.3, z + 6.2, 4. + (z * 7 % 3) * .5)
+        street_tree(p, 31.2, z + 6.2, 4.8 + (z * 7 % 3) * .5)
     for z in (-26, -34, -43, -55, 37, 46, 56, 70):
         tree(p, 23.2, z, 5.)
     p.save('street')

@@ -72,7 +72,8 @@ namespace Gazon.EditorTools
             BuildRoom();
             BuildDecor();
             BuildShelves();
-            BuildDock(boxPrefab, BuildCourierSpawner(courierPrefab), BuildVan());
+            var van = BuildVan();
+            BuildDock(boxPrefab, BuildCourierSpawner(courierPrefab), van);
             BuildCounterAndWindows();
             BuildReturnsTable(boxPrefab);
             BuildFittingRoom();
@@ -82,7 +83,7 @@ namespace Gazon.EditorTools
             BuildSmokeDoor(player.GetComponent<PlayerBuffs>());
             BuildCustomerSpawner(malePrefabs, femalePrefabs, babkaPrefab, baddiePrefab);
             BuildCellHighlight();
-            BuildLighting(BuildStreet());
+            BuildLighting(BuildStreet(van));
             BuildPremises();
 
             EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
@@ -979,7 +980,7 @@ namespace Gazon.EditorTools
 
         // ---------- Улица ----------
 
-        private static Gazon.World.City BuildStreet()
+        private static Gazon.World.City BuildStreet(DeliveryVan van)
         {
             var root = Group("Street");
             Panel(root, "Ground", CreateMaterial("Asphalt", HexColor(0x8E949E), TextureFolder + "/asphalt.png", new Vector2(90f, 90f)),
@@ -1022,10 +1023,10 @@ namespace Gazon.EditorTools
             BuildCar(root, "car_sedan", -46f, 9f, headlights);
             BuildCar(root, "car_hatchback", 22f, -8f, headlights);
             BuildCar(root, "car_police", 63f, -8f, headlights);
-            BuildPasserby(root, "M_uncle", 32.3f, 14f, 1.3f);
-            BuildPasserby(root, "F_office", 32.3f, -12f, 1.3f);
-            BuildPasserby(root, "M_gop", 31.8f, 40f, -1.2f);
-            BuildPasserby(root, "F_mother", 31.8f, -40f, -1.2f);
+            BuildPasserby(root, "M_uncle", 32.38f, 14f, 1.3f);
+            BuildPasserby(root, "F_office", 32.38f, -12f, 1.3f);
+            BuildPasserby(root, "M_gop", 31.85f, 40f, -1.2f);
+            BuildPasserby(root, "F_mother", 31.85f, -40f, -1.2f);
             Prop(root, City + "car_stationwagon.gltf", new Vector3(-5.6f, 0f, 1f), 3.8f, 8f);
             Prop(root, City + "streetlight.gltf", new Vector3(25.2f, 0f, 3.6f), 4.2f);
             Prop(root, City + "bench.gltf", new Vector3(23.2f, 0f, 9.4f), 1.8f, 90f);
@@ -1036,6 +1037,7 @@ namespace Gazon.EditorTools
 
             var city = root.gameObject.AddComponent<Gazon.World.City>();
             SetPrivateField(city, "headlights", headlights.ToArray());
+            SetPrivateField(city, "van", van.transform);
             return city;
         }
 
@@ -1048,9 +1050,11 @@ namespace Gazon.EditorTools
             car.localPosition = new Vector3(speed > 0f ? LaneThere : LaneBack, 0f, z);
             Prop(car, City + model + ".gltf", Vector3.zero, 3.8f);
             NoShadows(car);
+            // Свой материал, не Lamp: в день без света гаснет ПВЗ, а не машины.
+            var headlight = CreateMaterial("Headlight", Color.white, emission: HexColor(0xFFE2B4) * 3.2f);
             var lights = Group("Headlights", car);
             foreach (float x in new[] { -0.55f, 0.55f })
-                Panel(lights, "Headlight", LampMaterial(), new Vector3(x, 0.62f, 1.9f), new Vector3(0.26f, 0.16f, 0.06f), collider: false)
+                Panel(lights, "Headlight", headlight, new Vector3(x, 0.62f, 1.9f), new Vector3(0.26f, 0.16f, 0.06f), collider: false)
                     .GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
             headlights.Add(lights.gameObject);
             car.localRotation = Quaternion.Euler(0f, speed > 0f ? 0f : 180f, 0f);
