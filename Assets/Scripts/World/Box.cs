@@ -36,6 +36,7 @@ namespace Gazon.World
         [SerializeField] private GameObject heavySticker;
         [SerializeField] private Transform visual;
         [SerializeField] private Material[] skins; // разный картон и скотч, на игру не влияет
+        [SerializeField] private Material[] rivalSkins; // то же для тех, кого уволили в VILBERIS
 
         private bool accepted;
         private Vector3 flightFrom;
@@ -65,8 +66,10 @@ namespace Gazon.World
 
         private void Awake()
         {
-            if (skins == null || skins.Length == 0 || visual == null) return;
-            visual.GetComponentInChildren<Renderer>().sharedMaterial = skins[Random.Range(0, skins.Length)];
+            // Чужих посылок на пункте не бывает: у каждого пункта свои.
+            var own = GameManager.Instance != null && GameManager.Instance.Purple ? rivalSkins : skins;
+            if (own == null || own.Length == 0 || visual == null) return;
+            visual.GetComponentInChildren<Renderer>().sharedMaterial = own[Random.Range(0, own.Length)];
         }
 
         private void OnEnable() => AllBoxes.Add(this);

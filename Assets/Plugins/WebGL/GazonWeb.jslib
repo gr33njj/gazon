@@ -45,12 +45,18 @@ mergeInto(LibraryManager.library, {
     // ---------- Потолок кадров. Application.targetFrameRate здесь не годится: Unity считает любой монитор 60-герцовым,
     // и на 144 Гц «60» превратились бы в 144. Скрытую вкладку браузер останавливает сам, это здесь сохраняется.
     // Кадр выдаём сразу всем, кто его просил: рядом с игрой Unity крутит ещё замер частоты монитора, и по одному они отбирали бы кадры друг у друга.
-    var raf = window.requestAnimationFrame.bind(window), waiting = [], asked = false, lastId = 0;
+    var raf = window.requestAnimationFrame.bind(window), waiting = [], asked = false, lastId = 0, tick = 0, period = 0;
     function step(t) {
       if (g.lost) return; // рисовать некуда, крутить игру вхолостую незачем
-      var gap = g.fps > 0 ? 1000 / g.fps : 0;
+      var gap = g.fps > 0 ? 1000 / g.fps : 0, passed = t - tick;
+      if (tick && passed > 1 && (!period || passed < period * 1.5)) period = period ? period * 0.95 + passed * 0.05 : passed;
+      tick = t;
       if (gap && t < g.due - 1) { raf(step); return; }
-      g.due = t - g.due > gap ? t + gap : g.due + gap;
+      // На 60, 120 и 240 Гц в кадр укладывается целое число обновлений монитора: ждём ровно столько от этого кадра.
+      // Иначе за опоздавшим кадром следующий шёл бы раньше срока, и движение дёргалось бы дважды.
+      var ticks = period ? gap / period : 0, even = Math.round(ticks);
+      g.due = even && Math.abs(ticks - even) < 0.05 * even ? t + gap - period / 2
+        : t - g.due > gap ? t + gap : g.due + gap;
       if (g.last) g.worst = Math.max(g.worst, t - g.last);
       g.last = t;
       g.frames++;

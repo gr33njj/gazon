@@ -30,13 +30,32 @@ namespace Gazon.Customers
         private float fall = -1f; // секунд с начала падения, меньше нуля — на ногах
         private Quaternion body = Quaternion.identity;
 
-        public Transform Head => bones.TryGetValue("Head", out var head) ? head : transform;
+        public Transform Head => head.transform != null ? head.transform : transform;
 
         public void Fall() => fall = 0f;
 
-        private readonly Dictionary<string, Transform> bones = new Dictionary<string, Transform>();
-        private readonly Dictionary<string, Quaternion> rest = new Dictionary<string, Quaternion>();
-        private readonly Dictionary<string, float> armSide = new Dictionary<string, float>();
+        // Кости ищем по имени один раз: склейка имён каждый кадр сорила в памяти, и браузер замирал, чтобы прибраться.
+        private readonly struct Bone
+        {
+            public readonly Transform transform;
+            public readonly Quaternion rest;
+
+            public Bone(Transform transform, Quaternion rest)
+            {
+                this.transform = transform;
+                this.rest = rest;
+            }
+        }
+
+        private class Limbs
+        {
+            public Bone thigh, calf, foot, upperArm, lowerArm, hand;
+            public float outward; // в какую сторону от тела рука; 0 — руки нет
+        }
+
+        private readonly Dictionary<string, Bone> bones = new Dictionary<string, Bone>();
+        private readonly Limbs[] limbs = new Limbs[2];
+        private Bone hips, spine1, spine2, spine3, neck, head;
         private Vector3 lastPosition;
         private float phase;
         private float walk; // 0 — стоит, 1 — идёт
@@ -54,17 +73,29 @@ namespace Gazon.Customers
         {
             var toLocal = Quaternion.Inverse(transform.rotation);
             foreach (var t in GetComponentsInChildren<Transform>(true))
+                if (!bones.ContainsKey(t.name)) bones[t.name] = new Bone(t, toLocal * t.rotation);
+            hips = Find("pelvis");
+            spine1 = Find("spine_01");
+            spine2 = Find("spine_02");
+            spine3 = Find("spine_03");
+            neck = Find("neck_01");
+            head = Find("Head");
+            for (int i = 0; i < Sides.Length; i++)
             {
-                if (bones.ContainsKey(t.name)) continue;
-                bones[t.name] = t;
-                rest[t.name] = toLocal * t.rotation;
+                string side = Sides[i];
+                var limb = limbs[i] = new Limbs
+                {
+                    thigh = Find("thigh" + side), calf = Find("calf" + side), foot = Find("foot" + side),
+                    upperArm = Find("upperarm" + side), lowerArm = Find("lowerarm" + side), hand = Find("hand" + side)
+                };
+                if (limb.upperArm.transform != null)
+                    limb.outward = Mathf.Sign(transform.InverseTransformPoint(limb.upperArm.transform.position).x);
             }
-            foreach (var side in Sides)
-                if (bones.TryGetValue("upperarm" + side, out var arm))
-                    armSide[side] = Mathf.Sign(transform.InverseTransformPoint(arm.position).x);
 
-            if (bones.TryGetValue("pelvis", out pelvis)) pelvisRest = transform.InverseTransformPoint(pelvis.position);
-            if (bones.TryGetValue("thigh_l", out var hip) && bones.TryGetValue("calf_l", out var shin))
+            pelvis = hips.transform;
+            if (pelvis != null) pelvisRest = transform.InverseTransformPoint(pelvis.position);
+            Transform hip = limbs[0].thigh.transform, shin = limbs[0].calf.transform;
+            if (hip != null && shin != null)
             {
                 float hipHeight = transform.InverseTransformPoint(hip.position).y;
                 float shinHeight = transform.InverseTransformPoint(shin.position).y;
@@ -73,8 +104,9 @@ namespace Gazon.Customers
                 sitDrop = hipHeight - Mathf.Clamp(shinHeight, BenchHeight + ThighRadius, BenchHeight + ThighRadius + 0.06f);
             }
 
-            if (bones.TryGetValue("foot_l", out leftFoot)) footRest = transform.InverseTransformPoint(leftFoot.position).y;
-            bones.TryGetValue("foot_r", out rightFoot);
+            leftFoot = limbs[0].foot.transform;
+            if (leftFoot != null) footRest = transform.InverseTransformPoint(leftFoot.position).y;
+            rightFoot = limbs[1].foot.transform;
 
             lastPosition = transform.position;
             phase = Random.value;
@@ -105,45 +137,46 @@ namespace Gazon.Customers
             float breath = Mathf.Sin(angle) * (1f - walk);
             var (tilt, drop, hop, kick, bend) = FallPose();
             body = X(tilt);
-            Turn("pelvis", Quaternion.identity);
+            Turn(hips, Quaternion.identity);
             if (pelvis != null)
                 pelvis.position = transform.TransformPoint(pelvisRest) + Vector3.up * (hop - sitDrop * sit - (pelvisRest.y - LyingHeight) * drop);
 
-            Turn("spine_01", X(Stoop * 0.4f));
-            Turn("spine_02", X(Stoop * 0.7f + breath));
-            Turn("spine_03", X(Stoop + breath));
-            Turn("neck_01", X(Stoop * 0.6f));
-            Turn("Head", X(Stoop * 0.2f - breath));
+            Turn(spine1, X(Stoop * 0.4f));
+            Turn(spine2, X(Stoop * 0.7f + breath));
+            Turn(spine3, X(Stoop + breath));
+            Turn(neck, X(Stoop * 0.6f));
+            Turn(head, X(Stoop * 0.2f - breath));
 
             for (int i = 0; i < Sides.Length; i++)
             {
-                string side = Sides[i];
+                var limb = limbs[i];
+                float outward = limb.outward;
                 float sign = i == 0 ? 1f : -1f;
 
                 float thigh = -28f * swing * sign;
                 float knee = thigh + Mathf.Max(0f, -sign * Mathf.Cos(angle)) * 40f * walk + 3f;
                 float raised = kick * (i == 0 ? 1f : 0.8f); // ноги взлетают вразнобой
-                Turn("thigh" + side, X(Mathf.Lerp(thigh, -86f, sit) + raised));
-                Turn("calf" + side, X(knee + raised + bend));
-                Turn("foot" + side, X(knee * 0.4f + raised + bend));
+                Turn(limb.thigh, X(Mathf.Lerp(thigh, -86f, sit) + raised));
+                Turn(limb.calf, X(knee + raised + bend));
+                Turn(limb.foot, X(knee * 0.4f + raised + bend));
 
-                if (!armSide.TryGetValue(side, out float outward)) continue;
+                if (outward == 0f) continue;
                 float arm = 22f * swing * sign - Stoop * 0.3f - 22f * sit;
                 if (fall >= 0f && fall < RiseAt)
                 {
                     // Сначала мельница, потом звезда на полу.
                     var flung = fall < SplatAt ? X(-fall * 1100f * sign) * Z(-20f * outward) : Z(-12f * outward);
-                    Turn("upperarm" + side, flung);
-                    Turn("lowerarm" + side, flung);
-                    Turn("hand" + side, flung);
+                    Turn(limb.upperArm, flung);
+                    Turn(limb.lowerArm, flung);
+                    Turn(limb.hand, flung);
                     continue;
                 }
                 bool holds = Holding && i == 1;
                 if (holds) arm = -18f - Stoop * 0.3f;
-                Turn("upperarm" + side, X(arm) * Z(-76f * outward));
+                Turn(limb.upperArm, X(arm) * Z(-76f * outward));
                 var forearm = X(holds ? -100f : arm - 14f - 10f * walk - 38f * sit) * Z(-81f * outward);
-                Turn("lowerarm" + side, forearm);
-                Turn("hand" + side, forearm);
+                Turn(limb.lowerArm, forearm);
+                Turn(limb.hand, forearm);
             }
             PlantFeet();
         }
@@ -181,9 +214,11 @@ namespace Gazon.Customers
         private static Quaternion Z(float degrees) => Quaternion.AngleAxis(degrees, Vector3.forward);
 
         /// <summary>Порядок вызовов важен: сначала родитель, потом ребёнок.</summary>
-        private void Turn(string bone, Quaternion turn)
+        private void Turn(in Bone bone, Quaternion turn)
         {
-            if (bones.TryGetValue(bone, out var t)) t.rotation = transform.rotation * body * turn * rest[bone];
+            if (bone.transform != null) bone.transform.rotation = transform.rotation * body * turn * bone.rest;
         }
+
+        private Bone Find(string bone) => bones.TryGetValue(bone, out var found) ? found : default;
     }
 }

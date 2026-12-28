@@ -32,11 +32,15 @@ namespace Gazon.World
         private const float StorageChance = 0.08f;
         private bool InStorage => transform.position.z < 0f;
 
+        // Списки общие: коробки на приёмке спрашивают о месте каждый кадр.
+        private static readonly List<ShelfCell> hall = new List<ShelfCell>(), storage = new List<ShelfCell>();
+
         /// <summary>MVP: freeCell() — случайная свободная и незарезервированная ячейка. На склад за стеной
         /// идёт редкая коробка, пока в зале есть место: до него дальше, и при делёжке поровну заработок падал.</summary>
         public static ShelfCell FindFreeCell()
         {
-            List<ShelfCell> hall = new List<ShelfCell>(), storage = new List<ShelfCell>();
+            hall.Clear();
+            storage.Clear();
             foreach (var cell in AllCells)
                 if (cell.currentBox == null && !cell.reserved)
                     (cell.InStorage ? storage : hall).Add(cell);

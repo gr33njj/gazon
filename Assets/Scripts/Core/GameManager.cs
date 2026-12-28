@@ -400,6 +400,7 @@ namespace Gazon.Core
         private void StartShift(int startDay, bool keepShelves)
         {
             ShiftReset.Run(keepShelves);
+            System.GC.Collect(); // прибираемся в памяти до открытия, а не посреди очереди
             day = startDay;
             renovated = RepairPending;
             premisesBuilt = premisesLevel;

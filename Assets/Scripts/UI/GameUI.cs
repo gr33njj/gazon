@@ -18,6 +18,7 @@ namespace Gazon.UI
     {
         private static readonly KeyCode[] QteKeyCodes =
             { KeyCode.F, KeyCode.G, KeyCode.H, KeyCode.J, KeyCode.K, KeyCode.L };
+        private static readonly Predicate<KeyCode> KeyDown = Input.GetKeyDown;
         private static readonly KeyCode[] NumberKeys =
             { KeyCode.Alpha1, KeyCode.Alpha2, KeyCode.Alpha3, KeyCode.Alpha4, KeyCode.Alpha5 };
 
@@ -120,7 +121,7 @@ namespace Gazon.UI
                 return;
             }
 
-            int number = Array.FindIndex(NumberKeys, Input.GetKeyDown);
+            int number = Array.FindIndex(NumberKeys, KeyDown);
 
             if (gm.State == GameState.NightInventory)
             {

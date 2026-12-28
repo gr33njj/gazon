@@ -986,18 +986,21 @@ namespace Gazon.EditorTools
             Panel(root, "Ground", CreateMaterial("Asphalt", HexColor(0x8E949E), TextureFolder + "/asphalt.png", new Vector2(90f, 90f)),
                 new Vector3(12f, -0.11f, 6f), new Vector3(270f, 0.1f, 270f), collider: false);
             // Дальше домов земля уходит в дымку, поэтому края у неё не видно.
-            foreach (var part in new[] { "street", "houses", "yard" })
+            foreach (var part in new[] { "street", "houses", "yard", "rival_house" })
             {
                 NoShadows(OwnModel(part, root, Vector3.zero));
             }
-            var facade = PropMaterial("facade");
-            facade.SetTexture("_EmissionMap", AssetDatabase.LoadAssetAtPath<Texture2D>(TextureFolder + "/facade_lit.png"));
-            Glows(facade, Color.black); // окна зажигает City
+            foreach (var facade in new[] { PropMaterial("facade"), PropMaterial("facade_brick") })
+            {
+                facade.SetTexture("_EmissionMap", AssetDatabase.LoadAssetAtPath<Texture2D>(TextureFolder + "/facade_lit.png"));
+                Glows(facade, Color.black); // окна зажигает City
+            }
             Glows(PropMaterial("bulb"), Color.black);
 
-            string[] buildings = { "building_A", "building_C", "building_B", "building_D", "building_F" };
+            string[] buildings = { "building_A", "building_C", null, "building_D", "building_F" }; // посередине Vilberis, дом у него свой: rival_house
             for (int i = 0; i < buildings.Length; i++)
-                Prop(root, City + buildings[i] + ".gltf", new Vector3(37f, -0.05f, -13f + i * 9.5f), 9f, -90f);
+                if (buildings[i] != null)
+                    Prop(root, City + buildings[i] + ".gltf", new Vector3(37f, -0.05f, -13f + i * 9.5f), 9f, -90f);
 
             Panel(root, "Sidewalk", CreateMaterial("Paving", HexColor(0xC4C8CF), TextureFolder + "/paving.png", new Vector2(1.65f, 27f)),
                 new Vector3(23.85f, -0.07f, 6f), new Vector3(3.3f, 0.1f, 54f), collider: false);
@@ -1105,9 +1108,11 @@ namespace Gazon.EditorTools
                 FitToSize(visual, RoomLayout.BoxSize);
                 visual.position += root.transform.position - MeasureBounds(visual).center;
                 SetPrivateField(box, "visual", visual);
-                var skins = Enumerable.Range(0, 4).Select(i => (Object)CreateMaterial("Parcel_" + i, Color.white, $"{TextureFolder}/parcel_{i}.png")).ToArray();
-                visual.GetComponentInChildren<Renderer>().sharedMaterial = (Material)skins[0];
-                SetPrivateField(box, "skins", skins);
+                Object Skin(int i) => CreateMaterial("Parcel_" + i, Color.white, $"{TextureFolder}/parcel_{i}.png");
+                var own = new[] { Skin(0), Skin(1), Skin(2) }; // вторая без надписи, она годится обоим
+                visual.GetComponentInChildren<Renderer>().sharedMaterial = (Material)own[0];
+                SetPrivateField(box, "skins", own);
+                SetPrivateField(box, "rivalSkins", new[] { Skin(3), Skin(1), Skin(4) });
             }
 
             foreach (var (field, image) in new[] { ("fragileSticker", "poster_fragile"), ("heavySticker", "heavy") })

@@ -337,6 +337,14 @@
    "glow": 0
   },
   {
+   "name": "Prop_facade_brick",
+   "color": "#d9a08a",
+   "smoothness": 0.1,
+   "texture": "facade",
+   "alpha": 1,
+   "glow": 0
+  },
+  {
    "name": "Prop_roof",
    "color": "#5a5650",
    "smoothness": 0.05,

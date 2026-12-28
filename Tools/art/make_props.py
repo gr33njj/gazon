@@ -20,7 +20,7 @@ COLORS = {  # имя материала: (цвет, гладкость[, фак�
     'pane': ('#cfe6ee', .95, None, .2), 'sofa': ('#a8382f', .05, 'fabric'), 'sofa2': ('#8b2b27', .05, 'fabric'), 'grey': ('#6b7280', .15, 'fabric'),
     'leaf': ('#3f8f3a', .35), 'leaf2': ('#5fae45', .35), 'clay': ('#b5613a', .1, 'plastic'), 'soil': ('#4a3426', 0.), 'oak': ('#c69a63', .3, 'wood'),
     'steel': ('#b2b3b3', .7, 'brushed'), 'cream': ('#dcd6c4', .3, 'plastic'), 'purple': ('#8c28be', .4, 'plastic'), 'violet': ('#6a1a94', .4, 'plastic'),
-    'warm': ('#ffd9a0', .3), 'screen': ('#1d3f6e', .9), 'void': ('#050507', 0.), 'bubble': ('#dfeaf2', .85, 'plastic'), 'slat': ('#aeb3b6', .45, 'plastic'), 'facade': ('#ffffff', .1, 'facade'), 'roof': ('#5a5650', .05), 'road': ('#50545d', .15, 'plastic'), 'stone': ('#a9a69e', .1, 'plastic'), 'bulb': ('#ffdfa6', .3), 'bark': ('#5b4636', .05), 'moss': ('#5d7a48', .05), 'deck': ('#b8935f', .15, 'wood'), 'beam': ('#c9642b', .35, 'plastic'),
+    'warm': ('#ffd9a0', .3), 'screen': ('#1d3f6e', .9), 'void': ('#050507', 0.), 'bubble': ('#dfeaf2', .85, 'plastic'), 'slat': ('#aeb3b6', .45, 'plastic'), 'facade': ('#ffffff', .1, 'facade'), 'facade_brick': ('#d9a08a', .1, 'facade'), 'roof': ('#5a5650', .05), 'road': ('#50545d', .15, 'plastic'), 'stone': ('#a9a69e', .1, 'plastic'), 'bulb': ('#ffdfa6', .3), 'bark': ('#5b4636', .05), 'moss': ('#5d7a48', .05), 'deck': ('#b8935f', .15, 'wood'), 'beam': ('#c9642b', .35, 'plastic'),
 }
 
 GLOW = {'warm': .7, 'screen': .5, 'light': .5}  # светятся сами: доля от своего цвета
@@ -859,6 +859,17 @@ def houses():
     p.save('houses')
 
 
+def rival_house():
+    """Дом, в котором сидит Vilberis. Готовые дома не подошли: у них лавочки ровно там, где вход."""
+    p = Prop()
+    x, z, w, d, h = 34.4, 1.5, 9., 9., 11.2
+    p.uv = lambda q, n: ((q[2] - z if abs(n[0]) > .5 else q[0] - x) / 12, -q[1] / 11.2)
+    p.box('facade_brick', (x + w / 2, h / 2, z + d / 2), (w, h, d), 0)
+    p.box('roof', (x + w / 2, h + .1, z + d / 2), (w + .4, .3, d + .4), 0)
+    p.box('stone', (x + w / 2 - 1., -.03, z + d / 2), (w + 2., .12, d + .4), 0)
+    p.save('rival_house')
+
+
 def yard():
     """Двор за воротами приёмки: гаражи, бетонный забор, турник, на котором выбивают ковры и мечты."""
     p = Prop()
@@ -997,7 +1008,7 @@ def scales():
 
 
 ALL = (van, counter, returns, parcel, curtain, cat, door_leaf, door_frame, gate, gate_frame, staff_door, shop_window, vilberis, sofa, ficus, bin_,
-       coat_rack, desk, monitor, scanner, coffee_machine, radio, office_chair, radiator, aircon, extinguisher, camera, fuse_box, clock, cooler, windows, street, houses, yard, bucket, mop,
+       coat_rack, desk, monitor, scanner, coffee_machine, radio, office_chair, radiator, aircon, extinguisher, camera, fuse_box, clock, cooler, windows, street, houses, rival_house, yard, bucket, mop,
        lamps, underpass, rack, supplies, cardboard, scales)
 
 

@@ -26,6 +26,9 @@ namespace Gazon.World
         private Renderer[] vanSigns = { };
         private MaterialPropertyBlock vanSignColor;
 
+        private const float Step = 0.004f;
+        private bool painted;
+
         public float Daylight { get; private set; } = 1f;
         public float Windows { get; private set; }
 
@@ -69,6 +72,9 @@ namespace Gazon.World
         /// <param name="windows">Сколько света в окнах и фонарях, 0…1.</param>
         public void Shade(float daylight, float windows)
         {
+            // Меняется медленно, а красок много: мелкие шаги глазу не видны, каждый кадр их не гоняем.
+            if (paints.Count > 0 && painted && Mathf.Abs(daylight - Daylight) < Step && Mathf.Abs(windows - Windows) < Step) return;
+            painted = paints.Count > 0;
             Daylight = daylight;
             Windows = windows;
             foreach (var (material, property, color) in paints)

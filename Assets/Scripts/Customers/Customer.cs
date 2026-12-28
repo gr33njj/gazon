@@ -13,7 +13,7 @@ namespace Gazon.Customers
     public class Customer : MonoBehaviour
     {
         private static readonly List<Customer> ActiveList = new List<Customer>();
-        public static IReadOnlyList<Customer> Active => ActiveList;
+        public static List<Customer> Active => ActiveList;
         /// <summary>Сколько клиентов в зале или на подходе. Кто вышел и идёт домой — уже не наш.</summary>
         public static int ActiveCount
         {

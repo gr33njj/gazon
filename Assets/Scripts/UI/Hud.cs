@@ -27,6 +27,11 @@ namespace Gazon.UI
         private readonly List<Speaker> speakers = new List<Speaker>();
         private readonly List<Rect> taken = new List<Rect>();
         private float shownMoney = float.NaN, moneyFlash;
+        private int writtenMoney = int.MinValue;
+        private const float TextsEvery = 0.1f;
+        private float nextTexts;
+        private bool phoneShown, promptEnglish;
+        private string shownPrompt;
         private Color flashColor;
 
         private class Buff
@@ -42,6 +47,8 @@ namespace Gazon.UI
             public RectTransform root, patience;
             public Image background, patienceImage;
             public Text text;
+            public string phrase; // из чего собран текст
+            public bool english;
         }
 
         private struct Speaker
@@ -146,26 +153,25 @@ namespace Gazon.UI
         public void Refresh(string currentPrompt)
         {
             var gm = GameManager.Instance;
-            int seconds = Mathf.Max(0, Mathf.CeilToInt(gm.ShiftTimeRemaining));
-            bool hurry = seconds <= LowTime;
-            day.text = Loc.F("День {0}", gm.Day);
-            time.text = $"{seconds / 60}:{seconds % 60:00}";
-            clockBack.color = hurry ? new Color(UiKit.Bad.r, UiKit.Bad.g, UiKit.Bad.b, 0.85f) : UiKit.Glass;
-            day.color = hurry ? Color.white : UiKit.Muted;
-            dayImage.color = hurry ? Color.white : UiKit.AccentText;
+            // Строки собираем не каждый кадр: от выброшенных строк браузер замирает на уборке памяти.
+            if (Time.unscaledTime >= nextTexts || InputLock.PhoneOpen != phoneShown)
+            {
+                nextTexts = Time.unscaledTime + TextsEvery;
+                phoneShown = InputLock.PhoneOpen;
+                RefreshTexts(gm);
+                RefreshBuffs();
+            }
             SetBar(dayFill, gm.ShiftTimeRemaining / GameManager.ShiftDurationForDay(gm.Day));
             RefreshMoney(gm.Money);
-            rating.text = Loc.Rating(gm.Rating);
-            dock.text = Box.CountOnDock().ToString();
-            hall.text = Customer.CountNotLeaving().ToString();
-            casesGroup.gameObject.SetActive(gm.CasesInventory > 0);
-            cases.text = gm.CasesInventory.ToString();
-            objective.Set(Objective());
-            help.Root.gameObject.SetActive(gm.Day == 1 && !InputLock.PhoneOpen); // дальше клавиши есть в настройках
 
             bool hasPrompt = !string.IsNullOrEmpty(currentPrompt);
             prompt.Root.gameObject.SetActive(hasPrompt);
-            if (hasPrompt) prompt.Set("[E] " + Loc.T(currentPrompt));
+            if (hasPrompt && (currentPrompt != shownPrompt || Loc.English != promptEnglish))
+            {
+                shownPrompt = currentPrompt;
+                promptEnglish = Loc.English;
+                prompt.Set("[E] " + Loc.T(currentPrompt));
+            }
 
             var player = PlayerInteraction.Instance;
             bool holding = player != null && player.IsHolding;
@@ -173,8 +179,25 @@ namespace Gazon.UI
             if (holding) SetBar(holdFill, player.HoldProgress01);
 
             RefreshBeam();
-            RefreshBuffs();
             RefreshBubbles();
+        }
+
+        private void RefreshTexts(GameManager gm)
+        {
+            int seconds = Mathf.Max(0, Mathf.CeilToInt(gm.ShiftTimeRemaining));
+            bool hurry = seconds <= LowTime;
+            day.text = Loc.F("День {0}", gm.Day);
+            time.text = $"{seconds / 60}:{seconds % 60:00}";
+            clockBack.color = hurry ? new Color(UiKit.Bad.r, UiKit.Bad.g, UiKit.Bad.b, 0.85f) : UiKit.Glass;
+            day.color = hurry ? Color.white : UiKit.Muted;
+            dayImage.color = hurry ? Color.white : UiKit.AccentText;
+            rating.text = Loc.Rating(gm.Rating);
+            dock.text = Box.CountOnDock().ToString();
+            hall.text = Customer.CountNotLeaving().ToString();
+            casesGroup.gameObject.SetActive(gm.CasesInventory > 0);
+            cases.text = gm.CasesInventory.ToString();
+            objective.Set(Objective());
+            help.Root.gameObject.SetActive(gm.Day == 1 && !InputLock.PhoneOpen); // дальше клавиши есть в настройках
         }
 
         /// <summary>Деньги докручиваются до нового числа, цвет говорит, радоваться или нет.</summary>
@@ -192,7 +215,12 @@ namespace Gazon.UI
                 shownMoney = actual;
                 moneyFlash = Mathf.MoveTowards(moneyFlash, 0f, Time.unscaledDeltaTime * 2f);
             }
-            money.text = Mathf.RoundToInt(shownMoney) + " ₽";
+            int rounded = Mathf.RoundToInt(shownMoney);
+            if (rounded != writtenMoney)
+            {
+                writtenMoney = rounded;
+                money.text = rounded + " ₽";
+            }
             money.color = Color.Lerp(UiKit.Ink, flashColor, moneyFlash);
         }
 
@@ -308,7 +336,13 @@ namespace Gazon.UI
                 bool alert = speaker.rank == 0;
                 b.background.color = alert ? UiKit.Pink : chatter ? UiKit.Glass : UiKit.Card;
                 b.text.color = alert ? Color.white : chatter ? UiKit.Muted : UiKit.Ink;
-                b.text.text = EmojiText.Split(c.CurrentBubble(), out _);
+                string phrase = c.CurrentBubble();
+                if (phrase != b.phrase || Loc.English != b.english)
+                {
+                    b.phrase = phrase;
+                    b.english = Loc.English;
+                    b.text.text = EmojiText.Split(phrase, out _);
+                }
 
                 b.patience.parent.gameObject.SetActive(!chatter);
                 if (chatter) continue;
