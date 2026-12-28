@@ -40,6 +40,13 @@ def noise(seconds, volume, cutoff, attack=0.):
     return out / np.sqrt(cutoff) * rise * (1 - t) ** 2 * volume
 
 
+def glide(seconds, volume, start, end):
+    """Свист, который съезжает с одной ноты на другую и дрожит, как в мультике."""
+    t = np.arange(int(seconds * RATE)) / RATE
+    hz = start * (end / start) ** (t / seconds) * (1 + .04 * np.sin(t * 2 * np.pi * 18))
+    return sine(np.cumsum(hz) / RATE % 1) * np.minimum(1, t / .02) * np.minimum(1, (seconds - t) / .06) * volume
+
+
 def mix(*parts):
     out = np.zeros(max(len(p) for p in parts))
     for p in parts:
@@ -77,6 +84,9 @@ SOUNDS = {
     "ShiftEnd": lambda: notes(.2, .35, triangle, 784, 659, 523, 392),
     "DoorOpen": lambda: noise(.55, .22, .25, .35),
     "DoorClose": lambda: mix(noise(.5, .18, .2, .3), np.concatenate([np.zeros(int(.4 * RATE)), noise(.08, .35, .1)])),
+    "Slip": lambda: glide(.42, .3, 1900, 420),
+    "Splat": lambda: mix(noise(.22, .8, .05), noise(.09, .5, .5), notes(.16, .4, sine, 95)),
+    "Dizzy": lambda: notes(.09, .22, sine, 1568, 2093, 1760, 2349, 1976, 2637),
     "GateOpen": lambda: rattle(1.3, 16, .3),
     "GateClose": lambda: mix(rattle(1.3, 16, .3), np.concatenate([np.zeros(int(1.25 * RATE)), noise(.2, .7, .06)])),
 }

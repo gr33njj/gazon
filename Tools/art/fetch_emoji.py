@@ -17,7 +17,7 @@ URL = "https://registry.npmjs.org/emoji-datasource-google/-/emoji-datasource-goo
 
 def is_emoji(c):
     """Тот же набор, что EmojiText.IsEmoji в C#."""
-    return c >= 0x1F000 or 0x2600 <= c <= 0x27BF or c in (0x231A, 0x23F1, 0x21A9, 0x2B50)
+    return c >= 0x1F000 or 0x2600 <= c <= 0x27BF or c in (0x231A, 0x23F0, 0x23F1, 0x21A9, 0x2B50)
 
 
 def main():

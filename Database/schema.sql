@@ -24,7 +24,7 @@ CREATE TABLE customer_archetypes (
 CREATE TABLE dialogue_lines (
   uuid          TEXT PRIMARY KEY REFERENCES entities(uuid),
   category      TEXT NOT NULL,              -- 'spawn' | 'nocode' | 'angry' | 'fitting' | 'fitting_return' | 'happy' |
-                                            -- 'babka_*' | 'shopaholic_*' | 'baddie_*' | 'relative_*' (см. Customer.cs)
+                                            -- 'babka_*' | 'shopaholic_*' | 'baddie_*' | 'relative_*' | 'slip' (см. Customer.cs)
   archetype     TEXT REFERENCES customer_archetypes(name),  -- NULL = общая реплика
   text          TEXT NOT NULL
 );

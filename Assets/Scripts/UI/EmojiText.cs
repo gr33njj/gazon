@@ -36,7 +36,7 @@ namespace Gazon.UI
         }
 
         private static bool IsEmoji(int c) =>
-            c >= 0x1F000 || (c >= 0x2600 && c <= 0x27BF) || c == 0x231A || c == 0x23F1 || c == 0x21A9 || c == 0x2B50;
+            c >= 0x1F000 || (c >= 0x2600 && c <= 0x27BF) || c == 0x231A || c == 0x23F0 || c == 0x23F1 || c == 0x21A9 || c == 0x2B50;
 
         public static Texture2D Load(string icon)
         {

@@ -203,7 +203,7 @@ namespace Gazon.UI
                 return;
             }
 
-            if (InputLock.SmokeActive) return;
+            if (InputLock.SmokeActive || InputLock.Fallen) return;
 
             if (Input.GetKeyDown(KeyCode.Q))
             {
@@ -386,6 +386,7 @@ namespace Gazon.UI
             Remove(ref screen);
             menu = null;
             overlay = Overlay.Settings;
+            while (toasts.Count > 0) RemoveToast(0); // иначе закроют переключатели
             screen = SettingsScreen.Create(canvas, ShowScreen, () => ShowSettings(false), animate);
         }
 
@@ -436,7 +437,7 @@ namespace Gazon.UI
             if (mark != null)
                 UiKit.Label(UiKit.Rect("Mark", card, UiKit.TopLeft, 14f, y, 30f, 20f), mark, 15, color,
                     TextAnchor.UpperLeft, UiKit.Style.Bold);
-            UiKit.Label(UiKit.Rect("Line", card, UiKit.TopLeft, left, y, 296f - left - 14f, height), text, 15,
+            UiKit.Label(UiKit.Rect("Line", card, UiKit.TopLeft, left, y, 296f - left - 14f, height), text, text.Length > 110 ? 14 : 15,
                 mark == null ? color : UiKit.Ink, TextAnchor.UpperLeft);
         }
 

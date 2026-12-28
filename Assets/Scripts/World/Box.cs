@@ -229,6 +229,19 @@ namespace Gazon.World
             dockFined = false;
         }
 
+        /// <summary>Уронили вместе с сотрудником.</summary>
+        public void Dent()
+        {
+            if (isDented) return;
+            isDented = true;
+            Squash();
+        }
+
+        private void Squash()
+        {
+            if (visual != null) visual.localScale = Vector3.Scale(visual.localScale, new Vector3(1.06f, 0.78f, 0.96f));
+        }
+
         /// <summary>Настраивает партию с докстанции — см. DockSpawner (30% хрупкое, 40% из них помятое).</summary>
         public void ConfigureDelivery(bool fragile, bool dented, bool heavy, bool late)
         {
@@ -238,8 +251,7 @@ namespace Gazon.World
             isFragile = fragile;
             isDented = dented;
             if (fragileSticker != null) fragileSticker.SetActive(fragile && !heavy);
-            if (dented && visual != null)
-                visual.localScale = Vector3.Scale(visual.localScale, new Vector3(1.06f, 0.78f, 0.96f));
+            if (dented) Squash();
         }
 
         /// <summary>Коробка появляется на столе возвратов (после примерочной) — не идёт на полку.</summary>

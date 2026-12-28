@@ -117,7 +117,6 @@ EN = {
     "Мне СМС: родственник ждёт в ячейке": "Got a text: a relative is in a cell",
     "Дышит! А можно оформить возврат?": "Still breathing! Can I return them?",
     "В целости. Спасибо, что не кантовали": "In one piece. Thanks for the care",
-    "Вытереть лужу (держи E)": "Mop up the puddle (hold E)",
     "🧻 Пол снова похож на пол. +{0} ₽": "🧻 The floor looks like a floor again. +{0} ₽",
     "Грязь в зале. Клиентка оценена на 5,0, пол на 1,2": "Dirt in the hall. The customer is rated 5.0, the floor 1.2",
     "👖 Обнаружена грязнулька. Вызван клининг. Клининг попросил её номер.": "👖 Baddie detected. Cleaning crew called. The crew asked for her number.",
@@ -1078,4 +1077,19 @@ EN = {
     "Быстро": "Fast",
     "Красиво": "Pretty",
     "управление": "controls",
+
+    # Лужи и швабра
+    "Вытереть лужу (держи)": "Mop up the puddle (hold)",
+    "Вытереть лужу ногой (держи долго)": "Wipe the puddle with your foot (hold, a lot)",
+    "Взять швабру": "Take the mop",
+    "Поставить швабру": "Put the mop back",
+    "🧹 Швабра вернулась в ведро сама. Единственная, кто тут без опозданий.": "🧹 The mop walked back to its bucket. The only one here who is never late.",
+    "💫 Вы упали на хрупкое. Оно смягчило.": "💫 You landed on something fragile. It softened the fall.",
+    "💫 Бегать по мокрому нельзя. Инструкция тоже мокрая.": "💫 No running on wet floors. The instructions are wet too.",
+    "Скользко у вас. Прям как в карьере": "Slippery here. Just like my career",
+    "Я полежу. Тут очередь быстрее идёт": "I'll stay down. The queue moves faster here",
+    "Отзыв напишу лёжа. Всё равно тут": "I'll write the review lying down. I'm here anyway",
+    "Пол поставил мне одну звезду": "The floor gave me one star",
+    "Не поднимайте, я впервые за год отдыхаю": "Don't help me up, it's my first rest this year",
+    "Табличку бы. Хотя кто их читает": "A sign would help. Not that anyone reads them",
 }

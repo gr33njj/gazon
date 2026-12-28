@@ -88,6 +88,10 @@ namespace Gazon.Core
 
         /// <summary>Точка сразу за дверью клиентов: через неё идут все маршруты в зал и из зала,
         /// чтобы не срезать путь сквозь стену.</summary>
+        /// <summary>Коврик у входа: первая лужа грязнульки. Сюда же смотрит SceneBuilder.</summary>
+        public static Vector3 DoormatCenter => new Vector3(RoomWidth - 1f, 0f, (EntranceZ0 + EntranceZ1) / 2f);
+        /// <summary>Ведро со шваброй: в зале, справа от входа.</summary>
+        public static readonly Vector3 MopBucket = new Vector3(21.45f, 0f, 10.3f);
         public static Vector3 DoorWaypoint => new Vector3(RoomWidth - 0.7f, 0f, (EntranceZ0 + EntranceZ1) / 2f);
 
         /// <summary>Тротуар напротив входа: здесь клиенты сворачивают к двери и от неё.</summary>

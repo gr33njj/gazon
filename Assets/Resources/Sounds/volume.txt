@@ -20,3 +20,6 @@ DoorOpen = 1
 DoorClose = 1
 GateOpen = 1
 GateClose = 1
+Slip = 1
+Splat = 1
+Dizzy = 0.7

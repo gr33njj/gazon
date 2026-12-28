@@ -19,7 +19,7 @@ namespace Gazon.UI
         private static readonly Color32[] Papers = { new Color32(190, 142, 94, 255), new Color32(168, 122, 78, 255), new Color32(206, 160, 110, 255) };
 
         private readonly List<RectTransform> parcels = new List<RectTransform>(), cleats = new List<RectTransform>();
-        private RectTransform area, tag;
+        private RectTransform area, sign;
         private Image tagBack, lamp, beam;
         private Text tagText;
         private float shift, tagAge = TagTime;
@@ -58,12 +58,12 @@ namespace Gazon.UI
             lamp = UiKit.Fill(UiKit.Rect("Lamp", post, UiKit.Top, 0f, -8f, 6f, 6f), UiKit.Good, 3f);
             beam = UiKit.Fill(UiKit.Rect("Beam", post, UiKit.Bottom, 0f, 0f, 3f, 90f), UiKit.Bad);
 
-            tag = UiKit.Rect("Verdict", root, UiKit.BottomLeft, 0f, BeltHeight + 120f, 170f, 30f);
-            tag.anchorMin = tag.anchorMax = new Vector2(0.7f, 0f);
-            tag.pivot = UiKit.Bottom;
-            tagBack = UiKit.Fill(tag, UiKit.Good, 8f);
-            tagText = UiKit.Label(UiKit.Stretch("Text", tag), "", 14, UiKit.Night, TextAnchor.MiddleCenter, UiKit.Style.Bold);
-            tag.gameObject.SetActive(false);
+            sign = UiKit.Rect("Verdict", root, UiKit.BottomLeft, 0f, BeltHeight + 120f, 170f, 30f);
+            sign.anchorMin = sign.anchorMax = new Vector2(0.7f, 0f);
+            sign.pivot = UiKit.Bottom;
+            tagBack = UiKit.Fill(sign, UiKit.Good, 8f);
+            tagText = UiKit.Label(UiKit.Stretch("Text", sign), "", 14, UiKit.Night, TextAnchor.MiddleCenter, UiKit.Style.Bold);
+            sign.gameObject.SetActive(false);
             Place();
         }
 
@@ -91,8 +91,8 @@ namespace Gazon.UI
 
             tagAge += dt;
             beam.color = new Color(UiKit.Bad.r, UiKit.Bad.g, UiKit.Bad.b, 0.45f + 0.35f * Mathf.Sin(shift * 0.35f));
-            if (tagAge >= TagTime) tag.gameObject.SetActive(false);
-            else tag.localScale = Vector3.one * Mathf.Min(1f, 0.6f + tagAge * 4f);
+            if (tagAge >= TagTime) sign.gameObject.SetActive(false);
+            else sign.localScale = Vector3.one * Mathf.Min(1f, 0.6f + tagAge * 4f);
         }
 
         private void Place()
@@ -111,7 +111,7 @@ namespace Gazon.UI
             tagText.text = Loc.T(text);
             tagBack.color = bad ? UiKit.Warn : UiKit.Good;
             lamp.color = tagBack.color;
-            tag.gameObject.SetActive(true);
+            sign.gameObject.SetActive(true);
         }
     }
 }

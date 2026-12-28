@@ -429,10 +429,6 @@
    "en": "In one piece. Thanks for the care"
   },
   {
-   "ru": "Вытереть лужу (держи E)",
-   "en": "Mop up the puddle (hold E)"
-  },
-  {
    "ru": "🧻 Пол снова похож на пол. +{0} ₽",
    "en": "🧻 The floor looks like a floor again. +{0} ₽"
   },
@@ -3191,6 +3187,58 @@
   {
    "ru": "управление",
    "en": "controls"
+  },
+  {
+   "ru": "Вытереть лужу (держи)",
+   "en": "Mop up the puddle (hold)"
+  },
+  {
+   "ru": "Вытереть лужу ногой (держи долго)",
+   "en": "Wipe the puddle with your foot (hold, a lot)"
+  },
+  {
+   "ru": "Взять швабру",
+   "en": "Take the mop"
+  },
+  {
+   "ru": "Поставить швабру",
+   "en": "Put the mop back"
+  },
+  {
+   "ru": "🧹 Швабра вернулась в ведро сама. Единственная, кто тут без опозданий.",
+   "en": "🧹 The mop walked back to its bucket. The only one here who is never late."
+  },
+  {
+   "ru": "💫 Вы упали на хрупкое. Оно смягчило.",
+   "en": "💫 You landed on something fragile. It softened the fall."
+  },
+  {
+   "ru": "💫 Бегать по мокрому нельзя. Инструкция тоже мокрая.",
+   "en": "💫 No running on wet floors. The instructions are wet too."
+  },
+  {
+   "ru": "Скользко у вас. Прям как в карьере",
+   "en": "Slippery here. Just like my career"
+  },
+  {
+   "ru": "Я полежу. Тут очередь быстрее идёт",
+   "en": "I'll stay down. The queue moves faster here"
+  },
+  {
+   "ru": "Отзыв напишу лёжа. Всё равно тут",
+   "en": "I'll write the review lying down. I'm here anyway"
+  },
+  {
+   "ru": "Пол поставил мне одну звезду",
+   "en": "The floor gave me one star"
+  },
+  {
+   "ru": "Не поднимайте, я впервые за год отдыхаю",
+   "en": "Don't help me up, it's my first rest this year"
+  },
+  {
+   "ru": "Табличку бы. Хотя кто их читает",
+   "en": "A sign would help. Not that anyone reads them"
   }
  ]
 }

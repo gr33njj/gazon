@@ -503,7 +503,12 @@ namespace Gazon.EditorTools
             WallDecor("clock", root, new Vector3(w, 2.35f, 9.1f), 90f);
             OwnModel("cooler", root, new Vector3(17.3f, 0f, 12.7f));
             Blocker(root, new Vector3(17.3f, 0.6f, 12.75f), new Vector3(0.4f, 1.2f, 0.5f));
-            WallDecor("mop", root, new Vector3(5.1f, 0f, 0.3f), 200f);
+            var bucket = OwnModel("bucket", root, RoomLayout.MopBucket, 200f);
+            var reach = bucket.gameObject.AddComponent<BoxCollider>();
+            reach.isTrigger = true; // ходить не мешает
+            reach.center = new Vector3(0.1f, 0.7f, 0.05f);
+            reach.size = new Vector3(0.6f, 1.4f, 0.5f);
+            SetPrivateField(bucket.gameObject.AddComponent<MopBucket>(), "mop", OwnModel("mop", bucket, new Vector3(0.05f, 0.1f, 0.02f), 0f));
             OwnModel("scales", root, new Vector3(3.5f, 0f, 12.5f), 10f);
             Blocker(root, new Vector3(14.6f, 0.5f, 0.55f), new Vector3(1.6f, 1f, 0.9f));
         }

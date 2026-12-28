@@ -30,6 +30,9 @@ namespace Gazon.Player
         public float HoldProgress01 { get; private set; }
         public bool IsHolding { get; private set; }
 
+        public IInteractable Target => currentTarget;
+        public Transform HandAnchor => handAnchor;
+
         private IInteractable currentTarget;
         private float holdTimer;
 
@@ -131,6 +134,7 @@ namespace Gazon.Player
 
         public void PickUpBox(Box box)
         {
+            if (MopBucket.InHands) MopBucket.Instance.PutBack(byItself: true);
             CarriedBox = box;
             box.SetCollider(false); // в руках коробка не должна ловить луч и толкать самого игрока
             box.transform.SetParent(handAnchor);

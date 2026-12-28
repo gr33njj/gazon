@@ -22,16 +22,32 @@ namespace Gazon.World
         private bool fined;
 
         public static int Count => All.Count;
-        public float HoldDuration => 0.8f;
+        /// <summary>Шваброй — пара движений, ногой — размазывать до вечера.</summary>
+        public float HoldDuration => MopBucket.InHands ? 0.5f : 1.6f;
+
+        private const float SlipRadius = 0.42f;
+
+        /// <summary>Стоит ли кто-то здесь в луже.</summary>
+        public static bool Under(Vector3 at)
+        {
+            foreach (var puddle in All)
+            {
+                var to = puddle.transform.position - at;
+                to.y = 0f;
+                if (to.sqrMagnitude < SlipRadius * SlipRadius) return true;
+            }
+            return false;
+        }
 
         private void OnEnable() => All.Add(this);
         private void OnDisable() => All.Remove(this);
 
-        public static void Drop(Vector3 at)
+        /// <param name="height">Над полом: на коврике выше, иначе лужу под ним не видно.</param>
+        public static void Drop(Vector3 at, float height = 0f)
         {
             if (All.Count >= Max) return;
             var go = new GameObject("Puddle");
-            go.transform.position = new Vector3(at.x, 0f, at.z);
+            go.transform.position = new Vector3(at.x, height, at.z);
             go.transform.rotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
             var box = go.AddComponent<BoxCollider>();
             box.isTrigger = true; // луч видит, ходить не мешает
@@ -59,6 +75,9 @@ namespace Gazon.World
 
         private void Update()
         {
+            // Пока трут, лужа тает на глазах.
+            var player = PlayerInteraction.Instance;
+            transform.localScale = Vector3.one * (player != null && player.IsHolding && ReferenceEquals(player.Target, this) ? 1f - 0.8f * player.HoldProgress01 : 1f);
             if (fined) return;
             age += Time.deltaTime;
             if (age < SecondsToFine) return;
@@ -69,7 +88,7 @@ namespace Gazon.World
         }
 
         public string GetPrompt(PlayerInteraction player) =>
-            player.CarriedBox == null ? "Вытереть лужу (держи E)" : string.Empty;
+            player.CarriedBox != null ? string.Empty : MopBucket.InHands ? "Вытереть лужу (держи)" : "Вытереть лужу ногой (держи долго)";
 
         public void Interact(PlayerInteraction player)
         {

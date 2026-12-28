@@ -759,15 +759,21 @@ def cooler():
     p.save('cooler')
 
 
-def mop():
-    """Ведро со шваброй: клининг был, видел, ушёл."""
+def bucket():
+    """Ведро: клининг был, видел, ушёл. Швабра — отдельно, её берут в руки."""
     p = Prop()
     p.rod('blue', (0, .02, 0), (0, .3, 0), .13, .17, sides=14, bevel=.01)
     p.rod('dark', (0, .25, 0), (0, .29, 0), .155, sides=14)
-    p.rod('oak', (.05, .1, .02), (.3, 1.42, .18), .013, sides=7)
+    p.save('bucket')
+
+
+def mop():
+    """Швабра тряпкой вниз. Ноль — низ черенка, наклон как в ведре."""
+    p = Prop()
+    p.rod('oak', (0, 0, 0), (.25, 1.32, .16), .013, sides=7)
     for k in range(9):
         a = k * 2 * np.pi / 9
-        p.rod('cream', (.05 + np.cos(a) * .03, .3, .02 + np.sin(a) * .03), (.05 + np.cos(a) * .09, .14, .02 + np.sin(a) * .09), .017, sides=5)
+        p.rod('cream', (np.cos(a) * .03, .2, np.sin(a) * .03), (np.cos(a) * .09, .04, np.sin(a) * .09), .017, sides=5)
     p.save('mop')
 
 
@@ -873,7 +879,7 @@ def scales():
 
 
 ALL = (van, counter, returns, parcel, curtain, cat, door_leaf, door_frame, gate, gate_frame, staff_door, shop_window, vilberis, sofa, ficus, bin_,
-       coat_rack, desk, monitor, scanner, coffee_machine, radio, office_chair, radiator, aircon, extinguisher, camera, fuse_box, clock, cooler, mop,
+       coat_rack, desk, monitor, scanner, coffee_machine, radio, office_chair, radiator, aircon, extinguisher, camera, fuse_box, clock, cooler, bucket, mop,
        lamps, underpass, rack, supplies, cardboard, scales)
 
 

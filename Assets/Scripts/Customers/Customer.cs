@@ -59,15 +59,21 @@ namespace Gazon.Customers
 
         /// <summary>Особый посетитель из события смены (ShiftEvents).</summary>
         public EventGuest Guest { get; private set; }
+        /// <summary>Поскользнулся и ещё не встал.</summary>
+        public bool Fallen => fallTimer > 0f;
         /// <summary>При нём ошиблись: помяли, перепутали или довели.</summary>
         public bool SawMistake { get; set; }
-        public bool IsWaiting => State == CustomerState.AtWindow && Arrived(0.6f);
+        public bool IsWaiting => State == CustomerState.AtWindow && !Fallen && Arrived(0.6f);
 
         private const float TipSeconds = 15f;
         private const float PuddleStep = 1.5f;
         private string followUp = "";
         private float windowTimer;
+        private const float SlipRest = 8f;     // встал — до двери или окна уже дойдёт
+        private const float SlipPatience = 4f; // лёжа не злится, но и довольнее не становится
         private float puddleDistance;
+        private float fallTimer; // секунд до конца падения
+        private float slipRest;
         private int puddlesLeft;
 
         private float fitTimer;
@@ -162,6 +168,13 @@ namespace Gazon.Customers
                     followUp = "";
                 }
             }
+
+            if (Fallen)
+            {
+                Lie();
+                return;
+            }
+            if (slipRest > 0f) slipRest -= Time.deltaTime;
 
             switch (State)
             {
@@ -296,7 +309,36 @@ namespace Gazon.Customers
 
             var before = transform.position;
             transform.position = Vector3.MoveTowards(before, targetPos, moveSpeed * Time.deltaTime);
+            if (!Outside && transform.position != before) TrySlip();
             if (puddlesLeft > 0 && inside) DripPuddles(Vector3.Distance(before, transform.position));
+        }
+
+        // ---------- Падение на луже ----------
+
+        /// <summary>Падают все, кроме грязнульки: она в своей стихии.</summary>
+        private void TrySlip()
+        {
+            if (slipRest > 0f || animator == null || Archetype == CustomerArchetype.Baddie || !Puddle.Under(transform.position)) return;
+            fallTimer = CharacterAnimator.FallSeconds;
+            slipRest = SlipRest;
+            animator.Seated = false;
+            animator.Fall();
+            Sfx.Play(Sound.Slip);
+            if (State != CustomerState.Leaving) Patience = Mathf.Max(3f, Patience - SlipPatience);
+            followUp = "";
+        }
+
+        private void Lie()
+        {
+            float before = CharacterAnimator.FallSeconds - fallTimer;
+            fallTimer -= Time.deltaTime;
+            float now = CharacterAnimator.FallSeconds - fallTimer;
+            const float splat = CharacterAnimator.SplatAt, dizzy = splat + 0.35f;
+            if (before < splat && now >= splat) Sfx.Play(Sound.Splat);
+            if (before >= dizzy || now < dizzy) return;
+            Sfx.Play(Sound.Dizzy);
+            DizzyStars.Show(animator.Head, CharacterAnimator.RiseAt + 0.3f - now);
+            SetPhrase(ContentDatabase.RandomDialogueLine("slip"), 3f);
         }
 
         // ---------- Грязнулька ----------
@@ -315,7 +357,10 @@ namespace Gazon.Customers
         private void EnterAsBaddie()
         {
             GameManager.Instance.Toast("👖 Обнаружена грязнулька. Вызван клининг. Клининг попросил её номер.");
-            puddleDistance = PuddleStep; // первая — сразу за порогом
+            // Первая — прямо на коврик: вход пачкается раньше всего.
+            Puddle.Drop(RoomLayout.DoormatCenter, GameManager.Instance.PremisesBuilt < RoomLayout.RepairLevel ? 0.042f : 0.018f);
+            puddlesLeft--;
+            puddleDistance = 0f;
             var guys = new List<Customer>();
             foreach (var c in ActiveList)
                 if (!c.Female && c.State != CustomerState.Leaving && c.passedDoor) guys.Add(c);
@@ -328,7 +373,7 @@ namespace Gazon.Customers
         private void DripPuddles(float moved)
         {
             puddleDistance += moved;
-            // В проёме до лужи не достать, на коврике её не видно, а на улице грязь ничья.
+            // Ближе к двери всё закрыто ковриком, там лужа уже есть.
             if (puddleDistance < PuddleStep || transform.position.x > RoomLayout.RoomWidth - 2.4f) return;
             puddleDistance = 0f;
             puddlesLeft--;

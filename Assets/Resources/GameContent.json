@@ -421,6 +421,36 @@
       "category": "livequeue_leave",
       "archetype": "",
       "text": "Из солидарности, ничего личного"
+    },
+    {
+      "category": "slip",
+      "archetype": "",
+      "text": "Скользко у вас. Прям как в карьере"
+    },
+    {
+      "category": "slip",
+      "archetype": "",
+      "text": "Я полежу. Тут очередь быстрее идёт"
+    },
+    {
+      "category": "slip",
+      "archetype": "",
+      "text": "Отзыв напишу лёжа. Всё равно тут"
+    },
+    {
+      "category": "slip",
+      "archetype": "",
+      "text": "Пол поставил мне одну звезду"
+    },
+    {
+      "category": "slip",
+      "archetype": "",
+      "text": "Не поднимайте, я впервые за год отдыхаю"
+    },
+    {
+      "category": "slip",
+      "archetype": "",
+      "text": "Табличку бы. Хотя кто их читает"
     }
   ],
   "shopUpgrades": [

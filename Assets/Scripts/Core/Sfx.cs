@@ -8,7 +8,7 @@ namespace Gazon.Core
     public enum Sound
     {
         Click, PickUp, Place, Cash, Fine, Good, Warn, Angry, Bell, Step, Jump, Land, Truck, Swipe, QteStart, ShiftEnd, Beam,
-        DoorOpen, DoorClose, GateOpen, GateClose
+        DoorOpen, DoorClose, GateOpen, GateClose, Slip, Splat, Dizzy
     }
 
     /// <summary>

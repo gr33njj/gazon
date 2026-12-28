@@ -273,6 +273,7 @@ namespace Gazon.UI
             int used = 0;
             speakers.Clear();
             taken.Clear();
+            taken.Add(new Rect(canvas.rect.width / 2f - 150f, canvas.rect.height - 124f, 300f, 124f)); // часы и задача
             var camera = Camera.main;
             if (camera != null)
                 foreach (var c in Customer.Active)

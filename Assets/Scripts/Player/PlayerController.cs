@@ -1,4 +1,5 @@
 using Gazon.Core;
+using Gazon.World;
 using UnityEngine;
 
 namespace Gazon.Player
@@ -35,6 +36,11 @@ namespace Gazon.Player
         private float sensitivityScale = 1f;
         private bool cursorWasLocked;
         private bool seated;
+
+        // Поскользнулся: поехал, полежал, встал.
+        private const float FallSeconds = 1.9f, SplatAt = 0.35f, RiseAt = 1.2f, FloorEyes = 0.3f, SlipRest = 3f;
+        private float fall = -1f; // секунд с начала падения, меньше нуля — на ногах
+        private float slipRest;
         private Vector3 standPosition;
         private PlayerInteraction interaction;
         private PlayerBuffs buffs;
@@ -65,6 +71,8 @@ namespace Gazon.Player
         private void Update()
         {
             UpdateCursor();
+            if (fall >= 0f) UpdateFall();
+            else if (slipRest > 0f) slipRest -= Time.deltaTime;
             if (CanLook) HandleLook();
             bool canAct = CanAct;
             // Открыл телефон в прыжке — всё равно приземляйся.
@@ -91,6 +99,61 @@ namespace Gazon.Player
             if (Cursor.lockState != mode) Cursor.lockState = mode;
             if (Cursor.visible == wantLock) Cursor.visible = !wantLock;
             cursorWasLocked = wantLock && Cursor.lockState == CursorLockMode.Locked;
+        }
+
+        // ---------- Падение на луже ----------
+
+        /// <summary>Падают только на бегу: к луже надо как-то подойти, чтобы её вытереть.</summary>
+        private void Slip()
+        {
+            fall = 0f;
+            slipRest = SlipRest;
+            stepDistance = 0f;
+            InputLock.Fallen = true;
+            Sfx.Play(Sound.Slip);
+        }
+
+        private void UpdateFall()
+        {
+            if (!InputLock.Fallen) // смену закончили или начали заново
+            {
+                GetUp();
+                return;
+            }
+            if (GameManager.Instance.State != GameState.Play) return;
+            float before = fall;
+            fall += Time.deltaTime;
+            if (before < SplatAt && fall >= SplatAt) HitFloor();
+            if (fall >= FallSeconds)
+            {
+                InputLock.Fallen = false;
+                GetUp();
+                return;
+            }
+            float down = fall < SplatAt ? Mathf.Pow(fall / SplatAt, 2f)
+                : fall < RiseAt ? 1f : 1f - Mathf.SmoothStep(0f, 1f, (fall - RiseAt) / (FallSeconds - RiseAt));
+            var eyes = playerCamera.transform;
+            eyes.localPosition = new Vector3(0f, Mathf.Lerp(RoomLayout.EyeHeight, FloorEyes, down), 0f);
+            eyes.localEulerAngles = new Vector3(Mathf.Lerp(pitch, -55f, down), 0f, 14f * down); // потолок, лампы, жизнь
+        }
+
+        private void HitFloor()
+        {
+            Sfx.Play(Sound.Splat);
+            var box = interaction.CarriedBox;
+            if (box != null && box.IsFragile && !box.IsDented)
+            {
+                box.Dent();
+                GameManager.Instance.Toast("💫 Вы упали на хрупкое. Оно смягчило.", "bad");
+            }
+            else GameManager.Instance.Toast("💫 Бегать по мокрому нельзя. Инструкция тоже мокрая.", "warn");
+        }
+
+        private void GetUp()
+        {
+            fall = -1f;
+            playerCamera.transform.localPosition = new Vector3(0f, seated ? RoomLayout.ToiletEyeHeight : RoomLayout.EyeHeight, 0f);
+            playerCamera.transform.localEulerAngles = new Vector3(pitch, 0f, 0f);
         }
 
         /// <summary>Посадить игрока (туалет). Ходить нельзя, вертеть головой можно.</summary>
@@ -176,6 +239,11 @@ namespace Gazon.Player
                 Land();
             }
             if (airborne) return;
+            if (canAct && slipRest <= 0f && move.sqrMagnitude > 0.2f && Input.GetKey(KeyCode.LeftShift) && Puddle.Under(transform.position))
+            {
+                Slip();
+                return;
+            }
 
             stepDistance += move.magnitude * speed * Time.deltaTime;
             if (stepDistance < StepLength) return;
