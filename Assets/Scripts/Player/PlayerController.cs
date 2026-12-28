@@ -28,8 +28,8 @@ namespace Gazon.Player
         private const float StickSpeed = 2f; // лёгкий прижим, иначе isGrounded мигает
 
         // Захватывая мышь, браузер может прислать путь от кнопки до центра одним рывком — смена началась бы взглядом в потолок.
-        private const float LookDelay = 0.15f;
-        private float lookFrom;
+        // Приходит он не сразу, а с задержкой, поэтому пропускаем не время, а первое движение после захвата.
+        private bool skipFirstLook;
         private float pitch;
         private float stepDistance;
         private float fallSpeed; // вверх — плюс
@@ -76,7 +76,7 @@ namespace Gazon.Player
             UpdateCursor();
             if (fall >= 0f) UpdateFall();
             else if (slipRest > 0f) slipRest -= Time.deltaTime;
-            if (CanLook && Time.unscaledTime >= lookFrom) HandleLook();
+            if (CanLook) HandleLook();
             bool canAct = CanAct;
             // Открыл телефон в прыжке — всё равно приземляйся.
             if (canAct || airborne) HandleMove(canAct);
@@ -102,7 +102,7 @@ namespace Gazon.Player
             if (Cursor.lockState != mode)
             {
                 Cursor.lockState = mode;
-                lookFrom = Time.unscaledTime + LookDelay;
+                skipFirstLook = true;
             }
             if (Cursor.visible == wantLock) Cursor.visible = !wantLock;
             cursorWasLocked = wantLock && Cursor.lockState == CursorLockMode.Locked;
@@ -205,8 +205,14 @@ namespace Gazon.Player
         private void HandleLook()
         {
             float scale = degreesPerAxisUnit * sensitivityScale;
-            transform.Rotate(Vector3.up * (Input.GetAxisRaw("Mouse X") * scale));
-            pitch = Mathf.Clamp(pitch - Input.GetAxisRaw("Mouse Y") * scale, -80f, 80f);
+            float turn = Input.GetAxisRaw("Mouse X") * scale, nod = Input.GetAxisRaw("Mouse Y") * scale;
+            if (skipFirstLook && (turn != 0f || nod != 0f))
+            {
+                skipFirstLook = false;
+                turn = nod = 0f;
+            }
+            transform.Rotate(Vector3.up * turn);
+            pitch = Mathf.Clamp(pitch - nod, -80f, 80f);
             if (playerCamera != null)
             {
                 bool drunk = buffs != null && buffs.Chacha > 0f;
