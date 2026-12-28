@@ -1,3 +1,4 @@
+using Gazon.Core;
 using Gazon.Interaction;
 using Gazon.Player;
 using UnityEngine;
@@ -13,7 +14,7 @@ namespace Gazon.World
             var controller = SmokeBreakController.Instance;
             if (controller == null) return string.Empty;
             if (!controller.CanStart)
-                return $"Перекур недоступен ({Mathf.CeilToInt(controller.CooldownRemaining)}с)";
+                return Loc.F("Перекур недоступен ({0}с)", Mathf.CeilToInt(controller.CooldownRemaining));
             return "Закрыть ПВЗ и выйти на перекур";
         }
 

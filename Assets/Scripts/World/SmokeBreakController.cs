@@ -29,10 +29,18 @@ namespace Gazon.World
         public void StartBreak()
         {
             if (!CanStart) return;
+            GameManager.Instance.Events.Signal(ShiftSignal.SmokeBreak);
             IsActive = true;
             elapsed = 0f;
             InputLock.SmokeActive = true;
             GameManager.Instance.Toast("🚬 ПВЗ «закрыт». Очередь в ярости копится.", "warn");
+        }
+
+        /// <summary>Смена кончилась или началась новая — докурить не дали.</summary>
+        public void Cancel()
+        {
+            IsActive = false;
+            InputLock.SmokeActive = false;
         }
 
         private void Update()

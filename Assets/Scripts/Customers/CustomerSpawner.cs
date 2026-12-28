@@ -11,16 +11,31 @@ namespace Gazon.Customers
     /// </summary>
     public class CustomerSpawner : MonoBehaviour
     {
-        private static readonly string[] ColorNames =
-        {
-            "красной", "синей", "зелёной", "жёлтой", "розовой", "фиолетовой"
-        };
+        public static CustomerSpawner Instance { get; private set; }
 
-        [SerializeField] private Customer customerPrefab;
-        [SerializeField] private Transform entryPoint;
+        [SerializeField] private Customer[] malePrefabs;
+        [SerializeField] private Customer[] femalePrefabs;
+        [SerializeField] private Customer babkaPrefab;
+        [SerializeField] private Customer baddiePrefab;
+        [SerializeField] private GameObject catPrefab;
         [SerializeField] private int maxActiveCustomers = 8;
 
-        private float spawnTimer = 5f; // MVP: G.custT стартует с 5
+        private const int BaddieFromDay = 3;
+        private float spawnTimer;
+
+        /// <summary>Обычный непрозрачный материал из сцены — образец для RuntimeProps.</summary>
+        public Material PlainMaterial => babkaPrefab.GetComponent<CharacterLook>().PlainMaterial;
+
+        /// <summary>Кот из камеры 07:45 (см. ShiftEvents).</summary>
+        public GameObject CatPrefab => catPrefab;
+
+        private void Awake()
+        {
+            Instance = this;
+            ResetForShift();
+        }
+
+        public void ResetForShift() => spawnTimer = 4f; // и ещё секунд пять он идёт по улице
 
         private void Update()
         {
@@ -31,7 +46,8 @@ namespace Gazon.Customers
             if (spawnTimer <= 0f)
             {
                 TrySpawn();
-                spawnTimer = GameManager.CustomerSpawnIntervalForDay(GameManager.Instance.Day);
+                spawnTimer = GameManager.CustomerSpawnIntervalForDay(GameManager.Instance.Day)
+                    * GameManager.Instance.Events.SpawnIntervalMultiplier;
             }
         }
 
@@ -39,22 +55,55 @@ namespace Gazon.Customers
         {
             if (Customer.ActiveCount >= maxActiveCustomers) return;
 
-            var box = Box.FindAvailableOrderableBox();
+            // За человеком из ячейки приходят в первую очередь, но дают ему посидеть.
+            var person = Box.FindWaitingPerson();
+            var box = person != null ? person : Box.FindAvailableOrderableBox();
             if (box == null) return;
 
-            var archetype = RollArchetype();
-            string colorName = ColorNames[Random.Range(0, ColorNames.Length)];
-            bool needsCode = archetype == CustomerArchetype.Normal && Random.value < 0.22f;
+            var guest = EventGuest.None;
+            var archetype = CustomerArchetype.Normal;
+            if (person == null && !GameManager.Instance.Events.TryPlan(out guest, out archetype)) archetype = RollArchetype();
+            int color = Random.Range(0, CustomerColors.Names.Length);
+            bool needsCode = person == null && guest == EventGuest.None && archetype == CustomerArchetype.Normal && Random.value < 0.22f;
             var item = archetype == CustomerArchetype.Babka ? ContentDatabase.RandomBabkaItem() : default;
             float basePatience = ArchetypeBasePatience(archetype) - Mathf.Min(GameManager.Instance.Day * 1.5f, 10f);
 
-            var customer = Instantiate(customerPrefab, entryPoint.position, Quaternion.identity);
+            bool female = archetype != CustomerArchetype.Normal || (guest != EventGuest.Grandpa && Random.value < 0.5f);
+            var customer = Instantiate(guest == EventGuest.Grandpa ? GrandpaPrefab() : PickPrefab(archetype, female), RoomLayout.StreetEnd,
+                Quaternion.Euler(0f, -90f, 0f));
 
             int queueIndex = 0;
             foreach (var c in Customer.Active)
                 if (c != customer && c.State == CustomerState.Queue) queueIndex++;
 
-            customer.Initialize(box, archetype, basePatience, colorName, needsCode, item, queueIndex);
+            customer.Initialize(box, archetype, basePatience, color, needsCode, item, queueIndex, female);
+            if (guest != EventGuest.None) customer.BecomeGuest(guest);
+        }
+
+        private int lastMale = -1, lastFemale = -1;
+
+        /// <summary>Двух одинаковых подряд не бывает: в очереди должны стоять разные люди.</summary>
+        private Customer PickPrefab(CustomerArchetype archetype, bool female)
+        {
+            if (archetype == CustomerArchetype.Babka) return babkaPrefab;
+            if (archetype == CustomerArchetype.Baddie) return baddiePrefab;
+            return female ? Pick(femalePrefabs, ref lastFemale) : Pick(malePrefabs, ref lastMale);
+        }
+
+        /// <summary>Дачник: единственный, кому к лицу и седина, и гвоздики.</summary>
+        private Customer GrandpaPrefab()
+        {
+            foreach (var prefab in malePrefabs)
+                if (prefab.name.EndsWith("dachnik")) return prefab;
+            return Pick(malePrefabs, ref lastMale);
+        }
+
+        private static Customer Pick(Customer[] prefabs, ref int last)
+        {
+            int next = Random.Range(0, last < 0 ? prefabs.Length : prefabs.Length - 1);
+            if (last >= 0 && next >= last) next++;
+            last = next;
+            return prefabs[next];
         }
 
         private static CustomerArchetype RollArchetype()
@@ -65,6 +114,12 @@ namespace Gazon.Customers
 
             if (roll < babkaWeight) return CustomerArchetype.Babka;
             if (roll < babkaWeight + shopaholicWeight) return CustomerArchetype.Shopaholic;
+            // Грязнулька: с 3-го дня, под конец смены втрое чаще — она только проснулась.
+            var gm = GameManager.Instance;
+            if (gm.Day < BaddieFromDay) return CustomerArchetype.Normal;
+            bool evening = gm.ShiftTimeRemaining < GameManager.ShiftDurationForDay(gm.Day) / 2f;
+            float baddieWeight = ArchetypeWeight("baddie") * (evening ? 1.5f : 0.5f);
+            if (roll < babkaWeight + shopaholicWeight + baddieWeight) return CustomerArchetype.Baddie;
             return CustomerArchetype.Normal;
         }
 

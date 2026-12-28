@@ -5,11 +5,11 @@ using UnityEngine;
 
 namespace Gazon.World
 {
-    /// <summary>Оранжевый стол возвратов. MVP: удержание E 1.3 сек, +15₽.</summary>
+    /// <summary>Оранжевый стол возвратов. MVP: удержание E 1.3 сек, +15₽ × разряд.</summary>
     [RequireComponent(typeof(BoxCollider))]
     public class ReturnsTable : MonoBehaviour, IHoldInteractable
     {
-        public float HoldDuration => 1.3f;
+        public float HoldDuration => GameManager.Instance.ReturnSeconds;
 
         public string GetPrompt(PlayerInteraction player)
         {
@@ -24,9 +24,16 @@ namespace Gazon.World
             if (box == null || !box.IsReturn) return;
 
             player.DropCarriedBox(destroyBox: true);
-            GameManager.Instance.Earn(15f);
+            PayForReturn();
+        }
+
+        public static void PayForReturn()
+        {
+            float pay = GameManager.Instance.EarnPay(15f);
             GameManager.Instance.RecordReturnProcessed();
-            GameManager.Instance.Toast("↩️ Возврат обработан. +15 ₽");
+            GameManager.Instance.Toast(Loc.F("↩️ Возврат обработан. +{0} ₽", pay));
+            string sound = GameManager.Instance.Scanner.sound;
+            if (!string.IsNullOrEmpty(sound) && Random.value < 0.35f) GameManager.Instance.Toast(sound);
         }
     }
 }

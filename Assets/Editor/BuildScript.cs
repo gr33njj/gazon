@@ -27,6 +27,13 @@ namespace Gazon.EditorTools
                 Debug.Log($"WebGL-сборка готова: {OutputPath}");
         }
 
+        /// <summary>То же, что CI делает перед сборкой: собрать сцену заново и сохранить поверх рабочей.</summary>
+        [MenuItem("Gazon/Пересобрать и сохранить сцену игры")]
+        public static void RebuildGameScene()
+        {
+            if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) RegenerateScene();
+        }
+
         /// <summary>Точка входа для батч-режима (GitHub Actions runner) — завершает процесс с кодом
         /// возврата, чтобы CI понимал, провалилась сборка или нет. Перед сборкой пересобирает сцену
         /// из SceneBuilder.BuildScene() (см. RegenerateScene) - иначе правки, которые headless-агент

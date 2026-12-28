@@ -1,6 +1,7 @@
 using System;
 using Gazon.Customers;
 using Gazon.Player;
+using Gazon.World;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -14,7 +15,11 @@ namespace Gazon.Core
         DaySummary,
         Fired,
         IrlEnding,
-        Paused
+        Paused,
+        Home,
+        DreamEnding,
+        Event,
+        Garage
     }
 
     // UnityEvent<T> сам по себе не показывается в инспекторе — нужен конкретный сериализуемый подкласс.
@@ -54,16 +59,26 @@ namespace Gazon.Core
         [SerializeField] private int returnsDone;
         [SerializeField] private int stolenCount;
 
-        [Header("Персистентно между днями (сбрасывается только в VILBERIS)")]
+        [Header("Персистентно между днями (чехлы и апгрейды сгорают при увольнении)")]
         [SerializeField] private int casesInventory;
         [SerializeField] private bool matUpgrade;
         [SerializeField] private bool micUpgrade;
         [SerializeField] private bool troikaUpgrade;
 
+        [SerializeField] private int scannerLevel;
+        [SerializeField] private int premisesLevel; // куплено
+        [SerializeField] private int premisesBuilt; // открыто: ремонт идёт ночью
+        private CharacterData character;
+        private int gifts;
+        private bool dentForgiven;
+
+        private HomeActivityData home; // вчерашний вечер, действует всю сегодняшнюю смену
+
         // MVP: G.fineT (16-30с, 35% шанс абсурдного штрафа) и G.phoneCheckT (раз в 1с, 10% шанс
         // штрафа за телефон при клиентах у окна) — оба тикают только пока идёт смена.
         private float ambientFineTimer;
         private float phoneCheckTimer;
+        private float storiesTimer;
 
         [Header("События (подписка обычно из GameUI.Start(), код, не инспектор)")]
         public FloatEvent OnMoneyChanged;
@@ -91,6 +106,24 @@ namespace Gazon.Core
         public bool MatUpgrade => matUpgrade;
         public bool MicUpgrade => micUpgrade;
         public bool TroikaUpgrade => troikaUpgrade;
+        /// <summary>Чьи числа действуют сейчас: в смене «Перепутали бейджи» — чужие.</summary>
+        public CharacterData Character => state == GameState.Play || state == GameState.Paused ? Events.Wearing(character) : character;
+        public ScannerData Scanner => ContentDatabase.GetScanner(scannerLevel);
+        public bool HasNextScanner => scannerLevel + 1 < ContentDatabase.Scanners.Count;
+        public ScannerData NextScanner => ContentDatabase.GetScanner(scannerLevel + 1);
+        /// <summary>Помещение, в котором идёт смена.</summary>
+        public PremisesData Premises => ContentDatabase.GetPremises(premisesBuilt);
+        public int PremisesBuilt => premisesBuilt;
+        /// <summary>Ремонт куплен и начнётся ночью.</summary>
+        public bool RepairPending => premisesLevel > premisesBuilt;
+        public bool HasNextPremises => premisesBuilt + 1 < ContentDatabase.Premises.Count;
+        public PremisesData NextPremises => ContentDatabase.GetPremises(premisesBuilt + 1);
+        public ShiftEvents Events { get; private set; }
+        public Garage Garage { get; private set; }
+        /// <summary>Вчерашний вечер и сегодняшнее событие вместе.</summary>
+        public float ShiftSpeed => home.speedMultiplier * Events.Current.speedMultiplier;
+        public float ShiftPatience => home.patienceMultiplier * Events.PatienceMultiplier;
+        public float ReturnSeconds => Scanner.returnSeconds * (Garage.HotScanner ? 0.5f : 1f);
 
         private void Awake()
         {
@@ -100,17 +133,29 @@ namespace Gazon.Core
                 return;
             }
             Instance = this;
+            Time.timeScale = 0f; // стартуем в меню
+            FrameLimit.Apply(GameState.Menu);
+            Garage = new Garage(this);
+            Events = gameObject.AddComponent<ShiftEvents>();
+            gameObject.AddComponent<StillFrame>();
+            var save = SaveSystem.Load();
+            purple = save?.purple ?? false; // чтобы меню сразу было нужного цвета
+            character = ContentDatabase.GetCharacter(save?.character);
         }
 
         private void SetState(GameState s)
         {
             state = s;
+            // Вне смены мир стоит: иначе на паузе и в меню у клиентов таяло терпение,
+            // а коробки на приёмке копили штраф за просрочку.
+            Time.timeScale = s == GameState.Play ? 1f : 0f;
+            FrameLimit.Apply(s);
             OnStateChanged?.Invoke(s);
         }
 
         public void Toast(string message, string kind = "")
         {
-            OnToast?.Invoke(message, kind);
+            OnToast?.Invoke(Loc.T(message), kind);
         }
 
         // ---------- Экономика ----------
@@ -121,6 +166,15 @@ namespace Gazon.Core
             money += amount;
             dayEarned += amount;
             OnMoneyChanged?.Invoke(money);
+            Sfx.Play(Sound.Cash);
+        }
+
+        /// <summary>Сдельная оплата (приёмка, выдача, возврат): растёт с разрядом и помещением. Возвращает сумму для тоста.</summary>
+        public float EarnPay(float baseAmount)
+        {
+            float amount = Mathf.Round(baseAmount * PayMultiplierForDay(day) * Premises.payMultiplier * Events.Current.payMultiplier);
+            Earn(amount);
+            return amount;
         }
 
         /// <summary>Трата (покупка апгрейда/ирл-концовки) — НЕ считается заработком дня.</summary>
@@ -130,12 +184,29 @@ namespace Gazon.Core
             OnMoneyChanged?.Invoke(money);
         }
 
+        /// <summary>Подарки, премии и сделки на стороне: заработком дня тоже не считаются.</summary>
+        public void Receive(float amount)
+        {
+            if (amount == 0f) return;
+            money += amount;
+            OnMoneyChanged?.Invoke(money);
+            if (amount > 0f) Sfx.Play(Sound.Cash);
+        }
+
         public void Fine(float amount, string reason)
         {
+            amount = Mathf.Round(amount * Events.FineMultiplier);
+            if (amount <= 0f)
+            {
+                Toast(Events.FreeFineToast(reason), "good");
+                return;
+            }
             money -= amount;
             finesTotal += amount;
             OnMoneyChanged?.Invoke(money);
-            Toast($"⚠ {reason}. −{amount:0} ₽", "bad");
+            Sfx.Play(Sound.Fine);
+            string text = Loc.T(reason);
+            Toast($"⚠ {text}{(text.EndsWith(".") ? "" : ".")} −{amount:0} ₽", "bad");
         }
 
         public void AddRating(float delta)
@@ -144,7 +215,12 @@ namespace Gazon.Core
             OnRatingChanged?.Invoke(rating);
         }
 
-        public void RecordServed() => servedCount++;
+        public void RecordServed()
+        {
+            servedCount++;
+            Events.Signal(ShiftSignal.Served);
+        }
+
         public void RecordAngryCustomer() => angryCount++;
         public void RecordReturnProcessed() => returnsDone++;
 
@@ -152,7 +228,10 @@ namespace Gazon.Core
         {
             stolenCount++;
             casesInventory++;
+            Garage.AddHeat(Garage.StealHeat);
         }
+
+        public void ChangeCases(int delta) => casesInventory = Mathf.Max(0, casesInventory + delta);
 
         // ---------- Донат-магазин ----------
 
@@ -170,7 +249,7 @@ namespace Gazon.Core
                 case "troika": troikaUpgrade = true; break;
             }
             OnMoneyChanged?.Invoke(money);
-            Toast("💳 Куплено: " + data.name, "good");
+            Toast(Loc.F("💳 Куплено: {0}", data.name), "good");
             return true;
         }
 
@@ -185,12 +264,80 @@ namespace Gazon.Core
             };
         }
 
+        /// <summary>Еда и расходники: действуют сразу, купить можно сколько угодно раз.</summary>
+        public bool BuyConsumable(ConsumableData item)
+        {
+            if (money < item.price || PlayerBuffs.Instance == null) return false;
+            Spend(item.price);
+            PlayerBuffs.Instance.Consume(item);
+            Toast(Loc.F("{0}. Пошло!", item.name), "good");
+            return true;
+        }
+
         public void SellCase()
         {
             if (casesInventory < 1) return;
             casesInventory--;
             Earn(150f);
             Toast("📱 Чехол ушёл за 150 ₽. Улицы помнят.", "good");
+        }
+
+        /// <summary>Сканеры берутся только по очереди: продавец не уверен, что вы справитесь.</summary>
+        public bool BuyScanner()
+        {
+            if (!HasNextScanner || money < NextScanner.price) return false;
+            Spend(NextScanner.price);
+            scannerLevel++;
+            Toast(Loc.F("🎁 Новый сканер: {0}", Scanner.name), "good");
+            return true;
+        }
+
+        /// <summary>Помещение расширяется по одной ступени за ночь: бригада одна.</summary>
+        public bool BuyPremises()
+        {
+            if (RepairPending || !HasNextPremises || money < NextPremises.price) return false;
+            Spend(NextPremises.price);
+            premisesLevel = premisesBuilt + 1;
+            Toast("🔨 Бригада приедет ночью. Просили убрать ценное и не спрашивать.", "good");
+            return true;
+        }
+
+        /// <summary>С МЕРТВЕХа и дальше первая помятая коробка за смену сходит с рук.</summary>
+        public bool TryForgiveDent()
+        {
+            if (dentForgiven || !Scanner.forgivesDent) return false;
+            dentForgiven = true;
+            Toast("📦 МЕРТВЕХ заметил вмятину раньше вас. Штрафа нет.", "good");
+            return true;
+        }
+
+        // ---------- Мечта ----------
+
+        /// <summary>Цель у каждого своя (characters.goal), цена одна — Design/Economy/upgrades.md.</summary>
+        public const float DreamPrice = 150000f;
+
+        private static readonly (float money, float gift)[] Gifts =
+        {
+            (10000f, 1000f), (25000f, 2000f), (50000f, 3000f), (75000f, 4000f)
+        };
+
+        public bool BuyDream()
+        {
+            if (state != GameState.Home || money < DreamPrice) return false;
+            Spend(DreamPrice);
+            SaveSystem.Clear();
+            SetState(GameState.DreamEnding);
+            return true;
+        }
+
+        private void GiveGifts()
+        {
+            while (gifts < Gifts.Length && money >= Gifts[gifts].money)
+            {
+                float gift = Gifts[gifts++].gift;
+                Receive(gift);
+                Toast(Loc.F("🎁 Мама нашла в куртке {0} ₽ и доложила в чемодан. Записка: «4 звезды».", gift), "good");
+            }
         }
 
         public const float IrlEndingPrice = 400000f;
@@ -200,34 +347,76 @@ namespace Gazon.Core
             if (money < IrlEndingPrice) return false;
             money -= IrlEndingPrice;
             OnMoneyChanged?.Invoke(money);
+            SaveSystem.Clear();
+            ShiftReset.CancelModals();
             SetState(GameState.IrlEnding);
             return true;
         }
 
         // ---------- Цикл смены/дня ----------
 
-        /// <summary>Вызывается один раз с главного меню ("Начать смену"). MVP: money/rating/day
-        /// всегда сбрасываются здесь — апгрейды и чехлы НЕ трогаются (см. класс-комментарий).</summary>
-        public void StartNewGame()
+        /// <summary>"Новая игра" из меню — полностью с нуля, включая цвет работодателя.</summary>
+        public void StartNewGame(string characterKey) => StartFrom(new SaveData { character = characterKey });
+
+        /// <summary>"Продолжить" из меню — с начала дня, на котором остановились.</summary>
+        public void ContinueGame() => StartFrom(SaveSystem.Load() ?? new SaveData());
+
+        private void StartFrom(SaveData data)
         {
-            day = 1;
-            money = 0f;
-            rating = 5f;
-            PlayerBuffs.Instance?.ResetForNewGame();
-            InputLock.ResetAll();
-            StartShift(1);
+            money = data.money;
+            rating = data.rating;
+            casesInventory = data.cases;
+            matUpgrade = data.mat;
+            micUpgrade = data.mic;
+            troikaUpgrade = data.troika;
+            purple = data.purple;
+            home = ContentDatabase.GetHomeActivity(data.home);
+            character = ContentDatabase.GetCharacter(data.character);
+            scannerLevel = data.scanner;
+            premisesLevel = data.premises;
+            premisesBuilt = data.premisesBuilt;
+            gifts = data.gifts;
+            Events.Load(data);
+            Garage.Load(data);
+            StartShift(data.day, keepShelves: false);
         }
 
-        public void StartShift(int startDay)
+        private SaveData Snapshot(int forDay)
         {
+            var data = new SaveData
+            {
+                day = forDay, money = money, rating = rating, cases = casesInventory,
+                mat = matUpgrade, mic = micUpgrade, troika = troikaUpgrade, purple = purple, home = home.key,
+                character = character.key, scanner = scannerLevel, gifts = gifts,
+                premises = premisesLevel, premisesBuilt = premisesBuilt
+            };
+            Events.Store(data);
+            Garage.Store(data);
+            return data;
+        }
+
+        private bool renovated; // утром открылся ремонт: сказать об этом, когда закроется карточка события
+
+        private void StartShift(int startDay, bool keepShelves)
+        {
+            ShiftReset.Run(keepShelves);
+            System.GC.Collect(); // прибираемся в памяти до открытия, а не посреди очереди
             day = startDay;
-            shiftTimeRemaining = ShiftDurationForDay(day) + (troikaUpgrade ? 20f : 0f);
+            renovated = RepairPending;
+            premisesBuilt = premisesLevel;
+            if (PremisesController.Instance != null) PremisesController.Instance.Apply(premisesBuilt);
+            Events.StartShift(day);
+            SaveSystem.Write(Snapshot(day));
+            shiftTimeRemaining = ShiftDurationForDay(day) + (troikaUpgrade ? 20f : 0f) + home.shiftDeltaSeconds;
+            if (home.dopamineSeconds > 0f && PlayerBuffs.Instance != null)
+                PlayerBuffs.Instance.GrantDopamine(home.dopamineSeconds);
             dayEarned = 0f;
             finesTotal = 0f;
             servedCount = 0;
             angryCount = 0;
             returnsDone = 0;
             stolenCount = 0;
+            dentForgiven = false;
 
             OnMoneyChanged?.Invoke(money);
             OnRatingChanged?.Invoke(rating);
@@ -235,14 +424,43 @@ namespace Gazon.Core
             OnShiftTimeChanged?.Invoke(shiftTimeRemaining);
             ambientFineTimer = 14f + UnityEngine.Random.value * 10f; // MVP: G.fineT=14+Math.random()*10
             phoneCheckTimer = 1f;
-            SetState(GameState.Play);
+            storiesTimer = StoriesInterval;
+            if (Events.HasCard) SetState(GameState.Event);
+            else OpenShift();
+        }
 
+        /// <summary>Карточка события (если была) закрыта — двери открыты.</summary>
+        public void OpenShift()
+        {
+            SetState(GameState.Play);
+            Sfx.Play(Sound.Bell);
+
+            if (!string.IsNullOrEmpty(home.morning)) Toast(home.morning);
+            if (renovated)
+            {
+                Toast(Premises.morning, "good");
+                Toast("📱 GAZON: «Поздравляем с ростом! Аренда выросла вместе с вами»", "warn");
+            }
             if (troikaUpgrade)
                 Toast("🚌 Приехал на автобусе. +20 секунд к смене.", "good");
+            if (Garage.Inspected)
+                Toast("🕵 По залу ходит проверяющий в штатском. Воровать вдвое опаснее.", "warn");
         }
+
+        /// <summary>Находка посреди смены: карточка открыта — время стоит.</summary>
+        public void OpenCard()
+        {
+            ShiftReset.CancelModals();
+            SetState(GameState.Event);
+        }
+
+        public void CloseCard() => SetState(GameState.Play);
+
+        public void AddShiftTime(float seconds) => shiftTimeRemaining = Mathf.Max(30f, shiftTimeRemaining + seconds);
 
         private void Update()
         {
+            FrameLimit.FitResolution();
             if (state != GameState.Play) return;
 
             shiftTimeRemaining -= Time.deltaTime;
@@ -256,6 +474,22 @@ namespace Gazon.Core
 
             UpdateAmbientFine();
             UpdatePhoneRisk();
+            UpdateStories();
+        }
+
+        private const float StoriesInterval = 5.3f;
+
+        /// <summary>MVP: с микрофоном каждые ~5.3 сек 25% шанс, что фристайл попал в сторис (+20 ₽).</summary>
+        private void UpdateStories()
+        {
+            if (!micUpgrade) return;
+            storiesTimer -= Time.deltaTime;
+            if (storiesTimer > 0f) return;
+
+            storiesTimer = StoriesInterval;
+            if (UnityEngine.Random.value >= 0.25f) return;
+            Earn(20f);
+            Toast("🎤 Ваш фристайл попал в сторис. +20 ₽", "good");
         }
 
         /// <summary>MVP: каждые 16-30 сек, 35% шанс случайного абсурдного штрафа.</summary>
@@ -268,14 +502,14 @@ namespace Gazon.Core
             if (UnityEngine.Random.value < 0.35f)
             {
                 var f = ContentDatabase.RandomFine(onlyAbsurd: true);
-                if (!string.IsNullOrEmpty(f.reason)) Fine(f.amount, f.reason);
+                if (!string.IsNullOrEmpty(f.reason) && !Events.TakesAbsurdFine(f.reason, f.amount)) Fine(f.amount, f.reason);
             }
         }
 
         /// <summary>MVP: пока открыт телефон, раз в секунду 10% шанс штрафа, если кто-то ждёт у окна.</summary>
         private void UpdatePhoneRisk()
         {
-            if (!InputLock.PhoneOpen) return;
+            if (!Crew.AnyOnPhone) return;
 
             phoneCheckTimer -= Time.deltaTime;
             if (phoneCheckTimer > 0f) return;
@@ -285,7 +519,7 @@ namespace Gazon.Core
                 Fine(25f, "Залипание в телефон при клиентах");
         }
 
-        private static bool AnyCustomerAtWindow()
+        public static bool AnyCustomerAtWindow()
         {
             foreach (var c in Customer.Active)
                 if (c.State == CustomerState.AtWindow) return true;
@@ -294,19 +528,70 @@ namespace Gazon.Core
 
         private void EndShift()
         {
+            ShiftReset.CancelModals();
+            Sfx.Play(Sound.ShiftEnd);
+            OnShiftEnded?.Invoke(); // до смены состояния: экран ночи сразу рисует выбранные кадры
             SetState(GameState.NightInventory);
-            OnShiftEnded?.Invoke();
+
+            // Расчёт — после смены экрана: он убирает старые тосты, и эти игрок бы не увидел.
+            Events.SettleShift();
+            int late = Box.CountLateLeft();
+            if (late > 0 && !Garage.TryExcuse()) Fine(LateBoxFine * late, Loc.F("Поздняя поставка не разложена: {0} шт.", late));
+
+            // Данил и двадцать второй депозит
+            float deposit = Mathf.Floor(dayEarned * character.depositShare);
+            if (deposit > 0f)
+            {
+                Spend(deposit);
+                Toast(Loc.F("💸 Данил внёс депозит: −{0} ₽. День в карете.", deposit), "warn");
+            }
+        }
+
+        /// <summary>Ночью нашли Санька: пока он не предлагал долю, просто награда, потом — выбор.</summary>
+        public void SanyokCaught()
+        {
+            if (Garage.Open)
+            {
+                Events.ShowNight("sanyok_caught");
+                SetState(GameState.Event);
+                return;
+            }
+            int reward = character.nightReward;
+            Earn(reward);
+            Toast(Loc.F("📹 Товар найден в шкафчике Санька. Санёк говорит «это не то, чем кажется». +{0} ₽", reward), "good");
+            ShowDaySummary();
         }
 
         /// <summary>Вызывается NightInventoryController-ом после того, как игрок ответил на камеру.</summary>
         public void ShowDaySummary()
         {
+            home = ContentDatabase.GetHomeActivity("");
+            Garage.EndShift(honest: stolenCount == 0);
+            GiveGifts();
+            SaveSystem.Write(Snapshot(day + 1));
             SetState(GameState.DaySummary);
         }
 
-        public void AdvanceToNextDay()
+        public const float LateBoxFine = 50f;
+
+        public void GoHome()
         {
-            StartShift(day + 1);
+            Garage.StartEvening();
+            SetState(GameState.Home);
+        }
+
+        /// <summary>Вечер в гараже — вместо отдыха: утром ни бонусов, ни похмелья.</summary>
+        public void GoToGarage()
+        {
+            if (state == GameState.Home && Garage.Open) SetState(GameState.Garage);
+        }
+
+        /// <summary>Вечер выбран — наступает следующий день.</summary>
+        public void SpendEvening(string activityKey)
+        {
+            if (state != GameState.Home && state != GameState.Garage) return;
+            home = ContentDatabase.GetHomeActivity(activityKey);
+            StartShift(day + 1, keepShelves: true);
         }
 
         public void GoToMenu()
@@ -322,32 +607,44 @@ namespace Gazon.Core
 
         public void Fire(string reason)
         {
+            ShiftReset.CancelModals();
+            Sfx.Play(Sound.Angry);
+            // Пишем сразу: перезаход в игру от увольнения не спасает. День и половина денег остаются,
+            // чехлы, апгрейды и товар на полках — нет. Долг VILBERIS не прощает.
+            var data = new SaveData
+            {
+                day = day, money = money > 0f ? Mathf.Floor(money / 2f) : money, purple = true,
+                character = character.key, gifts = gifts
+            };
+            Events.Store(data);
+            data.eventKey = ""; // день тот же, но событие в нём уже было
+            SaveSystem.Write(data);
+            OnFired?.Invoke(reason); // до смены состояния: экран увольнения сразу рисует причину
             SetState(GameState.Fired);
-            OnFired?.Invoke(reason);
         }
 
         public void RehireAtVilberis()
         {
-            purple = true;
-            matUpgrade = micUpgrade = troikaUpgrade = false;
-            casesInventory = 0;
-            StartNewGame();
+            StartFrom(SaveSystem.Load() ?? new SaveData { purple = true, character = character.key });
         }
 
-        public string CurrentRankTitle() => ContentDatabase.RankFor(dayEarned, purple);
+        public string CurrentRankTitle() => ContentDatabase.RankFor(dayEarned / PayMultiplierForDay(day), purple);
 
         // ---------- Формулы MVP (см. Docs/GDD.md) ----------
+
+        /// <summary>Разряд: +3,5% к сдельной оплате за день, потолок ×3.2 (см. Design/Economy/upgrades.md).</summary>
+        public static float PayMultiplierForDay(int forDay) => Mathf.Min(3.2f, 1f + 0.035f * (forDay - 1));
 
         /// <summary>MVP: Math.max(120, 180-(day-1)*5).</summary>
         public static float ShiftDurationForDay(int forDay) => Mathf.Max(120f, 180f - (forDay - 1) * 5f);
 
-        /// <summary>MVP: Math.max(30, 48-day*2).</summary>
-        public static float TruckIntervalForDay(int forDay) => Mathf.Max(30f, 48f - forDay * 2f);
+        /// <summary>Чуть реже, чем в MVP (там 30 и 48): на первых днях не успевали разложить партию.</summary>
+        public static float TruckIntervalForDay(int forDay) => Mathf.Max(36f, 56f - forDay * 2f);
 
         /// <summary>MVP: Math.min(4+day*2, 12).</summary>
         public static int BoxesPerTruckForDay(int forDay) => Mathf.Min(4 + forDay * 2, 12);
 
-        /// <summary>MVP: Math.max(3.2, 8-day).</summary>
-        public static float CustomerSpawnIntervalForDay(int forDay) => Mathf.Max(3.2f, 8f - forDay);
+        /// <summary>Чуть реже, чем в MVP (там 3.2 и 8).</summary>
+        public static float CustomerSpawnIntervalForDay(int forDay) => Mathf.Max(4.2f, 9.5f - forDay);
     }
 }

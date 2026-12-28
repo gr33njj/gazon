@@ -23,7 +23,8 @@ CREATE TABLE customer_archetypes (
 
 CREATE TABLE dialogue_lines (
   uuid          TEXT PRIMARY KEY REFERENCES entities(uuid),
-  category      TEXT NOT NULL,              -- 'spawn' | 'nocode' | 'angry' | 'fitting' | 'happy' | 'babka_spawn'
+  category      TEXT NOT NULL,              -- 'spawn' | 'nocode' | 'angry' | 'fitting' | 'fitting_return' | 'happy' |
+                                            -- 'babka_*' | 'shopaholic_*' | 'baddie_*' | 'relative_*' | 'slip' (см. Customer.cs)
   archetype     TEXT REFERENCES customer_archetypes(name),  -- NULL = общая реплика
   text          TEXT NOT NULL
 );
@@ -61,4 +62,133 @@ CREATE TABLE ranks (
   title           TEXT NOT NULL,
   min_day_earned  INTEGER NOT NULL,         -- нижняя граница dayEarned для этого звания
   is_purple_variant INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE camera_frames (
+  uuid        TEXT PRIMARY KEY REFERENCES entities(uuid),
+  time        TEXT NOT NULL,                -- время на записи, 'ЧЧ:ММ'
+  text        TEXT NOT NULL,
+  is_correct  INTEGER NOT NULL DEFAULT 0    -- 1 = улика; на экране всегда 1 улика + 3 пустых кадра
+);
+
+CREATE TABLE consumables (                  -- вкладка «Хавчик» в телефоне, действует сразу после покупки
+  uuid          TEXT PRIMARY KEY REFERENCES entities(uuid),
+  key           TEXT NOT NULL UNIQUE,       -- 'chacha' | 'vape' (эффект по ключу — PlayerBuffs.Consume)
+  name          TEXT NOT NULL,
+  description   TEXT NOT NULL,
+  price         INTEGER NOT NULL,
+  seconds       REAL NOT NULL
+);
+
+CREATE TABLE home_activities (              -- чем заняться после смены; эффект — на весь следующий день
+  uuid                TEXT PRIMARY KEY REFERENCES entities(uuid),
+  key                 TEXT NOT NULL UNIQUE,
+  name                TEXT NOT NULL,
+  description         TEXT NOT NULL,
+  morning             TEXT NOT NULL,              -- тост утром, '' = молчим
+  speed_multiplier    REAL NOT NULL DEFAULT 1,
+  patience_multiplier REAL NOT NULL DEFAULT 1,    -- скорость, с которой тает терпение клиентов
+  dopamine_seconds    REAL NOT NULL DEFAULT 0,
+  shift_delta_seconds REAL NOT NULL DEFAULT 0
+);
+
+CREATE TABLE characters (                   -- за кого играем; числа — навыки, база для сравнения в комментариях
+  uuid               TEXT PRIMARY KEY REFERENCES entities(uuid),
+  key                TEXT NOT NULL UNIQUE,
+  name               TEXT NOT NULL,          -- с эмодзи, это иконка на экране выбора
+  title              TEXT NOT NULL,
+  story              TEXT NOT NULL,
+  skill              TEXT NOT NULL,          -- сильный навык словами
+  plus               TEXT NOT NULL,
+  minus              TEXT NOT NULL,
+  quote              TEXT NOT NULL,
+  goal               TEXT NOT NULL,          -- на что копит (кнопка дома)
+  ending             TEXT NOT NULL,          -- текст концовки
+  lift_presses       INTEGER NOT NULL DEFAULT 10,
+  heavy_speed        REAL NOT NULL DEFAULT 0.75,
+  dock_seconds       REAL NOT NULL DEFAULT 60,
+  smile_seconds      REAL NOT NULL DEFAULT 10,
+  counter_patience   REAL NOT NULL DEFAULT 1,    -- множитель, пока стоит у стойки
+  eye_options        INTEGER NOT NULL DEFAULT 3, -- вариантов в «Глазе Бога»
+  unpacks            INTEGER NOT NULL DEFAULT 0, -- 1 = крадёт чехол, а коробку оставляет
+  steal_risk         REAL NOT NULL DEFAULT 1,
+  deposit_share      REAL NOT NULL DEFAULT 0,    -- доля заработка смены, уходящая в казино
+  cameras_crossed    INTEGER NOT NULL DEFAULT 0, -- лишних ночных камер зачёркнуто
+  night_reward       INTEGER NOT NULL DEFAULT 50,
+  courier_chance     REAL NOT NULL DEFAULT 0.55,
+  mistake_multiplier REAL NOT NULL DEFAULT 1     -- цена ошибок в QTE и мини-играх
+);
+
+CREATE TABLE scanners (                     -- покупаются по очереди, порядок строк = уровень
+  uuid                TEXT PRIMARY KEY REFERENCES entities(uuid),
+  key                 TEXT NOT NULL UNIQUE,
+  name                TEXT NOT NULL,
+  description         TEXT NOT NULL,
+  sound               TEXT NOT NULL,         -- что говорит после возврата, '' = молчит
+  price               INTEGER NOT NULL,
+  return_seconds      REAL NOT NULL,
+  qte_seconds         REAL NOT NULL,
+  patience_multiplier REAL NOT NULL DEFAULT 1,
+  forgives_dent       INTEGER NOT NULL DEFAULT 0, -- 1 = первая помятая за смену без штрафа
+  beam                INTEGER NOT NULL DEFAULT 0  -- 1 = стреляет лучом (MondeoScanner)
+);
+
+CREATE TABLE premises (                     -- ремонт и расширение ПВЗ, по очереди, порядок строк = ступень (RoomLayout)
+  uuid                TEXT PRIMARY KEY REFERENCES entities(uuid),
+  key                 TEXT NOT NULL UNIQUE,
+  name                TEXT NOT NULL,
+  description         TEXT NOT NULL,
+  morning             TEXT NOT NULL,         -- что видно утром после ремонта
+  price               INTEGER NOT NULL,
+  puddles             INTEGER NOT NULL,      -- сколько луж за визит оставляет грязнулька
+  patience_multiplier REAL NOT NULL DEFAULT 1,
+  pay_multiplier      REAL NOT NULL DEFAULT 1, -- к сдельной оплате: точка повышенного класса
+  cells               INTEGER NOT NULL,      -- для карточки в телефоне, сами ячейки ставит SceneBuilder
+  windows             INTEGER NOT NULL
+);
+
+CREATE TABLE events (                       -- события смены: карточка с выбором, порядок строк = очередь показа
+  uuid                TEXT PRIMARY KEY REFERENCES entities(uuid),
+  key                 TEXT NOT NULL UNIQUE,  -- особые правила по ключу: ShiftEvents.cs
+  kind                TEXT NOT NULL CHECK (kind IN ('day','random','night','raid','act','task','note')),
+  day                 INTEGER NOT NULL DEFAULT 0, -- для 'day': с какого дня (опоздавшие показываются по одному в смену)
+  from_money          INTEGER NOT NULL DEFAULT 0, -- для 'act': с каких денег на счету
+  title               TEXT NOT NULL,
+  text                TEXT NOT NULL,
+  speed_multiplier    REAL NOT NULL DEFAULT 1,
+  patience_multiplier REAL NOT NULL DEFAULT 1,
+  spawn_multiplier    REAL NOT NULL DEFAULT 1, -- к паузе между клиентами: меньше 1 — идут чаще
+  pay_multiplier      REAL NOT NULL DEFAULT 1,
+  fine_multiplier     REAL NOT NULL DEFAULT 1, -- 0 — штрафы уходят другим
+  boxes_multiplier    REAL NOT NULL DEFAULT 1, -- к партии в газели
+  goal                INTEGER NOT NULL DEFAULT 0, -- для 'task': сколько раз; 0 — просто не нарушить до конца смены
+  reward              INTEGER NOT NULL DEFAULT 0  -- для 'task': премия, умножается на разряд
+);
+
+CREATE TABLE event_options (                -- кнопки карточки
+  uuid      TEXT PRIMARY KEY REFERENCES entities(uuid),
+  event_key TEXT NOT NULL REFERENCES events(key),
+  key       TEXT NOT NULL,                   -- пишется в сохранение: 'dimon=give'
+  label     TEXT NOT NULL,
+  result    TEXT NOT NULL,                   -- тост после выбора
+  money     INTEGER NOT NULL DEFAULT 0,
+  rating    REAL NOT NULL DEFAULT 0,
+  cases     INTEGER NOT NULL DEFAULT 0,
+  heat      INTEGER NOT NULL DEFAULT 0,      -- палево, %
+  seconds   INTEGER NOT NULL DEFAULT 0,      -- к длине смены
+  UNIQUE (event_key, key)
+);
+
+CREATE TABLE garage_deals (                 -- гараж Санька: одна сделка за вечер, эффект по ключу в Garage.cs
+  uuid        TEXT PRIMARY KEY REFERENCES entities(uuid),
+  key         TEXT NOT NULL UNIQUE,
+  name        TEXT NOT NULL,
+  description TEXT NOT NULL,
+  price       INTEGER NOT NULL
+);
+
+CREATE TABLE translations (                 -- перевод любого текста игры: и контента из таблиц выше, и строк из C#
+  uuid  TEXT PRIMARY KEY REFERENCES entities(uuid),
+  ru    TEXT NOT NULL UNIQUE,               -- оригинал, он же ключ (Loc.T)
+  en    TEXT NOT NULL
 );

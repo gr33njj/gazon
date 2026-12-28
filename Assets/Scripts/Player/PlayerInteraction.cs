@@ -21,8 +21,8 @@ namespace Gazon.Player
 
         [SerializeField] private Camera playerCamera;
         [SerializeField] private Transform handAnchor;
-        [SerializeField] private float interactRange = 2.9f;
-        [SerializeField] private LayerMask interactableMask = ~0;
+        [SerializeField] private float interactRange = 3.1f;
+        [SerializeField] private LayerMask interactableMask = Physics.DefaultRaycastLayers;
 
         public StringEvent OnPromptChanged;
 
@@ -30,12 +30,22 @@ namespace Gazon.Player
         public float HoldProgress01 { get; private set; }
         public bool IsHolding { get; private set; }
 
+        public IInteractable Target => currentTarget;
+        public Transform HandAnchor => handAnchor;
+
         private IInteractable currentTarget;
         private float holdTimer;
+
+        // Целиться в коробку точно в край не нужно: если луч промахнулся, берём ближайшую к прицелу в этом радиусе.
+        private const float AimHelp = 0.22f;
+        // Насколько дальше обычного можно отойти, не бросив начатое.
+        private const float HoldSlack = 1f;
+        private static readonly RaycastHit[] Near = new RaycastHit[24];
 
         private void Awake()
         {
             Instance = this;
+            gameObject.AddComponent<MondeoScanner>().Init(playerCamera);
         }
 
         private bool CanAct => GameManager.Instance != null
@@ -52,7 +62,7 @@ namespace Gazon.Player
                 return;
             }
 
-            currentTarget = FindTarget();
+            if (!KeepsHolding()) currentTarget = FindTarget();
             string prompt = currentTarget?.GetPrompt(this) ?? string.Empty;
             OnPromptChanged?.Invoke(prompt);
 
@@ -78,6 +88,8 @@ namespace Gazon.Player
                 if (holdTimer >= holdable.HoldDuration)
                 {
                     ResetHold();
+                    // Цель могла исчезнуть (лужа вытерта), а швабра смотрит на Target ещё в этом же кадре.
+                    currentTarget = null;
                     holdable.Interact(this);
                 }
             }
@@ -86,6 +98,11 @@ namespace Gazon.Player
                 ResetHold();
             }
         }
+
+        /// <summary>Начал держать E — дальше целиться не нужно, лишь бы не отпустил и не ушёл.</summary>
+        private bool KeepsHolding() =>
+            IsHolding && Input.GetKey(KeyCode.E) && currentTarget is MonoBehaviour target && target != null
+            && Vector3.Distance(playerCamera.transform.position, target.transform.position) < interactRange + HoldSlack;
 
         private void ResetHold()
         {
@@ -97,17 +114,42 @@ namespace Gazon.Player
         private IInteractable FindTarget()
         {
             var ray = new Ray(playerCamera.transform.position, playerCamera.transform.forward);
-            if (Physics.Raycast(ray, out var hit, interactRange, interactableMask))
-                return hit.collider.GetComponentInParent<IInteractable>();
-            return null;
+            IInteractable exact = null;
+            if (Physics.Raycast(ray, out var hit, interactRange, interactableMask, QueryTriggerInteraction.Collide))
+                exact = hit.collider.GetComponentInParent<IInteractable>();
+            if (exact != null && !string.IsNullOrEmpty(exact.GetPrompt(this))) return exact;
+            // Пустая ячейка взгляд не загораживает (она триггер), а вот стена и стойка — да.
+            float reach = Physics.Raycast(ray, out var wall, interactRange, interactableMask, QueryTriggerInteraction.Ignore)
+                ? wall.distance : interactRange;
+            return FindNearAim(ray, reach) ?? exact;
+        }
+
+        private IInteractable FindNearAim(Ray ray, float reach)
+        {
+            IInteractable best = null;
+            float bestAngle = float.MaxValue;
+            int count = Physics.SphereCastNonAlloc(ray, AimHelp, Near, reach, interactableMask, QueryTriggerInteraction.Collide);
+            for (int i = 0; i < count; i++)
+            {
+                var candidate = Near[i].collider.GetComponentInParent<IInteractable>();
+                if (candidate is not Box && candidate is not ShelfCell) continue;
+                float angle = Vector3.Angle(ray.direction, Near[i].collider.bounds.center - ray.origin);
+                if (angle >= bestAngle || string.IsNullOrEmpty(candidate.GetPrompt(this))) continue;
+                best = candidate;
+                bestAngle = angle;
+            }
+            return best;
         }
 
         public void PickUpBox(Box box)
         {
+            if (MopBucket.InHands) MopBucket.Instance.PutBack(byItself: true);
             CarriedBox = box;
+            box.SetCollider(false); // в руках коробка не должна ловить луч и толкать самого игрока
             box.transform.SetParent(handAnchor);
             box.transform.localPosition = Vector3.zero;
             box.transform.localRotation = Quaternion.identity;
+            Sfx.Play(Sound.PickUp);
         }
 
         public void DropCarriedBox(bool destroyBox = false)
@@ -116,6 +158,8 @@ namespace Gazon.Player
             var box = CarriedBox;
             CarriedBox = null;
             box.transform.SetParent(null);
+            box.SetCollider(true);
+            Sfx.Play(Sound.Place);
             if (destroyBox) Destroy(box.gameObject);
         }
 
@@ -137,17 +181,42 @@ namespace Gazon.Player
                 return;
             }
 
+            var character = GameManager.Instance.Character;
+            if (box.IsPerson)
+            {
+                GameManager.Instance.Toast("Он сопротивляется. И матом.", "warn");
+                return;
+            }
+            if (box.IsEmptied)
+            {
+                GameManager.Instance.Toast("Тут уже вскрывали. Вы же и вскрывали.", "warn");
+                return;
+            }
+
+            if (Cat.IsOn(box))
+            {
+                GameManager.Instance.Toast("🐈 Кот смотрит. Свидетелей двое: он и его совесть, а у него её нет.", "warn");
+                return;
+            }
+
             int inHall = Customer.ActiveCount;
-            float catchChance = 0.18f + 0.06f * inHall;
+            float catchChance = (0.18f + 0.06f * inHall) * character.stealRisk * (GameManager.Instance.Garage.Inspected ? 2f : 1f);
             if (UnityEngine.Random.value < catchChance)
             {
                 GameManager.Instance.Fire("Служба безопасности видела, как вы «переставляли» коробку себе в рюкзак.");
                 return;
             }
 
+            GameManager.Instance.RecordStolenItem();
+            if (character.unpacks)
+            {
+                box.IsEmptied = true; // коробка остаётся на полке, её ещё можно выдать
+                GameManager.Instance.Toast("📱 Вскрыто и заклеено. Скотч ровнее заводского.", "good");
+                return;
+            }
+
             box.AssignedCell?.Release();
             Destroy(box.gameObject);
-            GameManager.Instance.RecordStolenItem();
             GameManager.Instance.Toast("🤫 Внутри был чехол на Poco X7 Pro Max 48px. Классика.", "good");
         }
     }

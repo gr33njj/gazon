@@ -2,7 +2,7 @@
   "customerArchetypes": [
     {
       "name": "normal",
-      "spawnWeight": 0.81,
+      "spawnWeight": 0.73,
       "basePatience": 34.0
     },
     {
@@ -14,6 +14,11 @@
       "name": "shopaholic",
       "spawnWeight": 0.09,
       "basePatience": 34.0
+    },
+    {
+      "name": "baddie",
+      "spawnWeight": 0.08,
+      "basePatience": 50.0
     }
   ],
   "dialogueLines": [
@@ -111,6 +116,341 @@
       "category": "babka_spawn",
       "archetype": "babka",
       "text": "Внученька, я заказала… что-то…"
+    },
+    {
+      "category": "spawn",
+      "archetype": "normal",
+      "text": "Мне одну. Ну, пять. Ну, посмотрим"
+    },
+    {
+      "category": "spawn",
+      "archetype": "normal",
+      "text": "Я по QR. Сейчас найду. Сейчас…"
+    },
+    {
+      "category": "spawn",
+      "archetype": "normal",
+      "text": "А пакетик дадите? А бесплатно?"
+    },
+    {
+      "category": "spawn",
+      "archetype": "normal",
+      "text": "Заказ на жену. Паспорт на меня. Жена не в курсе"
+    },
+    {
+      "category": "nocode",
+      "archetype": "normal",
+      "text": "Код удалил. Думал, мошенники"
+    },
+    {
+      "category": "nocode",
+      "archetype": "normal",
+      "text": "Вы же меня помните, я вчера орал"
+    },
+    {
+      "category": "babka_spawn",
+      "archetype": "babka",
+      "text": "Милок, мне внук заказал. Не сказал что"
+    },
+    {
+      "category": "babka_spawn",
+      "archetype": "babka",
+      "text": "Я только спросить. И забрать. И посидеть"
+    },
+    {
+      "category": "babka_wait",
+      "archetype": "babka",
+      "text": "Ну это… такое…"
+    },
+    {
+      "category": "babka_leave",
+      "archetype": "babka",
+      "text": "Ай, сама вспомню. Завтра."
+    },
+    {
+      "category": "shopaholic_spawn",
+      "archetype": "shopaholic",
+      "text": "Я на минуточку. Всё перемеряю."
+    },
+    {
+      "category": "shopaholic_spawn",
+      "archetype": "shopaholic",
+      "text": "Мне восемь коробок. Семь — на возврат"
+    },
+    {
+      "category": "shopaholic_fitting",
+      "archetype": "shopaholic",
+      "text": "Сейчас всё-всё перемеряю!"
+    },
+    {
+      "category": "shopaholic_return",
+      "archetype": "shopaholic",
+      "text": "Всё не подошло! Оформляйте!"
+    },
+    {
+      "category": "angry",
+      "archetype": "",
+      "text": "Я в соседний пойду! Там фиолетовые вежливые!"
+    },
+    {
+      "category": "angry",
+      "archetype": "",
+      "text": "Вы вообще работаете или живёте тут?"
+    },
+    {
+      "category": "angry",
+      "archetype": "",
+      "text": "Я сниму про вас рилс!"
+    },
+    {
+      "category": "baddie_spawn",
+      "archetype": "baddie",
+      "text": "Мне одну коробочку. И розетку"
+    },
+    {
+      "category": "baddie_spawn",
+      "archetype": "baddie",
+      "text": "Семь вечера — это утро, но с характером"
+    },
+    {
+      "category": "baddie_spawn",
+      "archetype": "baddie",
+      "text": "Лужа не моя. Она со мной пришла"
+    },
+    {
+      "category": "baddie_spawn",
+      "archetype": "baddie",
+      "text": "Паспорт? Сразу два. Второй чей-то"
+    },
+    {
+      "category": "baddie_guy_says",
+      "archetype": "",
+      "text": "Я с такими вообще не связываюсь"
+    },
+    {
+      "category": "baddie_guy_says",
+      "archetype": "",
+      "text": "Мне нужна серьёзная, домашняя"
+    },
+    {
+      "category": "baddie_guy_says",
+      "archetype": "",
+      "text": "Фу, клёш. Кто это вообще носит?"
+    },
+    {
+      "category": "baddie_guy_does",
+      "archetype": "",
+      "text": "Девушка, вам донести?"
+    },
+    {
+      "category": "baddie_guy_does",
+      "archetype": "",
+      "text": "А она в какую сторону пошла?"
+    },
+    {
+      "category": "baddie_guy_does",
+      "archetype": "",
+      "text": "Девушка, я тоже без шапки!"
+    },
+    {
+      "category": "relative_spawn",
+      "archetype": "",
+      "text": "Тут наших сдали? В тапках были"
+    },
+    {
+      "category": "relative_spawn",
+      "archetype": "",
+      "text": "Мне СМС: родственник ждёт в ячейке"
+    },
+    {
+      "category": "relative_happy",
+      "archetype": "",
+      "text": "Дышит! А можно оформить возврат?"
+    },
+    {
+      "category": "relative_happy",
+      "archetype": "",
+      "text": "В целости. Спасибо, что не кантовали"
+    },
+    {
+      "category": "guest_secret",
+      "archetype": "",
+      "text": "Не обращайте внимания, я просто записываю"
+    },
+    {
+      "category": "guest_blogger",
+      "archetype": "",
+      "text": "Всем привет, мы на дне! То есть в ПВЗ"
+    },
+    {
+      "category": "guest_grandpa",
+      "archetype": "",
+      "text": "Паспорт? Он со мной остался. Там"
+    },
+    {
+      "category": "garage",
+      "archetype": "",
+      "text": "«Поко упал на фоне заявлений. Каких — не скажу»"
+    },
+    {
+      "category": "garage",
+      "archetype": "",
+      "text": "«Рынок на дне. Мы под ним, это гараж»"
+    },
+    {
+      "category": "garage",
+      "archetype": "",
+      "text": "«Аналитики ждут роста. Аналитики — это я и Толян»"
+    },
+    {
+      "category": "garage",
+      "archetype": "",
+      "text": "«Гололёд. Люди падают, телефоны падают, чехлы растут»"
+    },
+    {
+      "category": "garage",
+      "archetype": "",
+      "text": "«Берут плохо. У людей телефоны кончились, одни кредиты»"
+    },
+    {
+      "category": "fitting",
+      "archetype": "",
+      "text": "Зеркало у вас полнит"
+    },
+    {
+      "category": "fitting_return",
+      "archetype": "",
+      "text": "Оформите возврат!"
+    },
+    {
+      "category": "fitting_return",
+      "archetype": "",
+      "text": "Я его почти не носил"
+    },
+    {
+      "category": "happy",
+      "archetype": "",
+      "text": "Пять звёзд. Мысленно"
+    },
+    {
+      "category": "happy",
+      "archetype": "",
+      "text": "Ого, даже не помято"
+    },
+    {
+      "category": "calm",
+      "archetype": "",
+      "text": "Как вы сегодня? Мне правда интересно"
+    },
+    {
+      "category": "calm",
+      "archetype": "",
+      "text": "Не торопитесь, я и постоять могу"
+    },
+    {
+      "category": "calm",
+      "archetype": "",
+      "text": "У вас уставший вид. Присядьте, я подожду"
+    },
+    {
+      "category": "calm",
+      "archetype": "",
+      "text": "Коробка мятая? Ничего, я тоже"
+    },
+    {
+      "category": "calm",
+      "archetype": "",
+      "text": "Я вам чай принёс. Он нормальный, честно"
+    },
+    {
+      "category": "guest_wedding",
+      "archetype": "",
+      "text": "Горько! Простите, я за заказом"
+    },
+    {
+      "category": "guest_wedding",
+      "archetype": "",
+      "text": "Мы от невесты. Она до сих пор в очереди"
+    },
+    {
+      "category": "guest_wedding",
+      "archetype": "",
+      "text": "Подарок у вас в ячейке, а мы уже на свадьбе"
+    },
+    {
+      "category": "guest_wedding",
+      "archetype": "",
+      "text": "Тамада сказал получить заказ на скорость"
+    },
+    {
+      "category": "guest_wedding",
+      "archetype": "",
+      "text": "Плакал весь ряд стеллажей"
+    },
+    {
+      "category": "babka_remembers",
+      "archetype": "",
+      "text": "Ячейку помню. И твою смену в четверг помню"
+    },
+    {
+      "category": "babka_remembers",
+      "archetype": "",
+      "text": "Мой заказ синий, а у того мужчины развод"
+    },
+    {
+      "category": "babka_remembers",
+      "archetype": "",
+      "text": "Пароль у тебя слабый, внучок"
+    },
+    {
+      "category": "babka_remembers",
+      "archetype": "",
+      "text": "Я всё вспомнила. Лучше бы не вспоминала"
+    },
+    {
+      "category": "livequeue_leave",
+      "archetype": "",
+      "text": "В чате решили уходить"
+    },
+    {
+      "category": "livequeue_leave",
+      "archetype": "",
+      "text": "Я с ними. Админ сказал"
+    },
+    {
+      "category": "livequeue_leave",
+      "archetype": "",
+      "text": "Из солидарности, ничего личного"
+    },
+    {
+      "category": "slip",
+      "archetype": "",
+      "text": "Скользко у вас. Прям как в карьере"
+    },
+    {
+      "category": "slip",
+      "archetype": "",
+      "text": "Я полежу. Тут очередь быстрее идёт"
+    },
+    {
+      "category": "slip",
+      "archetype": "",
+      "text": "Отзыв напишу лёжа. Всё равно тут"
+    },
+    {
+      "category": "slip",
+      "archetype": "",
+      "text": "Пол поставил мне одну звезду"
+    },
+    {
+      "category": "slip",
+      "archetype": "",
+      "text": "Не поднимайте, я впервые за год отдыхаю"
+    },
+    {
+      "category": "slip",
+      "archetype": "",
+      "text": "Табличку бы. Хотя кто их читает"
     }
   ],
   "shopUpgrades": [
@@ -165,6 +505,31 @@
       "isAbsurd": true
     },
     {
+      "reason": "Моргали чаще, чем предусмотрено регламентом",
+      "amount": 15,
+      "isAbsurd": true
+    },
+    {
+      "reason": "Клиент ушёл довольным, но без отзыва",
+      "amount": 20,
+      "isAbsurd": true
+    },
+    {
+      "reason": "Коробка стояла логотипом к стене. Логотипу обидно",
+      "amount": 25,
+      "isAbsurd": true
+    },
+    {
+      "reason": "Пользовались кулером в рабочее время",
+      "amount": 10,
+      "isAbsurd": true
+    },
+    {
+      "reason": "Тень сотрудника не в фирменных цветах",
+      "amount": 30,
+      "isAbsurd": true
+    },
+    {
       "reason": "Помятая коробка (спасибо курьеру)",
       "amount": 20,
       "isAbsurd": false
@@ -197,6 +562,21 @@
     {
       "reason": "Жалоба на лексику сотрудника",
       "amount": 40,
+      "isAbsurd": false
+    },
+    {
+      "reason": "Поздняя поставка не разложена",
+      "amount": 50,
+      "isAbsurd": false
+    },
+    {
+      "reason": "Не дотерпел. Химчистка формы за ваш счёт",
+      "amount": 50,
+      "isAbsurd": false
+    },
+    {
+      "reason": "Спалили: ПВЗ закрыт, сотрудник «на складе». Жалоба",
+      "amount": 60,
       "isAbsurd": false
     }
   ],
@@ -264,6 +644,30 @@
     {
       "emoji": "📱",
       "text": "Чехол на Poco X7 Pro Max 48px — валюта улиц"
+    },
+    {
+      "emoji": "🪑",
+      "text": "Стул для сотрудника: 1 шт. Сотрудников: 1. Сидеть: штраф"
+    },
+    {
+      "emoji": "📉",
+      "text": "Рейтинг упал, потому что вы на него посмотрели"
+    },
+    {
+      "emoji": "🎁",
+      "text": "Тимбилдинг: вся команда (ты) разгружает газель"
+    },
+    {
+      "emoji": "🧯",
+      "text": "Горят сроки, склад и немножко ты"
+    },
+    {
+      "emoji": "🪪",
+      "text": "«Паспорт дома, но я его наизусть знаю»"
+    },
+    {
+      "emoji": "🧦",
+      "text": "47 пар носков. Возврат: 93 носка. Где носок?"
     }
   ],
   "babkaItems": [
@@ -294,6 +698,22 @@
     {
       "name": "Тонометр",
       "hint": "давление мерить… ну вы поняли…"
+    },
+    {
+      "name": "Дрель-шуруповёрт",
+      "hint": "соседа воспитывать… по утрам…"
+    },
+    {
+      "name": "Блёсны, набор 12 шт.",
+      "hint": "блестит… дед просил… с крючком…"
+    },
+    {
+      "name": "Наклейки «Спасибо деду»",
+      "hint": "клеить… на «Ладу»… красивое…"
+    },
+    {
+      "name": "Массажёр для шеи",
+      "hint": "жужжит… но для шеи!.."
     }
   ],
   "ranks": [
@@ -321,6 +741,2121 @@
       "title": "👑 Легенда фиолетовой империи",
       "minDayEarned": 1100,
       "isPurpleVariant": true
+    }
+  ],
+  "cameraFrames": [
+    {
+      "time": "12:30",
+      "text": "Напарник Санёк что-то прячет в шкафчик. Похоже на чехол Poco X7 Pro Max 48px.",
+      "isCorrect": true
+    },
+    {
+      "time": "14:07",
+      "text": "Санёк выходит из зала. Куртка шуршит скотчем. На улице +27.",
+      "isCorrect": true
+    },
+    {
+      "time": "09:18",
+      "text": "Санёк «проверяет вес» коробки у себя в рюкзаке. Уже минут двадцать.",
+      "isCorrect": true
+    },
+    {
+      "time": "16:41",
+      "text": "Коробка сама едет к служебному выходу. Под ней — кроссовки Санька.",
+      "isCorrect": true
+    },
+    {
+      "time": "20:55",
+      "text": "Санёк клеит на товар стикер «Санёк». Аргументирует: «Тут же написано».",
+      "isCorrect": true
+    },
+    {
+      "time": "03:12",
+      "text": "Курьер зевает 14 секунд подряд. Впечатляет, но не улика.",
+      "isCorrect": false
+    },
+    {
+      "time": "07:45",
+      "text": "Кот. Просто кот. Откуда в ПВЗ кот?",
+      "isCorrect": false
+    },
+    {
+      "time": "18:02",
+      "text": "Вы залипаете в телефон. Это улика, но против вас.",
+      "isCorrect": false
+    },
+    {
+      "time": "11:11",
+      "text": "Бабушка кормит сканер печеньем. Сканер не против.",
+      "isCorrect": false
+    },
+    {
+      "time": "13:33",
+      "text": "Клиент 40 минут ищет QR-код. Находит себя.",
+      "isCorrect": false
+    },
+    {
+      "time": "15:20",
+      "text": "Шопоголичка примеряет штору примерочной. Сидит неплохо.",
+      "isCorrect": false
+    },
+    {
+      "time": "10:04",
+      "text": "Менеджер штрафует огнетушитель за красный цвет.",
+      "isCorrect": false
+    },
+    {
+      "time": "19:46",
+      "text": "Вы шепчете коробке «всё будет хорошо». Коробка помята.",
+      "isCorrect": false
+    },
+    {
+      "time": "00:00",
+      "text": "Пустой зал. Кто-то всё равно спрашивает, где его заказ.",
+      "isCorrect": false
+    }
+  ],
+  "consumables": [
+    {
+      "key": "chacha",
+      "name": "🧀 Чача с сырком",
+      "description": "40 секунд клиенты злятся медленнее. Мир слегка плывёт.",
+      "price": 120,
+      "seconds": 40.0
+    },
+    {
+      "key": "vape",
+      "name": "🌿 Одноразка с укропом",
+      "description": "30 секунд бегаешь быстрее. В туалет захочется вдвое скорее.",
+      "price": 90,
+      "seconds": 30.0
+    }
+  ],
+  "homeActivities": [
+    {
+      "key": "sleep",
+      "name": "😴 Лечь спать",
+      "description": "Как взрослый. Без последствий.",
+      "morning": "",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "dopamineSeconds": 0.0,
+      "shiftDeltaSeconds": 0.0
+    },
+    {
+      "key": "booze",
+      "name": "🍺 Бухать",
+      "description": "Утром на клиентов плевать, но ноги ватные.",
+      "morning": "🍺 Голова гудит. Клиенты бесят меньше, ноги идут медленнее.",
+      "speedMultiplier": 0.9,
+      "patienceMultiplier": 0.75,
+      "dopamineSeconds": 0.0,
+      "shiftDeltaSeconds": 0.0
+    },
+    {
+      "key": "hookah",
+      "name": "💨 Шиша с пацанами",
+      "description": "Утром ещё отпускает: дофамин на первую минуту.",
+      "morning": "💨 Со вчера ещё держит. Дофамин на минуту — жми [R].",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "dopamineSeconds": 60.0,
+      "shiftDeltaSeconds": 0.0
+    },
+    {
+      "key": "movie",
+      "name": "🎬 Кинчик до двух ночи",
+      "description": "Проспишь 15 секунд смены, зато под впечатлением.",
+      "morning": "🎬 Проспал. Смена на 15 секунд короче, зато кино было огонь.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "dopamineSeconds": 120.0,
+      "shiftDeltaSeconds": -15.0
+    }
+  ],
+  "characters": [
+    {
+      "key": "leha",
+      "name": "🏋 Лёха, 23",
+      "title": "Грузчик по жизни",
+      "story": "Копит на переезд к другу в Питер. Чемодан собран три года назад, бутерброд в нём уже можно прописать отдельно.",
+      "skill": "Тяжёлую коробку поднимает за 6 нажатий вместо 10 и не замедляется с ней",
+      "plus": "Приёмка просрочивается позже",
+      "minus": "Улыбка держится меньше: лицо не привыкло",
+      "quote": "«Я тут временно». Третий год",
+      "goal": "Билет в Питер",
+      "ending": "Московский вокзал, дождь. Димон обнимает и ведёт показать, где работает. Вывеска: «gazon». «Я ж говорил, в логистике. Завтра твоя первая смена». На бейдже написано «Саша».",
+      "liftPresses": 6,
+      "heavySpeed": 1.0,
+      "dockSeconds": 75.0,
+      "smileSeconds": 6.0,
+      "counterPatience": 1.0,
+      "eyeOptions": 3,
+      "unpacks": false,
+      "stealRisk": 1.0,
+      "depositShare": 0.0,
+      "camerasCrossed": 0,
+      "nightReward": 50,
+      "courierChance": 0.55,
+      "mistakeMultiplier": 1.0
+    },
+    {
+      "key": "diana",
+      "name": "😁 Диана, 22",
+      "title": "Голос поддержки",
+      "story": "Работала в колл-центре. Клиент умер на линии, и ей снизили премию: разговор завершил он, а не она.",
+      "skill": "Пока стоит у стойки, терпение у окон тает на четверть медленнее",
+      "plus": "Улыбка держится 15 секунд вместо 10",
+      "minus": "Тяжёлую коробку поднимает за 14 нажатий",
+      "quote": "«Я вас услышала». Не услышала",
+      "goal": "Салон, где молчат",
+      "ending": "Диана открыла молчаливый маникюр. Клиентки плачут молча. Рейтинг 5,0. Бывший наконец исправил двойку на тройку.",
+      "liftPresses": 14,
+      "heavySpeed": 0.75,
+      "dockSeconds": 60.0,
+      "smileSeconds": 15.0,
+      "counterPatience": 0.75,
+      "eyeOptions": 3,
+      "unpacks": false,
+      "stealRisk": 1.0,
+      "depositShare": 0.0,
+      "camerasCrossed": 0,
+      "nightReward": 50,
+      "courierChance": 0.55,
+      "mistakeMultiplier": 1.0
+    },
+    {
+      "key": "danil",
+      "name": "💸 Данил, 25",
+      "title": "20 микрозаймов, 21 депозит",
+      "story": "Первый займ взял на курс «Войти в IT». Остальные — чтобы отыграться. Система рабочая, просто казино её пока не поняло.",
+      "skill": "Незаметно вскрывает упаковку (клавиша X): чехол у него, а коробка остаётся на полке. Попадается вдвое реже",
+      "plus": "В «Глазе Бога» два варианта вместо трёх",
+      "minus": "5% заработка за смену уходит на депозит",
+      "quote": "«День в карете, два пешком»",
+      "goal": "Закрыть все займы",
+      "ending": "Данил выиграл. Закрыл все 20 займов, вышел на улицу, вдохнул полной грудью и внёс 23-й депозит. День в карете.",
+      "liftPresses": 10,
+      "heavySpeed": 0.75,
+      "dockSeconds": 60.0,
+      "smileSeconds": 10.0,
+      "counterPatience": 1.0,
+      "eyeOptions": 2,
+      "unpacks": true,
+      "stealRisk": 0.5,
+      "depositShare": 0.05,
+      "camerasCrossed": 0,
+      "nightReward": 50,
+      "courierChance": 0.55,
+      "mistakeMultiplier": 1.0
+    },
+    {
+      "key": "marina",
+      "name": "📹 Марина, 27",
+      "title": "Бывшая охрана",
+      "story": "Пять лет ловила воришек в гипермаркете. Выносил директор: начал с сыра, закончил крышей. Крышу она ему придержала.",
+      "skill": "Ночью две лишние камеры зачёркнуты, а за находку платят вдвое больше",
+      "plus": "Курьер уступает в 75% случаев вместо 55%",
+      "minus": "Ошибки с клиентами обходятся в полтора раза дороже",
+      "quote": "«Пакет откройте». Вместо «здравствуйте»",
+      "goal": "Выкупить бабушкин дом",
+      "ending": "Марина спасла бабушкин дом. В нём открыли пункт выдачи. Бабушка сидит на приёмке и штрафует. Рация теперь отвечает каждый день. Приём.",
+      "liftPresses": 10,
+      "heavySpeed": 0.75,
+      "dockSeconds": 60.0,
+      "smileSeconds": 10.0,
+      "counterPatience": 1.0,
+      "eyeOptions": 3,
+      "unpacks": false,
+      "stealRisk": 1.0,
+      "depositShare": 0.0,
+      "camerasCrossed": 2,
+      "nightReward": 100,
+      "courierChance": 0.75,
+      "mistakeMultiplier": 1.5
+    }
+  ],
+  "scanners": [
+    {
+      "key": "shiferlab",
+      "name": "ШИФЕРЛАБ С-1",
+      "description": "Достался от Саши. Замотан скотчем. Иногда пикает ночью, сам.",
+      "sound": "",
+      "price": 0,
+      "returnSeconds": 1.3,
+      "qteSeconds": 1.8,
+      "patienceMultiplier": 1.0,
+      "forgivesDent": false,
+      "beam": false
+    },
+    {
+      "key": "dataloh",
+      "name": "ДАТАЛОХ 200",
+      "description": "Чуть быстрее. После скана говорит «лох». Непонятно кому.",
+      "sound": "ДАТАЛОХ: «Лох».",
+      "price": 1500,
+      "returnSeconds": 1.2,
+      "qteSeconds": 1.85,
+      "patienceMultiplier": 1.0,
+      "forgivesDent": false,
+      "beam": false
+    },
+    {
+      "key": "bebra",
+      "name": "BEBRA ПГ-22",
+      "description": "Пахнет. Очередь держит дистанцию и злится чуть медленнее.",
+      "sound": "BEBRA пикнула. Запахло.",
+      "price": 3500,
+      "returnSeconds": 1.1,
+      "qteSeconds": 1.9,
+      "patienceMultiplier": 0.97,
+      "forgivesDent": false,
+      "beam": false
+    },
+    {
+      "key": "mertveh",
+      "name": "МЕРТВЕХ 610",
+      "description": "Видит помятое заранее: первая помятая за смену без штрафа. Запах от BEBRA остался.",
+      "sound": "МЕРТВЕХ: «Списано».",
+      "price": 6500,
+      "returnSeconds": 1.0,
+      "qteSeconds": 1.95,
+      "patienceMultiplier": 0.97,
+      "forgivesDent": true,
+      "beam": false
+    },
+    {
+      "key": "hanavell",
+      "name": "ХАНА-ВЕЛЛ 1900",
+      "description": "Военная серия. Выдержал падение с 5 этажа. Прошлый владелец проверял вместе с ним.",
+      "sound": "ХАНА-ВЕЛЛ доложил о потерях.",
+      "price": 11000,
+      "returnSeconds": 0.9,
+      "qteSeconds": 2.0,
+      "patienceMultiplier": 0.97,
+      "forgivesDent": true,
+      "beam": false
+    },
+    {
+      "key": "mondeo",
+      "name": "MONDEO RGB3000",
+      "description": "Подсветка, вентилятор, луч на 6 метров [ЛКМ]. Сканирует всё. Людей тоже.",
+      "sound": "MONDEO переливается. Смысла нет, но красиво.",
+      "price": 25000,
+      "returnSeconds": 0.6,
+      "qteSeconds": 2.1,
+      "patienceMultiplier": 0.97,
+      "forgivesDent": true,
+      "beam": true
+    }
+  ],
+  "premises": [
+    {
+      "key": "base",
+      "name": "Как есть",
+      "description": "Салон съехал, стены остались. Контур на полу тоже.",
+      "morning": "",
+      "price": 0,
+      "puddles": 4,
+      "patienceMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "cells": 24,
+      "windows": 2
+    },
+    {
+      "key": "repair",
+      "name": "Косметический ремонт",
+      "description": "Краска и большой коврик. Грязнулька оставляет две лужи вместо четырёх.",
+      "morning": "🔨 Стены покрасили, контур на полу закрасили. Чей он был, не уточняли.",
+      "price": 2000,
+      "puddles": 2,
+      "patienceMultiplier": 1.0,
+      "payMultiplier": 1.02,
+      "cells": 24,
+      "windows": 2
+    },
+    {
+      "key": "rack",
+      "name": "Стеллаж Г",
+      "description": "Ещё 8 ячеек. Собран по инструкции от гроба, поэтому держит лучше прежних.",
+      "morning": "🔨 Собрали стеллаж Г. Лишними остались шесть ручек.",
+      "price": 5000,
+      "puddles": 2,
+      "patienceMultiplier": 1.0,
+      "payMultiplier": 1.15,
+      "cells": 32,
+      "windows": 2
+    },
+    {
+      "key": "window",
+      "name": "Третье окно",
+      "description": "Окно всегда было, с занавеской. За ним кто-то сидел. Уволился.",
+      "morning": "🔨 Открыли третье окно. Чай за ним ещё тёплый.",
+      "price": 9000,
+      "puddles": 2,
+      "patienceMultiplier": 1.0,
+      "payMultiplier": 1.18,
+      "cells": 32,
+      "windows": 3
+    },
+    {
+      "key": "storage",
+      "name": "Склад за стеной",
+      "description": "Ещё 16 ячеек в бывшем холодильном зале. Прохладно круглый год.",
+      "morning": "🔨 Снесли стену, за ней склад. На крючке остался номерок. Один.",
+      "price": 14000,
+      "puddles": 2,
+      "patienceMultiplier": 1.0,
+      "payMultiplier": 1.22,
+      "cells": 48,
+      "windows": 3
+    },
+    {
+      "key": "hall",
+      "name": "Второй зал",
+      "description": "Скамейки и кофе. Клиенты у окон злятся медленнее: они уже насиделись.",
+      "morning": "🔨 Открыли второй зал. Клиенты сидят рядами и молчат. По привычке.",
+      "price": 18000,
+      "puddles": 2,
+      "patienceMultiplier": 0.95,
+      "payMultiplier": 1.27,
+      "cells": 48,
+      "windows": 3
+    }
+  ],
+  "events": [
+    {
+      "key": "sanyok_share",
+      "kind": "day",
+      "day": 12,
+      "fromMoney": 0,
+      "title": "🤝 Санёк предлагает долю",
+      "text": "Санёк отвёл вас к мусорке: туда камера не достаёт. «Я всё равно выношу. А вдвоём это уже коллектив». После смены он ждёт в гараже.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "urn",
+      "kind": "day",
+      "day": 14,
+      "fromMoney": 0,
+      "title": "⚱ Посылка без адресата",
+      "text": "Внутри урна. По накладной это Саша, тот самый, с вашего бейджа. Хранение 5 дней, потом возврат отправителю. Отправитель — вы.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "dimon",
+      "kind": "day",
+      "day": 16,
+      "fromMoney": 0,
+      "title": "📞 Димон просит в долг",
+      "text": "«Братан, выручай, 2 000 до понедельника. Тут белые ночи, вообще не видно, когда понедельник». За окном декабрь.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "baddie_day",
+      "kind": "day",
+      "day": 18,
+      "fromMoney": 0,
+      "title": "👖 Всемирный день грязнулек",
+      "text": "Сегодня придут пять подряд. Газель везёт букеты от тех, кто «с такими не связывается». Клининг взял отгул по любви. Чистый пол к концу смены: +1000 ₽.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "secret",
+      "kind": "random",
+      "day": 0,
+      "fromMoney": 0,
+      "title": "📝 Тайный покупатель",
+      "text": "Приложение предупредило: сегодня придёт человек с блокнотом. Улыбнитесь ему [R], пока он стоит у окна, и получите 200 ₽. Для улыбки нужен дофамин: рилсы в телефоне [Q].",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "cat",
+      "kind": "random",
+      "day": 0,
+      "fromMoney": 0,
+      "title": "🐈 Кот из камеры 07:45",
+      "text": "На складе кот. Ложится на коробку, и пока он лежит, её не взять. Погладите — будет дофамин, а кот уйдёт. Когда сам решит.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "wake",
+      "kind": "random",
+      "day": 0,
+      "fromMoney": 0,
+      "title": "🥞 Поминки у соседей",
+      "text": "За стеной поминки, вам передали блинов. На блинах вы сегодня ходите на четверть быстрее. Соседи сказали, что на ваши тоже придут.",
+      "speedMultiplier": 1.25,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "blogger",
+      "kind": "random",
+      "day": 0,
+      "fromMoney": 0,
+      "title": "📱 Блогер",
+      "text": "Придёт блогер снимать, как вы работаете. Выдадите без ошибок: +0,2 ★. Ошибётесь или заставите ждать — выйдет ролик «ПВЗ АД», и клиентов до конца смены станет вдвое больше. Всем интересно.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "grandpa",
+      "kind": "random",
+      "day": 0,
+      "fromMoney": 0,
+      "title": "👴 Дед из базы 2019 года",
+      "text": "В базе он отмечен как «выдан», с 2019 года. Сам он считает, что ждёт заказ. Паспорта нет: «Он со мной остался». Выдадите — доплатит 100 ₽ монетами.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "sanyok_caught",
+      "kind": "night",
+      "day": 0,
+      "fromMoney": 0,
+      "title": "📹 Санёк попался",
+      "text": "Санёк смотрит прямо в камеру и медленно подносит палец к губам. Палец тоже не его.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "raid",
+      "kind": "raid",
+      "day": 0,
+      "fromMoney": 0,
+      "title": "🚨 Обыск",
+      "text": "Палево 100%. Пришли трое, четвёртый снимает рилс. Забирают все чехлы и 10% денег. Санёк проходит как свидетель и просит скинуть видео.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "raid_favor",
+      "kind": "raid",
+      "day": 0,
+      "fromMoney": 0,
+      "title": "🚨 Обыск, но с Саньком",
+      "text": "Палево 100%, в дверях трое. Санёк выходит вперёд: «Это всё моё. И это моё. И вот это тоже теперь моё». Услуга засчитана.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "act_family",
+      "kind": "act",
+      "day": 0,
+      "fromMoney": 10000,
+      "title": "👪 Глава 2. «Семья»",
+      "text": "Приложение заметило, что у вас есть деньги, и теперь вы ему родной. Каждую смену без происшествий оно будет давать задание. «Отказаться можно. Мы запомним».",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "act_sasha",
+      "kind": "act",
+      "day": 0,
+      "fromMoney": 25000,
+      "title": "🔎 Глава 3. «Кто такой Саша»",
+      "text": "Бейдж, бутерброд, подпись в журнале. Саша был тут до вас и что-то прятал. По одной записке за смену, на нижних полках стеллажей. Всего их восемь.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "act_rivals",
+      "kind": "act",
+      "day": 0,
+      "fromMoney": 60000,
+      "title": "🟣 Глава 4. «Конкуренты»",
+      "text": "VILBERIS напротив раздаёт за визит по пакету. Теперь ваши клиенты смотрят в окно и злятся на десятую часть быстрее. Пакет, говорят, хороший, с ручками.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "act_suitcase",
+      "kind": "act",
+      "day": 0,
+      "fromMoney": 110000,
+      "title": "🧳 Глава 5. «Чемодан»",
+      "text": "Приложение увидело ваш счёт и предлагает остаться навсегда. В пакет входят кружка «Я тут живу», место на доске и на кладбище. Второе с видом на первое.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "promotion",
+      "kind": "day",
+      "day": 8,
+      "fromMoney": 0,
+      "title": "🎖 Повышение до «старшего»",
+      "text": "Вас повышают. Подчинённых нет, зарплата та же, зато вы отвечаете за чужие ошибки. Чужих тоже нет, поэтому штрафы сегодня в полтора раза больше. Премия 500 ₽ сразу.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.5,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "inspector",
+      "kind": "day",
+      "day": 11,
+      "fromMoney": 0,
+      "title": "📋 Инспекция труда",
+      "text": "Пришёл инспектор: проверить, оформлены ли сотрудники. Вы оформлены как Саша. Санёк не оформлен вовсе и медленно садится в коробку.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "blackout",
+      "kind": "day",
+      "day": 22,
+      "fromMoney": 0,
+      "title": "🔦 Отключили свет",
+      "text": "За свет не платили с 2019 года, и это наконец заметили. Работаем с фонариком телефона. Штраф за телефон при клиентах никто не отменял.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 0.85,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "marina",
+      "kind": "day",
+      "day": 25,
+      "fromMoney": 0,
+      "title": "📻 Рация Марины ответила",
+      "text": "Рация молчала шесть лет, Марина носила её для солидности. Сегодня оттуда сказали: «Принято. Это Саша. Вынеси мусор».",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "wedding",
+      "kind": "day",
+      "day": 27,
+      "fromMoney": 0,
+      "title": "💐 Свадьба в ПВЗ",
+      "text": "Он познакомился с ней в вашей очереди. Очередь стояла четыре дня. Гости с цветами идут за заказами разом, злятся вполовину медленнее и платят чуть щедрее. Горько.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 0.5,
+      "spawnMultiplier": 0.6,
+      "payMultiplier": 1.2,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "honor",
+      "kind": "day",
+      "day": 30,
+      "fromMoney": 0,
+      "title": "🖼 Доска почёта",
+      "text": "Вы лучший сотрудник месяца из одного. Приложение дарит 1500 ₽ на рамку. Рамка стоит 1499. Сдачу велено сдать.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "friday",
+      "kind": "day",
+      "day": 33,
+      "fromMoney": 0,
+      "title": "🖤 Чёрная пятница",
+      "text": "Сегодня среда, но скидкам всё равно. Коробок вдвое больше, клиенты идут чаще, выплаты в полтора раза выше. Одна из коробок дышит. Поставьте её на полку, за ней придут.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 0.7,
+      "payMultiplier": 1.5,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 2.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "cooler",
+      "kind": "day",
+      "day": 36,
+      "fromMoney": 0,
+      "title": "🪦 Похороны кулера",
+      "text": "Кулер отмучился. В начале смены объявят минуту молчания: 60 секунд не выдавать заказы и не разговаривать с клиентами. Дотерпите — +0,2 ★. Он бы дотерпел.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "jubilee",
+      "kind": "day",
+      "day": 40,
+      "fromMoney": 0,
+      "title": "🎂 Юбилей ПВЗ",
+      "text": "Точке десять лет. Привезли торт, на нём свечи: по одной за каждого уволенного. Торт не видно.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "sick",
+      "kind": "day",
+      "day": 44,
+      "fromMoney": 0,
+      "title": "🤒 Приложение заболело",
+      "text": "У приложения температура сервера 39. Сегодня ваши штрафы приходят другим людям, а вам — чужие благодарности. Один день счастья. Больничный оно себе не дало.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 0.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "window3",
+      "kind": "day",
+      "day": 47,
+      "fromMoney": 0,
+      "title": "🪟 Коллекторы открыли окно",
+      "text": "Коллекторы Данила устали ждать и открыли у вас своё окошко. Клиентов на четверть меньше: у каждого просят поручительство. Оставшиеся вежливы и доплачивают, лишь бы уйти.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 0.75,
+      "spawnMultiplier": 1.3,
+      "payMultiplier": 1.25,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "fridge",
+      "kind": "day",
+      "day": 50,
+      "fromMoney": 0,
+      "title": "🧊 Холодильник открыли",
+      "text": "Внутри бухгалтерия. Живая. С 2019 года сидит и считает, никто не сказал, что можно домой. Говорит, вам недоплатили за сверхурочные.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "zina",
+      "kind": "day",
+      "day": 55,
+      "fromMoney": 0,
+      "title": "🧠 Баба Зина всё вспомнила",
+      "text": "Сегодня бабушки помнят всё: свой заказ, чужие заказы, ваш пароль и где вы были в четверг. Придут четыре. «Крокодил» отменяется.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "you_sasha",
+      "kind": "day",
+      "day": 60,
+      "fromMoney": 0,
+      "title": "🪪 Вы — Саша",
+      "text": "Приложение окончательно вас перепутало. Все штрафы этой смены выписаны Саше. Осторожно: Саша — это вы, но только по документам.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 0.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "ticking",
+      "kind": "random",
+      "day": 0,
+      "fromMoney": 0,
+      "title": "⏰ Посылка тикает",
+      "text": "Одна из посылок тикает. На этикетке «не кантовать, не вскрывать, не паниковать». Третье уже нарушено.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "undertaker",
+      "kind": "random",
+      "day": 0,
+      "fromMoney": 0,
+      "title": "📏 Гробовщик снимает мерки",
+      "text": "Похоронный дом съехал, а мастер остался. Просит постоять смирно: «Мне для статистики». Сантиметр у него уже на вашей шее.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "livequeue",
+      "kind": "random",
+      "day": 0,
+      "fromMoney": 0,
+      "title": "🚶 Живая очередь",
+      "text": "Клиенты сдружились и завели общий чат. Терпят вдвое дольше, но если психанёт один, от окон уйдут все. Чат называется «Поминки по посылкам».",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 0.5,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "scanner_broke",
+      "kind": "random",
+      "day": 0,
+      "fromMoney": 0,
+      "title": "🔫 Сканер вас просканировал",
+      "text": "Сканер признал вас товаром. Срок годности истёк, к выдаче не готов. Первые три заказа придётся выдать вручную: поймайте нужную клавишу.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "alarm",
+      "kind": "random",
+      "day": 0,
+      "fromMoney": 0,
+      "title": "🚨 Пожарная тревога",
+      "text": "Тревога учебная. По инструкции все остаются внутри и делают вид. Перекур и туалет сегодня — оставление поста, 50 ₽.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "widow",
+      "kind": "random",
+      "day": 0,
+      "fromMoney": 0,
+      "title": "📞 Возврат от вдовы",
+      "text": "Вдова сдаёт тапки, костюм и телефон покойного. Телефон звонит. На экране приложение: спрашивает, почему он не на смене.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "quiet",
+      "kind": "random",
+      "day": 0,
+      "fromMoney": 0,
+      "title": "🤫 День тишины",
+      "text": "Сегодня шуметь нельзя. Клиенты молчат, злятся чуть медленнее, а штрафы приходят шёпотом и вдвое меньше.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 0.9,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 0.5,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "badges",
+      "kind": "random",
+      "day": 0,
+      "fromMoney": 0,
+      "title": "🪪 Перепутали бейджи",
+      "text": "Прачечная вернула жилеты, бейджи внутри чужие. Приложение верит бейджу, спина тоже. До конца смены у вас умения и слабости другого сотрудника.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "driverless",
+      "kind": "random",
+      "day": 0,
+      "fromMoney": 0,
+      "title": "👻 Газель без водителя",
+      "text": "Коробки приедут сами: водитель ушёл в IT, а машина привыкла. Груза на треть больше, зато и претензий к «хрупкому» предъявить некому.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.35,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "calm",
+      "kind": "random",
+      "day": 0,
+      "fromMoney": 0,
+      "title": "😇 Дней без происшествий: 1",
+      "text": "Счётчик впервые показал единицу. До конца смены клиенты спокойные, вежливые и спрашивают, как вы. Именно это и пугает.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 0.4,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "task_streak",
+      "kind": "task",
+      "day": 0,
+      "fromMoney": 0,
+      "title": "📋 Задание: чистая работа",
+      "text": "Выдать 8 заказов подряд, чтобы никто не ушёл злым. Премия 200 ₽, с разрядом больше. Прошлый рекорд — 7. Человек уже не с нами. Уволился.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 8,
+      "reward": 200
+    },
+    {
+      "key": "task_phone",
+      "kind": "task",
+      "day": 0,
+      "fromMoney": 0,
+      "title": "📋 Задание: цифровой детокс",
+      "text": "Ни разу за смену не открыть телефон. Премия 200 ₽, с разрядом больше. Задание пришло в телефон, этот раз не считается. Наверное.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 200
+    },
+    {
+      "key": "task_heavy",
+      "kind": "task",
+      "day": 0,
+      "fromMoney": 0,
+      "title": "📋 Задание: здоровая спина",
+      "text": "Поднять 2 тяжёлые коробки и ни одной не уронить на себя. Премия 200 ₽, с разрядом больше. Страховка покрывает коробку.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 2,
+      "reward": 200
+    },
+    {
+      "key": "task_toilet",
+      "kind": "task",
+      "day": 0,
+      "fromMoney": 0,
+      "title": "📋 Задание: железная воля",
+      "text": "Не ходить в туалет до конца смены. Премия 300 ₽, с разрядом больше. Приложение желает удачи и уже заказало химчистку.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 300
+    },
+    {
+      "key": "task_smile",
+      "kind": "task",
+      "day": 0,
+      "fromMoney": 0,
+      "title": "📋 Задание: искренность",
+      "text": "Трижды улыбнуться [R], когда у окна кто-то стоит. Премия 150 ₽, с разрядом больше. Для улыбки нужен дофамин: рилсы в телефоне [Q]. Искренность проверит нейросеть.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 3,
+      "reward": 150
+    },
+    {
+      "key": "task_shelf",
+      "kind": "task",
+      "day": 0,
+      "fromMoney": 0,
+      "title": "📋 Задание: тетрис",
+      "text": "Разложить по полкам 10 новых коробок. Премия 150 ₽, с разрядом больше. Линии не исчезают, очки не начисляются.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 10,
+      "reward": 150
+    },
+    {
+      "key": "note1",
+      "kind": "note",
+      "day": 0,
+      "fromMoney": 0,
+      "title": "📜 Записка Саши, 1 из 8",
+      "text": "Если ты это читаешь, бейдж теперь у тебя. Не ешь бутерброд. Я серьёзно. Саша.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "note2",
+      "kind": "note",
+      "day": 0,
+      "fromMoney": 0,
+      "title": "📜 Записка Саши, 2 из 8",
+      "text": "Коплю на Питер, на один билет. Димон сказал, у него раскладушка. Раскладушка уехала раньше Димона.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "note3",
+      "kind": "note",
+      "day": 0,
+      "fromMoney": 0,
+      "title": "📜 Записка Саши, 3 из 8",
+      "text": "Третье окно не открывать. Там сижу я, когда приходят спрашивать, где я.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "note4",
+      "kind": "note",
+      "day": 0,
+      "fromMoney": 0,
+      "title": "📜 Записка Саши, 4 из 8",
+      "text": "Сегодня оштрафовали за то, что нашёл ошибку в штрафе. Ошибка была в мою пользу. Штраф нет.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "note5",
+      "kind": "note",
+      "day": 0,
+      "fromMoney": 0,
+      "title": "📜 Записка Саши, 5 из 8",
+      "text": "Санёк ворует. Я сказал ему, что так нельзя. Он украл у меня эту мысль и дал совет.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "note6",
+      "kind": "note",
+      "day": 0,
+      "fromMoney": 0,
+      "title": "📜 Записка Саши, 6 из 8",
+      "text": "Накопил 100 000. Приложение прислало торт и новую графу в договоре. Торт был в графе.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "note7",
+      "kind": "note",
+      "day": 0,
+      "fromMoney": 0,
+      "title": "📜 Записка Саши, 7 из 8",
+      "text": "149 975. Завтра куплю билет. Надо только доработать смену и ни разу не улыбнуться.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    },
+    {
+      "key": "note8",
+      "kind": "note",
+      "day": 0,
+      "fromMoney": 0,
+      "title": "📜 Записка Саши, 8 из 8",
+      "text": "Не хватило 25 ₽. Списали за улыбку: я обрадовался билету. Чемодан в холодильнике, за бухгалтерией. Билет не сгорел, он с открытой датой. Езжай за меня.",
+      "speedMultiplier": 1.0,
+      "patienceMultiplier": 1.0,
+      "spawnMultiplier": 1.0,
+      "payMultiplier": 1.0,
+      "fineMultiplier": 1.0,
+      "boxesMultiplier": 1.0,
+      "goal": 0,
+      "reward": 0
+    }
+  ],
+  "eventOptions": [
+    {
+      "eventKey": "sanyok_share",
+      "key": "share",
+      "label": "В долю: 2 чехла, палево +10%",
+      "result": "📱 Два чехла ваши. Санёк пожал руку. Проверьте часы.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 2,
+      "heat": 10,
+      "seconds": 0
+    },
+    {
+      "eventKey": "sanyok_share",
+      "key": "report",
+      "label": "Сдать: +50 ₽ и +0,1 ★",
+      "result": "📹 Приложение выписало Саньку премию за участие в расследовании. Больше вашей.",
+      "money": 50,
+      "rating": 0.1,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "sanyok_share",
+      "key": "silent",
+      "label": "Промолчать: Санёк будет должен",
+      "result": "🤝 Санёк должен вам услугу. Записал на руке. На вашей.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "urn",
+      "key": "keep",
+      "label": "Хранить: ячейка занята навсегда, часть штрафов на Сашу",
+      "result": "⚱ Саша занял ячейку. Первый глупый штраф каждой смены теперь его.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "urn",
+      "key": "return",
+      "label": "Вернуть отправителю: −100 ₽ и +0,2 ★",
+      "result": "⚱ Доставлено вам. Урна стоит дома на холодильнике и осуждает.",
+      "money": -100,
+      "rating": 0.2,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "urn",
+      "key": "counter",
+      "label": "Поставить на стойку: +700 ₽ и +0,1 ★",
+      "result": "⚱ Клиенты скинулись на венок. Венок был по акции, сдача ваша.",
+      "money": 700,
+      "rating": 0.1,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "dimon",
+      "key": "give",
+      "label": "Дать 2 000 ₽",
+      "result": "📞 Голосовое на восемь минут: семь минут «спасибо» и минута дыхания.",
+      "money": -2000,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "dimon",
+      "key": "refuse",
+      "label": "Не давать",
+      "result": "📞 Димон ответил «понял» с точкой. Точка была лишняя.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "baddie_day",
+      "key": "ok",
+      "label": "Достать тряпку",
+      "result": "🧻 Тряпка заступила на смену. У неё оклад.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "secret",
+      "key": "ok",
+      "label": "Репетировать улыбку",
+      "result": "📝 Зеркало поставило вашей улыбке 4 звезды.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "cat",
+      "key": "ok",
+      "label": "Принять кота на баланс",
+      "result": "🐈 Кот оформлен. Должность: старший. Над вами.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "wake",
+      "key": "ok",
+      "label": "Съесть за упокой",
+      "result": "🥞 Блины тёплые. Покойный, говорят, был быстрый.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "blogger",
+      "key": "ok",
+      "label": "Поправить бейдж",
+      "result": "📱 На бейдже всё равно «Саша».",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "grandpa",
+      "key": "ok",
+      "label": "Проверить пульс на всякий случай",
+      "result": "👴 Пульс проверили. Ваш пока есть.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "sanyok_caught",
+      "key": "share",
+      "label": "В долю: 2 чехла, палево +10%",
+      "result": "📱 Два чехла ваши. Санёк пожал руку. Проверьте часы.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 2,
+      "heat": 10,
+      "seconds": 0
+    },
+    {
+      "eventKey": "sanyok_caught",
+      "key": "report",
+      "label": "Сдать: награда за находку и +0,1 ★",
+      "result": "📹 Приложение выписало Саньку премию за участие в расследовании. Больше вашей.",
+      "money": 0,
+      "rating": 0.1,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "sanyok_caught",
+      "key": "silent",
+      "label": "Промолчать: Санёк будет должен",
+      "result": "🤝 Санёк должен вам услугу. Записал на руке. На вашей.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "raid",
+      "key": "ok",
+      "label": "Отдать",
+      "result": "🚨 Опись составлена. Понятым расписался Санёк.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "raid_favor",
+      "key": "ok",
+      "label": "Молча кивать",
+      "result": "🤝 Отмазал. Теперь вы в расчёте, палево 50%.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "act_family",
+      "key": "ok",
+      "label": "Обнять телефон",
+      "result": "👪 Телефон обнял в ответ. Списалось 0 ₽, но с намёком.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "act_sasha",
+      "key": "ok",
+      "label": "Посмотреть под полками",
+      "result": "🔎 Под полками нашлись пыль, тапок и дурное предчувствие.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "act_rivals",
+      "key": "ok",
+      "label": "Тоже хотеть пакет",
+      "result": "🟣 Сходили на разведку. Пакет взяли. Он порвался, но красиво.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "act_suitcase",
+      "key": "think",
+      "label": "Сказать «подумаю»: +1000 ₽ на размышления",
+      "result": "🧳 Аванс пришёл. Думать разрешили только о хорошем.",
+      "money": 1000,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "act_suitcase",
+      "key": "mug",
+      "label": "Взять кружку: +0,3 ★",
+      "result": "🧳 Кружка протекает. Поддержка ответила: «Она скучает».",
+      "money": 0,
+      "rating": 0.3,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "promotion",
+      "key": "accept",
+      "label": "Согласиться: +500 ₽, штрафы ×1,5",
+      "result": "🎖 Вы старший. Самый старший из одного.",
+      "money": 500,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "promotion",
+      "key": "decline",
+      "label": "Отказаться",
+      "result": "🎖 Отказ записан как «боится ответственности». Зато честно.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "inspector",
+      "key": "silent",
+      "label": "Закрыть коробку: Санёк будет должен",
+      "result": "📋 Инспектор забрал свой заказ. Санёк просидел в коробке до обеда и попросил ещё.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "inspector",
+      "key": "show",
+      "label": "Показать Санька: +300 ₽ и −0,1 ★",
+      "result": "📋 Премия за честность. Санёк назвался Сашей. Инспектор записал второго.",
+      "money": 300,
+      "rating": -0.1,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "blackout",
+      "key": "ok",
+      "label": "Включить фонарик",
+      "result": "🔦 Заряда 100%. У телефона, не у вас.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "marina",
+      "key": "take",
+      "label": "Вынести мусор: −20 сек смены",
+      "result": "📻 В мусоре лежала 1000 ₽ и список «кому верить». Список пустой.",
+      "money": 1000,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": -20
+    },
+    {
+      "eventKey": "marina",
+      "key": "mute",
+      "label": "Выключить рацию",
+      "result": "📻 Выключили. Ответила: «Принято».",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "wedding",
+      "key": "ok",
+      "label": "Крикнуть «Горько!»",
+      "result": "💐 Букет поймал терминал оплаты. Следующий он.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "honor",
+      "key": "frame",
+      "label": "Купить рамку: +0,3 ★ и 1 ₽",
+      "result": "🖼 Повесили. В рамке фото Саши: другого в базе нет.",
+      "money": 1,
+      "rating": 0.3,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "honor",
+      "key": "cash",
+      "label": "Оставить деньги: +1500 ₽ и −0,1 ★",
+      "result": "🖼 На доске пустое место с подписью «он знает за что».",
+      "money": 1500,
+      "rating": -0.1,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "friday",
+      "key": "ok",
+      "label": "Размять спину",
+      "result": "🖤 Спина хрустнула. Записана как бой товара.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "cooler",
+      "key": "ok",
+      "label": "Снять кепку",
+      "result": "🪦 Кепки нет. Сняли бейдж. Стало легче.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "jubilee",
+      "key": "light",
+      "label": "Зажечь все: +1500 ₽ и пожарные на 30 сек",
+      "result": "🎂 Пожарные потушили торт. Один купил чехол. +1500 ₽ на ремонт торта.",
+      "money": 1500,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": -30
+    },
+    {
+      "eventKey": "jubilee",
+      "key": "eat",
+      "label": "Съесть молча: +0,2 ★",
+      "result": "🎂 Ваша свеча уже стояла. С краю, новая.",
+      "money": 0,
+      "rating": 0.2,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "sick",
+      "key": "ok",
+      "label": "Пожелать ему болеть подольше",
+      "result": "🤒 «Спасибо за заботу». Пришло и вам, и ему.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "window3",
+      "key": "ok",
+      "label": "Не подписывать ничего",
+      "result": "🪟 Подписали за вас. Почерк Санька.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "fridge",
+      "key": "pay",
+      "label": "Взять сверхурочные: +2000 ₽",
+      "result": "🧊 Выдала наличными. Купюры холодные, зато свежие.",
+      "money": 2000,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "fridge",
+      "key": "free",
+      "label": "Отпустить её домой: +0,5 ★",
+      "result": "🧊 Вышла, посмотрела на улицу и вернулась. Попросила закрыть дверцу.",
+      "money": 0,
+      "rating": 0.5,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "zina",
+      "key": "ok",
+      "label": "Сменить пароль",
+      "result": "🧠 «Новый тоже слабый», — сказала баба Зина.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "you_sasha",
+      "key": "ok",
+      "label": "Откликнуться на «Саша»",
+      "result": "🪪 Откликнулись двое.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "ticking",
+      "key": "carry",
+      "label": "Вынести к мусорке: −15 сек смены",
+      "result": "⏰ Вынесли, легли, ждёте. Зазвонил будильник. Мусорка проснулась.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": -15
+    },
+    {
+      "eventKey": "ticking",
+      "key": "open",
+      "label": "Вскрыть: −30 ₽",
+      "result": "⏰ Внутри будильник. Он опоздал на смену, штраф пополам.",
+      "money": -30,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "undertaker",
+      "key": "stand",
+      "label": "Постоять смирно: −10 сек, +120 ₽ задатка",
+      "result": "📏 «Пока скидка», — сказал он и записал вас карандашом.",
+      "money": 120,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": -10
+    },
+    {
+      "eventKey": "undertaker",
+      "key": "run",
+      "label": "Не стоять",
+      "result": "📏 «Ничего, я на глаз». Глаз у него намётан.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "livequeue",
+      "key": "ok",
+      "label": "Попроситься в чат",
+      "result": "🚶 Заявка отклонена. Админ — бабушка.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "scanner_broke",
+      "key": "ok",
+      "label": "Отклеить с себя штрихкод",
+      "result": "🔫 Штрихкод не отклеился. Скидка 70%.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "alarm",
+      "key": "ok",
+      "label": "Гореть на работе",
+      "result": "🚨 Условно вы уже сгорели. Приложение соболезнует баллами.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "widow",
+      "key": "answer",
+      "label": "Ответить за него: −10 сек, +0,1 ★",
+      "result": "📞 Приложение приняло объяснение, но попросило справку. От него.",
+      "money": 0,
+      "rating": 0.1,
+      "cases": 0,
+      "heat": 0,
+      "seconds": -10
+    },
+    {
+      "eventKey": "widow",
+      "key": "drop",
+      "label": "Сбросить: −50 ₽",
+      "result": "📞 Прогул записан. Почему-то на вас.",
+      "money": -50,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "quiet",
+      "key": "ok",
+      "label": "…",
+      "result": "🤫 …",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "badges",
+      "key": "ok",
+      "label": "Надеть что дали",
+      "result": "🪪 На бейдже всё равно «Саша», но другой.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "driverless",
+      "key": "ok",
+      "label": "Поздороваться с газелью",
+      "result": "👻 Моргнула фарой. Второй нет.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "calm",
+      "key": "ok",
+      "label": "Ждать подвоха",
+      "result": "😇 Подвоха нет. Это и записали как происшествие.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "task_streak",
+      "key": "accept",
+      "label": "Взяться",
+      "result": "📋 Задание принято. Следим с любовью.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "task_streak",
+      "key": "decline",
+      "label": "Отказаться",
+      "result": "📱 «Хорошо». С точкой. Мы запомнили.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "task_phone",
+      "key": "accept",
+      "label": "Взяться",
+      "result": "📋 Задание принято. Следим с любовью.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "task_phone",
+      "key": "decline",
+      "label": "Отказаться",
+      "result": "📱 «Хорошо». С точкой. Мы запомнили.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "task_heavy",
+      "key": "accept",
+      "label": "Взяться",
+      "result": "📋 Задание принято. Следим с любовью.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "task_heavy",
+      "key": "decline",
+      "label": "Отказаться",
+      "result": "📱 «Хорошо». С точкой. Мы запомнили.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "task_toilet",
+      "key": "accept",
+      "label": "Взяться",
+      "result": "📋 Задание принято. Следим с любовью.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "task_toilet",
+      "key": "decline",
+      "label": "Отказаться",
+      "result": "📱 «Хорошо». С точкой. Мы запомнили.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "task_smile",
+      "key": "accept",
+      "label": "Взяться",
+      "result": "📋 Задание принято. Следим с любовью.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "task_smile",
+      "key": "decline",
+      "label": "Отказаться",
+      "result": "📱 «Хорошо». С точкой. Мы запомнили.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "task_shelf",
+      "key": "accept",
+      "label": "Взяться",
+      "result": "📋 Задание принято. Следим с любовью.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "task_shelf",
+      "key": "decline",
+      "label": "Отказаться",
+      "result": "📱 «Хорошо». С точкой. Мы запомнили.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "note1",
+      "key": "read",
+      "label": "Сложить в карман",
+      "result": "📜 Поздно. Бутерброд вы ели во вторник.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "note2",
+      "key": "read",
+      "label": "Посчитать раскладушки",
+      "result": "📜 Вы тоже копите. Совпадение, решили вы.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "note3",
+      "key": "read",
+      "label": "Помахать третьему окну",
+      "result": "📜 Занавеска помахала в ответ.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "note4",
+      "key": "read",
+      "label": "Проверить свои штрафы",
+      "result": "📜 Ошибок нет. За проверку штраф, но потом.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "note5",
+      "key": "read",
+      "label": "Проверить карманы",
+      "result": "📜 В кармане пусто и записка «от души».",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "note6",
+      "key": "read",
+      "label": "Перечитать договор",
+      "result": "📜 Договор стал длиннее, пока вы читали.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "note7",
+      "key": "read",
+      "label": "Не улыбаться",
+      "result": "📜 Осталась одна записка. Почерк торопится.",
+      "money": 0,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    },
+    {
+      "eventKey": "note8",
+      "key": "suitcase",
+      "label": "Забрать чемодан: +2000 ₽",
+      "result": "🧳 В чемодане 2000 ₽, носки и открытка: «Питер. Тут тоже есть ПВЗ».",
+      "money": 2000,
+      "rating": 0.0,
+      "cases": 0,
+      "heat": 0,
+      "seconds": 0
+    }
+  ],
+  "garageDeals": [
+    {
+      "key": "mystery",
+      "name": "🎁 Мистери-бокс",
+      "description": "Внутри от 0 до 800 ₽. Иногда внутри Санёк.",
+      "price": 300
+    },
+    {
+      "key": "scanner",
+      "name": "🔧 «Почти новый» сканер",
+      "description": "Возвраты вдвое быстрее. Сканер ваш, с прошлой недели.",
+      "price": 1200
+    },
+    {
+      "key": "alibi",
+      "name": "📄 Справка «Был на смене»",
+      "description": "Отменит штрафы конца смены, один раз. Подпись: Саша.",
+      "price": 150
     }
   ]
 }

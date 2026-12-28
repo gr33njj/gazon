@@ -1,3 +1,4 @@
+using Gazon.Core;
 using Gazon.Player;
 using UnityEngine;
 
@@ -25,8 +26,8 @@ namespace Gazon.World
             if (!show) return;
 
             var cellPos = box.AssignedCell.transform.position;
-            marker.position = cellPos;
-            arrow.position = cellPos + new Vector3(0f, 1.1f + Mathf.Sin(Time.time * 4f) * 0.08f, 0f);
+            marker.position = new Vector3(cellPos.x, RoomLayout.ShelfBoardY + 0.015f, cellPos.z);
+            arrow.position = marker.position + new Vector3(0f, 0.3f + Mathf.Sin(Time.time * 4f) * 0.08f, 0f);
             arrow.Rotate(Vector3.up, 120f * Time.deltaTime, Space.World);
         }
     }

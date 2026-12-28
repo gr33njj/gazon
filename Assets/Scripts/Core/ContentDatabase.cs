@@ -61,6 +61,138 @@ namespace Gazon.Core
     }
 
     [Serializable]
+    public struct CameraFrameData
+    {
+        public string time;
+        public string text;
+        public bool isCorrect;
+    }
+
+    [Serializable]
+    public struct ConsumableData
+    {
+        public string key;
+        public string name;
+        public string description;
+        public int price;
+        public float seconds;
+    }
+
+    [Serializable]
+    public struct HomeActivityData
+    {
+        public string key;
+        public string name;
+        public string description;
+        public string morning;
+        public float speedMultiplier;
+        public float patienceMultiplier;
+        public float dopamineSeconds;
+        public float shiftDeltaSeconds;
+    }
+
+    /// <summary>За кого играем. Что значит каждое число — Database/schema.sql, таблица characters.</summary>
+    [Serializable]
+    public struct CharacterData
+    {
+        public string key;
+        public string name;
+        public string title;
+        public string story;
+        public string skill;
+        public string plus;
+        public string minus;
+        public string quote;
+        public string goal;
+        public string ending;
+        public int liftPresses;
+        public float heavySpeed;
+        public float dockSeconds;
+        public float smileSeconds;
+        public float counterPatience;
+        public int eyeOptions;
+        public bool unpacks;
+        public float stealRisk;
+        public float depositShare;
+        public int camerasCrossed;
+        public int nightReward;
+        public float courierChance;
+        public float mistakeMultiplier;
+    }
+
+    [Serializable]
+    public struct ScannerData
+    {
+        public string key;
+        public string name;
+        public string description;
+        public string sound;
+        public int price;
+        public float returnSeconds;
+        public float qteSeconds;
+        public float patienceMultiplier;
+        public bool forgivesDent;
+        public bool beam;
+    }
+
+    [Serializable]
+    public struct PremisesData
+    {
+        public string key;
+        public string name;
+        public string description;
+        public string morning;
+        public int price;
+        public int puddles;
+        public float patienceMultiplier;
+        public float payMultiplier;
+        public int cells;
+        public int windows;
+    }
+
+    [Serializable]
+    public struct EventData
+    {
+        public string key;
+        public string kind;
+        public int day;
+        public int fromMoney;
+        public string title;
+        public string text;
+        public float speedMultiplier;
+        public float patienceMultiplier;
+        public float spawnMultiplier;
+        public float payMultiplier;
+        public float fineMultiplier;
+        public float boxesMultiplier;
+        public int goal;
+        public int reward;
+    }
+
+    [Serializable]
+    public struct EventOptionData
+    {
+        public string eventKey;
+        public string key;
+        public string label;
+        public string result;
+        public int money;
+        public float rating;
+        public int cases;
+        public int heat;
+        public int seconds;
+    }
+
+    [Serializable]
+    public struct GarageDealData
+    {
+        public string key;
+        public string name;
+        public string description;
+        public int price;
+    }
+
+    [Serializable]
     internal class GameContentFile
     {
         public CustomerArchetypeData[] customerArchetypes;
@@ -70,6 +202,15 @@ namespace Gazon.Core
         public MemeData[] memes;
         public BabkaItemData[] babkaItems;
         public RankData[] ranks;
+        public CameraFrameData[] cameraFrames;
+        public ConsumableData[] consumables;
+        public HomeActivityData[] homeActivities;
+        public CharacterData[] characters;
+        public ScannerData[] scanners;
+        public PremisesData[] premises;
+        public EventData[] events;
+        public EventOptionData[] eventOptions;
+        public GarageDealData[] garageDeals;
     }
 
     /// <summary>
@@ -98,6 +239,15 @@ namespace Gazon.Core
                     memes = Array.Empty<MemeData>(),
                     babkaItems = Array.Empty<BabkaItemData>(),
                     ranks = Array.Empty<RankData>(),
+                    cameraFrames = Array.Empty<CameraFrameData>(),
+                    consumables = Array.Empty<ConsumableData>(),
+                    homeActivities = Array.Empty<HomeActivityData>(),
+                    characters = Array.Empty<CharacterData>(),
+                    scanners = Array.Empty<ScannerData>(),
+                    premises = Array.Empty<PremisesData>(),
+                    events = Array.Empty<EventData>(),
+                    eventOptions = Array.Empty<EventOptionData>(),
+                    garageDeals = Array.Empty<GarageDealData>(),
                 };
                 return;
             }
@@ -113,6 +263,101 @@ namespace Gazon.Core
         public static IReadOnlyList<ShopUpgradeData> ShopUpgrades
         {
             get { EnsureLoaded(); return data.shopUpgrades; }
+        }
+
+        public static IReadOnlyList<ConsumableData> Consumables
+        {
+            get { EnsureLoaded(); return data.consumables; }
+        }
+
+        public static IReadOnlyList<HomeActivityData> HomeActivities
+        {
+            get { EnsureLoaded(); return data.homeActivities; }
+        }
+
+        /// <summary>Неизвестный или пустой ключ (первый день, старое сохранение) — вечер без последствий.</summary>
+        public static HomeActivityData GetHomeActivity(string key)
+        {
+            EnsureLoaded();
+            foreach (var a in data.homeActivities)
+                if (a.key == key) return a;
+            return new HomeActivityData { key = "", morning = "", speedMultiplier = 1f, patienceMultiplier = 1f };
+        }
+
+        public static IReadOnlyList<CharacterData> Characters
+        {
+            get { EnsureLoaded(); return data.characters; }
+        }
+
+        public static IReadOnlyList<ScannerData> Scanners
+        {
+            get { EnsureLoaded(); return data.scanners; }
+        }
+
+        public static IReadOnlyList<PremisesData> Premises
+        {
+            get { EnsureLoaded(); return data.premises; }
+        }
+
+        public static IReadOnlyList<EventData> Events
+        {
+            get { EnsureLoaded(); return data.events; }
+        }
+
+        public static IReadOnlyList<GarageDealData> GarageDeals
+        {
+            get { EnsureLoaded(); return data.garageDeals; }
+        }
+
+        /// <summary>Нет такого события (или его убрали из базы) — пустое: обычная смена.</summary>
+        public static EventData GetEvent(string key)
+        {
+            EnsureLoaded();
+            foreach (var e in data.events)
+                if (e.key == key) return e;
+            return new EventData
+            {
+                key = "", kind = "", title = "", text = "", speedMultiplier = 1f, patienceMultiplier = 1f,
+                spawnMultiplier = 1f, payMultiplier = 1f, fineMultiplier = 1f, boxesMultiplier = 1f
+            };
+        }
+
+        public static List<EventOptionData> GetEventOptions(string eventKey)
+        {
+            EnsureLoaded();
+            var options = new List<EventOptionData>();
+            foreach (var option in data.eventOptions)
+                if (option.eventKey == eventKey) options.Add(option);
+            return options;
+        }
+
+        public static PremisesData GetPremises(int level)
+        {
+            EnsureLoaded();
+            if (data.premises.Length > 0) return data.premises[Mathf.Clamp(level, 0, data.premises.Length - 1)];
+            return new PremisesData { name = "", description = "", morning = "", puddles = 4, patienceMultiplier = 1f, payMultiplier = 1f, cells = 24, windows = 2 };
+        }
+
+        /// <summary>Неизвестный или пустой ключ (старое сохранение) — первый в списке, Лёха.</summary>
+        public static CharacterData GetCharacter(string key)
+        {
+            EnsureLoaded();
+            foreach (var c in data.characters)
+                if (c.key == key) return c;
+            if (data.characters.Length > 0) return data.characters[0];
+            return new CharacterData
+            {
+                key = "", name = "", goal = "", ending = "", liftPresses = 10, heavySpeed = 0.75f, dockSeconds = 60f,
+                smileSeconds = 10f, counterPatience = 1f, eyeOptions = 3, stealRisk = 1f, nightReward = 50,
+                courierChance = 0.55f, mistakeMultiplier = 1f
+            };
+        }
+
+        public static ScannerData GetScanner(int level)
+        {
+            EnsureLoaded();
+            if (data.scanners.Length > 0) return data.scanners[Mathf.Clamp(level, 0, data.scanners.Length - 1)];
+            return new ScannerData { name = "", sound = "", returnSeconds = 1.3f, qteSeconds = 1.15f, patienceMultiplier = 1f };
         }
 
         public static ShopUpgradeData GetUpgrade(string key)
@@ -170,6 +415,18 @@ namespace Gazon.Core
             var pool = data.babkaItems.Where(i => i.name != exclude.name).ToList();
             Shuffle(pool);
             return pool.Take(count).ToList();
+        }
+
+        /// <summary>Кадры для ночной инвентаризации: улики + пустышки, перемешанные.</summary>
+        public static List<CameraFrameData> RandomCameraFrames(int correct, int wrong)
+        {
+            EnsureLoaded();
+            var pool = data.cameraFrames.ToList();
+            Shuffle(pool);
+            var frames = pool.Where(f => f.isCorrect).Take(correct)
+                .Concat(pool.Where(f => !f.isCorrect).Take(wrong)).ToList();
+            Shuffle(frames);
+            return frames;
         }
 
         /// <summary>

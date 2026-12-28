@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Gazon.Customers;
+using Gazon.Player;
 using Gazon.World;
 using UnityEngine;
 
@@ -14,11 +15,6 @@ namespace Gazon.Core
     public class MinigameController : MonoBehaviour
     {
         public static MinigameController Instance { get; private set; }
-
-        private static readonly string[] ColorNames =
-        {
-            "красной", "синей", "зелёной", "жёлтой", "розовой", "фиолетовой"
-        };
 
         // --- Крокодил ---
         public Customer BabkaTarget { get; private set; }
@@ -36,7 +32,20 @@ namespace Gazon.Core
         public WindowStation QteWindow { get; private set; }
         public string QteKey { get; private set; }
         public float QteElapsed { get; private set; }
-        public const float QteDuration = 1.15f;
+        /// <summary>Зависит от сканера.</summary>
+        public static float QteDuration => GameManager.Instance.Scanner.qteSeconds;
+
+        // --- Тяжёлая коробка ---
+        public Box LiftBox { get; private set; }
+        public int LiftPresses { get; private set; }
+        public float LiftElapsed { get; private set; }
+        /// <summary>Зависит от персонажа.</summary>
+        public static int LiftPressesNeeded => GameManager.Instance.Character.liftPresses;
+        public const float LiftDuration = 3f;
+
+        // Кто выдаёт и кто поднимает: коробка уходит из рук именно этого сотрудника.
+        private PlayerInteraction qtePlayer;
+        private PlayerInteraction liftPlayer;
 
         private void Awake()
         {
@@ -48,6 +57,8 @@ namespace Gazon.Core
             // Автозакрытие, если клиент ушёл из окна, пока была открыта панель (см. MVP: c.state!=='window').
             if (BabkaTarget != null && BabkaTarget.State != CustomerState.AtWindow) CloseBabka();
             if (EyeTarget != null && EyeTarget.State != CustomerState.AtWindow) CloseEye();
+
+            if (LiftBox != null) UpdateLift();
 
             if (QteTarget != null)
             {
@@ -93,7 +104,7 @@ namespace Gazon.Core
             }
 
             BabkaTarget.Wrongs++;
-            BabkaTarget.ApplyPatiencePenalty(6f);
+            BabkaTarget.ApplyPatiencePenalty(6f * GameManager.Instance.Character.mistakeMultiplier);
 
             if (BabkaTarget.Wrongs >= 2)
             {
@@ -122,8 +133,8 @@ namespace Gazon.Core
             if (EyeTarget != null) return;
             EyeTarget = customer;
 
-            var others = ColorNames.Where(c => c != customer.ColorName)
-                .OrderBy(_ => Random.value).Take(2).ToList();
+            var others = CustomerColors.Names.Where(c => c != customer.ColorName)
+                .OrderBy(_ => Random.value).Take(GameManager.Instance.Character.eyeOptions - 1).ToList();
             var opts = new List<(string, bool)> { (customer.ColorName, true) };
             foreach (var o in others) opts.Add((o, false));
             Shuffle(opts);
@@ -136,6 +147,7 @@ namespace Gazon.Core
         {
             if (EyeTarget == null) return;
             if (EyeTarget.State != CustomerState.AtWindow) { CloseEye(); return; }
+            if (index < 0 || index >= EyeOptions.Count) return; // у Данила вариантов всего два
 
             if (EyeOptions[index].correct)
             {
@@ -145,7 +157,7 @@ namespace Gazon.Core
             }
             else
             {
-                EyeTarget.ApplyPatiencePenalty(5f);
+                EyeTarget.ApplyPatiencePenalty(5f * GameManager.Instance.Character.mistakeMultiplier);
                 GameManager.Instance.Toast("Не тот профиль. Очередь агрится.", "warn");
             }
         }
@@ -161,13 +173,15 @@ namespace Gazon.Core
 
         private static readonly string[] QteKeys = { "f", "g", "h", "j", "k", "l" };
 
-        public void StartQte(WindowStation window, Customer customer, Box box)
+        public void StartQte(WindowStation window, Customer customer, Box box, PlayerInteraction player)
         {
             QteWindow = window;
             QteTarget = customer;
             QteBox = box;
+            qtePlayer = player;
             QteElapsed = 0f;
             QteKey = QteKeys[Random.Range(0, QteKeys.Length)];
+            Sfx.Play(Sound.QteStart);
             InputLock.QteOpen = true;
         }
 
@@ -176,6 +190,7 @@ namespace Gazon.Core
             var window = QteWindow;
             var customer = QteTarget;
             var box = QteBox;
+            var player = qtePlayer;
             CancelQte();
 
             if (customer == null || customer.State != CustomerState.AtWindow)
@@ -190,9 +205,10 @@ namespace Gazon.Core
             }
             else
             {
-                GameManager.Instance.Fine(30f, "Помятая коробка при выдаче");
+                customer.SawMistake = true;
+                GameManager.Instance.Fine(30f * GameManager.Instance.Character.mistakeMultiplier, "Помятая коробка при выдаче");
             }
-            window.CompleteHandOver(box);
+            window.CompleteHandOver(box, player);
         }
 
         private void CancelQte()
@@ -200,7 +216,63 @@ namespace Gazon.Core
             QteWindow = null;
             QteTarget = null;
             QteBox = null;
+            qtePlayer = null;
             InputLock.QteOpen = false;
+        }
+
+        // ---------- Тяжёлая коробка ----------
+
+        public void StartLift(Box box, PlayerInteraction player)
+        {
+            LiftBox = box;
+            liftPlayer = player;
+            LiftPresses = 0;
+            LiftElapsed = 0f;
+            Sfx.Play(Sound.QteStart);
+            InputLock.LiftOpen = true;
+        }
+
+        public void PressLift()
+        {
+            if (LiftBox == null) return;
+            LiftPresses++;
+            Sfx.Play(Sound.Step);
+            if (LiftPresses < LiftPressesNeeded) return;
+
+            var box = LiftBox;
+            var player = liftPlayer;
+            CancelLift();
+            GameManager.Instance.Events.Signal(ShiftSignal.Lifted);
+            box.Take(player);
+        }
+
+        private void UpdateLift()
+        {
+            if (!LiftBox.CanBeTaken) // пока пыжился, клиент ушёл
+            {
+                CancelLift();
+                return;
+            }
+            LiftElapsed += Time.deltaTime;
+            if (LiftElapsed < LiftDuration) return;
+            CancelLift();
+            GameManager.Instance.Events.Signal(ShiftSignal.LiftFailed);
+            GameManager.Instance.Toast("🏋 Не поднял. Спина передаёт привет.", "warn");
+        }
+
+        private void CancelLift()
+        {
+            LiftBox = null;
+            liftPlayer = null;
+            InputLock.LiftOpen = false;
+        }
+
+        public void CancelAll()
+        {
+            CancelLift();
+            CloseBabka();
+            CloseEye();
+            CancelQte();
         }
 
         private static void Shuffle<T>(IList<T> list)
