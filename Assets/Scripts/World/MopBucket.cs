@@ -33,7 +33,11 @@ namespace Gazon.World
 
         private void LateUpdate()
         {
-            if (taken) Pose(Mathf.Clamp01(Time.deltaTime * 12f));
+            if (!taken) return;
+            // На паузе швабра ждёт в руках, а после смены она уже никому не нужна.
+            var state = GameManager.Instance.State;
+            if (state != GameState.Play && state != GameState.Paused) Rest();
+            else Pose(Mathf.Clamp01(Time.deltaTime * 12f));
         }
 
         /// <summary>У лужи опускается на неё сама и ездит, пока трут.</summary>
@@ -74,12 +78,17 @@ namespace Gazon.World
 
         public void PutBack(bool byItself)
         {
+            Rest();
+            if (byItself) GameManager.Instance.Toast("🧹 Швабра вернулась в ведро сама. Единственная, кто тут без опозданий.");
+            else Sfx.Play(Sound.Place, 0.5f);
+        }
+
+        private void Rest()
+        {
             taken = false;
             mop.localPosition = restPosition;
             mop.localRotation = restRotation;
             mop.localScale = Vector3.one;
-            if (byItself) GameManager.Instance.Toast("🧹 Швабра вернулась в ведро сама. Единственная, кто тут без опозданий.");
-            else Sfx.Play(Sound.Place, 0.5f);
         }
     }
 }

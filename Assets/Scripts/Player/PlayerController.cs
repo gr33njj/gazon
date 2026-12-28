@@ -115,8 +115,10 @@ namespace Gazon.Player
 
         private void UpdateFall()
         {
-            if (!InputLock.Fallen) // смену закончили или начали заново
+            // Смену закончили, начали заново или бросили посреди падения: в меню лежать не положено.
+            if (!InputLock.Fallen || GameManager.Instance.State == GameState.Menu)
             {
+                InputLock.Fallen = false;
                 GetUp();
                 return;
             }

@@ -211,6 +211,7 @@ def build(folder, name, spec):
     for k in range(3):
         np.add.at(n, t[:, k], area)  # грани не сварены в исходнике — так вид остаётся гранёным
     n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
+    n = heal(p, n, t)
     write(os.path.join(OUT, name + '.glb'), name, p, n, slot, w, t, joint)
     return len(t), float(p[:, 1].max())
 
@@ -541,6 +542,19 @@ PEOPLE = {
 
 
 # ---------- Запись ----------
+
+def heal(p, n, t):
+    """Нормаль длиной ноль на видеокарте превращается в «не число», а свечение раздувает его в белый шар на пол-экрана.
+    Сходящиеся в ноль грани (полоски на двух сторонах штанины) берут нормаль любой своей грани."""
+    bad = np.linalg.norm(n, axis=1) < .5
+    n[bad] = (0, 1, 0)
+    face = np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]])
+    size = np.linalg.norm(face, axis=1)
+    for f in np.flatnonzero(bad[t].any(1) & (size > 1e-12)):
+        for v in t[f][bad[t[f]]]:
+            n[v] = face[f] / size[f]
+    return n
+
 
 def write(path, name, p, n, slot, w, t, joint):
     order = np.argsort(-w, axis=1)[:, :4]
