@@ -451,6 +451,481 @@
       "category": "slip",
       "archetype": "",
       "text": "Табличку бы. Хотя кто их читает"
+    },
+    {
+      "category": "spawn",
+      "archetype": "normal",
+      "text": "Двести саморезов и рулетка. Для себя"
+    },
+    {
+      "category": "spawn",
+      "archetype": "normal",
+      "text": "Лопата, мешки и «Хвоя». На дачу"
+    },
+    {
+      "category": "spawn",
+      "archetype": "normal",
+      "text": "Я за заказом. И немного за вниманием"
+    },
+    {
+      "category": "spawn",
+      "archetype": "normal",
+      "text": "Мне сказали, вы ещё живы. Решил проверить"
+    },
+    {
+      "category": "spawn",
+      "archetype": "normal",
+      "text": "Батарейки. В пульт. Больше радости нет"
+    },
+    {
+      "category": "spawn",
+      "archetype": "normal",
+      "text": "Скелет учебный, в разборе. Это мне"
+    },
+    {
+      "category": "spawn",
+      "archetype": "normal",
+      "text": "Я три дня смотрел, как он «в пути»"
+    },
+    {
+      "category": "spawn",
+      "archetype": "normal",
+      "text": "Открытку жене. Срок хранения вчера вышел"
+    },
+    {
+      "category": "nocode",
+      "archetype": "normal",
+      "text": "Код пришёл бывшей. Звоните ей сами"
+    },
+    {
+      "category": "nocode",
+      "archetype": "normal",
+      "text": "Мой код — ваша совесть. Не подошёл?"
+    },
+    {
+      "category": "nocode",
+      "archetype": "normal",
+      "text": "Код был на руке. Я помыл руки. Зря"
+    },
+    {
+      "category": "nocode",
+      "archetype": "normal",
+      "text": "Давайте я угадаю код, а вы моргнёте"
+    },
+    {
+      "category": "nocode",
+      "archetype": "normal",
+      "text": "Назову код, если назовёте свою зарплату"
+    },
+    {
+      "category": "angry",
+      "archetype": "",
+      "text": "Позовите старшего! Как это «умер»?"
+    },
+    {
+      "category": "angry",
+      "archetype": "",
+      "text": "Я быстрее бы сам это сшил!"
+    },
+    {
+      "category": "angry",
+      "archetype": "",
+      "text": "За это время гарантия кончилась!"
+    },
+    {
+      "category": "angry",
+      "archetype": "",
+      "text": "Я тут состарился! Верните меня как было!"
+    },
+    {
+      "category": "angry",
+      "archetype": "",
+      "text": "Удаляю приложение! Как только найду где"
+    },
+    {
+      "category": "fitting",
+      "archetype": "",
+      "text": "Свет выключите. И зеркало тоже"
+    },
+    {
+      "category": "fitting",
+      "archetype": "",
+      "text": "Кто-то уже ходил в этом. Долго"
+    },
+    {
+      "category": "fitting",
+      "archetype": "",
+      "text": "Если не выйду, скажите жене, что мало"
+    },
+    {
+      "category": "fitting_return",
+      "archetype": "",
+      "text": "Не подошло. По гороскопу"
+    },
+    {
+      "category": "fitting_return",
+      "archetype": "",
+      "text": "Возврат. Причина: увидел себя"
+    },
+    {
+      "category": "fitting_return",
+      "archetype": "",
+      "text": "Пятно было. Просто не моё"
+    },
+    {
+      "category": "happy",
+      "archetype": "",
+      "text": "Вы лучший! Уволят — пишите"
+    },
+    {
+      "category": "happy",
+      "archetype": "",
+      "text": "Целое! Я уже и заявление написал"
+    },
+    {
+      "category": "happy",
+      "archetype": "",
+      "text": "Чаевых нет, но я вам кивнул"
+    },
+    {
+      "category": "happy",
+      "archetype": "",
+      "text": "Быстро! Прям неудобно, что ругался"
+    },
+    {
+      "category": "babka_spawn",
+      "archetype": "babka",
+      "text": "Я не покупать, я греться. И купить"
+    },
+    {
+      "category": "babka_spawn",
+      "archetype": "babka",
+      "text": "Платье на выход. Выход пока отложила"
+    },
+    {
+      "category": "babka_spawn",
+      "archetype": "babka",
+      "text": "Тут раньше гробы были. Вежливее были"
+    },
+    {
+      "category": "babka_wait",
+      "archetype": "babka",
+      "text": "Оно ещё пахнет… или это я…"
+    },
+    {
+      "category": "babka_wait",
+      "archetype": "babka",
+      "text": "Да ты знаешь! Как у Зинки, только целое…"
+    },
+    {
+      "category": "babka_wait",
+      "archetype": "babka",
+      "text": "На букву… букву тоже забыла…"
+    },
+    {
+      "category": "babka_leave",
+      "archetype": "babka",
+      "text": "Себе оставь. Наследство будет"
+    },
+    {
+      "category": "babka_leave",
+      "archetype": "babka",
+      "text": "Саша бы угадал. Он и мёртвый угадывал"
+    },
+    {
+      "category": "shopaholic_spawn",
+      "archetype": "shopaholic",
+      "text": "Кредит одобрили! Всё несите!"
+    },
+    {
+      "category": "shopaholic_spawn",
+      "archetype": "shopaholic",
+      "text": "Я в завязке. Это последние восемь"
+    },
+    {
+      "category": "shopaholic_fitting",
+      "archetype": "shopaholic",
+      "text": "Засекайте! Рекорд — сорок минут"
+    },
+    {
+      "category": "shopaholic_return",
+      "archetype": "shopaholic",
+      "text": "Я просто хотела их подержать. Все"
+    },
+    {
+      "category": "shopaholic_return",
+      "archetype": "shopaholic",
+      "text": "Возврат. А коробочки красивые оставлю"
+    },
+    {
+      "category": "baddie_spawn",
+      "archetype": "baddie",
+      "text": "Я не опоздала. У меня просто утро"
+    },
+    {
+      "category": "baddie_spawn",
+      "archetype": "baddie",
+      "text": "Два пакета. Один мне, один телефону"
+    },
+    {
+      "category": "baddie_guy_says",
+      "archetype": "",
+      "text": "Мне такие даже не нравятся. Совсем"
+    },
+    {
+      "category": "baddie_guy_says",
+      "archetype": "",
+      "text": "Я женат. Почти. На работе"
+    },
+    {
+      "category": "baddie_guy_does",
+      "archetype": "",
+      "text": "Девушка, я швабру умею держать!"
+    },
+    {
+      "category": "baddie_guy_does",
+      "archetype": "",
+      "text": "Заберите мой заказ. Он вам нужнее"
+    },
+    {
+      "category": "baddie_babka",
+      "archetype": "",
+      "text": "И мы такие были. Я, например"
+    },
+    {
+      "category": "baddie_babka",
+      "archetype": "",
+      "text": "Девочка мёрзнет! Дайте ей котлету"
+    },
+    {
+      "category": "baddie_babka",
+      "archetype": "",
+      "text": "Клёш! У меня такой в шкафу с 74-го"
+    },
+    {
+      "category": "slip",
+      "archetype": "",
+      "text": "Я в порядке. А вот гордость — вызывайте"
+    },
+    {
+      "category": "slip",
+      "archetype": "",
+      "text": "Кто пол помыл?! А, никто"
+    },
+    {
+      "category": "relative_happy",
+      "archetype": "",
+      "text": "Похудел. Чем вы его тут кормили?"
+    },
+    {
+      "category": "garage",
+      "archetype": "",
+      "text": "«Криптовалюта — воздух. А чехол можно потрогать»"
+    },
+    {
+      "category": "garage",
+      "archetype": "",
+      "text": "«Диверсификация: часть чехлов под матрасом»"
+    },
+    {
+      "category": "app",
+      "archetype": "",
+      "text": "Отгул по случаю утраты одобрен: 7 минут. Уложитесь вместе с дорогой"
+    },
+    {
+      "category": "app",
+      "archetype": "",
+      "text": "Сегодня день психического здоровья. Поздравляем и отменяем обед"
+    },
+    {
+      "category": "app",
+      "archetype": "",
+      "text": "Коллега не выходит на связь третий день. Поставьте ему оценку"
+    },
+    {
+      "category": "app",
+      "archetype": "",
+      "text": "Вы работаете с нас уже 1000 часов! Опечатки нет"
+    },
+    {
+      "category": "app",
+      "archetype": "",
+      "text": "Сотруднику месяца — бесплатный гроб. Самовывоз, хранение 5 дней"
+    },
+    {
+      "category": "app",
+      "archetype": "",
+      "text": "Клиент оставил вам чаевые. Мы нашли им применение"
+    },
+    {
+      "category": "app",
+      "archetype": "",
+      "text": "Вам звонили из 20 организаций. Мы сказали, что вы на месте"
+    },
+    {
+      "category": "app",
+      "archetype": "",
+      "text": "Вы в топ-3 самых живых сотрудников региона"
+    },
+    {
+      "category": "app",
+      "archetype": "",
+      "text": "Мы заметили, что вы вздохнули. Это засчитано как перерыв"
+    },
+    {
+      "category": "app",
+      "archetype": "",
+      "text": "Ваш отпуск одобрен. Он прошёл в марте, пока вы работали"
+    },
+    {
+      "category": "app",
+      "archetype": "",
+      "text": "Опрос: вам нравится работа? Ответ «да» уже отправлен"
+    },
+    {
+      "category": "app",
+      "archetype": "",
+      "text": "Напоминаем: вы не сотрудник, вы партнёр. Партнёрам обед не положен"
+    },
+    {
+      "category": "app",
+      "archetype": "",
+      "text": "Обновили условия. Согласие получено: вы открыли глаза"
+    },
+    {
+      "category": "app",
+      "archetype": "",
+      "text": "Акция: приведи друга и поделись с ним своей ставкой"
+    },
+    {
+      "category": "app",
+      "archetype": "",
+      "text": "Саша просил передать, что график он видел. Саша, перестаньте"
+    },
+    {
+      "category": "app",
+      "archetype": "",
+      "text": "Кнопку «Уволиться» перенесли. Куда — не скажем"
+    },
+    {
+      "category": "hero_leha",
+      "archetype": "",
+      "text": "Я тут временно"
+    },
+    {
+      "category": "hero_leha",
+      "archetype": "",
+      "text": "Спина не болит. Она просто больше не отвечает"
+    },
+    {
+      "category": "hero_leha",
+      "archetype": "",
+      "text": "Я не устал. Я в энергосберегающем режиме, как батарея дома"
+    },
+    {
+      "category": "hero_leha",
+      "archetype": "",
+      "text": "В Питере дождь триста дней. Зато не видно, что плачу"
+    },
+    {
+      "category": "hero_leha",
+      "archetype": "",
+      "text": "Холодильник стоит 0,3 Питера. Обед — 0,001. Не обедаю"
+    },
+    {
+      "category": "hero_leha",
+      "archetype": "",
+      "text": "Бутерброд в чемодане зашевелился. Значит, дозрел"
+    },
+    {
+      "category": "hero_diana",
+      "archetype": "",
+      "text": "Я вас услышала. Не услышала"
+    },
+    {
+      "category": "hero_diana",
+      "archetype": "",
+      "text": "Оставайтесь на линии. Предыдущий оставался до конца"
+    },
+    {
+      "category": "hero_diana",
+      "archetype": "",
+      "text": "Ваше мнение важно. Храним его там, где никто не найдёт"
+    },
+    {
+      "category": "hero_diana",
+      "archetype": "",
+      "text": "Я улыбаюсь не вам. Лицо так застыло в 2023-м"
+    },
+    {
+      "category": "hero_diana",
+      "archetype": "",
+      "text": "Могу ещё чем-то не помочь?"
+    },
+    {
+      "category": "hero_diana",
+      "archetype": "",
+      "text": "Салон, где все молчат. Даже фен. Особенно фен"
+    },
+    {
+      "category": "hero_danil",
+      "archetype": "",
+      "text": "День в карете, два пешком"
+    },
+    {
+      "category": "hero_danil",
+      "archetype": "",
+      "text": "Я вас умоляю, это не вскрыто. Это проветривается"
+    },
+    {
+      "category": "hero_danil",
+      "archetype": "",
+      "text": "Не делайте мне нервы, их уже описали приставы"
+    },
+    {
+      "category": "hero_danil",
+      "archetype": "",
+      "text": "Это не долг, это инвестиция с отрицательным ростом"
+    },
+    {
+      "category": "hero_danil",
+      "archetype": "",
+      "text": "Коллектор звонил. Голос грустный. Я накормил его советом"
+    },
+    {
+      "category": "hero_danil",
+      "archetype": "",
+      "text": "Коробка вскрыта? Это она от радости"
+    },
+    {
+      "category": "hero_marina",
+      "archetype": "",
+      "text": "Пакет откройте. Приём"
+    },
+    {
+      "category": "hero_marina",
+      "archetype": "",
+      "text": "Я всё видела. Половину"
+    },
+    {
+      "category": "hero_marina",
+      "archetype": "",
+      "text": "Клиент потеет. Либо украл, либо живой. Второе проверим"
+    },
+    {
+      "category": "hero_marina",
+      "archetype": "",
+      "text": "Интуиция не подводила ни разу. Кроме директора, бывшего и крыши"
+    },
+    {
+      "category": "hero_marina",
+      "archetype": "",
+      "text": "Я не злая. Лицо выдали вместе с дубинкой. Дубинку сдала"
+    },
+    {
+      "category": "hero_marina",
+      "archetype": "",
+      "text": "Рация, доложите обстановку. Молчит. Значит, спокойно"
     }
   ],
   "shopUpgrades": [
@@ -578,6 +1053,56 @@
       "reason": "Спалили: ПВЗ закрыт, сотрудник «на складе». Жалоба",
       "amount": 60,
       "isAbsurd": false
+    },
+    {
+      "reason": "Слишком живо реагировали на зарплату",
+      "amount": 20,
+      "isAbsurd": true
+    },
+    {
+      "reason": "Сердцебиение громче фоновой музыки",
+      "amount": 15,
+      "isAbsurd": true
+    },
+    {
+      "reason": "Похоронили надежду в рабочее время",
+      "amount": 30,
+      "isAbsurd": true
+    },
+    {
+      "reason": "Отбросили тень на репутацию компании",
+      "amount": 25,
+      "isAbsurd": true
+    },
+    {
+      "reason": "Умерли от смеха без согласования",
+      "amount": 35,
+      "isAbsurd": true
+    },
+    {
+      "reason": "Подумали об увольнении. Мы видели",
+      "amount": 10,
+      "isAbsurd": true
+    },
+    {
+      "reason": "Зевнули на камеру. Камера тоже захотела спать",
+      "amount": 15,
+      "isAbsurd": true
+    },
+    {
+      "reason": "Сказали «здравствуйте» человеку, который был не в духе",
+      "amount": 20,
+      "isAbsurd": true
+    },
+    {
+      "reason": "Тень обедала дольше вас",
+      "amount": 15,
+      "isAbsurd": true
+    },
+    {
+      "reason": "Скотч кончился в вашу смену",
+      "amount": 25,
+      "isAbsurd": true
     }
   ],
   "memes": [
@@ -668,6 +1193,62 @@
     {
       "emoji": "🧦",
       "text": "47 пар носков. Возврат: 93 носка. Где носок?"
+    },
+    {
+      "emoji": "🪦",
+      "text": "Место на кладбище с видом на ПВЗ. Рассрочка 0%"
+    },
+    {
+      "emoji": "🧊",
+      "text": "Обед в холодильнике подписан. Подпись не ваша"
+    },
+    {
+      "emoji": "🐈",
+      "text": "Кот отработал смену лучше всех. Просто лежал"
+    },
+    {
+      "emoji": "📹",
+      "text": "Камера №4 подписалась на вас"
+    },
+    {
+      "emoji": "🧾",
+      "text": "Расчётный лист: оклад, премия, шутка. Первые два — шутка"
+    },
+    {
+      "emoji": "💊",
+      "text": "Дофамин закончился. Есть аналог: грусть"
+    },
+    {
+      "emoji": "🚚",
+      "text": "Посылка едет дольше, чем вы живёте в этом городе"
+    },
+    {
+      "emoji": "🕵",
+      "text": "Тайный покупатель купил. Тайно. Никто не выдал"
+    },
+    {
+      "emoji": "🎂",
+      "text": "День рождения на смене. Торт в возвратах"
+    },
+    {
+      "emoji": "💳",
+      "text": "20 микрозаймов — это уже один макрозайм"
+    },
+    {
+      "emoji": "🪑",
+      "text": "Стул уволился. Сказал, что на него давят"
+    },
+    {
+      "emoji": "😁",
+      "text": "Улыбка по брендбуку: 8 зубов. Остальные сдать на склад"
+    },
+    {
+      "emoji": "🧹",
+      "text": "Швабра — единственный коллега, который держится"
+    },
+    {
+      "emoji": "📅",
+      "text": "Выходной перенесли. На прошлую жизнь"
     }
   ],
   "babkaItems": [
@@ -714,6 +1295,30 @@
     {
       "name": "Массажёр для шеи",
       "hint": "жужжит… но для шеи!.."
+    },
+    {
+      "name": "Рулетка строительная",
+      "hint": "мерить… соседа… то есть забор…"
+    },
+    {
+      "name": "Освежитель «Хвоя»",
+      "hint": "чтоб в туалете, как в лесу…"
+    },
+    {
+      "name": "Батарейки, 40 шт.",
+      "hint": "маленькие… в пульт… и внутрь деду…"
+    },
+    {
+      "name": "Лупа с подсветкой",
+      "hint": "читать, что мелким… в кредите…"
+    },
+    {
+      "name": "Капкан на крота",
+      "hint": "ходит по огороду… без спросу… хвать!.."
+    },
+    {
+      "name": "Тапки, 43-й размер",
+      "hint": "на ноги… деду… он их ещё не видел…"
     }
   ],
   "ranks": [
@@ -812,6 +1417,46 @@
     {
       "time": "00:00",
       "text": "Пустой зал. Кто-то всё равно спрашивает, где его заказ.",
+      "isCorrect": false
+    },
+    {
+      "time": "17:26",
+      "text": "Санёк измеряет свой шкафчик рулеткой, потом коробку. Улыбается.",
+      "isCorrect": true
+    },
+    {
+      "time": "08:59",
+      "text": "Санёк машет камере левой рукой. Правая уходит с товаром.",
+      "isCorrect": true
+    },
+    {
+      "time": "21:07",
+      "text": "Санёк выносит мусор. Мусор пищит на рамке.",
+      "isCorrect": true
+    },
+    {
+      "time": "04:04",
+      "text": "Кадр не найден. Кадр просит не беспокоить.",
+      "isCorrect": false
+    },
+    {
+      "time": "16:16",
+      "text": "Вы смотрите в камеру, где вы смотрите в камеру.",
+      "isCorrect": false
+    },
+    {
+      "time": "22:15",
+      "text": "Швабра падает сама. Объяснительную писать вам.",
+      "isCorrect": false
+    },
+    {
+      "time": "06:30",
+      "text": "Фикус повернулся к окну. Все хотят уволиться.",
+      "isCorrect": false
+    },
+    {
+      "time": "12:59",
+      "text": "Обед. На кадре никого. На обеде тоже.",
       "isCorrect": false
     }
   ],

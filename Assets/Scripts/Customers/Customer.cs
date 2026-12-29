@@ -363,7 +363,12 @@ namespace Gazon.Customers
             puddleDistance = 0f;
             var guys = new List<Customer>();
             foreach (var c in ActiveList)
+            {
+                // Бабушке есть что вспомнить. Той, что уже у окна, не до этого: она вспоминает заказ.
+                if (c.Archetype == CustomerArchetype.Babka && c.State == CustomerState.Queue && c.passedDoor)
+                    c.SetPhrase(ContentDatabase.RandomDialogueLine("baddie_babka"), 4f);
                 if (!c.Female && c.State != CustomerState.Leaving && c.passedDoor) guys.Add(c);
+            }
             if (guys.Count == 0) return;
             var guy = guys[Random.Range(0, guys.Count)];
             guy.SetPhrase(ContentDatabase.RandomDialogueLine("baddie_guy_says"), 3f);

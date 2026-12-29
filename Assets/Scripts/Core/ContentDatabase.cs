@@ -380,8 +380,12 @@ namespace Gazon.Core
                 matches.Add(line.text);
             }
             if (matches.Count == 0) return string.Empty;
-            return matches[UnityEngine.Random.Range(0, matches.Count)];
+            if (matches.Count > 1 && lastLines.TryGetValue(category, out string last)) matches.Remove(last);
+            return lastLines[category] = matches[UnityEngine.Random.Range(0, matches.Count)];
         }
+
+        // Одна и та же шутка два раза подряд — уже не шутка.
+        private static readonly Dictionary<string, string> lastLines = new Dictionary<string, string>();
 
         public static FineData RandomFine(bool onlyAbsurd)
         {

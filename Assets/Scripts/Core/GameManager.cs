@@ -77,6 +77,8 @@ namespace Gazon.Core
         // MVP: G.fineT (16-30с, 35% шанс абсурдного штрафа) и G.phoneCheckT (раз в 1с, 10% шанс
         // штрафа за телефон при клиентах у окна) — оба тикают только пока идёт смена.
         private float ambientFineTimer;
+        private float chatterTimer;
+        private bool heroSpeaks; // приложение и герой говорят по очереди
         private float phoneCheckTimer;
         private float storiesTimer;
 
@@ -422,6 +424,8 @@ namespace Gazon.Core
             OnRatingChanged?.Invoke(rating);
             OnDayChanged?.Invoke(day);
             OnShiftTimeChanged?.Invoke(shiftTimeRemaining);
+            chatterTimer = 25f + UnityEngine.Random.value * 15f;
+            heroSpeaks = UnityEngine.Random.value < 0.5f;
             ambientFineTimer = 14f + UnityEngine.Random.value * 10f; // MVP: G.fineT=14+Math.random()*10
             phoneCheckTimer = 1f;
             storiesTimer = StoriesInterval;
@@ -473,6 +477,7 @@ namespace Gazon.Core
             }
 
             UpdateAmbientFine();
+            UpdateChatter();
             UpdatePhoneRisk();
             UpdateStories();
         }
@@ -504,6 +509,21 @@ namespace Gazon.Core
                 var f = ContentDatabase.RandomFine(onlyAbsurd: true);
                 if (!string.IsNullOrEmpty(f.reason) && !Events.TakesAbsurdFine(f.reason, f.amount)) Fine(f.amount, f.reason);
             }
+        }
+
+        /// <summary>Раз в 40–65 секунд приложение пишет что-нибудь заботливое или герой думает вслух. На игру не влияет.</summary>
+        private void UpdateChatter()
+        {
+            chatterTimer -= Time.deltaTime;
+            if (chatterTimer > 0f) return;
+
+            chatterTimer = 40f + UnityEngine.Random.value * 25f;
+            string line = ContentDatabase.RandomDialogueLine(heroSpeaks ? "hero_" + character.key : "app");
+            if (line.Length > 0)
+                Toast(heroSpeaks
+                    ? Loc.F("{0}: «{1}»", Loc.T(character.name).Split(',')[0], line)
+                    : Loc.F("📱 GAZON: «{0}»", line));
+            heroSpeaks = !heroSpeaks;
         }
 
         /// <summary>MVP: пока открыт телефон, раз в секунду 10% шанс штрафа, если кто-то ждёт у окна.</summary>
