@@ -30,7 +30,7 @@ namespace Gazon.World
         private void Update()
         {
             if (current == null) return;
-            if (GameManager.Instance == null || GameManager.Instance.State != GameState.Play) return;
+            if (!GameManager.RunsWorld) return;
 
             timer -= Time.deltaTime;
             if (timer <= 0f)

@@ -3005,18 +3005,6 @@
    "en": "Multiplayer"
   },
   {
-   "ru": "Страдать вчетвером. Напарники уже в пути, трек-номера нет.",
-   "en": "Suffering for four. Your partners are in transit, no tracking number."
-  },
-  {
-   "ru": "📦 Друзья задерживаются на сортировке. Мультиплеер ещё делаем",
-   "en": "📦 Your friends are stuck at sorting. Multiplayer is still in the works"
-  },
-  {
-   "ru": "скоро",
-   "en": "soon"
-  },
-  {
    "ru": "Настройки",
    "en": "Settings"
   },
@@ -3807,6 +3795,186 @@
   {
    "ru": "{0}: «{1}»",
    "en": "{0}: “{1}”"
+  },
+  {
+   "ru": "Страдать вчетвером. Деньги общие, виноваты все.",
+   "en": "Suffering for four. Shared money, shared blame."
+  },
+  {
+   "ru": "проба",
+   "en": "beta"
+  },
+  {
+   "ru": "📦 В браузер напарники не помещаются. Мультиплеер — в версии для компьютера",
+   "en": "📦 Partners do not fit in a browser. Multiplayer is in the PC version"
+  },
+  {
+   "ru": "Пауза только у тебя. Напарники и очередь продолжают.",
+   "en": "Only you are paused. Your partners and the queue carry on."
+  },
+  {
+   "ru": "Смена закроется у всех. Напарники запомнят.",
+   "en": "The shift closes for everyone. Your partners will remember."
+  },
+  {
+   "ru": "Напарники доработают без тебя. И обсудят.",
+   "en": "Your partners will finish without you. And talk about it."
+  },
+  {
+   "ru": "Кошелёк общий, а карта — у того, кто создал смену. Просите вслух.",
+   "en": "The wallet is shared, but the card is with whoever created the shift. Ask out loud."
+  },
+  {
+   "ru": "мультиплеер",
+   "en": "multiplayer"
+  },
+  {
+   "ru": "До четырёх человек, деньги и рейтинг общие, увольняют тоже всех. Один создаёт смену, остальные подключаются по адресу.",
+   "en": "Up to four people, shared money and rating, and everyone gets fired together. One creates the shift, the rest join by address."
+  },
+  {
+   "ru": "Пока это проба: видно друг друга, общие часы и деньги. Коробки и клиенты есть только у того, кто создал смену.",
+   "en": "This is a beta: you see each other, the clock and money are shared. Only the shift creator has boxes and customers."
+  },
+  {
+   "ru": "Создать смену",
+   "en": "Create a shift"
+  },
+  {
+   "ru": "Подключиться",
+   "en": "Join"
+  },
+  {
+   "ru": "подключиться",
+   "en": "join"
+  },
+  {
+   "ru": "Адрес показан на экране у того, кто создал смену. Оба компьютера должны быть в одной сети.",
+   "en": "The address is on the screen of whoever created the shift. Both computers must be on the same network."
+  },
+  {
+   "ru": "стучимся…",
+   "en": "knocking…"
+  },
+  {
+   "ru": "Ищем смену по этому адресу. Обычно отвечают сразу.",
+   "en": "Looking for a shift at this address. They usually answer at once."
+  },
+  {
+   "ru": "Отмена",
+   "en": "Cancel"
+  },
+  {
+   "ru": "Адрес для напарников: {0}",
+   "en": "Address for your partners: {0}"
+  },
+  {
+   "ru": "Windows может спросить про доступ к сети — разреши, иначе до тебя не достучатся.",
+   "en": "Windows may ask about network access: allow it, or nobody will reach you."
+  },
+  {
+   "ru": "Ты в деле. Смену начнёт тот, кто её создал.",
+   "en": "You are in. Whoever created the shift will start it."
+  },
+  {
+   "ru": "[{0}] {1} — это ты",
+   "en": "[{0}] {1} — that's you"
+  },
+  {
+   "ru": "[{0}] {1} — напарник",
+   "en": "[{0}] {1} — partner"
+  },
+  {
+   "ru": "[{0}] {1} — свободно",
+   "en": "[{0}] {1} — free"
+  },
+  {
+   "ru": "Продолжить: день {0}, {1} ₽",
+   "en": "Continue: day {0}, {1} ₽"
+  },
+  {
+   "ru": "Начать заново",
+   "en": "Start over"
+  },
+  {
+   "ru": "Начать смену",
+   "en": "Start the shift"
+  },
+  {
+   "ru": "Выйти",
+   "en": "Leave"
+  },
+  {
+   "ru": "уволены",
+   "en": "fired"
+  },
+  {
+   "ru": "ждём",
+   "en": "waiting"
+  },
+  {
+   "ru": "Уйти со смены",
+   "en": "Leave the shift"
+  },
+  {
+   "ru": "Напарник читает уведомление от приложения. По лицу видно: не премия.",
+   "en": "Your partner is reading a notification from the app. Judging by the face, it is not a bonus."
+  },
+  {
+   "ru": "Смена окончена. Напарник смотрит камеры и старается не смотреть на тебя.",
+   "en": "The shift is over. Your partner is watching the cameras and trying not to watch you."
+  },
+  {
+   "ru": "Напарник считает деньги. Общие. Шевелит губами.",
+   "en": "Your partner is counting the money. The shared money. Lips are moving."
+  },
+  {
+   "ru": "Вечер. Напарник решает, как отдохнуть за двоих.",
+   "en": "Evening. Your partner is deciding how to rest for two."
+  },
+  {
+   "ru": "Напарник зашёл в гараж к Саньку. Ты ничего не видел.",
+   "en": "Your partner went to Sanyok's garage. You saw nothing."
+  },
+  {
+   "ru": "Уволили всех сразу: рейтинг тоже был общий. Напарник ищет новую вывеску.",
+   "en": "Everyone got fired at once: the rating was shared too. Your partner is looking for a new sign to stand under."
+  },
+  {
+   "ru": "Напарник дошёл до конца. Титры у него, пакеты у тебя.",
+   "en": "Your partner made it to the end. They get the credits, you get the bags."
+  },
+  {
+   "ru": "🚪 Порт {0} занят. Закройте вторую копию игры, если она уже ждёт напарников",
+   "en": "🚪 Port {0} is taken. Close the other copy of the game if it is already waiting for partners"
+  },
+  {
+   "ru": "📪 Это не адрес. Нужны четыре числа через точку, например 192.168.0.10",
+   "en": "📪 That is not an address. It takes four numbers with dots, like 192.168.0.10"
+  },
+  {
+   "ru": "🚪 {0} больше не на смене. Заявления не оставлено",
+   "en": "🚪 {0} is no longer on shift. No resignation letter was left"
+  },
+  {
+   "ru": "📪 По этому адресу не открывают. Смена создана? Сеть общая? Брандмауэр разрешил?",
+   "en": "📪 Nobody answers at this address. Is the shift created? Same network? Firewall allows it?"
+  },
+  {
+   "ru": "🚪 Связь со сменой пропала. Вы свободны, но без справки",
+   "en": "🚪 Lost contact with the shift. You are free to go, but without a certificate"
+  },
+  {
+   "ru": "🪪 {0} выходит на смену. Стажировка — сразу",
+   "en": "🪪 {0} is on shift. Training: none"
+  },
+  {
+   "ru": "🚪 Смена укомплектована: четверо. Пятый — это уже очередь",
+   "en": "🚪 The shift is full: four people. A fifth one is a queue"
+  },
+  {
+   "ru": "🚪 У напарника другая версия игры. Обновитесь оба",
+   "en": "🚪 Your partner has a different version of the game. Update both"
   }
  ]
 }

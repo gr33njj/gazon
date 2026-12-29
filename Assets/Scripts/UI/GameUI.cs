@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Gazon.Core;
 using Gazon.Customers;
+using Gazon.Net;
 using Gazon.Player;
 using Gazon.World;
 using UnityEngine;
@@ -28,7 +29,7 @@ namespace Gazon.UI
         private Hud hud;
         private RectTransform toastRoot;
         private RectTransform screen;       // меню, пауза, итоги и т.п.
-        private enum Overlay { None, Characters, Settings }
+        private enum Overlay { None, Characters, Settings, Coop }
         private Overlay overlay;            // что открыто поверх меню или паузы
         private MenuList menu;              // пункты главного меню или паузы
         private RectTransform phone;
@@ -68,8 +69,17 @@ namespace Gazon.UI
             ShowScreen();
         }
 
-        private void OnEnable() => Loc.Changed += RebuildForLanguage;
-        private void OnDisable() => Loc.Changed -= RebuildForLanguage;
+        private void OnEnable()
+        {
+            Loc.Changed += RebuildForLanguage;
+            Coop.Changed += RefreshLobby;
+        }
+
+        private void OnDisable()
+        {
+            Loc.Changed -= RebuildForLanguage;
+            Coop.Changed -= RefreshLobby;
+        }
 
         private void BuildCanvas()
         {
@@ -113,7 +123,8 @@ namespace Gazon.UI
 
             if (Input.GetKeyDown(KeyCode.Escape))
             {
-                if (overlay != Overlay.None) ShowScreen();
+                if (overlay == Overlay.Coop && Coop.Active) gm.GoToMenu();
+                else if (overlay != Overlay.None) ShowScreen();
                 else if (InputLock.PhoneOpen) InputLock.PhoneOpen = false;
                 else if (mc.BabkaTarget != null) mc.CloseBabka();
                 else if (mc.EyeTarget != null) mc.CloseEye();
@@ -122,6 +133,12 @@ namespace Gazon.UI
             }
 
             int number = Array.FindIndex(NumberKeys, KeyDown);
+            if (overlay == Overlay.Coop)
+            {
+                if (Coop.Active && !Coop.Joining && number >= 0 && number < ContentDatabase.Characters.Count) Coop.Pick(number);
+                return;
+            }
+            if (WaitsForHost(gm.State)) return;
 
             if (gm.State == GameState.NightInventory)
             {
@@ -235,7 +252,7 @@ namespace Gazon.UI
         private void Refresh(GameManager gm)
         {
             bool playing = gm.State == GameState.Play;
-            Show(hud.Root, playing);
+            Show(hud.Root, playing && !InputLock.CoopPause);
             if (playing) hud.Refresh(InputLock.AnyOpen ? "" : currentPrompt);
 
             if (InputLock.PhoneOpen && phone == null) BuildPhone();
@@ -318,12 +335,12 @@ namespace Gazon.UI
             // В смене — столбиком слева снизу; поверх экранов — вверху по центру, чтобы не закрывать карточку.
             // В главном меню там логотип, поэтому над лентой.
             var state = GameManager.Instance.State;
-            bool overCard = state != GameState.Play;
+            bool overCard = state != GameState.Play || InputLock.CoopPause;
             for (int i = 0; i < toasts.Count; i++)
             {
                 int row = toasts.Count - 1 - i;
                 toasts[i].root.anchoredPosition = overCard
-                    ? new Vector2((canvas.rect.width - 470f) / 2f, state == GameState.Menu ? 196f + row * 54f : canvas.rect.height - 56f - row * 50f)
+                    ? new Vector2((canvas.rect.width - 470f) / 2f, state == GameState.Menu && overlay != Overlay.Coop ? 196f + row * 54f : canvas.rect.height - 56f - row * 50f)
                     : new Vector2(16f, 16f + row * 54f);
             }
             toastRoot.SetAsLastSibling();
@@ -343,8 +360,16 @@ namespace Gazon.UI
             if (state != GameState.Play && state != GameState.DaySummary)
                 while (toasts.Count > 0) RemoveToast(0);
 
+            if (WaitsForHost(state))
+            {
+                screen = LobbyScreen.WaitForHost(canvas, state, GameManager.Instance.GoToMenu);
+                return;
+            }
+
             switch (state)
             {
+                case GameState.Play when InputLock.CoopPause: ShowPause(); break;
+                case GameState.Menu when Coop.Active: ShowLobby(true); break;
                 case GameState.Menu: ShowMenu(); break;
                 case GameState.Paused: ShowPause(); break;
                 case GameState.NightInventory: ShowNightInventory(); break;
@@ -367,8 +392,8 @@ namespace Gazon.UI
             if (save != null) menu.Add("Продолжить", Loc.F("День {0}, {1} ₽. Очередь помнит вас в лицо.", save.day, Mathf.RoundToInt(save.money)), gm.ContinueGame);
             menu.Add("Начало игры", save != null ? "Новая смена с чистого листа. Старый прогресс сгорит." : "Коробки → полки → розовые окна. Пока у клиентов не кончилось терпение.",
                     ShowCharacters)
-                .Add("Мультиплеер", "Страдать вчетвером. Напарники уже в пути, трек-номера нет.",
-                    () => gm.Toast("📦 Друзья задерживаются на сортировке. Мультиплеер ещё делаем", "warn"), badge: "скоро")
+                .Add("Мультиплеер", "Страдать вчетвером. Деньги общие, виноваты все.",
+                    ShowMultiplayer, badge: "проба")
                 .Add("Настройки", "Мышь, звук, графика, язык и управление.", ShowSettings)
                 .Add("Выход из игры", "На улицу. Там тоже очередь, но не к вам.", Quit);
         }
@@ -378,6 +403,48 @@ namespace Gazon.UI
             if (Application.platform == RuntimePlatform.WebGLPlayer)
                 GameManager.Instance.Toast("🚪 Из браузера не выпустим. Закройте вкладку сами, как взрослый человек", "warn");
             else Application.Quit();
+        }
+
+        // ---------- Мультиплеер ----------
+
+        /// <summary>Гость не выбирает событие, вечер и ответ на камеры: за всех решает хост.</summary>
+        private static bool WaitsForHost(GameState state) => Coop.IsGuest && state != GameState.Play && state != GameState.Menu;
+
+        private void OpenCoop(Func<RectTransform> build)
+        {
+            Remove(ref screen);
+            menu = null;
+            primaryAction = null;
+            overlay = Overlay.Coop;
+            screen = build();
+        }
+
+        private void ShowMultiplayer()
+        {
+            if (!Coop.Supported)
+            {
+                GameManager.Instance.Toast("📦 В браузер напарники не помещаются. Мультиплеер — в версии для компьютера", "warn");
+                return;
+            }
+            OpenCoop(() => LobbyScreen.Choose(canvas, () => Complain(Coop.Host()), ShowJoin, ShowScreen));
+        }
+
+        private void ShowJoin() => OpenCoop(() => LobbyScreen.EnterAddress(canvas, address => Complain(Coop.Join(address)), ShowMultiplayer));
+
+        private static void Complain(string problem)
+        {
+            if (problem != null) GameManager.Instance.Toast(problem, "warn");
+        }
+
+        private void ShowLobby(bool animate)
+        {
+            var gm = GameManager.Instance;
+            OpenCoop(() => Coop.Joining ? LobbyScreen.Waiting(canvas, gm.GoToMenu) : LobbyScreen.Lobby(canvas, animate, gm.StartCoop, gm.GoToMenu));
+        }
+
+        private void RefreshLobby()
+        {
+            if (canvas != null && Coop.Active && GameManager.Instance.State == GameState.Menu) ShowLobby(false);
         }
 
         private void ShowSettings() => ShowSettings(true);
@@ -454,12 +521,13 @@ namespace Gazon.UI
             UiKit.Label(title, "пауза", 50, UiKit.Ink, TextAnchor.MiddleLeft, UiKit.Style.Title);
             UiMotion.Enter(title, new Vector2(-60f, 0f));
             var motto = UiKit.Rect("Motto", screen, UiKit.TopLeft, 64f, -238f, 560f, 26f);
-            UiKit.Label(motto, "Очередь не рассасывается даже на обеде.", 17, UiKit.Muted);
+            UiKit.Label(motto, Coop.Active ? "Пауза только у тебя. Напарники и очередь продолжают." : "Очередь не рассасывается даже на обеде.", 17, UiKit.Muted);
             UiMotion.Enter(motto, Vector2.zero, 0.1f);
             menu = MenuList.Create(screen, 64f, -290f, 3)
                 .Add("Продолжить", Loc.F("День {0}, на счету {1} ₽.", gm.Day, Mathf.RoundToInt(gm.Money)), gm.TogglePause)
                 .Add("Настройки", "Мышь, звук, графика, язык и управление.", ShowSettings)
-                .Add("В главное меню", "День начнётся заново. Клиенты этого не заметят.", gm.GoToMenu);
+                .Add("В главное меню", Coop.IsHost ? "Смена закроется у всех. Напарники запомнят." : Coop.IsGuest ? "Напарники доработают без тебя. И обсудят."
+                    : "День начнётся заново. Клиенты этого не заметят.", gm.GoToMenu);
         }
 
         private void ShowNightInventory()
@@ -675,7 +743,10 @@ namespace Gazon.UI
             Tab(display, 2, "Донат", PhoneTab.Shop);
             Tab(display, 3, "Сканер", PhoneTab.Scanner);
             Tab(display, 4, "Ремонт", PhoneTab.Premises);
-            if (phoneTab == PhoneTab.Shop) BuildShop(display);
+            if (Coop.IsGuest && phoneTab != PhoneTab.Reels)
+                UiKit.Label(UiKit.Rect("Host", display, UiKit.Center, 0f, 0f, 290f, 90f),
+                    "Кошелёк общий, а карта — у того, кто создал смену. Просите вслух.", 17, UiKit.Muted, TextAnchor.MiddleCenter);
+            else if (phoneTab == PhoneTab.Shop) BuildShop(display);
             else if (phoneTab == PhoneTab.Scanner) BuildScanner(display);
             else if (phoneTab == PhoneTab.Premises) BuildPremises(display);
             else if (phoneTab == PhoneTab.Food) BuildFood(display);

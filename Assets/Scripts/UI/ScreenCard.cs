@@ -29,6 +29,9 @@ namespace Gazon.UI
             if (animate) UiMotion.Enter(card, new Vector2(0f, -26f), duration: 0.22f);
         }
 
+        /// <summary>Пустое место под своё содержимое.</summary>
+        public RectTransform Slot(float height, float gap = 8f) => Next("Slot", height, gap);
+
         private RectTransform Next(string name, float height, float gap)
         {
             var rect = UiKit.Rect(name, card, UiKit.TopLeft, Padding, y, inner, height);

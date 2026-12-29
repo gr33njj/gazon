@@ -114,6 +114,13 @@ namespace Gazon.Core
             KeepUrn();
         }
 
+        /// <summary>У гостя то же событие, что у хоста: свет, скорость, особые правила. Выбирает и ведёт его хост.</summary>
+        public void Follow(string key)
+        {
+            log.Clear();
+            Current = Card = ContentDatabase.GetEvent(key);
+        }
+
         /// <summary>Обыск важнее всего, потом акт, потом пропущенные события по дням (по одному в смену), потом случайное
         /// или задание приложения.</summary>
         private string Pick(int day)
@@ -287,7 +294,7 @@ namespace Gazon.Core
 
         private void Update()
         {
-            if (GameManager.Instance.State != GameState.Play) return;
+            if (!GameManager.RunsWorld) return;
             KeepUrn();
             KeepNote();
             if (Current.key == "cat") UpdateCat();

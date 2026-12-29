@@ -39,8 +39,7 @@ namespace Gazon.Customers
 
         private void Update()
         {
-            if (GameManager.Instance == null || GameManager.Instance.State != GameState.Play)
-                return;
+            if (!GameManager.RunsWorld) return;
 
             spawnTimer -= Time.deltaTime;
             if (spawnTimer <= 0f)

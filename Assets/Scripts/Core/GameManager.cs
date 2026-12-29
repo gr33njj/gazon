@@ -1,5 +1,6 @@
 using System;
 using Gazon.Customers;
+using Gazon.Net;
 using Gazon.Player;
 using Gazon.World;
 using UnityEngine;
@@ -140,6 +141,7 @@ namespace Gazon.Core
             Garage = new Garage(this);
             Events = gameObject.AddComponent<ShiftEvents>();
             gameObject.AddComponent<StillFrame>();
+            gameObject.AddComponent<Coop>();
             var save = SaveSystem.Load();
             purple = save?.purple ?? false; // чтобы меню сразу было нужного цвета
             character = ContentDatabase.GetCharacter(save?.character);
@@ -162,9 +164,12 @@ namespace Gazon.Core
 
         // ---------- Экономика ----------
 
+        // У гостя кошелёк только на экране: деньги, штрафы и рейтинг считает хост (Follow).
+
         /// <summary>Заработок — засчитывается и в money, и в dayEarned (для звания в конце дня).</summary>
         public void Earn(float amount)
         {
+            if (Coop.IsGuest) return;
             money += amount;
             dayEarned += amount;
             OnMoneyChanged?.Invoke(money);
@@ -182,6 +187,7 @@ namespace Gazon.Core
         /// <summary>Трата (покупка апгрейда/ирл-концовки) — НЕ считается заработком дня.</summary>
         public void Spend(float amount)
         {
+            if (Coop.IsGuest) return;
             money -= amount;
             OnMoneyChanged?.Invoke(money);
         }
@@ -189,7 +195,7 @@ namespace Gazon.Core
         /// <summary>Подарки, премии и сделки на стороне: заработком дня тоже не считаются.</summary>
         public void Receive(float amount)
         {
-            if (amount == 0f) return;
+            if (amount == 0f || Coop.IsGuest) return;
             money += amount;
             OnMoneyChanged?.Invoke(money);
             if (amount > 0f) Sfx.Play(Sound.Cash);
@@ -197,6 +203,7 @@ namespace Gazon.Core
 
         public void Fine(float amount, string reason)
         {
+            if (Coop.IsGuest) return;
             amount = Mathf.Round(amount * Events.FineMultiplier);
             if (amount <= 0f)
             {
@@ -213,6 +220,7 @@ namespace Gazon.Core
 
         public void AddRating(float delta)
         {
+            if (Coop.IsGuest) return;
             rating = Mathf.Clamp(rating + delta, 1f, 5f);
             OnRatingChanged?.Invoke(rating);
         }
@@ -363,6 +371,62 @@ namespace Gazon.Core
         /// <summary>"Продолжить" из меню — с начала дня, на котором остановились.</summary>
         public void ContinueGame() => StartFrom(SaveSystem.Load() ?? new SaveData());
 
+        /// <summary>Смена с напарниками: сохранение у неё своё, хозяин — тот, кто её создал.</summary>
+        public void StartCoop(bool fresh)
+        {
+            var data = fresh ? new SaveData() : SaveSystem.Load() ?? new SaveData();
+            data.character = Coop.MyCharacter;
+            StartFrom(data);
+        }
+
+        // ---------- Кооператив ----------
+
+        /// <summary>Мир на этом компьютере живёт своей жизнью: идёт смена, и мы не в гостях.</summary>
+        public static bool RunsWorld => Instance != null && Instance.state == GameState.Play && !Coop.IsGuest;
+
+        private int shift; // номер смены с запуска игры; у гостя — какую смену хоста уже начали
+
+        public ShiftNews News => new ShiftNews
+        {
+            shift = state == GameState.Menu ? 0 : shift, state = state, day = day, premises = premisesBuilt, money = money, rating = rating,
+            timeLeft = shiftTimeRemaining, purple = purple, eventKey = Events.Current.key
+        };
+
+        /// <summary>Гость повторяет за хостом: число, деньги, время и какой сейчас экран.</summary>
+        public void Follow(ShiftNews news)
+        {
+            if (news.shift == 0) return; // ещё собираемся
+            bool started = state == GameState.Menu || news.shift != shift;
+            if (started)
+            {
+                shift = news.shift;
+                day = news.day;
+                purple = news.purple;
+                character = ContentDatabase.GetCharacter(Coop.MyCharacter);
+                home = ContentDatabase.GetHomeActivity("");
+                premisesBuilt = premisesLevel = Mathf.Clamp(news.premises, 0, ContentDatabase.Premises.Count - 1);
+                ShiftReset.Run(keepShelves: false);
+                if (PremisesController.Instance != null) PremisesController.Instance.Apply(premisesBuilt);
+                Events.Follow(news.eventKey);
+                OnDayChanged?.Invoke(day);
+            }
+            shiftTimeRemaining = news.timeLeft;
+            if (money != news.money)
+            {
+                money = news.money;
+                OnMoneyChanged?.Invoke(money);
+            }
+            if (rating != news.rating)
+            {
+                rating = news.rating;
+                OnRatingChanged?.Invoke(rating);
+            }
+            if (news.state == state && !started) return;
+            if (news.state != GameState.Play) ShiftReset.CancelModals();
+            else if (state != GameState.Play) Sfx.Play(Sound.Bell);
+            SetState(news.state);
+        }
+
         private void StartFrom(SaveData data)
         {
             money = data.money;
@@ -401,6 +465,7 @@ namespace Gazon.Core
 
         private void StartShift(int startDay, bool keepShelves)
         {
+            shift++;
             ShiftReset.Run(keepShelves);
             System.GC.Collect(); // прибираемся в памяти до открытия, а не посреди очереди
             day = startDay;
@@ -469,6 +534,7 @@ namespace Gazon.Core
 
             shiftTimeRemaining -= Time.deltaTime;
             OnShiftTimeChanged?.Invoke(Mathf.Max(0f, shiftTimeRemaining));
+            if (Coop.IsGuest) return; // конец смены и штрафы объявит хост
 
             if (shiftTimeRemaining <= 0f)
             {
@@ -620,11 +686,33 @@ namespace Gazon.Core
 
         public void GoToMenu()
         {
+            if (Coop.Active)
+            {
+                Coop.Leave();
+                ReturnToOwnGame();
+            }
+            ShiftReset.CancelModals();
             SetState(GameState.Menu);
+        }
+
+        /// <summary>В меню за спиной снова своё помещение и свой работодатель, а не те, что были с напарниками.</summary>
+        private void ReturnToOwnGame()
+        {
+            var save = SaveSystem.Load() ?? new SaveData();
+            purple = save.purple;
+            character = ContentDatabase.GetCharacter(save.character);
+            if (PremisesController.Instance != null) PremisesController.Instance.Apply(save.premisesBuilt);
         }
 
         public void TogglePause()
         {
+            // С напарниками мир не ждёт: пауза — только меню у себя на экране.
+            if (Coop.Active && state == GameState.Play)
+            {
+                InputLock.CoopPause = !InputLock.CoopPause;
+                OnStateChanged?.Invoke(state);
+                return;
+            }
             if (state == GameState.Play) SetState(GameState.Paused);
             else if (state == GameState.Paused) SetState(GameState.Play);
         }

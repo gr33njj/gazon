@@ -82,6 +82,7 @@ namespace Gazon.EditorTools
             BuildSecondHall();
             BuildSmokeDoor(player.GetComponent<PlayerBuffs>());
             BuildCustomerSpawner(malePrefabs, femalePrefabs, babkaPrefab, baddiePrefab);
+            BuildColleagues();
             BuildCellHighlight();
             BuildLighting(BuildStreet(van));
             BuildPremises();
@@ -1161,6 +1162,26 @@ namespace Gazon.EditorTools
             return SavePrefab(root, root.name);
         }
 
+        /// <summary>Напарники в кооперативе: порядок — как в таблице characters, все в форменном синем.</summary>
+        private static readonly (string key, string model)[] ColleagueModels =
+        {
+            ("leha", "M_student"), ("diana", "F_punk"), ("danil", "M_gop"), ("marina", "F_sport")
+        };
+
+        private static void BuildColleagues()
+        {
+            var prefabs = ContentDatabase.Characters.Select(c => CreateColleaguePrefab(c.key, ColleagueModels.First(m => m.key == c.key).model));
+            SetPrivateField(new GameObject("ColleagueSpawner").AddComponent<ColleagueSpawner>(), "prefabs", prefabs.ToArray());
+        }
+
+        private static Colleague CreateColleaguePrefab(string key, string model)
+        {
+            var root = new GameObject("Colleague_" + key);
+            BuildCharacter(root, model, uniform: true);
+            root.AddComponent<Colleague>();
+            return SavePrefab(root, root.name).GetComponent<Colleague>();
+        }
+
         private static GameObject CreateCourierPrefab()
         {
             var root = new GameObject("Courier");
@@ -1174,7 +1195,7 @@ namespace Gazon.EditorTools
         }
 
         /// <summary>Модель собрана в Tools/art/make_people.py: метры, лицом в +Z, один меш, цвета — в people.json.</summary>
-        private static void BuildCharacter(GameObject root, string model)
+        private static void BuildCharacter(GameObject root, string model, bool uniform = false)
         {
             var visual = Model($"{PeopleFolder}/{model}.glb", root.transform);
             var body = visual != null ? visual.GetComponentInChildren<SkinnedMeshRenderer>() : null;
@@ -1194,7 +1215,9 @@ namespace Gazon.EditorTools
             var look = root.AddComponent<CharacterLook>();
             SetPrivateField(look, "body", body);
             SetPrivateField(look, "material", material);
-            SetPrivateField(look, "palette", person.colors.Select(ParseColor).ToArray());
+            var palette = person.colors.Select(ParseColor).ToArray();
+            if (uniform) palette[(int)CharacterLook.Slot.Top] = HexColor(0x145CFF);
+            SetPrivateField(look, "palette", palette);
         }
 
         private static Color ParseColor(string hex) => HexColor(System.Convert.ToInt32(hex.TrimStart('#'), 16));

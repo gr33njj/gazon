@@ -85,6 +85,8 @@ namespace Gazon.Core
         public const float CounterTopY = 1.11f;
 
         public static readonly Vector3 PlayerSpawn = new Vector3(13f, 0f, 11.5f);
+        /// <summary>Откуда начинает каждый из четверых: остальные за спиной у первого, вид никому не загораживают.</summary>
+        public static readonly Vector3[] CrewSpawns = { PlayerSpawn, new Vector3(14.2f, 0f, 11.7f), new Vector3(13.9f, 0f, 10.4f), new Vector3(15.4f, 0f, 11.8f) };
 
         public const float PlayerSpawnYaw = 245f; // видно стеллажи и приёмку — первое, куда надо идти
 

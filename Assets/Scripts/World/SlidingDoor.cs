@@ -49,6 +49,8 @@ namespace Gazon.World
         {
             foreach (var customer in Customer.Active)
                 if (Near(customer.transform.position)) return true;
+            foreach (var colleague in Colleague.All)
+                if (Near(colleague.transform.position)) return true;
             return PlayerController.Instance != null && Near(PlayerController.Instance.transform.position);
         }
 

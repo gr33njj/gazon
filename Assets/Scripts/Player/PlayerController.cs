@@ -1,4 +1,5 @@
 using Gazon.Core;
+using Gazon.Net;
 using Gazon.World;
 using UnityEngine;
 
@@ -194,7 +195,7 @@ namespace Gazon.Player
         public void ReturnToSpawn()
         {
             controller.enabled = false; // иначе CharacterController откатит телепорт
-            transform.position = RoomLayout.PlayerSpawn;
+            transform.position = RoomLayout.CrewSpawns[Coop.MyPlace];
             transform.rotation = Quaternion.Euler(0f, RoomLayout.PlayerSpawnYaw, 0f);
             controller.enabled = true;
             Land();

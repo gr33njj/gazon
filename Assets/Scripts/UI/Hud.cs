@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Gazon.Core;
 using Gazon.Customers;
+using Gazon.Net;
 using Gazon.Player;
 using Gazon.World;
 using UnityEngine;
@@ -65,6 +66,7 @@ namespace Gazon.UI
 
             // Реплики — первыми, чтобы остальной HUD рисовался поверх них.
             for (int i = 0; i < 10; i++) bubbles.Add(CreateBubble());
+            for (int i = 0; i < nameTags.Length; i++) nameTags[i] = Pill("NameTag", UiKit.BottomLeft, 0f, 0f, 24f, 13, 10f);
 
             // Слева — деньги и рейтинг, под ними мелко то, что в зале.
             var wallet = UiKit.Rect("Wallet", Root, UiKit.TopLeft, 16f, -14f, 262f, 46f);
@@ -180,6 +182,7 @@ namespace Gazon.UI
 
             RefreshBeam();
             RefreshBubbles();
+            RefreshNameTags();
         }
 
         private void RefreshTexts(GameManager gm)
@@ -286,6 +289,27 @@ namespace Gazon.UI
             UiKit.SetIcon(buffs[index].icon, icon);
             buffs[index].text.Set(text);
             buffs[index].back.color = back;
+        }
+
+        // ---------- Напарники ----------
+
+        private readonly KeyLine[] nameTags = new KeyLine[Coop.MaxPlayers - 1];
+
+        /// <summary>Имя над головой: форма у всех одна, а клиенты тоже любят синее.</summary>
+        private void RefreshNameTags()
+        {
+            var camera = Colleague.All.Count > 0 ? Camera.main : null;
+            for (int i = 0; i < nameTags.Length; i++)
+            {
+                var root = nameTags[i].Root;
+                var view = camera != null && i < Colleague.All.Count
+                    ? camera.WorldToViewportPoint(Colleague.All[i].transform.position + Vector3.up * 2.05f) : Vector3.zero;
+                bool visible = view.z > 0.3f && view.x > 0f && view.x < 1f && view.y > 0f && view.y < 1f;
+                root.gameObject.SetActive(visible);
+                if (!visible) continue;
+                nameTags[i].Set(Colleague.All[i].Name);
+                root.anchoredPosition = new Vector2(view.x * canvas.rect.width - root.sizeDelta.x / 2f, view.y * canvas.rect.height);
+            }
         }
 
         // ---------- Реплики ----------

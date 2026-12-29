@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Gazon.Net;
 using UnityEngine;
 
 namespace Gazon.Core
@@ -36,12 +37,14 @@ namespace Gazon.Core
     /// </summary>
     public static class SaveSystem
     {
-        private const string Key = "gazon.save";
+        /// <summary>У смены с напарниками своё сохранение, лежит у хоста.</summary>
+        private static string Key => Coop.Active ? "gazon.save.coop" : "gazon.save";
 
         public static bool Exists => PlayerPrefs.HasKey(Key);
 
         public static void Write(SaveData data)
         {
+            if (Coop.IsGuest) return;
             PlayerPrefs.SetString(Key, JsonUtility.ToJson(data));
             PlayerPrefs.Save();
         }
