@@ -536,7 +536,8 @@ namespace Gazon.Core
             // Расчёт — после смены экрана: он убирает старые тосты, и эти игрок бы не увидел.
             Events.SettleShift();
             int late = Box.CountLateLeft();
-            if (late > 0 && !Garage.TryExcuse()) Fine(LateBoxFine * late, Loc.F("Поздняя поставка не разложена: {0} шт.", late));
+            int fined = Mathf.Min(late, DockSpawner.Instance.LateCount);
+            if (fined > 0 && !Garage.TryExcuse()) Fine(LateBoxFine * fined, Loc.F("Приёмка не разложена: {0} шт.", late));
 
             // Данил и двадцать второй депозит
             float deposit = Mathf.Floor(dayEarned * character.depositShare);

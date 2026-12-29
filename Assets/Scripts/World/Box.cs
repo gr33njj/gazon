@@ -31,7 +31,7 @@ namespace Gazon.World
         [SerializeField] private bool isDented;
         [SerializeField] private bool isReturn;
         [SerializeField] private bool isHeavy;
-        [SerializeField] private bool isLate; // из поставки под конец смены
+        [SerializeField] private bool isLate; // срок — конец смены
         [SerializeField] private GameObject fragileSticker;
         [SerializeField] private GameObject heavySticker;
         [SerializeField] private Transform visual;
@@ -96,7 +96,7 @@ namespace Gazon.World
 
             // «Просрочена приёмка»: в MVP 35 сек и штраф за каждую коробку, из-за чего с 7–10-го дня смена шла в минус.
             // Теперь 60 сек (у Лёхи 75), не чаще штрафа в 20 сек, а пока полки забиты, время стоит.
-            // У поздней поставки свой срок — конец смены (см. GameManager.EndShift).
+            // Когда приехала поздняя поставка, срок у всех один — конец смены (см. GameManager.EndShift).
             if (state != BoxState.Dock || isLate) return;
             if (dockFined || ShelfCell.FindFreeCell() == null) return;
             dockTimer += Time.deltaTime;
@@ -194,7 +194,15 @@ namespace Gazon.World
             return n;
         }
 
-        /// <summary>Коробки поздней поставки, которые так и не попали на полку.</summary>
+        /// <summary>Приехала поздняя поставка: теперь всё, что лежит на приёмке, ждёт конца смены. Новые коробки от старых
+        /// не отличить, и считать их порознь нельзя: разложил старую — а число на экране не изменилось.</summary>
+        public static void MakeAllLate()
+        {
+            foreach (var box in AllBoxes)
+                if (!box.accepted && !box.isReturn) box.isLate = true;
+        }
+
+        /// <summary>Сколько ещё разложить до конца смены.</summary>
         public static int CountLateLeft()
         {
             int n = 0;

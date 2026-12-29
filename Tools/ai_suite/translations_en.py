@@ -233,7 +233,7 @@ EN = {
     "Коробка → ячейка {0}": "Box → cell {0}",
     "Выдай заказ в розовом окне": "Hand it over at a pink window",
     "Срочно в туалет! Дверь у приёмки": "Toilet, now! The door by receiving",
-    "Поздняя поставка: разложи ещё {0} до конца смены": "Late delivery: shelve {0} more before closing",
+    "До конца смены разложи с приёмки: {0}": "Shelve from receiving before closing: {0}",
     "Бабушка у окна ждёт крокодила": "Granny at the window wants charades",
     "Ждут: {0}": "Waiting: {0}",
     "Разложи коробки с приёмки: {0}": "Shelve the boxes from receiving: {0}",
@@ -291,8 +291,8 @@ EN = {
     "🚚 Курьер уехал. Стрелка отменяется.": "🚚 The courier drove off. No showdown today.",
     "🚚 Склад забит. Водитель посмотрел, вздохнул и уехал с коробками.": "🚚 No room left. The driver looked, sighed and took the boxes away.",
     "📦🔥 Кажется, «хрупкое» летело особенно красиво. Курьер с вопросом.": "📦🔥 The “fragile” one flew beautifully. The courier wants a word.",
-    "🚚 Поздняя поставка, {0} шт.! Разложи до конца смены, иначе −{1:0} ₽ за каждую.":
-        "🚚 Late delivery, {0} boxes! Shelve them before closing or it's −{1:0} ₽ each.",
+    "🚚 Поздняя поставка, {0} шт.! Разложи всю приёмку до конца смены, иначе −{1:0} ₽ за коробку.":
+        "🚚 Late delivery, {0} boxes! Clear all of receiving before closing or it's −{1:0} ₽ a box.",
     "↩️ Возврат обработан. +{0} ₽": "↩️ Return processed. +{0} ₽",
     "🚬 ПВЗ «закрыт». Очередь в ярости копится.": "🚬 We're “closed”. The queue grows, furiously.",
     "⚡ Энергетик + ашкудэ зашли идеально. Скорость и дофамин!": "⚡ Energy drink + vape hit just right. Speed and dopamine!",
@@ -303,8 +303,8 @@ EN = {
     "✅ Выдано! +{0} ₽": "✅ Handed over! +{0} ₽",
 
     # ---------- Штрафы ----------
-    "Поздняя поставка не разложена: {0} шт.": "Late delivery left on the floor: {0} boxes",
-    "Поздняя поставка не разложена": "Late delivery left on the floor",
+    "Приёмка не разложена: {0} шт.": "Receiving not cleared: {0} boxes",
+    "Приёмка не разложена": "Receiving not cleared",
     "Просрочена приёмка": "Receiving overdue",
     "Клиент пожаловался, что вы дышали": "A customer complained that you were breathing",
     "Помятая коробка на фотоотчёте": "Dented box in the photo report",

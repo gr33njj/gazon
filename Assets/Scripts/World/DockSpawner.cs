@@ -24,6 +24,9 @@ namespace Gazon.World
 
         private float truckTimer;
         private bool lateDelivered;
+
+        /// <summary>Сколько коробок привезла поздняя газель: больше стольких за смену не штрафуют.</summary>
+        public int LateCount { get; private set; }
         private bool personDelivered; // чёрная пятница: одна из коробок дышит
 
         private void Awake()
@@ -35,6 +38,7 @@ namespace Gazon.World
         public void ResetForShift()
         {
             lateDelivered = personDelivered = false;
+            LateCount = 0;
             truckTimer = 1f; // первая партия — почти сразу
             if (van != null) van.Hide();
         }
@@ -108,7 +112,9 @@ namespace Gazon.World
             int count = Mathf.Min(Mathf.Min(4 + (GameManager.Instance.Day - 1) / 2, MaxLateBoxes), ShelfCell.Total - Box.CountInStock());
             if (count <= 0) return;
             Unload(count, late: true);
-            GameManager.Instance.Toast(Loc.F("🚚 Поздняя поставка, {0} шт.! Разложи до конца смены, иначе −{1:0} ₽ за каждую.", count, GameManager.LateBoxFine), "warn");
+            Box.MakeAllLate();
+            LateCount = count;
+            GameManager.Instance.Toast(Loc.F("🚚 Поздняя поставка, {0} шт.! Разложи всю приёмку до конца смены, иначе −{1:0} ₽ за коробку.", count, GameManager.LateBoxFine), "warn");
         }
 
         /// <returns>true — в партии было хрупкое.</returns>

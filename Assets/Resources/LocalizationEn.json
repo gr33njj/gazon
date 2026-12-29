@@ -837,8 +837,8 @@
    "en": "Toilet, now! The door by receiving"
   },
   {
-   "ru": "Поздняя поставка: разложи ещё {0} до конца смены",
-   "en": "Late delivery: shelve {0} more before closing"
+   "ru": "До конца смены разложи с приёмки: {0}",
+   "en": "Shelve from receiving before closing: {0}"
   },
   {
    "ru": "Бабушка у окна ждёт крокодила",
@@ -1049,8 +1049,8 @@
    "en": "📦🔥 The “fragile” one flew beautifully. The courier wants a word."
   },
   {
-   "ru": "🚚 Поздняя поставка, {0} шт.! Разложи до конца смены, иначе −{1:0} ₽ за каждую.",
-   "en": "🚚 Late delivery, {0} boxes! Shelve them before closing or it's −{1:0} ₽ each."
+   "ru": "🚚 Поздняя поставка, {0} шт.! Разложи всю приёмку до конца смены, иначе −{1:0} ₽ за коробку.",
+   "en": "🚚 Late delivery, {0} boxes! Clear all of receiving before closing or it's −{1:0} ₽ a box."
   },
   {
    "ru": "↩️ Возврат обработан. +{0} ₽",
@@ -1085,12 +1085,12 @@
    "en": "✅ Handed over! +{0} ₽"
   },
   {
-   "ru": "Поздняя поставка не разложена: {0} шт.",
-   "en": "Late delivery left on the floor: {0} boxes"
+   "ru": "Приёмка не разложена: {0} шт.",
+   "en": "Receiving not cleared: {0} boxes"
   },
   {
-   "ru": "Поздняя поставка не разложена",
-   "en": "Late delivery left on the floor"
+   "ru": "Приёмка не разложена",
+   "en": "Receiving not cleared"
   },
   {
    "ru": "Просрочена приёмка",

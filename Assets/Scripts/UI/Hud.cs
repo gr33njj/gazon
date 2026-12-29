@@ -391,7 +391,7 @@ namespace Gazon.UI
                 return "Срочно в туалет! Дверь у приёмки";
 
             int late = Box.CountLateLeft();
-            if (late > 0) return Loc.F("Поздняя поставка: разложи ещё {0} до конца смены", late);
+            if (late > 0) return Loc.F("До конца смены разложи с приёмки: {0}", late);
 
             var waiting = new List<string>();
             foreach (var c in Customer.Active)
