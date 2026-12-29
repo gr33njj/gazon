@@ -92,6 +92,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 86c7422b9ebdba23b5b536b28498c0e6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Gazon.Customers.CharacterAnimator
+  thighRadius: 0.095
 --- !u!114 &8344327966492132614
 MonoBehaviour:
   m_ObjectHideFlags: 0
