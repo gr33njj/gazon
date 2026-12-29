@@ -304,6 +304,7 @@ EN = {
 
     # ---------- Штрафы ----------
     "Приёмка не разложена: {0} шт.": "Receiving not cleared: {0} boxes",
+    "Приёмка не разложена: {0} шт. Вычли за {1}, остальные вам простили": "Receiving not cleared: {0} boxes. Charged for {1}, the rest are forgiven",
     "Приёмка не разложена": "Receiving not cleared",
     "Просрочена приёмка": "Receiving overdue",
     "Клиент пожаловался, что вы дышали": "A customer complained that you were breathing",

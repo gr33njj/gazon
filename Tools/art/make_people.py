@@ -206,6 +206,7 @@ def build(folder, name, spec):
     p, slot, w, t = mesh.done()
     p, joint = reshape(p, w, joint, spec.get('body', {}))
     p, joint = p * SCALE, {n: v * SCALE for n, v in joint.items()}
+    p[:, 1] = np.maximum(p[:, 1], .001)  # крупная обувь не лезет подошвой под пол
     area = np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]])
     n = np.zeros_like(p)
     for k in range(3):
@@ -213,7 +214,10 @@ def build(folder, name, spec):
     n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
     n = smooth(p, heal(p, n, t), slot, t)
     write(os.path.join(OUT, name + '.glb'), name, p, n, slot, w, t, joint)
-    return len(t), float(p[:, 1].max())
+    # На скамейке бедро лежит: насколько оно толще сустава, настолько выше сидеть.
+    hip = joint['thigh_l']
+    under = p[(w[:, [ID['pelvis'], ID['thigh_l'], ID['thigh_r']]].sum(1) > .6) & (p[:, 1] < hip[1] + .02) & (p[:, 1] > hip[1] - .35)]
+    return len(t), float(p[:, 1].max()), round(float(hip[2] - np.percentile(under[:, 2], 3)), 3)
 
 
 def curl(p, j, w, finger, old):
@@ -416,7 +420,7 @@ def cardigan(mesh, joint, f):
 
 def flare(mesh, joint, f):
     for s in 'lr':
-        a, b = joint[f'calf_{s}'], joint[f'foot_{s}'] * [1, 0, 1] + [0, .015, .0]
+        a, b = joint[f'calf_{s}'], joint[f'foot_{s}'] * [1, 0, 1] + [0, .065, .0]  # край выше пола: на шаге голень клонится вперёд
         for flip in (False, True):
             pts, tris = tube(a, b, [(-.05, .07), (.3, .085), (.55, .11), (.8, .14), (1, .17)], 12)
             mesh.add(*flat(pts, tris[:, ::-1] if flip else tris), 'pants', f'calf_{s}')
@@ -627,13 +631,13 @@ def main():
     if len(sys.argv) != 2:
         raise SystemExit(__doc__)
     os.makedirs(OUT, exist_ok=True)
-    out = {}
+    out, seat = {}, {}
     for name, spec in PEOPLE.items():
-        tris, height = build(sys.argv[1], name, spec)
+        tris, height, seat[name] = build(sys.argv[1], name, spec)
         out[name] = [dict(DEFAULT, **spec.get('colors', {}))[s] for s in SLOTS]
         print(f'{name:12} {tris:6} тр  {height:.2f} м')
     with open(os.path.join(OUT, 'people.json'), 'w', encoding='utf-8') as f:
-        json.dump(dict(slots=SLOTS, people=[dict(name=k, colors=v) for k, v in out.items()]), f, ensure_ascii=False, indent=1)
+        json.dump(dict(slots=SLOTS, people=[dict(name=k, seat=seat[k], colors=v) for k, v in out.items()]), f, ensure_ascii=False, indent=1)
         f.write('\n')
 
 

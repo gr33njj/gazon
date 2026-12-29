@@ -26,6 +26,11 @@ COLORS = {  # имя материала: (цвет, гладкость[, фак�
 GLOW = {'warm': .7, 'screen': .5, 'light': .5}  # светятся сами: доля от своего цвета
 
 
+# Крупные вещи из многих красок: для них рядом пишется отдельная модель тени.
+SHADOWS = {'van', 'counter', 'returns', 'desk', 'rack', 'sofa', 'ficus', 'bin', 'coat_rack', 'office_chair', 'gate', 'gate_frame', 'door_frame', 'scales',
+           'staff_door'}
+
+
 class Prop:
     def __init__(self, soft=True):
         self.parts = {}
@@ -176,6 +181,32 @@ class Prop:
             f.write(struct.pack('<III', 0x46546C67, 2, 28 + len(js) + len(blob)) + struct.pack('<II', len(js), 0x4E4F534A) + js
                     + struct.pack('<II', len(blob), 0x004E4942) + bytes(blob))
         print(f'{name:10} {total:5} тр, материалов {len(mats)}')
+        if name in SHADOWS:
+            self.save_shadow(name)
+
+    def save_shadow(self, name):
+        """Та же форма одним куском, только точки: модель из десяти красок рисуется в тень десять раз, а эта — один.
+        Мелочь (болты, ручки, клавиши) тени не даёт. SceneBuilder.OwnModel подхватывает файл сам."""
+        big = [c for chunks in self.parts.values() for c in chunks if len(c) and np.linalg.norm(np.ptp(c, axis=0)) > .15]
+        p = (np.vstack(big) * [-1, 1, 1]).reshape(-1, 3, 3)[:, [0, 2, 1]].reshape(-1, 3)
+        v, i = np.unique(p.round(4), axis=0, return_inverse=True)
+        i = i.reshape(-1, 3)
+        i = i[(i[:, 0] != i[:, 1]) & (i[:, 1] != i[:, 2]) & (i[:, 0] != i[:, 2])]
+        v, i = v.astype('<f4'), i.astype('<u2')
+        a, b = v.tobytes(), i.tobytes()
+        blob = a + b + b'\0' * (-len(b) % 4)
+        d = dict(asset=dict(version='2.0', generator='Tools/art/make_props.py'), scene=0, scenes=[dict(nodes=[0])], nodes=[dict(name=name + '_shadow', mesh=0)],
+                 meshes=[dict(name=name + '_shadow', primitives=[dict(attributes=dict(POSITION=0), indices=1)])],
+                 bufferViews=[dict(buffer=0, byteOffset=0, byteLength=len(a)), dict(buffer=0, byteOffset=len(a), byteLength=len(b))],
+                 accessors=[dict(bufferView=0, componentType=5126, count=len(v), type='VEC3', min=v.min(0).tolist(), max=v.max(0).tolist()),
+                            dict(bufferView=1, componentType=5123, count=i.size, type='SCALAR')], buffers=[dict(byteLength=len(blob))])
+        js = json.dumps(d, separators=(',', ':')).encode()
+        js += b' ' * (-len(js) % 4)
+        os.makedirs(os.path.join(OUT, 'Shadows'), exist_ok=True)
+        with open(os.path.join(OUT, 'Shadows', name + '.glb'), 'wb') as f:
+            f.write(struct.pack('<III', 0x46546C67, 2, 28 + len(js) + len(blob)) + struct.pack('<II', len(js), 0x4E4F534A) + js
+                    + struct.pack('<II', len(blob), 0x004E4942) + blob)
+        print(f'{"  тень":10} {len(i):5} тр')
 
 
 def soften(p, n):
@@ -993,7 +1024,7 @@ def rack(length=6., h=2.44, d=.7, sections=2, boards=(.25, .97, 1.7, 2.42)):
             e = (d / 2 - .06) * (-1) ** k
             p.rod('blue', (x, y0, -e), (x, y1, e), .018, sides=6)
         for y in (.12, h - .12):
-            p.box('blue', (x, y, 0), (.045, .045, d - .1), .008)
+            p.box('blue', (x, y, 0), (.045, .045, d - .1), 0)
     for n, y in enumerate(boards):
         for i in range(sections):
             x = -length / 2 + (i + .5) * step
@@ -1003,7 +1034,7 @@ def rack(length=6., h=2.44, d=.7, sections=2, boards=(.25, .97, 1.7, 2.42)):
                 z = s * (d / 2 - .025)
                 p.box('beam', (x, y - .055, z), (step - .09, .11, .05), .008)
                 for e in (-1, 1):
-                    p.box('beam', (x + e * (step / 2 - .05), y - .05, z + s * .011), (.07, .18, .04), .007)
+                    p.box('beam', (x + e * (step / 2 - .05), y - .05, z + s * .011), (.07, .18, .04), 0)
                     for b in (-.045, .045):
                         p.tile('steel', (x + e * (step / 2 - .05), y - .05 + b, z + s * .0315), .028, .028, s)
     p.save('rack')

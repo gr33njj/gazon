@@ -20,6 +20,7 @@
  "people": [
   {
    "name": "M_student",
+   "seat": 0.095,
    "colors": [
     "#e2ab86",
     "#b8705c",
@@ -41,6 +42,7 @@
   },
   {
    "name": "M_uncle",
+   "seat": 0.13,
    "colors": [
     "#e2ab86",
     "#b8705c",
@@ -62,6 +64,7 @@
   },
   {
    "name": "M_neighbour",
+   "seat": 0.12,
    "colors": [
     "#e2ab86",
     "#b8705c",
@@ -83,6 +86,7 @@
   },
   {
    "name": "M_dachnik",
+   "seat": 0.132,
    "colors": [
     "#e2ab86",
     "#b8705c",
@@ -104,6 +108,7 @@
   },
   {
    "name": "M_punk",
+   "seat": 0.099,
    "colors": [
     "#e2ab86",
     "#b8705c",
@@ -125,6 +130,7 @@
   },
   {
    "name": "M_office",
+   "seat": 0.096,
    "colors": [
     "#e2ab86",
     "#b8705c",
@@ -146,6 +152,7 @@
   },
   {
    "name": "M_tourist",
+   "seat": 0.128,
    "colors": [
     "#e2ab86",
     "#b8705c",
@@ -167,6 +174,7 @@
   },
   {
    "name": "M_gop",
+   "seat": 0.108,
    "colors": [
     "#e2ab86",
     "#b8705c",
@@ -188,6 +196,7 @@
   },
   {
    "name": "F_casual",
+   "seat": 0.122,
    "colors": [
     "#e2ab86",
     "#b8705c",
@@ -209,6 +218,7 @@
   },
   {
    "name": "F_mother",
+   "seat": 0.17,
    "colors": [
     "#e2ab86",
     "#b8705c",
@@ -230,6 +240,7 @@
   },
   {
    "name": "F_dress",
+   "seat": 0.137,
    "colors": [
     "#e2ab86",
     "#b8705c",
@@ -251,6 +262,7 @@
   },
   {
    "name": "F_punk",
+   "seat": 0.092,
    "colors": [
     "#e2ab86",
     "#b8705c",
@@ -272,6 +284,7 @@
   },
   {
    "name": "F_office",
+   "seat": 0.1,
    "colors": [
     "#e2ab86",
     "#b8705c",
@@ -293,6 +306,7 @@
   },
   {
    "name": "F_sport",
+   "seat": 0.118,
    "colors": [
     "#e2ab86",
     "#b8705c",
@@ -314,6 +328,7 @@
   },
   {
    "name": "babka",
+   "seat": 0.179,
    "colors": [
     "#e6b898",
     "#b8705c",
@@ -335,6 +350,7 @@
   },
   {
    "name": "baddie",
+   "seat": 0.103,
    "colors": [
     "#e2ab86",
     "#b8705c",
@@ -356,6 +372,7 @@
   },
   {
    "name": "courier",
+   "seat": 0.1,
    "colors": [
     "#e2ab86",
     "#b8705c",

@@ -69,7 +69,8 @@ namespace Gazon.Customers
         private float sitDrop;     // на столько метров опускается таз, чтобы сесть на скамейку
         private float legLength = LegLength;
         private const float LegLength = 0.86f; // при такой ноге шаг ровно MetersPerCycle / 2
-        private const float BenchHeight = 0.45f, ThighRadius = 0.09f;
+        private const float BenchHeight = 0.45f;
+        [SerializeField] private float thighRadius = 0.12f; // у каждой модели свой, см. people.json
 
         private void Awake()
         {
@@ -103,7 +104,7 @@ namespace Gazon.Customers
                 float shinHeight = transform.InverseTransformPoint(shin.position).y;
                 legLength = hipHeight;
                 // Длинноногие сидят на краю повыше, коротконогие болтают ногами — но в пол не проваливается никто.
-                sitDrop = hipHeight - Mathf.Clamp(shinHeight, BenchHeight + ThighRadius, BenchHeight + ThighRadius + 0.06f);
+                sitDrop = hipHeight - Mathf.Clamp(shinHeight, BenchHeight + thighRadius, BenchHeight + thighRadius + 0.03f);
             }
 
             leftFoot = limbs[0].foot.transform;

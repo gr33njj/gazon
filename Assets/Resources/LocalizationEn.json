@@ -1089,6 +1089,10 @@
    "en": "Receiving not cleared: {0} boxes"
   },
   {
+   "ru": "Приёмка не разложена: {0} шт. Вычли за {1}, остальные вам простили",
+   "en": "Receiving not cleared: {0} boxes. Charged for {1}, the rest are forgiven"
+  },
+  {
    "ru": "Приёмка не разложена",
    "en": "Receiving not cleared"
   },

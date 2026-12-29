@@ -537,7 +537,10 @@ namespace Gazon.Core
             Events.SettleShift();
             int late = Box.CountLateLeft();
             int fined = Mathf.Min(late, DockSpawner.Instance.LateCount);
-            if (fined > 0 && !Garage.TryExcuse()) Fine(LateBoxFine * fined, Loc.F("Приёмка не разложена: {0} шт.", late));
+            if (fined > 0 && !Garage.TryExcuse())
+                Fine(LateBoxFine * fined, fined < late
+                    ? Loc.F("Приёмка не разложена: {0} шт. Вычли за {1}, остальные вам простили", late, fined)
+                    : Loc.F("Приёмка не разложена: {0} шт.", late));
 
             // Данил и двадцать второй депозит
             float deposit = Mathf.Floor(dayEarned * character.depositShare);

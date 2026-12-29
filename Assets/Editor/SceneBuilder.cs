@@ -1144,6 +1144,7 @@ namespace Gazon.EditorTools
             public class Person
             {
                 public string name;
+                public float seat; // толщина бедра сидя
                 public string[] colors;
             }
 
@@ -1189,7 +1190,7 @@ namespace Gazon.EditorTools
             // Границы считаем от таза с запасом: по ним Unity решает, рисовать ли человека, а он ещё и садится.
             body.localBounds = new Bounds(Vector3.zero, new Vector3(2f, 2.6f, 2f));
 
-            root.AddComponent<CharacterAnimator>();
+            SetPrivateField(root.AddComponent<CharacterAnimator>(), "thighRadius", person.seat);
             var look = root.AddComponent<CharacterLook>();
             SetPrivateField(look, "body", body);
             SetPrivateField(look, "material", material);
@@ -1245,7 +1246,7 @@ namespace Gazon.EditorTools
 
         /// <summary>Своя модель из Assets/Art/Props: уже в метрах и в осях Unity. Материалы из glb меняем на обычные URP —
         /// они легче шейдера glTF, а крупные вещи занимают пол-экрана.</summary>
-        private static Transform OwnModel(string name, Transform parent, Vector3 localPosition, float yaw = 0f)
+        private static Transform OwnModel(string name, Transform parent, Vector3 localPosition, float yaw = 0f, bool shadows = true)
         {
             var model = Model($"{PropsFolder}/{name}.glb", parent);
             if (model == null) return null;
@@ -1259,7 +1260,26 @@ namespace Gazon.EditorTools
                 }).ToArray();
             foreach (var renderer in model.GetComponentsInChildren<Renderer>())
                 if (renderer.sharedMaterials.Any(m => m != null && m.color.a < 1f)) renderer.shadowCastingMode = ShadowCastingMode.Off;
+            if (shadows) SimplifyShadow(name, model);
             return model;
+        }
+
+        /// <summary>Вещь из десяти материалов рисуется в тень десять раз. Если рядом есть её форма одним куском
+        /// (Props/Shadows, пишет make_props.py), тень отбрасывает только она, а сама вещь — нет.</summary>
+        private static void SimplifyShadow(string name, Transform model)
+        {
+            string path = $"{PropsFolder}/Shadows/{name}.glb";
+            var renderers = model.GetComponentsInChildren<Renderer>();
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null || renderers.All(r => r.shadowCastingMode == ShadowCastingMode.Off)) return;
+            var shadow = Model(path, model);
+            if (shadow == null) return;
+            foreach (var renderer in renderers) renderer.shadowCastingMode = ShadowCastingMode.Off;
+            shadow.name = "Shadow";
+            foreach (var renderer in shadow.GetComponentsInChildren<Renderer>())
+            {
+                renderer.sharedMaterial = PropMaterial("dark");
+                renderer.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
+            }
         }
 
         private static Material PropMaterial(PropsFile.Paint paint)
@@ -1275,7 +1295,7 @@ namespace Gazon.EditorTools
         /// <summary>Мелочь на стенах, полках и столах. Теней не отбрасывает: их не видно, а кадр они удлиняют.</summary>
         private static void WallDecor(string name, Transform parent, Vector3 localPosition, float yaw)
         {
-            var model = OwnModel(name, parent, localPosition, yaw);
+            var model = OwnModel(name, parent, localPosition, yaw, shadows: false);
             if (model == null) return;
             foreach (var renderer in model.GetComponentsInChildren<Renderer>()) renderer.shadowCastingMode = ShadowCastingMode.Off;
         }
