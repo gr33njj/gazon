@@ -30,9 +30,10 @@ namespace Gazon.Net
         public const int MaxPlayers = 4, DefaultPort = 7777;
         private const int Protocol = 5; // менять при любой правке пакетов: разные версии друг друга не поймут
         private const float PoseEvery = 1f / 15f, NewsEvery = 0.25f;
-        private const float SilenceLimit = 30f, ConnectLimit = 8f, HelloLimit = 5f;
+        private const float SilenceLimit = 30f, ConnectLimit = 8f, RelayLimit = 16f, HelloLimit = 5f;
         private const float LoadPerMate = 0.6f; // настолько чаще клиенты и больше коробок за каждого напарника
         private const byte HostId = 0;
+        private const int CodeLength = 6;
 
         private enum Message : byte { Hello, Pick, Pose, Welcome, Refuse, Roster, News, Sheet, Votes, Toast, Food, Choice, Answer, Errand, Thing, Van, Buff, Qte, Beam, Banter }
         private enum Refusal : byte { Full, Version }
@@ -54,7 +55,9 @@ namespace Gazon.Net
         private readonly MemoryStream buffer = new MemoryStream();
         private BinaryWriter writer;
         private Socket listener;
+        private RelayRoom room; // у хоста: вход для тех, кто в другой сети
         private NetLink host; // у гостя
+        private bool byCode;
         private byte myId;
         private float poseTimer, newsTimer, heardHostAt, startedAt;
         private GameState sentState;
@@ -112,6 +115,7 @@ namespace Gazon.Net
                 return Loc.F("🚪 Порт {0} занят. Закройте вторую копию игры, если она уже ждёт напарников", DefaultPort);
             }
             instance.listener = socket;
+            instance.room = new RelayRoom();
             instance.myId = HostId;
             IsHost = true;
             instance.mates.Add(new Mate { id = HostId });
@@ -119,12 +123,18 @@ namespace Gazon.Net
             return null;
         }
 
-        /// <param name="address">Адрес компьютера хоста, можно с портом: 192.168.0.10:7777.</param>
+        /// <summary>Код смены для напарников из других сетей; пусто — сервер ещё не ответил.</summary>
+        public static string Code => instance.room?.Code ?? "";
+        public static bool CodeFailed => instance.room != null && instance.room.Failed;
+
+        /// <param name="address">Код из шести цифр или адрес компьютера хоста, можно с портом: 192.168.0.10:7777.</param>
         public static string Join(string address)
         {
             Leave();
-            if (!TryParse(address, out var ip, out int port)) return "📪 Это не адрес. Нужны четыре числа через точку, например 192.168.0.10";
-            instance.host = NetLink.Connect(ip, port);
+            instance.byCode = TryParseCode(address, out string code);
+            if (instance.byCode) instance.host = NetLink.Relay("/play/join/" + code);
+            else if (TryParse(address, out var ip, out int port)) instance.host = NetLink.Connect(ip, port);
+            else return "📪 Нужен код из шести цифр или адрес вроде 192.168.0.10";
             IsGuest = true;
             instance.Send(instance.host, Message.Hello, w => w.Write(Protocol));
             instance.Begin();
@@ -158,9 +168,17 @@ namespace Gazon.Net
             instance.host = null;
             instance.listener?.Close();
             instance.listener = null;
+            instance.room?.Close();
+            instance.room = null;
             Council.Reset(); // заявка на покупку и голоса остались там же, где напарники
             Application.runInBackground = false;
             Changed?.Invoke();
+        }
+
+        private static bool TryParseCode(string text, out string code)
+        {
+            code = text.Trim();
+            return code.Length == CodeLength && int.TryParse(code, out int number) && number > 0;
         }
 
         private static bool TryParse(string text, out IPAddress ip, out int port)
@@ -248,6 +266,9 @@ namespace Gazon.Net
         {
             for (var link = NetLink.Accept(listener); link != null; link = NetLink.Accept(listener))
                 strangers.Add(new Mate { link = link, heardAt = Time.unscaledTime });
+            if (room.Pump()) Changed?.Invoke(); // код — на экран
+            for (var link = room.Accept(); link != null; link = room.Accept())
+                strangers.Add(new Mate { link = link, heardAt = Time.unscaledTime });
 
             for (int i = strangers.Count - 1; i >= 0; i--)
             {
@@ -296,11 +317,13 @@ namespace Gazon.Net
             host.Pump();
             Read(host, FromHost, ref heardHostAt);
             if (!Active) return; // отказали
-            bool tooLong = Joining ? Time.unscaledTime - startedAt > ConnectLimit : Time.unscaledTime - heardHostAt > SilenceLimit;
+            bool tooLong = Joining ? Time.unscaledTime - startedAt > (byCode ? RelayLimit : ConnectLimit) : Time.unscaledTime - heardHostAt > SilenceLimit;
             if (!host.Closed && !tooLong) return;
-            Lose(Joining
-                ? "📪 По этому адресу не открывают. Смена создана? Сеть общая? Брандмауэр разрешил?"
-                : "🚪 Связь со сменой пропала. Вы свободны, но без справки");
+            Lose(!Joining ? "🚪 Связь со сменой пропала. Вы свободны, но без справки"
+                : !byCode ? "📪 По этому адресу не открывают. Смена создана? Сеть общая? Брандмауэр разрешил?"
+                : host.Trouble == RelayPipe.Trouble.NoRoom ? "📪 Смены с таким кодом нет. Код меняется каждый раз, спросите свежий"
+                : host.Trouble == RelayPipe.Trouble.Unreachable ? "📪 Сервер встреч не отвечает. В одной сети можно по адресу"
+                : "📪 Хост не открывает. Наверное, с клиентом. Попробуйте ещё раз");
         }
 
         /// <summary>Гостя выставили или связь оборвалась — назад в меню.</summary>

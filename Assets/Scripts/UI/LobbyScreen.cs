@@ -14,7 +14,7 @@ namespace Gazon.UI
         public static RectTransform Choose(Transform parent, Action create, Action join, Action back) =>
             new ScreenCard(parent, Width)
                 .Title("мультиплеер")
-                .Text("До четырёх человек, деньги и рейтинг общие, увольняют тоже всех. Один создаёт смену, остальные подключаются по адресу.", 48f)
+                .Text("До четырёх человек, деньги и рейтинг общие, увольняют тоже всех. Один создаёт смену, остальные подключаются по коду.", 48f)
                 .Text("Зал один на всех: кто первый взял коробку, тот и несёт. Чем больше вас, тем больше клиентов. Начальство считает, что это справедливо.", 70f, color: UiKit.Warn)
                 .Button("Создать смену", create)
                 .Button("Подключиться", join, primary: false)
@@ -25,7 +25,7 @@ namespace Gazon.UI
         {
             var card = new ScreenCard(parent, Width)
                 .Title("подключиться")
-                .Text("Адрес показан на экране у того, кто создал смену. Оба компьютера должны быть в одной сети.", 48f);
+                .Text("Код из шести цифр — на экране у того, кто создал смену. Если вы в одной сети, подойдёт и адрес.", 48f);
             var field = AddressField.Create(card.Slot(54f, 12f), connect);
             card.Button("Подключиться", field.Submit)
                 .Button("← Назад", back, primary: false, height: 42f);
@@ -35,7 +35,7 @@ namespace Gazon.UI
         public static RectTransform Waiting(Transform parent, Action cancel) =>
             new ScreenCard(parent, Width)
                 .Title("стучимся…")
-                .Text("Ищем смену по этому адресу. Обычно отвечают сразу.", 28f)
+                .Text("Ищем смену. Обычно отвечают сразу.", 28f)
                 .Button("Отмена", cancel, primary: false, height: 42f)
                 .Root;
 
@@ -46,8 +46,12 @@ namespace Gazon.UI
             {
                 var addresses = Coop.MyAddresses();
                 int shown = Mathf.Min(addresses.Count, 3); // у кого стоят VPN, адресов бывает много
-                card.Text(Loc.F("Адрес для напарников: {0}", string.Join("  ·  ", addresses.GetRange(0, shown))), 28f, 18, UiKit.Ink, UiKit.Style.Bold)
-                    .Text("Windows может спросить про доступ к сети — разреши, иначе до тебя не достучатся.", 28f, 15);
+                string code = Coop.Code;
+                card.Text(code != "" ? Loc.F("Код для напарников: {0}", code) : Loc.T(Coop.CodeFailed
+                        ? "Кода нет: сервер встреч не отвечает. Пробуем ещё" : "Получаем код…"),
+                    34f, 24, code != "" ? UiKit.Ink : UiKit.Warn, UiKit.Style.Bold);
+                if (code != "") card.Button("Скопировать код", () => GUIUtility.systemCopyBuffer = code, primary: false, height: 36f);
+                card.Text(Loc.F("В одной сети можно и по адресу: {0}", string.Join("  ·  ", addresses.GetRange(0, shown))), 24f, 15);
             }
             else card.Text("Ты в деле. Смену начнёт тот, кто её создал.", 28f);
 
@@ -94,7 +98,7 @@ namespace Gazon.UI
 
         public void Submit()
         {
-            PlayerPrefs.SetString(LastKey, typed);
+            if (typed.Contains(".")) PlayerPrefs.SetString(LastKey, typed); // код каждый раз новый, помнить незачем
             connect(typed);
         }
 

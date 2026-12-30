@@ -7,15 +7,16 @@ using System.Threading.Tasks;
 namespace Gazon.Net
 {
     /// <summary>
-    /// Соединение двух компьютеров: пакеты до MaxFrame байт, доходят все и по порядку (TCP). Своих потоков нет, всё движется в Pump().
-    /// Что внутри пакетов — забота Coop; понадобится Steam — меняется только этот класс.
+    /// Соединение двух компьютеров: пакеты до MaxFrame байт, доходят все и по порядку (TCP): напрямую в одной сети
+    /// или через сервер встреч (RelayPipe). Всё движется в Pump(). Что внутри пакетов — забота Coop.
     /// </summary>
     public sealed class NetLink
     {
         public const int MaxFrame = 8192;
-        private const int MaxQueued = 1 << 20; // столько не отправилось — на той стороне уже никого нет
+        public const int MaxQueued = 1 << 20; // столько не отправилось — на той стороне уже никого нет
 
-        private readonly Socket socket;
+        private readonly Socket socket;   // одно из двух
+        private readonly RelayPipe relay;
         private readonly byte[] inbox = new byte[MaxFrame + 2];
         private readonly Queue<byte[]> frames = new Queue<byte[]>();
         private int received;
@@ -24,13 +25,20 @@ namespace Gazon.Net
         private Task connecting;
 
         public bool Closed { get; private set; }
-        public bool Connecting => connecting != null;
+        public bool Connecting => !Closed && (relay != null ? relay.State == RelayPipe.Status.Connecting : connecting != null);
+        /// <summary>Почему не вышло через сервер встреч.</summary>
+        public RelayPipe.Trouble Trouble => relay?.Why ?? RelayPipe.Trouble.None;
 
         private NetLink(Socket socket)
         {
             this.socket = socket;
             socket.NoDelay = true; // позиции важнее экономии на заголовках
         }
+
+        private NetLink(RelayPipe relay) => this.relay = relay;
+
+        /// <param name="path">/play/join/код или /play/accept/пропуск, см. Tools/relay/relay.js.</param>
+        public static NetLink Relay(string path) => new NetLink(new RelayPipe(path));
 
         public static NetLink Connect(IPAddress address, int port)
         {
@@ -82,6 +90,13 @@ namespace Gazon.Net
         public void Pump()
         {
             if (Closed) return;
+            if (relay != null)
+            {
+                if (relay.State == RelayPipe.Status.Connecting) return;
+                Flush();
+                ReceiveRelayed();
+                return;
+            }
             if (connecting != null)
             {
                 if (!connecting.IsCompleted) return;
@@ -101,7 +116,13 @@ namespace Gazon.Net
 
         public void Flush()
         {
-            if (Closed || connecting != null || queued == 0) return;
+            if (Closed || Connecting || queued == 0) return;
+            if (relay != null)
+            {
+                if (relay.Write(outbox, queued)) queued = 0;
+                else Close();
+                return;
+            }
             try
             {
                 int sent = socket.Send(outbox, 0, queued, SocketFlags.None, out var error);
@@ -143,6 +164,18 @@ namespace Gazon.Net
             }
         }
 
+        private void ReceiveRelayed()
+        {
+            bool over = relay.State == RelayPipe.Status.Closed; // спрашиваем до чтения: последнее, что успело прийти, тоже нужно
+            for (int count = relay.Read(inbox, received, inbox.Length - received); count > 0 && !Closed;
+                 count = relay.Read(inbox, received, inbox.Length - received))
+            {
+                received += count;
+                Unpack();
+            }
+            if (over) Close();
+        }
+
         private void Unpack()
         {
             int at = 0;
@@ -169,7 +202,8 @@ namespace Gazon.Net
         {
             if (Closed) return;
             Closed = true;
-            socket.Close();
+            socket?.Close();
+            relay?.Finish();
         }
     }
 }

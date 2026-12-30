@@ -3825,8 +3825,8 @@
    "en": "multiplayer"
   },
   {
-   "ru": "До четырёх человек, деньги и рейтинг общие, увольняют тоже всех. Один создаёт смену, остальные подключаются по адресу.",
-   "en": "Up to four people, shared money and rating, and everyone gets fired together. One creates the shift, the rest join by address."
+   "ru": "До четырёх человек, деньги и рейтинг общие, увольняют тоже всех. Один создаёт смену, остальные подключаются по коду.",
+   "en": "Up to four people, shared money and rating, and everyone gets fired together. One creates the shift, the rest join by code."
   },
   {
    "ru": "🙅 Сначала решим с прошлой покупкой. Касса одна, совесть общая",
@@ -3849,28 +3849,40 @@
    "en": "join"
   },
   {
-   "ru": "Адрес показан на экране у того, кто создал смену. Оба компьютера должны быть в одной сети.",
-   "en": "The address is on the screen of whoever created the shift. Both computers must be on the same network."
+   "ru": "Код из шести цифр — на экране у того, кто создал смену. Если вы в одной сети, подойдёт и адрес.",
+   "en": "The six-digit code is on the screen of whoever created the shift. On the same network, the address works too."
   },
   {
    "ru": "стучимся…",
    "en": "knocking…"
   },
   {
-   "ru": "Ищем смену по этому адресу. Обычно отвечают сразу.",
-   "en": "Looking for a shift at this address. They usually answer at once."
+   "ru": "Ищем смену. Обычно отвечают сразу.",
+   "en": "Looking for the shift. They usually answer at once."
   },
   {
    "ru": "Отмена",
    "en": "Cancel"
   },
   {
-   "ru": "Адрес для напарников: {0}",
-   "en": "Address for your partners: {0}"
+   "ru": "Код для напарников: {0}",
+   "en": "Code for your partners: {0}"
   },
   {
-   "ru": "Windows может спросить про доступ к сети — разреши, иначе до тебя не достучатся.",
-   "en": "Windows may ask about network access: allow it, or nobody will reach you."
+   "ru": "Кода нет: сервер встреч не отвечает. Пробуем ещё",
+   "en": "No code: the meeting server is not answering. Still trying"
+  },
+  {
+   "ru": "Получаем код…",
+   "en": "Getting a code…"
+  },
+  {
+   "ru": "Скопировать код",
+   "en": "Copy the code"
+  },
+  {
+   "ru": "В одной сети можно и по адресу: {0}",
+   "en": "On the same network, the address works too: {0}"
   },
   {
    "ru": "Ты в деле. Смену начнёт тот, кто её создал.",
@@ -3909,8 +3921,20 @@
    "en": "🚪 Port {0} is taken. Close the other copy of the game if it is already waiting for partners"
   },
   {
-   "ru": "📪 Это не адрес. Нужны четыре числа через точку, например 192.168.0.10",
-   "en": "📪 That is not an address. It takes four numbers with dots, like 192.168.0.10"
+   "ru": "📪 Нужен код из шести цифр или адрес вроде 192.168.0.10",
+   "en": "📪 It takes a six-digit code or an address like 192.168.0.10"
+  },
+  {
+   "ru": "📪 Смены с таким кодом нет. Код меняется каждый раз, спросите свежий",
+   "en": "📪 There is no shift with this code. It changes every time, ask for a fresh one"
+  },
+  {
+   "ru": "📪 Сервер встреч не отвечает. В одной сети можно по адресу",
+   "en": "📪 The meeting server is not answering. On the same network, use the address"
+  },
+  {
+   "ru": "📪 Хост не открывает. Наверное, с клиентом. Попробуйте ещё раз",
+   "en": "📪 The host is not answering. Probably with a customer. Try again"
   },
   {
    "ru": "🚪 {0} больше не на смене. Заявления не оставлено",
