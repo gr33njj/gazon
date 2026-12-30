@@ -6,6 +6,7 @@ using System.Net.Sockets;
 using Gazon.Core;
 using Gazon.Player;
 using Gazon.World;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace Gazon.Net
@@ -55,6 +56,8 @@ namespace Gazon.Net
         private readonly MemoryStream buffer = new MemoryStream();
         private BinaryWriter writer;
         private Socket listener;
+        private Task<List<string>> addresses;
+        private bool addressesShown;
         private RelayRoom room; // у хоста: вход для тех, кто в другой сети
         private NetLink host; // у гостя
         private bool byCode;
@@ -116,6 +119,8 @@ namespace Gazon.Net
             }
             instance.listener = socket;
             instance.room = new RelayRoom();
+            instance.addresses = Task.Run(FindAddresses);
+            instance.addressesShown = false;
             instance.myId = HostId;
             IsHost = true;
             instance.mates.Add(new Mate { id = HostId });
@@ -190,8 +195,12 @@ namespace Gazon.Net
             return parts.Length == 1 || (int.TryParse(parts[1], out port) && port > 0 && port <= IPEndPoint.MaxPort);
         }
 
-        /// <summary>Адреса этого компьютера: их хост диктует напарникам.</summary>
-        public static List<string> MyAddresses()
+        /// <summary>Адреса этого компьютера: их хост диктует напарникам. Пока система ищет — пусто.</summary>
+        public static List<string> MyAddresses() =>
+            instance.addresses != null && instance.addresses.Status == TaskStatus.RanToCompletion ? instance.addresses.Result : new List<string>();
+
+        /// <summary>В фоне: при неполадках с сетью система может думать над этим секундами.</summary>
+        private static List<string> FindAddresses()
         {
             var found = new List<string>();
             try
@@ -266,7 +275,9 @@ namespace Gazon.Net
         {
             for (var link = NetLink.Accept(listener); link != null; link = NetLink.Accept(listener))
                 strangers.Add(new Mate { link = link, heardAt = Time.unscaledTime });
-            if (room.Pump()) Changed?.Invoke(); // код — на экран
+            bool found = !addressesShown && addresses.IsCompleted;
+            addressesShown |= found;
+            if (room.Pump() | found) Changed?.Invoke(); // код и адреса — на экран
             for (var link = room.Accept(); link != null; link = room.Accept())
                 strangers.Add(new Mate { link = link, heardAt = Time.unscaledTime });
 

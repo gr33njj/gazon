@@ -9,6 +9,7 @@ namespace Gazon.Core
     public class MenuMusic : MonoBehaviour
     {
         private const float FadeIn = 2f, FadeOut = 1.2f;
+        private const float LongestStep = 0.05f; // первые кадры после запуска длятся секунды, и нарастания не было бы слышно
 
         private AudioSource source;
         private float level; // 0..1
@@ -34,8 +35,9 @@ namespace Gazon.Core
         private void Update()
         {
             var gm = GameManager.Instance;
-            bool wanted = gm != null && gm.State == GameState.Menu && GameSettings.Music > 0;
-            level = Mathf.MoveTowards(level, wanted ? 1f : 0f, Time.unscaledDeltaTime / (wanted ? FadeIn : FadeOut));
+            bool wanted = gm != null && gm.State == GameState.Menu && GameSettings.Music > 0
+                && source.clip.loadState == AudioDataLoadState.Loaded;
+            level = Mathf.MoveTowards(level, wanted ? 1f : 0f, Mathf.Min(Time.unscaledDeltaTime, LongestStep) / (wanted ? FadeIn : FadeOut));
             source.volume = level * GameSettings.Music / 10f;
             if (wanted && !source.isPlaying) source.Play();
             else if (level <= 0f && source.isPlaying) source.Stop(); // в следующий раз — с начала

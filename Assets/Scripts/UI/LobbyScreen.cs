@@ -57,7 +57,7 @@ namespace Gazon.UI
                 string code = Coop.Code;
                 card.Text(CodeLine(), 34f, 24, code != "" ? UiKit.Ink : UiKit.Warn, UiKit.Style.Bold);
                 if (code != "") card.Button("Скопировать код", CopyCode, primary: false, height: 36f);
-                card.Text(Loc.F("В одной сети можно и по адресу: {0}", string.Join("  ·  ", addresses.GetRange(0, shown))), 24f, 15);
+                card.Text(Loc.F("В одной сети можно и по адресу: {0}", shown == 0 ? "…" : string.Join("  ·  ", addresses.GetRange(0, shown))), 24f, 15);
             }
             else card.Text("Ты в деле. Смену начнёт тот, кто её создал.", 28f);
 
@@ -135,11 +135,12 @@ namespace Gazon.UI
         {
             foreach (char c in text ?? "")
             {
-                if (remembered && (c >= '0' && c <= '9')) typed = "";
-                remembered = false;
+                bool digit = c >= '0' && c <= '9';
+                if (remembered && digit) typed = "";
+                if (digit || c == '\b' || c == '.' || c == ':') remembered = false; // случайная буква старый адрес не трогает
                 if (c == '\b') typed = typed.Substring(0, Mathf.Max(0, typed.Length - 1));
                 else if (typed.Length >= MaxLength) continue;
-                else if (c >= '0' && c <= '9' || c == ':') typed += c;
+                else if (digit || c == ':') typed += c;
                 else if (c == '.' || c == ',' || c == 'ю') typed += '.'; // русская раскладка
             }
         }

@@ -182,8 +182,11 @@ namespace Gazon.Net
         public void Close()
         {
             status = Status.Closed;
-            stop.Cancel();
-            tcp.Close();
+            Task.Run(() => // не в главном потоке: если закрытие застрянет в системе, игра не должна ждать
+            {
+                stop.Cancel();
+                tcp.Close();
+            });
         }
     }
 }
