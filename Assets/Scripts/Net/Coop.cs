@@ -28,13 +28,13 @@ namespace Gazon.Net
     public class Coop : MonoBehaviour
     {
         public const int MaxPlayers = 4, DefaultPort = 7777;
-        private const int Protocol = 4; // менять при любой правке пакетов: разные версии друг друга не поймут
+        private const int Protocol = 5; // менять при любой правке пакетов: разные версии друг друга не поймут
         private const float PoseEvery = 1f / 15f, NewsEvery = 0.25f;
         private const float SilenceLimit = 30f, ConnectLimit = 8f, HelloLimit = 5f;
         private const float LoadPerMate = 0.6f; // настолько чаще клиенты и больше коробок за каждого напарника
         private const byte HostId = 0;
 
-        private enum Message : byte { Hello, Pick, Pose, Welcome, Refuse, Roster, News, Sheet, Votes, Toast, Food, Choice, Answer, Errand, Thing, Van, Buff, Qte }
+        private enum Message : byte { Hello, Pick, Pose, Welcome, Refuse, Roster, News, Sheet, Votes, Toast, Food, Choice, Answer, Errand, Thing, Van, Buff, Qte, Beam, Banter }
         private enum Refusal : byte { Full, Version }
 
         /// <summary>Кто в смене. character — номер в ContentDatabase.Characters.</summary>
@@ -60,7 +60,7 @@ namespace Gazon.Net
         private GameState sentState;
         private int sentShift;
         private string sentSheet = "";
-        private readonly List<(string text, string kind)> toasts = new List<(string, string)>();
+        private readonly List<(Phrase text, string kind)> toasts = new List<(Phrase, string)>();
 
         public static bool IsHost { get; private set; }
         public static bool IsGuest { get; private set; }
@@ -140,6 +140,7 @@ namespace Gazon.Net
             WorldSync.Reset();
             toasts.Clear();
             Council.Reset();
+            Banter.Reset();
             Application.runInBackground = true; // свернул окно — у остальных мир не должен встать
             Changed?.Invoke();
         }
@@ -256,12 +257,13 @@ namespace Gazon.Net
                 if (!mate.link.Closed && Time.unscaledTime - mate.heardAt < SilenceLimit) continue;
                 mates.RemoveAt(i);
                 Drop(mate);
-                GameManager.Instance.Toast(Loc.F("🚪 {0} больше не на смене. Заявления не оставлено", NameOf(mate.character)), "warn", shared: true);
+                GameManager.Instance.Toast(Phrase.F("🚪 {0} больше не на смене. Заявления не оставлено", Called(mate.character)), "warn", shared: true);
                 SendRoster();
                 Council.Forget(mate.id);
             }
 
             TellNews();
+            Banter.Tick(Time.deltaTime);
             if (mates.Count > 1 && GameManager.Instance.State != GameState.Menu) WorldSync.Tick(Time.unscaledDeltaTime);
         }
 
@@ -344,7 +346,7 @@ namespace Gazon.Net
             SendNews();
             SendVotes();
             WorldSync.Repeat();
-            GameManager.Instance.Toast(Loc.F("🪪 {0} выходит на смену. Стажировка — сразу", NameOf(mate.character)), "good");
+            GameManager.Instance.Toast(Phrase.F("🪪 {0} выходит на смену. Стажировка — сразу", Called(mate.character)), "good");
         }
 
         private void FromGuest(Mate mate, BinaryReader reader)
@@ -372,6 +374,12 @@ namespace Gazon.Net
                     var verb = (Errand.Verb)reader.ReadByte();
                     int id = reader.ReadInt32();
                     Errand.Do(mate.avatar, verb, id, reader.ReadInt32());
+                    break;
+                case Message.Beam:
+                    var lit = CrewPose.Point(reader);
+                    if (mate.avatar != null) mate.avatar.Shine(lit);
+                    foreach (var other in mates)
+                        if (other != mate && other.link != null) SendBeam(other.link, mate.id, lit);
                     break;
                 default:
                     throw new FormatException("гость прислал то, что присылает только хост");
@@ -418,7 +426,7 @@ namespace Gazon.Net
                     Council.Read(reader);
                     break;
                 case Message.Toast:
-                    string text = reader.ReadString();
+                    var text = Phrase.Read(reader);
                     GameManager.Instance.Toast(text, reader.ReadString());
                     break;
                 case Message.Food:
@@ -440,6 +448,15 @@ namespace Gazon.Net
                 case Message.Qte:
                     var window = WindowStation.ByNumber(reader.ReadByte());
                     if (window != null && GameManager.Instance.State == GameState.Play) PlayerInteraction.Instance.StartQte(window);
+                    break;
+                case Message.Beam:
+                    byte whose = reader.ReadByte();
+                    var target = CrewPose.Point(reader);
+                    var shining = mates.Find(m => m.id == whose)?.avatar;
+                    if (shining != null) shining.Shine(target);
+                    break;
+                case Message.Banter:
+                    Banter.Hear(reader.ReadUInt16());
                     break;
                 default:
                     throw new FormatException("хост прислал то, что присылает только гость");
@@ -527,7 +544,7 @@ namespace Gazon.Net
         });
 
         /// <summary>Сообщение, которое должны увидеть и напарники.</summary>
-        public static void PassOn(string text, string kind)
+        public static void PassOn(Phrase text, string kind)
         {
             if (IsHost && PlayerCount > 1) instance.toasts.Add((text, kind));
         }
@@ -541,9 +558,9 @@ namespace Gazon.Net
 
         // ---------- Общий зал ----------
 
-        private static void WriteToast(BinaryWriter writer, string text, string kind)
+        private static void WriteToast(BinaryWriter writer, Phrase text, string kind)
         {
-            writer.Write(text);
+            text.Write(writer);
             writer.Write(kind);
         }
 
@@ -554,7 +571,7 @@ namespace Gazon.Net
         }
 
         /// <summary>Хост говорит с одним человеком, хоть с собой.</summary>
-        public static void Tell(byte player, string text, string kind)
+        public static void Tell(byte player, Phrase text, string kind)
         {
             if (player == MyPlace) GameManager.Instance.Toast(text, kind);
             else SendTo(player, Message.Toast, w => WriteToast(w, text, kind));
@@ -591,6 +608,23 @@ namespace Gazon.Net
         {
             if (IsHost) instance.SendToGuests(Message.Van, _ => { });
         }
+
+        /// <summary>Мой луч: пусть напарники тоже увидят.</summary>
+        public static void SendBeam(Vector3 at)
+        {
+            if (IsGuest) instance.Send(instance.host, Message.Beam, w => CrewPose.Write(w, at));
+            else if (IsHost)
+                foreach (var mate in instance.mates)
+                    if (mate.link != null) instance.SendBeam(mate.link, HostId, at);
+        }
+
+        private void SendBeam(NetLink link, byte id, Vector3 at) => Send(link, Message.Beam, w =>
+        {
+            w.Write(id);
+            CrewPose.Write(w, at);
+        });
+
+        public static void SendBanter(int line) => instance.SendToGuests(Message.Banter, w => w.Write((ushort)line));
 
         /// <summary>Место в смене того, чьими руками это делается.</summary>
         public static byte IdOf(IWorker worker) => worker is Colleague colleague ? colleague.Id : (byte)MyPlace;
@@ -668,14 +702,27 @@ namespace Gazon.Net
             mate.link?.Close();
         }
 
-        public static string NameAt(int player)
+        public static string NameAt(int player) => Who(player).ToString();
+
+        /// <summary>Имя для общего сообщения.</summary>
+        public static Phrase Who(int player)
         {
             var mate = instance.mates.Find(m => m.id == player);
-            return mate == null ? "" : NameOf(mate.character);
+            return mate == null ? "" : Called(mate.character);
         }
 
         /// <summary>«Лёха» из «🏋 Лёха, 23».</summary>
-        public static string NameOf(int character) =>
-            UI.EmojiText.Split(Loc.T(ContentDatabase.Characters[character].name), out _).Split(',')[0];
+        public static string NameOf(int character) => Called(character).ToString();
+
+        private static Phrase Called(int character) => Phrase.Name(ContentDatabase.Characters[character].name);
+
+        /// <summary>Где сейчас этот персонаж; null — его нет или он вышел покурить и подумать.</summary>
+        public static Transform BodyOf(int character)
+        {
+            var mate = Active ? Find(character) : null;
+            if (mate == null) return null;
+            if (mate == instance.Me) return PlayerBuffs.Instance.IsAway ? null : PlayerController.Instance.transform;
+            return mate.avatar == null || mate.avatar.IsAway ? null : mate.avatar.transform;
+        }
     }
 }

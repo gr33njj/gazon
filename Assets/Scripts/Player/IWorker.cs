@@ -14,7 +14,7 @@ namespace Gazon.Player
         void PickUpBox(Box box);
         void DropCarriedBox(bool destroyBox = false);
         /// <summary>Сообщение лично ему.</summary>
-        void Tell(string message, string kind = "");
+        void Tell(Phrase message, string kind = "");
         void GrantSpeedBuff(float seconds);
         void GrantDopamine(float seconds);
         /// <summary>Выдача с нажатием клавиши: результат придёт в WindowStation.FinishQte.</summary>

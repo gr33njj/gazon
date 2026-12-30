@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using Gazon.Core;
 using Gazon.Player;
+using Gazon.World;
 using UnityEngine;
 
 namespace Gazon.Net
@@ -10,7 +11,7 @@ namespace Gazon.Net
     public struct CrewPose
     {
         [Flags]
-        private enum Doing : byte { OnPhone = 1, Away = 2, Smiling = 4, Sitting = 8, Fallen = 16 }
+        private enum Doing : byte { OnPhone = 1, Away = 2, Smiling = 4, Sitting = 8, Fallen = 16, Mop = 32, Scrubbing = 64 }
 
         private const float FarAway = 200f; // дальше улицы никто не уходит
         private const float Forever = 1e7f;
@@ -26,6 +27,8 @@ namespace Gazon.Net
         public bool Smiling => (doing & Doing.Smiling) != 0;
         public bool Sitting => (doing & Doing.Sitting) != 0;
         public bool Fallen => (doing & Doing.Fallen) != 0;
+        public bool HasMop => (doing & Doing.Mop) != 0;
+        public bool Scrubbing => (doing & Doing.Scrubbing) != 0;
 
         public static CrewPose OfLocalPlayer()
         {
@@ -37,15 +40,14 @@ namespace Gazon.Net
                 role = (byte)ContentDatabase.CharacterIndex(buffs.Character.key),
                 doing = (buffs.IsOnPhone ? Doing.OnPhone : 0) | (buffs.IsAway ? Doing.Away : 0) | (buffs.IsSmiling ? Doing.Smiling : 0)
                     | (InputLock.ToiletActive ? Doing.Sitting : 0) | (InputLock.Fallen ? Doing.Fallen : 0)
+                    | (MopBucket.InHands ? Doing.Mop : 0) | (MopBucket.InHands && MopBucket.Scrubbing ? Doing.Scrubbing : 0)
             };
         }
 
         public void Write(BinaryWriter writer)
         {
             writer.Write(time);
-            writer.Write(position.x);
-            writer.Write(position.y);
-            writer.Write(position.z);
+            Write(writer, position);
             writer.Write(yaw);
             writer.Write(patience);
             writer.Write((byte)doing);
@@ -54,10 +56,19 @@ namespace Gazon.Net
 
         public static CrewPose Read(BinaryReader reader) => new CrewPose
         {
-            time = Number(reader, Forever), position = new Vector3(Number(reader, FarAway), Number(reader, FarAway), Number(reader, FarAway)),
+            time = Number(reader, Forever), position = Point(reader),
             yaw = Number(reader, 360f), patience = Mathf.Clamp(Number(reader, 1f), 0.25f, 1f), doing = (Doing)reader.ReadByte(),
             role = Role(reader.ReadByte())
         };
+
+        public static void Write(BinaryWriter writer, Vector3 point)
+        {
+            writer.Write(point.x);
+            writer.Write(point.y);
+            writer.Write(point.z);
+        }
+
+        public static Vector3 Point(BinaryReader reader) => new Vector3(Number(reader, FarAway), Number(reader, FarAway), Number(reader, FarAway));
 
         private static byte Role(byte role) => role < ContentDatabase.Characters.Count ? role : throw new FormatException("нет такого персонажа");
 

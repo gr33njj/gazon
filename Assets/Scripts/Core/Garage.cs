@@ -153,7 +153,7 @@ namespace Gazon.Core
             }
             int prize = Mathf.RoundToInt(Mathf.Pow(Random.value, 1.3f) * 80f) * 10; // в среднем чуть дороже самой коробки
             gm.Receive(prize);
-            gm.Toast(Loc.F("🎁 Внутри {0} ₽ и чужой чек.", prize), prize >= 300 ? "good" : "warn");
+            gm.Toast(Phrase.F("🎁 Внутри {0} ₽ и чужой чек.", prize), prize >= 300 ? "good" : "warn");
         }
     }
 }

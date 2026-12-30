@@ -142,7 +142,7 @@ namespace Gazon.Player
         }
 
         public CharacterData Character => GameManager.Instance.Character;
-        public void Tell(string message, string kind = "") => GameManager.Instance.Toast(message, kind);
+        public void Tell(Phrase message, string kind = "") => GameManager.Instance.Toast(message, kind);
         public void GrantSpeedBuff(float seconds) => PlayerBuffs.Instance.GrantSpeedBuff(seconds);
         public void GrantDopamine(float seconds) => PlayerBuffs.Instance.GrantDopamine(seconds);
         public void StartQte(WindowStation window)

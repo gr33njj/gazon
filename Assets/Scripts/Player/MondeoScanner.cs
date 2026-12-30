@@ -21,13 +21,10 @@ namespace Gazon.Player
         private const float Cooldown = 10f;
         private const float HumanRadius = 0.45f; // луч широкий
         private const float HumanHeight = 1.85f;
-        private const float FlashSeconds = 0.3f;
         private const int HumansPerShift = 3;
 
         private Camera view;
-        private Transform beam;
-        private Material beamMaterial;
-        private float flash;
+        private readonly ScannerBeam beam = new ScannerBeam();
         private float cooldown;
         private int humansScanned;
 
@@ -141,7 +138,8 @@ namespace Gazon.Player
             }
 
             cooldown = Cooldown;
-            flash = FlashSeconds;
+            beam.Fire(aimPoint);
+            Coop.SendBeam(aimPoint);
             Sfx.Play(Sound.Beam);
             if (Aim == AimKind.Goods)
             {
@@ -196,11 +194,11 @@ namespace Gazon.Player
                 var box = ReturnSpawner.Instance.CreateBox(cell.transform.position);
                 box.PutPersonInside();
                 cell.Accept(box);
-                gm.Announce(Loc.F("📦 Товар принят: {0}, {1} г., б/у, без упаковки. Ячейка {2}", kind, age, cell.Label), "warn");
+                gm.Announce(Phrase.F("📦 Товар принят: {0}, {1} г., б/у, без упаковки. Ячейка {2}", kind, age, cell.Name), "warn");
             }
             else
             {
-                gm.Announce(Loc.F("📦 Товар принят: {0}, {1} г., б/у. Ячеек нет, отправлен в сортировочный центр", kind, age), "warn");
+                gm.Announce(Phrase.F("📦 Товар принят: {0}, {1} г., б/у. Ячеек нет, отправлен в сортировочный центр", kind, age), "warn");
             }
 
             gm.AddRating(-0.3f);
@@ -221,29 +219,7 @@ namespace Gazon.Player
             }
         }
 
-        private void UpdateBeam()
-        {
-            if (flash <= 0f)
-            {
-                if (beam != null && beam.gameObject.activeSelf) beam.gameObject.SetActive(false);
-                return;
-            }
-            flash -= Time.deltaTime;
-            if (beam == null)
-            {
-                var go = RuntimeProps.Create(PrimitiveType.Cube, "MondeoBeam", Color.white);
-                beam = go.transform;
-                var beamRenderer = go.GetComponent<Renderer>();
-                beamRenderer.sharedMaterial = beamMaterial = RuntimeProps.NewMaterial(Color.white);
-                beamRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            }
-            beam.gameObject.SetActive(true);
-            var from = view.transform.position + view.transform.right * 0.25f - view.transform.up * 0.2f; // от пояса, но не сквозь стойку
-            beam.position = (from + aimPoint) / 2f;
-            beam.rotation = Quaternion.LookRotation(aimPoint - from);
-            float width = 0.02f + 0.03f * flash / FlashSeconds;
-            beam.localScale = new Vector3(width, width, Vector3.Distance(from, aimPoint));
-            beamMaterial.color = Color.HSVToRGB(flash * 6f % 1f, 0.9f, 1f); // та самая RGB-подсветка
-        }
+        private void UpdateBeam() => // от пояса, но не сквозь стойку
+            beam.Draw(view.transform.position + view.transform.right * 0.25f - view.transform.up * 0.2f);
     }
 }

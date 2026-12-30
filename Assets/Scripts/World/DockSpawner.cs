@@ -126,7 +126,7 @@ namespace Gazon.World
             Unload(count, late: true);
             Box.MakeAllLate();
             LateCount = count;
-            GameManager.Instance.Announce(Loc.F("🚚 Поздняя поставка, {0} шт.! Разложи всю приёмку до конца смены, иначе −{1:0} ₽ за коробку.", count, GameManager.LateBoxFine), "warn");
+            GameManager.Instance.Announce(Phrase.F("🚚 Поздняя поставка, {0} шт.! Разложи всю приёмку до конца смены, иначе −{1:0} ₽ за коробку.", count, GameManager.LateBoxFine), "warn");
         }
 
         /// <returns>true — в партии было хрупкое.</returns>

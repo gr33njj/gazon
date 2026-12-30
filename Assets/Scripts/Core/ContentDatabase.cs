@@ -170,6 +170,14 @@ namespace Gazon.Core
     }
 
     [Serializable]
+    public struct BanterData
+    {
+        public string dialog;
+        public string speaker; // CharacterData.key
+        public string text;
+    }
+
+    [Serializable]
     public struct EventOptionData
     {
         public string eventKey;
@@ -211,6 +219,7 @@ namespace Gazon.Core
         public EventData[] events;
         public EventOptionData[] eventOptions;
         public GarageDealData[] garageDeals;
+        public BanterData[] banter;
     }
 
     /// <summary>
@@ -248,6 +257,7 @@ namespace Gazon.Core
                     events = Array.Empty<EventData>(),
                     eventOptions = Array.Empty<EventOptionData>(),
                     garageDeals = Array.Empty<GarageDealData>(),
+                    banter = Array.Empty<BanterData>(),
                 };
                 return;
             }
@@ -302,6 +312,12 @@ namespace Gazon.Core
         public static IReadOnlyList<EventData> Events
         {
             get { EnsureLoaded(); return data.events; }
+        }
+
+        /// <summary>Перепалки напарников; реплики одного диалога идут подряд.</summary>
+        public static IReadOnlyList<BanterData> Banter
+        {
+            get { EnsureLoaded(); return data.banter; }
         }
 
         public static IReadOnlyList<GarageDealData> GarageDeals

@@ -1768,6 +1768,363 @@
       "windows": 3
     }
   ],
+  "banter": [
+    {
+      "dialog": "leha_danil_loan",
+      "speaker": "danil",
+      "text": "Займи до зарплаты."
+    },
+    {
+      "dialog": "leha_danil_loan",
+      "speaker": "leha",
+      "text": "Данил, у нас зарплата в один день."
+    },
+    {
+      "dialog": "leha_danil_loan",
+      "speaker": "danil",
+      "text": "Таки да, но у меня она уже кончилась."
+    },
+    {
+      "dialog": "leha_danil_ticket",
+      "speaker": "danil",
+      "text": "Лёха, шо ты прячешь в телефоне?"
+    },
+    {
+      "dialog": "leha_danil_ticket",
+      "speaker": "leha",
+      "text": "Билет в Питер."
+    },
+    {
+      "dialog": "leha_danil_ticket",
+      "speaker": "danil",
+      "text": "Возвратный? Я знаю, кому сдать."
+    },
+    {
+      "dialog": "leha_danil_queue",
+      "speaker": "leha",
+      "text": "Ты мне должен две тысячи."
+    },
+    {
+      "dialog": "leha_danil_queue",
+      "speaker": "danil",
+      "text": "Я тебя умоляю, встань в очередь."
+    },
+    {
+      "dialog": "leha_danil_queue",
+      "speaker": "leha",
+      "text": "В какую?"
+    },
+    {
+      "dialog": "leha_danil_queue",
+      "speaker": "danil",
+      "text": "Ты двадцать первый. Сразу за банком."
+    },
+    {
+      "dialog": "leha_diana_leave",
+      "speaker": "leha",
+      "text": "Диан, я уеду, скучать будешь?"
+    },
+    {
+      "dialog": "leha_diana_leave",
+      "speaker": "diana",
+      "text": "Ваше обращение зарегистрировано. Срок рассмотрения три года."
+    },
+    {
+      "dialog": "leha_diana_gulls",
+      "speaker": "diana",
+      "text": "Ты опять не спал?"
+    },
+    {
+      "dialog": "leha_diana_gulls",
+      "speaker": "leha",
+      "text": "Димон голосовое прислал. Восемь минут."
+    },
+    {
+      "dialog": "leha_diana_gulls",
+      "speaker": "diana",
+      "text": "О чём?"
+    },
+    {
+      "dialog": "leha_diana_gulls",
+      "speaker": "leha",
+      "text": "Чайки."
+    },
+    {
+      "dialog": "leha_diana_piter",
+      "speaker": "leha",
+      "text": "Как думаешь, в Питере есть ПВЗ?"
+    },
+    {
+      "dialog": "leha_diana_piter",
+      "speaker": "diana",
+      "text": "Есть. Я звонила. Там тоже никто не берёт трубку."
+    },
+    {
+      "dialog": "leha_marina_suitcase",
+      "speaker": "marina",
+      "text": "Что в чемодане?"
+    },
+    {
+      "dialog": "leha_marina_suitcase",
+      "speaker": "leha",
+      "text": "Мечта."
+    },
+    {
+      "dialog": "leha_marina_suitcase",
+      "speaker": "marina",
+      "text": "Откройте мечту."
+    },
+    {
+      "dialog": "leha_marina_alibi",
+      "speaker": "marina",
+      "text": "Где был с двух до трёх?"
+    },
+    {
+      "dialog": "leha_marina_alibi",
+      "speaker": "leha",
+      "text": "На приёмке."
+    },
+    {
+      "dialog": "leha_marina_alibi",
+      "speaker": "marina",
+      "text": "Свидетели?"
+    },
+    {
+      "dialog": "leha_marina_alibi",
+      "speaker": "leha",
+      "text": "Сорок коробок."
+    },
+    {
+      "dialog": "leha_marina_alibi",
+      "speaker": "marina",
+      "text": "Допрошу каждую."
+    },
+    {
+      "dialog": "leha_marina_dream",
+      "speaker": "leha",
+      "text": "Марин, а у тебя мечта есть?"
+    },
+    {
+      "dialog": "leha_marina_dream",
+      "speaker": "marina",
+      "text": "Есть. Чтобы все вышли с поднятыми руками."
+    },
+    {
+      "dialog": "leha_marina_dream",
+      "speaker": "leha",
+      "text": "А потом?"
+    },
+    {
+      "dialog": "leha_marina_dream",
+      "speaker": "marina",
+      "text": "А потом чай."
+    },
+    {
+      "dialog": "diana_danil_bank",
+      "speaker": "diana",
+      "text": "Вам звонил банк."
+    },
+    {
+      "dialog": "diana_danil_bank",
+      "speaker": "danil",
+      "text": "И шо ты сказала?"
+    },
+    {
+      "dialog": "diana_danil_bank",
+      "speaker": "diana",
+      "text": "Что вы умерли."
+    },
+    {
+      "dialog": "diana_danil_bank",
+      "speaker": "danil",
+      "text": "Умница."
+    },
+    {
+      "dialog": "diana_danil_bank",
+      "speaker": "diana",
+      "text": "Они прислали венок и график платежей."
+    },
+    {
+      "dialog": "diana_danil_absent",
+      "speaker": "danil",
+      "text": "Диана, скажи коллекторам, шо меня нет."
+    },
+    {
+      "dialog": "diana_danil_absent",
+      "speaker": "diana",
+      "text": "Сказала. Они уточнили, насколько."
+    },
+    {
+      "dialog": "diana_danil_absent",
+      "speaker": "danil",
+      "text": "И шо?"
+    },
+    {
+      "dialog": "diana_danil_absent",
+      "speaker": "diana",
+      "text": "Предложили рассрочку."
+    },
+    {
+      "dialog": "diana_danil_light",
+      "speaker": "diana",
+      "text": "Клиент спрашивает, почему коробка такая лёгкая."
+    },
+    {
+      "dialog": "diana_danil_light",
+      "speaker": "danil",
+      "text": "Скажи, облегчённая версия."
+    },
+    {
+      "dialog": "diana_danil_light",
+      "speaker": "diana",
+      "text": "Он за неё доплатил."
+    },
+    {
+      "dialog": "diana_danil_light",
+      "speaker": "danil",
+      "text": "Видишь, все довольны."
+    },
+    {
+      "dialog": "diana_marina_smile",
+      "speaker": "marina",
+      "text": "Улыбнись клиенту."
+    },
+    {
+      "dialog": "diana_marina_smile",
+      "speaker": "diana",
+      "text": "Я улыбалась. Он вызвал полицию."
+    },
+    {
+      "dialog": "diana_marina_smile",
+      "speaker": "marina",
+      "text": "Я её тоже досмотрела."
+    },
+    {
+      "dialog": "diana_marina_call",
+      "speaker": "marina",
+      "text": "Кто звонил?"
+    },
+    {
+      "dialog": "diana_marina_call",
+      "speaker": "diana",
+      "text": "Ошиблись номером."
+    },
+    {
+      "dialog": "diana_marina_call",
+      "speaker": "marina",
+      "text": "Сорок минут?"
+    },
+    {
+      "dialog": "diana_marina_call",
+      "speaker": "diana",
+      "text": "Им тоже было одиноко."
+    },
+    {
+      "dialog": "diana_marina_rate",
+      "speaker": "diana",
+      "text": "Оцените охрану от одного до пяти."
+    },
+    {
+      "dialog": "diana_marina_rate",
+      "speaker": "marina",
+      "text": "Кто спрашивает?"
+    },
+    {
+      "dialog": "diana_marina_rate",
+      "speaker": "diana",
+      "text": "Принято. Единица за дружелюбие."
+    },
+    {
+      "dialog": "danil_marina_pockets",
+      "speaker": "marina",
+      "text": "Карманы."
+    },
+    {
+      "dialog": "danil_marina_pockets",
+      "speaker": "danil",
+      "text": "Шо карманы?"
+    },
+    {
+      "dialog": "danil_marina_pockets",
+      "speaker": "marina",
+      "text": "Шуршат."
+    },
+    {
+      "dialog": "danil_marina_pockets",
+      "speaker": "danil",
+      "text": "Это у меня душа шуршит."
+    },
+    {
+      "dialog": "danil_marina_pockets",
+      "speaker": "marina",
+      "text": "Душа в чехле от Poco?"
+    },
+    {
+      "dialog": "danil_marina_pockets",
+      "speaker": "danil",
+      "text": "День в карете, два пешком."
+    },
+    {
+      "dialog": "danil_marina_lovely",
+      "speaker": "danil",
+      "text": "Мариночка, вы сегодня прекрасны."
+    },
+    {
+      "dialog": "danil_marina_lovely",
+      "speaker": "marina",
+      "text": "Что украл?"
+    },
+    {
+      "dialog": "danil_marina_lovely",
+      "speaker": "danil",
+      "text": "Почему сразу украл?"
+    },
+    {
+      "dialog": "danil_marina_lovely",
+      "speaker": "marina",
+      "text": "В прошлый раз я была «очаровательна», и пропал сканер."
+    },
+    {
+      "dialog": "danil_marina_empty",
+      "speaker": "marina",
+      "text": "Я нашла пустую коробку."
+    },
+    {
+      "dialog": "danil_marina_empty",
+      "speaker": "danil",
+      "text": "Поздравляю, воздух нынче дорогой."
+    },
+    {
+      "dialog": "danil_marina_empty",
+      "speaker": "marina",
+      "text": "На ней твои отпечатки."
+    },
+    {
+      "dialog": "danil_marina_empty",
+      "speaker": "danil",
+      "text": "Это автограф."
+    },
+    {
+      "dialog": "all_alive",
+      "speaker": "leha",
+      "text": "Все живы?"
+    },
+    {
+      "dialog": "all_alive",
+      "speaker": "diana",
+      "text": "Определите «живы»."
+    },
+    {
+      "dialog": "all_alive",
+      "speaker": "danil",
+      "text": "Таки да."
+    },
+    {
+      "dialog": "all_alive",
+      "speaker": "marina",
+      "text": "Приём."
+    }
+  ],
   "events": [
     {
       "key": "sanyok_share",

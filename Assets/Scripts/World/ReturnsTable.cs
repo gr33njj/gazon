@@ -39,7 +39,7 @@ namespace Gazon.World
         {
             float pay = GameManager.Instance.EarnPay(15f);
             GameManager.Instance.RecordReturnProcessed();
-            who.Tell(Loc.F("↩️ Возврат обработан. +{0} ₽", pay));
+            who.Tell(Phrase.F("↩️ Возврат обработан. +{0} ₽", pay));
             string sound = GameManager.Instance.Scanner.sound;
             if (!string.IsNullOrEmpty(sound) && Random.value < 0.35f) who.Tell(sound);
         }

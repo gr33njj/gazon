@@ -161,14 +161,14 @@ namespace Gazon.Core
         }
 
         /// <param name="shared">Касается всех: напарники увидят то же самое.</param>
-        public void Toast(string message, string kind = "", bool shared = false)
+        public void Toast(Phrase message, string kind = "", bool shared = false)
         {
             if (shared || Council.Applying) Coop.PassOn(message, kind);
-            OnToast?.Invoke(Loc.T(message), kind);
+            OnToast?.Invoke(message.ToString(), kind);
         }
 
         /// <summary>Случилось в зале: видят все, кто на смене.</summary>
-        public void Announce(string message, string kind = "") => Toast(message, kind, shared: true);
+        public void Announce(Phrase message, string kind = "") => Toast(message, kind, shared: true);
 
         // ---------- Экономика ----------
 
@@ -210,7 +210,7 @@ namespace Gazon.Core
         }
 
         /// <param name="who">Чей это личный позор; пусто — общий.</param>
-        public void Fine(float amount, string reason, string who = "")
+        public void Fine(float amount, Phrase reason, Phrase who = default)
         {
             if (Coop.IsGuest) return;
             amount = Mathf.Round(amount * Events.FineMultiplier);
@@ -223,8 +223,7 @@ namespace Gazon.Core
             finesTotal += amount;
             OnMoneyChanged?.Invoke(money);
             Sfx.Play(Sound.Fine);
-            string text = who.Length > 0 ? $"{who}: {Loc.T(reason)}" : Loc.T(reason);
-            Announce($"⚠ {text}{(text.EndsWith(".") ? "" : ".")} −{amount:0} ₽", "bad");
+            Announce(who.IsEmpty ? Phrase.F("⚠ {0}. −{1:0} ₽", reason.NoDot, amount) : Phrase.F("⚠ {0}: {1}. −{2:0} ₽", who, reason.NoDot, amount), "bad");
         }
 
         /// <summary>Личный позор сотрудника. Платят из общих, поэтому гость просит хоста.</summary>
@@ -237,7 +236,7 @@ namespace Gazon.Core
                 Errand.Ask(Errand.Verb.Mishap, (int)mishap);
                 return;
             }
-            string who = Coop.PlayerCount > 1 ? Coop.NameAt(player) : ""; // иначе каждый думает, что это про него
+            Phrase who = Coop.PlayerCount > 1 ? Coop.Who(player) : ""; // иначе каждый думает, что это про него
             switch (mishap)
             {
                 case Mishap.Accident:
@@ -296,7 +295,7 @@ namespace Gazon.Core
                 case "troika": troikaUpgrade = true; break;
             }
             OnMoneyChanged?.Invoke(money);
-            Toast(Loc.F("💳 Куплено: {0}", data.name), "good");
+            Toast(Phrase.F("💳 Куплено: {0}", data.name), "good");
             return true;
         }
 
@@ -318,7 +317,7 @@ namespace Gazon.Core
             if (money < item.price || PlayerBuffs.Instance == null) return false;
             Spend(item.price);
             if (eatHere) PlayerBuffs.Instance.Consume(item);
-            Toast(Loc.F("{0}. Пошло!", item.name), "good");
+            Toast(Phrase.F("{0}. Пошло!", item.name), "good");
             return true;
         }
 
@@ -336,7 +335,7 @@ namespace Gazon.Core
             if (!HasNextScanner || money < NextScanner.price) return false;
             Spend(NextScanner.price);
             scannerLevel++;
-            Toast(Loc.F("🎁 Новый сканер: {0}", Scanner.name), "good");
+            Toast(Phrase.F("🎁 Новый сканер: {0}", Scanner.name), "good");
             return true;
         }
 
@@ -384,7 +383,7 @@ namespace Gazon.Core
             {
                 float gift = Gifts[gifts++].gift;
                 Receive(gift);
-                Toast(Loc.F("🎁 Мама нашла в куртке {0} ₽ и доложила в чемодан. Записка: «4 звезды».", gift), "good");
+                Toast(Phrase.F("🎁 Мама нашла в куртке {0} ₽ и доложила в чемодан. Записка: «4 звезды».", gift), "good");
             }
         }
 
@@ -713,15 +712,15 @@ namespace Gazon.Core
             int fined = Mathf.Min(late, DockSpawner.Instance.LateCount);
             if (fined > 0 && !Garage.TryExcuse())
                 Fine(LateBoxFine * fined, fined < late
-                    ? Loc.F("Приёмка не разложена: {0} шт. Вычли за {1}, остальные вам простили", late, fined)
-                    : Loc.F("Приёмка не разложена: {0} шт.", late));
+                    ? Phrase.F("Приёмка не разложена: {0} шт. Вычли за {1}, остальные вам простили", late, fined)
+                    : Phrase.F("Приёмка не разложена: {0} шт.", late));
 
             // Данил и двадцать второй депозит
             float deposit = Mathf.Floor(dayEarned * character.depositShare);
             if (deposit > 0f)
             {
                 Spend(deposit);
-                Toast(Loc.F("💸 Данил внёс депозит: −{0} ₽. День в карете.", deposit), "warn");
+                Toast(Phrase.F("💸 Данил внёс депозит: −{0} ₽. День в карете.", deposit), "warn");
             }
         }
 
@@ -736,7 +735,7 @@ namespace Gazon.Core
             }
             int reward = character.nightReward;
             Earn(reward);
-            Toast(Loc.F("📹 Товар найден в шкафчике Санька. Санёк говорит «это не то, чем кажется». +{0} ₽", reward), "good");
+            Toast(Phrase.F("📹 Товар найден в шкафчике Санька. Санёк говорит «это не то, чем кажется». +{0} ₽", reward), "good");
             ShowDaySummary();
         }
 

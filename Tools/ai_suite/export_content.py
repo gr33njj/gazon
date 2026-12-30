@@ -74,6 +74,7 @@ def main():
         "characters": [camel(r, ("unpacks",)) for r in rows(con, "SELECT * FROM characters")],
         "scanners": [camel(r, ("forgives_dent", "beam")) for r in rows(con, "SELECT * FROM scanners")],
         "premises": [camel(r, ()) for r in rows(con, "SELECT * FROM premises")],
+        "banter": [camel(r) for r in rows(con, "SELECT * FROM banter")],
         "events": [camel(r) for r in rows(con, "SELECT * FROM events")],
         "eventOptions": [camel(r) for r in rows(con, "SELECT * FROM event_options")],
         "garageDeals": [camel(r) for r in rows(con, "SELECT * FROM garage_deals")],

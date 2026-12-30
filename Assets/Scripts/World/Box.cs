@@ -172,7 +172,7 @@ namespace Gazon.World
             if (cell == null) return;
             cell.Reserve();
             assignedCell = cell;
-            holder?.Tell(Loc.F("📦 Клиент ушёл без заказа. Верни в ячейку {0}", cell.Label), "warn");
+            holder?.Tell(Phrase.F("📦 Клиент ушёл без заказа. Верни в ячейку {0}", cell.Name), "warn");
         }
 
         public void PutPersonInside()

@@ -152,7 +152,7 @@ namespace Gazon.Net
             if (!agreed && !refused && purchase.left > 0f) return;
             var done = purchase;
             purchase = default;
-            if (refused || (!agreed && yes <= no)) Gm.Toast(Loc.F("🙅 Коллектив против: {0}", NameOf(done.choice)), "warn", shared: true);
+            if (refused || (!agreed && yes <= no)) Gm.Toast(Phrase.F("🙅 Коллектив против: {0}", Name(done.choice)), "warn", shared: true);
             else if (Fits(done.choice)) Apply(done.choice, done.author);
             else Gm.Toast("💸 Пока голосовали, денег не осталось. Демократия", "warn", shared: true);
             Announce();
@@ -301,7 +301,9 @@ namespace Gazon.Net
         }
 
         /// <summary>Название покупки на языке этого игрока, без картинки.</summary>
-        public static string NameOf(string choice)
+        public static string NameOf(string choice) => Name(choice).ToString();
+
+        private static Phrase Name(string choice)
         {
             var (kind, key) = Split(choice);
             string name = kind switch
@@ -312,7 +314,7 @@ namespace Gazon.Net
                 "premises" => Gm.HasNextPremises ? Gm.NextPremises.name : "",
                 _ => "Точка ПВЗ ирл"
             };
-            return UI.EmojiText.Split(Loc.T(name ?? ""), out _);
+            return Phrase.NoIcon(name);
         }
 
         private static void Apply(string choice, int author)

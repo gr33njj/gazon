@@ -21,6 +21,7 @@ namespace Gazon.Player
         private readonly RemoteClock clock = new RemoteClock();
         private readonly SmoothPath path = new SmoothPath();
 
+        private readonly ScannerBeam beam = new ScannerBeam();
         private Transform hands;
         private GameObject phone;
 
@@ -40,6 +41,9 @@ namespace Gazon.Player
         public bool IsAway => pose.Away;
         public bool IsOnPhone => pose.OnPhone;
         public bool IsSmiling => pose.Smiling;
+        public bool IsSitting => pose.Sitting;
+        public bool HasMop => pose.HasMop;
+        public bool IsScrubbing => pose.Scrubbing;
         public float PatienceMultiplier => pose.patience;
 
         private void Awake()
@@ -60,6 +64,14 @@ namespace Gazon.Player
         {
             All.Remove(this);
             Crew.Leave(this);
+            beam.Remove();
+        }
+
+        /// <summary>Просканировал что-то (или кого-то) лучом.</summary>
+        public void Shine(Vector3 at)
+        {
+            beam.Fire(at);
+            Sfx.Play(Sound.Beam, 0.4f);
         }
 
         public void MoveTo(CrewPose next)
@@ -67,7 +79,7 @@ namespace Gazon.Player
             if (next.Fallen && !pose.Fallen) animator.Fall();
             pose = next;
             animator.Seated = next.Sitting;
-            animator.Holding = next.OnPhone || CarriedBox != null;
+            animator.Holding = next.OnPhone || next.HasMop || CarriedBox != null;
             if (next.OnPhone && phone == null) GivePhone();
             if (phone != null) phone.SetActive(next.OnPhone);
             clock.Hear(next.time);
@@ -77,6 +89,7 @@ namespace Gazon.Player
         private void Update()
         {
             path.Place(transform, clock.Now);
+            beam.Draw(hands.position);
             var away = transform.position - PlayerController.Instance.transform.position;
             away.y = 0f;
             bool inside = away.sqrMagnitude < TooClose * TooClose;
@@ -119,7 +132,7 @@ namespace Gazon.Player
             if (destroyBox) Destroy(box.gameObject);
         }
 
-        public void Tell(string message, string kind = "") => Coop.Tell(Id, message, kind);
+        public void Tell(Phrase message, string kind = "") => Coop.Tell(Id, message, kind);
         public void GrantSpeedBuff(float seconds) => Coop.Grant(Id, speed: true, seconds);
         public void GrantDopamine(float seconds) => Coop.Grant(Id, speed: false, seconds);
 

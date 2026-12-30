@@ -52,7 +52,7 @@ namespace Gazon.Core
             * (ChoiceIn("act_rivals") != null ? RivalsPatience : 1f);
         public float FineMultiplier => Current.key == "promotion" && ChoiceIn("promotion") != "accept" ? 1f : Current.fineMultiplier;
         /// <summary>Идёт минута молчания: терпят все, говорить нельзя.</summary>
-        private bool Silence => silenceLeft > 0f;
+        public bool Silence => silenceLeft > 0f;
         public bool Blackout => Current.key == "blackout";
         public bool Driverless => Current.key == "driverless";
         public bool Quiet => Current.key == "quiet";
@@ -249,7 +249,7 @@ namespace Gazon.Core
             foreach (var c in ContentDatabase.Characters)
                 if (c.key != GameManager.Instance.Character.key) others.Add(c);
             badge = others[Random.Range(0, others.Count)];
-            GameManager.Instance.Toast(Loc.F("🪪 На бейдже «{0}». Спина уже поверила.", EmojiText.Split(Loc.T(badge.name), out _)), "warn");
+            GameManager.Instance.Toast(Phrase.F("🪪 На бейдже «{0}». Спина уже поверила.", Phrase.NoIcon(badge.name)), "warn");
         }
 
         /// <summary>Чьи умения действуют в этой смене.</summary>
@@ -425,18 +425,18 @@ namespace Gazon.Core
             if (Current.key == "sick")
             {
                 GameManager.Instance.Receive(amount);
-                GameManager.Instance.Announce(Loc.F("🤒 Вам чужая благодарность: «{0}». +{1} ₽", reason, amount), "good");
+                GameManager.Instance.Announce(Phrase.F("🤒 Вам чужая благодарность: «{0}». +{1} ₽", reason, amount), "good");
                 return true;
             }
             if (FineMultiplier == 0f) return false; // платит и так не игрок, см. GameManager.Fine
             if (sashaPaid || ChoiceIn("urn") != "keep") return false;
             sashaPaid = true;
-            GameManager.Instance.Announce(Loc.F("⚱ {0}. Штраф выписали Саше. Ему всё равно.", reason), "good");
+            GameManager.Instance.Announce(Phrase.F("⚱ {0}. Штраф выписали Саше. Ему всё равно.", reason), "good");
             return true;
         }
 
         /// <summary>Кому ушёл штраф, когда вам они сегодня не положены.</summary>
-        public string FreeFineToast(string reason) => Loc.F(Current.key == "sick"
+        public Phrase FreeFineToast(Phrase reason) => Phrase.F(Current.key == "sick"
             ? "🤒 {0}. Штраф ушёл незнакомому человеку. Удачи ему." : "🪪 {0}. Штраф выписан Саше. Это вы, но платит он.", reason);
 
         public void SettleShift()

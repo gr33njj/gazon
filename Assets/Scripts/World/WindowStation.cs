@@ -160,12 +160,12 @@ namespace Gazon.World
             who.DropCarriedBox(destroyBox: true);
             float pay = GameManager.Instance.EarnPay(50f);
             GameManager.Instance.RecordServed();
-            who.Tell(Loc.F("✅ Выдано! +{0} ₽", pay));
+            who.Tell(Phrase.F("✅ Выдано! +{0} ₽", pay));
             customer.CompleteOrderAndLeave();
             if (box.IsPerson)
             {
                 GameManager.Instance.Earn(200f);
-                GameManager.Instance.Announce(Loc.F("🎁 Посетитель выдан родным. Благодарность +{0} ₽", 200), "good");
+                GameManager.Instance.Announce(Phrase.F("🎁 Посетитель выдан родным. Благодарность +{0} ₽", 200), "good");
             }
             if (!noticedEmpty) return;
             ReturnSpawner.Instance.SpawnReturn();

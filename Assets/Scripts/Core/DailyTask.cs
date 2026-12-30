@@ -94,7 +94,7 @@ namespace Gazon.Core
             var gm = GameManager.Instance;
             float reward = Mathf.Round(task.reward * GameManager.PayMultiplierForDay(gm.Day) / 10f) * 10f;
             gm.Receive(reward);
-            gm.Announce(Loc.F("📱 Задание выполнено. Премия +{0} ₽. Приложение гордится. Собой.", reward), "good");
+            gm.Announce(Phrase.F("📱 Задание выполнено. Премия +{0} ₽. Приложение гордится. Собой.", reward), "good");
         }
 
         private void Fail()

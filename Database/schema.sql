@@ -180,6 +180,13 @@ CREATE TABLE event_options (                -- кнопки карточки
   UNIQUE (event_key, key)
 );
 
+CREATE TABLE banter (                       -- перепалки напарников: реплики диалога идут подряд, порядок строк = порядок слов
+  uuid    TEXT PRIMARY KEY REFERENCES entities(uuid),
+  dialog  TEXT NOT NULL,
+  speaker TEXT NOT NULL,                     -- characters.key; говорящие в диалоге = кто должен быть рядом
+  text    TEXT NOT NULL
+);
+
 CREATE TABLE garage_deals (                 -- гараж Санька: одна сделка за вечер, эффект по ключу в Garage.cs
   uuid        TEXT PRIMARY KEY REFERENCES entities(uuid),
   key         TEXT NOT NULL UNIQUE,

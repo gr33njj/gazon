@@ -50,6 +50,21 @@ namespace Gazon.World
         private bool fined;
 
         public static int Count => All.Count;
+
+        /// <summary>null — в пределах reach сухо.</summary>
+        public static Puddle Nearest(Vector3 point, float reach)
+        {
+            Puddle nearest = null;
+            float best = reach * reach;
+            foreach (var puddle in All)
+            {
+                float distance = (puddle.transform.position - point).sqrMagnitude;
+                if (distance >= best) continue;
+                best = distance;
+                nearest = puddle;
+            }
+            return nearest;
+        }
         /// <summary>Шваброй — пара движений, ногой — размазывать до вечера.</summary>
         public float HoldDuration => MopBucket.InHands ? 0.5f : 1.6f;
 
@@ -139,7 +154,7 @@ namespace Gazon.World
         public void Wipe(IWorker who)
         {
             float pay = GameManager.Instance.EarnPay(8f);
-            who.Tell(Loc.F("🧻 Пол снова похож на пол. +{0} ₽", pay));
+            who.Tell(Phrase.F("🧻 Пол снова похож на пол. +{0} ₽", pay));
             Destroy(gameObject);
         }
     }

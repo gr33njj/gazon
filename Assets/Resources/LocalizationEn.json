@@ -3971,6 +3971,298 @@
   {
    "ru": "{0} [Y] за [N] против, {1} с",
    "en": "{0} [Y] yes [N] no, {1} s"
+  },
+  {
+   "ru": "Займи до зарплаты.",
+   "en": "Lend me some till payday."
+  },
+  {
+   "ru": "Данил, у нас зарплата в один день.",
+   "en": "Danil, we get paid on the same day."
+  },
+  {
+   "ru": "Таки да, но у меня она уже кончилась.",
+   "en": "True, but mine has already run out."
+  },
+  {
+   "ru": "Лёха, шо ты прячешь в телефоне?",
+   "en": "Lyokha, what are you hiding in that phone?"
+  },
+  {
+   "ru": "Билет в Питер.",
+   "en": "A ticket to St. Petersburg."
+  },
+  {
+   "ru": "Возвратный? Я знаю, кому сдать.",
+   "en": "Refundable? I know a guy."
+  },
+  {
+   "ru": "Ты мне должен две тысячи.",
+   "en": "You owe me two thousand."
+  },
+  {
+   "ru": "Я тебя умоляю, встань в очередь.",
+   "en": "I beg you, get in line."
+  },
+  {
+   "ru": "В какую?",
+   "en": "What line?"
+  },
+  {
+   "ru": "Ты двадцать первый. Сразу за банком.",
+   "en": "You are number twenty-one. Right behind the bank."
+  },
+  {
+   "ru": "Диан, я уеду, скучать будешь?",
+   "en": "Diana, when I leave, will you miss me?"
+  },
+  {
+   "ru": "Ваше обращение зарегистрировано. Срок рассмотрения три года.",
+   "en": "Your request has been registered. Processing time: three years."
+  },
+  {
+   "ru": "Ты опять не спал?",
+   "en": "You didn't sleep again?"
+  },
+  {
+   "ru": "Димон голосовое прислал. Восемь минут.",
+   "en": "Dimon sent a voice message. Eight minutes."
+  },
+  {
+   "ru": "О чём?",
+   "en": "What about?"
+  },
+  {
+   "ru": "Чайки.",
+   "en": "Seagulls."
+  },
+  {
+   "ru": "Как думаешь, в Питере есть ПВЗ?",
+   "en": "Think they have pickup points in St. Petersburg?"
+  },
+  {
+   "ru": "Есть. Я звонила. Там тоже никто не берёт трубку.",
+   "en": "They do. I called. Nobody picks up there either."
+  },
+  {
+   "ru": "Что в чемодане?",
+   "en": "What's in the suitcase?"
+  },
+  {
+   "ru": "Мечта.",
+   "en": "A dream."
+  },
+  {
+   "ru": "Откройте мечту.",
+   "en": "Open the dream."
+  },
+  {
+   "ru": "Где был с двух до трёх?",
+   "en": "Where were you between two and three?"
+  },
+  {
+   "ru": "На приёмке.",
+   "en": "In receiving."
+  },
+  {
+   "ru": "Свидетели?",
+   "en": "Witnesses?"
+  },
+  {
+   "ru": "Сорок коробок.",
+   "en": "Forty boxes."
+  },
+  {
+   "ru": "Допрошу каждую.",
+   "en": "I'll question every one."
+  },
+  {
+   "ru": "Марин, а у тебя мечта есть?",
+   "en": "Marina, do you have a dream?"
+  },
+  {
+   "ru": "Есть. Чтобы все вышли с поднятыми руками.",
+   "en": "I do. Everyone comes out with their hands up."
+  },
+  {
+   "ru": "А потом?",
+   "en": "And then?"
+  },
+  {
+   "ru": "А потом чай.",
+   "en": "And then tea."
+  },
+  {
+   "ru": "Вам звонил банк.",
+   "en": "Your bank called."
+  },
+  {
+   "ru": "И шо ты сказала?",
+   "en": "And what did you say?"
+  },
+  {
+   "ru": "Что вы умерли.",
+   "en": "That you had died."
+  },
+  {
+   "ru": "Умница.",
+   "en": "Clever girl."
+  },
+  {
+   "ru": "Они прислали венок и график платежей.",
+   "en": "They sent a wreath and a payment schedule."
+  },
+  {
+   "ru": "Диана, скажи коллекторам, шо меня нет.",
+   "en": "Diana, tell the collectors I'm gone."
+  },
+  {
+   "ru": "Сказала. Они уточнили, насколько.",
+   "en": "I did. They asked how gone."
+  },
+  {
+   "ru": "И шо?",
+   "en": "And?"
+  },
+  {
+   "ru": "Предложили рассрочку.",
+   "en": "They offered installments."
+  },
+  {
+   "ru": "Клиент спрашивает, почему коробка такая лёгкая.",
+   "en": "A customer asks why the box is so light."
+  },
+  {
+   "ru": "Скажи, облегчённая версия.",
+   "en": "Say it's the lite version."
+  },
+  {
+   "ru": "Он за неё доплатил.",
+   "en": "He paid extra for it."
+  },
+  {
+   "ru": "Видишь, все довольны.",
+   "en": "See, everyone's happy."
+  },
+  {
+   "ru": "Улыбнись клиенту.",
+   "en": "Smile at the customer."
+  },
+  {
+   "ru": "Я улыбалась. Он вызвал полицию.",
+   "en": "I did. He called the police."
+  },
+  {
+   "ru": "Я её тоже досмотрела.",
+   "en": "I searched them too."
+  },
+  {
+   "ru": "Кто звонил?",
+   "en": "Who called?"
+  },
+  {
+   "ru": "Ошиблись номером.",
+   "en": "Wrong number."
+  },
+  {
+   "ru": "Сорок минут?",
+   "en": "For forty minutes?"
+  },
+  {
+   "ru": "Им тоже было одиноко.",
+   "en": "They were lonely too."
+  },
+  {
+   "ru": "Оцените охрану от одного до пяти.",
+   "en": "Rate our security from one to five."
+  },
+  {
+   "ru": "Кто спрашивает?",
+   "en": "Who's asking?"
+  },
+  {
+   "ru": "Принято. Единица за дружелюбие.",
+   "en": "Noted. One for friendliness."
+  },
+  {
+   "ru": "Карманы.",
+   "en": "Pockets."
+  },
+  {
+   "ru": "Шо карманы?",
+   "en": "What about them?"
+  },
+  {
+   "ru": "Шуршат.",
+   "en": "They rustle."
+  },
+  {
+   "ru": "Это у меня душа шуршит.",
+   "en": "That's my soul rustling."
+  },
+  {
+   "ru": "Душа в чехле от Poco?",
+   "en": "A soul in a Poco case?"
+  },
+  {
+   "ru": "День в карете, два пешком.",
+   "en": "One day in a carriage, two on foot."
+  },
+  {
+   "ru": "Мариночка, вы сегодня прекрасны.",
+   "en": "Marina, darling, you look wonderful today."
+  },
+  {
+   "ru": "Что украл?",
+   "en": "What did you steal?"
+  },
+  {
+   "ru": "Почему сразу украл?",
+   "en": "Why would I steal anything?"
+  },
+  {
+   "ru": "В прошлый раз я была «очаровательна», и пропал сканер.",
+   "en": "Last time I was \"charming\", and a scanner went missing."
+  },
+  {
+   "ru": "Я нашла пустую коробку.",
+   "en": "I found an empty box."
+  },
+  {
+   "ru": "Поздравляю, воздух нынче дорогой.",
+   "en": "Congratulations, air is expensive these days."
+  },
+  {
+   "ru": "На ней твои отпечатки.",
+   "en": "It has your fingerprints on it."
+  },
+  {
+   "ru": "Это автограф.",
+   "en": "That's an autograph."
+  },
+  {
+   "ru": "Все живы?",
+   "en": "Everyone alive?"
+  },
+  {
+   "ru": "Определите «живы».",
+   "en": "Define \"alive\"."
+  },
+  {
+   "ru": "Таки да.",
+   "en": "So to speak, yes."
+  },
+  {
+   "ru": "Приём.",
+   "en": "Over."
+  },
+  {
+   "ru": "Занято. {0} думает",
+   "en": "Occupied. {0} is thinking"
+  },
+  {
+   "ru": "Швабра занята: {0}",
+   "en": "Mop taken: {0}"
   }
  ]
 }

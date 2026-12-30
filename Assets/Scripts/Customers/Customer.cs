@@ -563,11 +563,11 @@ namespace Gazon.Customers
 
                 SetPhrase(ContentDatabase.RandomDialogueLine("shopaholic_return", "shopaholic"), 2.5f);
                 if (playerSmiling)
-                    GameManager.Instance.Announce(Loc.F("😁 Вскрыла {0} коробок. Но вы улыбались — рейтинг спасён!", n), "good");
+                    GameManager.Instance.Announce(Phrase.F("😁 Вскрыла {0} коробок. Но вы улыбались — рейтинг спасён!", n), "good");
                 else
                 {
                     GameManager.Instance.AddRating(-0.3f);
-                    GameManager.Instance.Announce(Loc.F("📦×{0} Вскрыла всё, вернула всё. Вы не улыбались. −0.3 ★", n), "bad");
+                    GameManager.Instance.Announce(Phrase.F("📦×{0} Вскрыла всё, вернула всё. Вы не улыбались. −0.3 ★", n), "bad");
                 }
             }
             else

@@ -25,6 +25,8 @@ namespace Gazon.World
         private static GameObject urn;
 
         public string Label => Loc.Cell(label);
+        /// <summary>Для сообщений: у напарника может быть другой язык.</summary>
+        public Phrase Name => Phrase.Cell(label);
         /// <summary>Название без перевода: по нему ячейку находят на другом компьютере.</summary>
         public string Key => label;
 
