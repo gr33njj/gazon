@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Gazon.Net;
 using UnityEngine;
 
 namespace Gazon.Core
@@ -33,9 +34,26 @@ namespace Gazon.Core
                 if (!CurrentFrames[i].isCorrect) Crossed.Add(i);
         }
 
+        public void Store(ShiftSheet sheet)
+        {
+            if (CurrentFrames == null) return;
+            sheet.frames = CurrentFrames.ConvertAll(f => new CameraFrameData { time = f.time, text = f.text }).ToArray();
+            sheet.crossed = new List<int>(Crossed).ToArray();
+        }
+
+        /// <summary>Гость смотрит те же кадры, что и хост. Где улика, ему не говорят.</summary>
+        public void Follow(ShiftSheet sheet)
+        {
+            CurrentFrames = new List<CameraFrameData>(sheet.frames);
+            Crossed.Clear();
+            Crossed.UnionWith(sheet.crossed);
+        }
+
+        public bool CanAnswer(int index) => CurrentFrames != null && index >= 0 && index < CurrentFrames.Count && !Crossed.Contains(index);
+
         public void Answer(int index)
         {
-            if (CurrentFrames == null || index < 0 || index >= CurrentFrames.Count || Crossed.Contains(index)) return;
+            if (!CanAnswer(index)) return;
             bool correct = CurrentFrames[index].isCorrect;
             CurrentFrames = null;
 

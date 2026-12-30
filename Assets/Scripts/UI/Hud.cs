@@ -22,7 +22,7 @@ namespace Gazon.UI
         private static readonly Color CrosshairColor = new Color(1f, 1f, 1f, 0.85f);
         private readonly Image clockBack, dayImage, crosshair, beamBack;
         private readonly RectTransform dayFill, casesGroup, holdFill, holdBar, smile;
-        private readonly KeyLine objective, prompt, beam, help;
+        private readonly KeyLine objective, prompt, beam, help, purchase;
         private readonly List<Buff> buffs = new List<Buff>();
         private readonly List<Bubble> bubbles = new List<Bubble>();
         private readonly List<Speaker> speakers = new List<Speaker>();
@@ -103,6 +103,7 @@ namespace Gazon.UI
             prompt = Pill("Prompt", UiKit.Center, 0f, -58f, 42f, 18);
             holdBar = Bar(Root, UiKit.Center, 0f, -92f, 200f, 8f, UiKit.Good, out holdFill);
 
+            purchase = Pill("Purchase", UiKit.Top, 0f, -124f, 38f, 16);
             smile = UiKit.Rect("Smile", Root, UiKit.Top, 0f, -128f, 72f, 72f);
             UiKit.Icon(smile, "1f601");
 
@@ -183,6 +184,7 @@ namespace Gazon.UI
             RefreshBeam();
             RefreshBubbles();
             RefreshNameTags();
+            RefreshPurchase();
         }
 
         private void RefreshTexts(GameManager gm)
@@ -289,6 +291,20 @@ namespace Gazon.UI
             UiKit.SetIcon(buffs[index].icon, icon);
             buffs[index].text.Set(text);
             buffs[index].back.color = back;
+        }
+
+        // ---------- Общая покупка ----------
+
+        /// <summary>«Данил просит: …» — отвечают, не отрываясь от работы.</summary>
+        private void RefreshPurchase()
+        {
+            var pending = Council.Pending;
+            purchase.Root.gameObject.SetActive(pending.Open);
+            smile.anchoredPosition = new Vector2(0f, pending.Open ? -172f : -128f);
+            if (!pending.Open) return;
+            string what = Loc.F("{0} просит: {1}, {2} ₽", Coop.NameAt(pending.author), Council.NameOf(pending.choice), Council.PriceOf(pending.choice));
+            int seconds = Mathf.CeilToInt(Mathf.Max(0f, pending.left));
+            purchase.Set(pending.AnsweredByMe ? Loc.F("{0}. Ждём остальных, {1} с", what, seconds) : Loc.F("{0} [Y] за [N] против, {1} с", what, seconds));
         }
 
         // ---------- Напарники ----------

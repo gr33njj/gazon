@@ -73,12 +73,14 @@ namespace Gazon.UI
         {
             Loc.Changed += RebuildForLanguage;
             Coop.Changed += RefreshLobby;
+            Council.Changed += RedrawDecision;
         }
 
         private void OnDisable()
         {
             Loc.Changed -= RebuildForLanguage;
             Coop.Changed -= RefreshLobby;
+            Council.Changed -= RedrawDecision;
         }
 
         private void BuildCanvas()
@@ -138,36 +140,40 @@ namespace Gazon.UI
                 if (Coop.Active && !Coop.Joining && number >= 0 && number < ContentDatabase.Characters.Count) Coop.Pick(number);
                 return;
             }
-            if (WaitsForHost(gm.State)) return;
+            if (Council.Pending.Open && gm.State == GameState.Play && !InputLock.CoopPause)
+            {
+                if (Input.GetKeyDown(KeyCode.Y)) Council.Answer(true);
+                else if (Input.GetKeyDown(KeyCode.N)) Council.Answer(false);
+            }
 
             if (gm.State == GameState.NightInventory)
             {
-                if (number >= 0) NightInventoryController.Instance.Answer(number);
+                if (number >= 0) Council.Choose("frame:" + number);
                 return;
             }
 
             if (gm.State == GameState.Event)
             {
                 var options = ContentDatabase.GetEventOptions(gm.Events.Card.key);
-                if (number >= 0 && number < options.Count) gm.Events.Choose(options[number]);
+                if (number >= 0 && number < options.Count) Council.Choose("option:" + options[number].key);
                 else if (options.Count == 1 && (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Space)))
-                    gm.Events.Choose(options[0]);
+                    Council.Choose("option:" + options[0].key);
                 return;
             }
 
             if (gm.State == GameState.Garage)
             {
-                if (number == 0) SellInGarage();
-                else if (number > 0 && number <= ContentDatabase.GarageDeals.Count) BuyInGarage(ContentDatabase.GarageDeals[number - 1]);
-                else if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Space)) gm.SpendEvening("");
+                if (number == 0) Council.Choose("sell");
+                else if (number > 0 && number <= ContentDatabase.GarageDeals.Count) Council.Choose("deal:" + ContentDatabase.GarageDeals[number - 1].key);
+                else if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Space)) Council.Choose("leave");
                 return;
             }
 
             if (gm.State == GameState.Home)
             {
-                if (number == ContentDatabase.HomeActivities.Count) gm.GoToGarage();
+                if (number == ContentDatabase.HomeActivities.Count) Council.Choose("garage");
                 if (number >= 0 && number < ContentDatabase.HomeActivities.Count)
-                    gm.SpendEvening(ContentDatabase.HomeActivities[number].key);
+                    Council.Choose("evening:" + ContentDatabase.HomeActivities[number].key);
                 return;
             }
 
@@ -281,6 +287,7 @@ namespace Gazon.UI
             Show(toilet, playing && InputLock.ToiletActive);
             if (InputLock.ToiletActive) Hud.SetBar(toiletFill, ToiletController.Instance.Progress01);
 
+            RefreshVoteStatus();
             RefreshToasts();
         }
 
@@ -360,12 +367,11 @@ namespace Gazon.UI
             if (state != GameState.Play && state != GameState.DaySummary)
                 while (toasts.Count > 0) RemoveToast(0);
 
-            if (WaitsForHost(state))
-            {
-                screen = LobbyScreen.WaitForHost(canvas, state, GameManager.Instance.GoToMenu);
-                return;
-            }
+            DrawState(state);
+        }
 
+        private void DrawState(GameState state)
+        {
             switch (state)
             {
                 case GameState.Play when InputLock.CoopPause: ShowPause(); break;
@@ -407,8 +413,46 @@ namespace Gazon.UI
 
         // ---------- Мультиплеер ----------
 
-        /// <summary>Гость не выбирает событие, вечер и ответ на камеры: за всех решает хост.</summary>
-        private static bool WaitsForHost(GameState state) => Coop.IsGuest && state != GameState.Play && state != GameState.Menu;
+        private bool redrawing;
+        private Text voteStatus;
+
+        /// <summary>Проголосовали, купили или изменились числа: та же карточка, но без выезда.</summary>
+        private void RedrawDecision()
+        {
+            var state = GameManager.Instance.State;
+            if (InputLock.PhoneOpen && phoneTab != PhoneTab.Reels) BuildPhone();
+            if (canvas == null || overlay != Overlay.None || state == GameState.Menu || state == GameState.Play || state == GameState.Paused) return;
+            redrawing = true;
+            Remove(ref screen);
+            DrawState(state);
+            redrawing = false;
+        }
+
+        private ScreenCard DecisionCard(float width, float dim) => new ScreenCard(canvas, width, dim, animate: !redrawing);
+
+        /// <summary>Кнопка решения; в кооперативе на ней видно, кто уже за.</summary>
+        private static ScreenCard Decide(ScreenCard card, string caption, string choice, bool primary = true, float height = 48f,
+            TextAnchor align = TextAnchor.MiddleCenter, bool enabled = true) =>
+            card.Button(caption, () => Council.Choose(choice), primary, height, align, enabled, Council.VotersFor(choice));
+
+        /// <summary>Внизу карточки: сколько проголосовало и сколько осталось думать.</summary>
+        private RectTransform Finish(ScreenCard card)
+        {
+            voteStatus = null;
+            if (Coop.PlayerCount > 1)
+            {
+                voteStatus = UiKit.Label(card.Slot(24f, 0f), "", 15, UiKit.AccentText, TextAnchor.MiddleLeft, UiKit.Style.Bold);
+                RefreshVoteStatus();
+            }
+            return card.Root;
+        }
+
+        private void RefreshVoteStatus()
+        {
+            if (voteStatus == null) return;
+            voteStatus.text = Council.VoteCount == 0 ? Loc.T("Решаем вместе: как большинство, так и будет.")
+                : Loc.F("Проголосовали {0} из {1}. Ждём ещё {2} с", Council.VoteCount, Coop.PlayerCount, Mathf.CeilToInt(Council.SecondsLeft));
+        }
 
         private void OpenCoop(Func<RectTransform> build)
         {
@@ -533,23 +577,23 @@ namespace Gazon.UI
         private void ShowNightInventory()
         {
             var inventory = NightInventoryController.Instance;
-            var card = new ScreenCard(canvas, 760f, dim: 0.7f)
+            if (inventory.CurrentFrames == null) return;
+            var card = DecisionCard(760f, 0.7f)
                 .Title("ночная смена")
                 .Text("Инвентаризация: не сходится 1 товар. Пересмотри записи с камер и найди подозрительный кадр.", 48f);
             for (int i = 0; i < inventory.CurrentFrames.Count; i++)
             {
-                int index = i;
                 var frame = inventory.CurrentFrames[i];
-                card.Button($"📹 [{i + 1}]  {frame.time} — {Loc.T(frame.text)}", () => inventory.Answer(index),
+                Decide(card, $"📹 [{i + 1}]  {frame.time} — {Loc.T(frame.text)}", "frame:" + i,
                     primary: false, height: 60f, align: TextAnchor.MiddleLeft, enabled: !inventory.Crossed.Contains(i));
             }
-            screen = card.Root;
+            screen = Finish(card);
         }
 
         private void ShowSummary()
         {
             var gm = GameManager.Instance;
-            var card = new ScreenCard(canvas, 540f)
+            var card = DecisionCard(540f, 0.45f)
                 .Title("смена окончена")
                 .Text(Loc.F("День {0}. Ноги отваливаются, но вы держитесь.", gm.Day), 26f)
                 .Row("📦 Выдано заказов", gm.ServedCount.ToString())
@@ -560,18 +604,17 @@ namespace Gazon.UI
                 .Row("💰 Заработано за день", $"{Mathf.RoundToInt(gm.DayEarned)} ₽", UiKit.Good)
                 .Row("⭐ Рейтинг", Loc.Rating(gm.Rating))
                 .Space(6f)
-                .Text(Loc.F("Звание дня: {0}", EmojiText.Split(gm.CurrentRankTitle(), out _)), 28f, 19, UiKit.AccentText, UiKit.Style.Bold)
-                .Button("Домой →", gm.GoHome)
-                .Button("В меню", gm.GoToMenu, primary: false, height: 42f);
-            primaryAction = gm.GoHome;
-            screen = card.Root;
+                .Text(Loc.F("Звание дня: {0}", EmojiText.Split(gm.CurrentRankTitle(), out _)), 28f, 19, UiKit.AccentText, UiKit.Style.Bold);
+            Decide(card, "Домой →", "home").Button("В меню", gm.GoToMenu, primary: false, height: 42f);
+            primaryAction = () => Council.Choose("home");
+            screen = Finish(card);
         }
 
         private void ShowHome()
         {
             var gm = GameManager.Instance;
             var activities = ContentDatabase.HomeActivities;
-            var card = new ScreenCard(canvas, 760f, dim: 0.7f)
+            var card = DecisionCard(760f, 0.7f)
                 .Title("дома")
                 .Text("Вечер. Единственные часы, за которые вас не штрафуют. Чем займёмся?", 32f);
             for (int i = 0; i < activities.Count; i++)
@@ -580,20 +623,19 @@ namespace Gazon.UI
                 string caption = Loc.T(activity.name);
                 string name = EmojiText.Split(caption, out _);
                 string emoji = caption.Substring(0, caption.Length - name.Length);
-                card.Button($"{emoji}[{i + 1}]  {name}. {Loc.T(activity.description)}", () => gm.SpendEvening(activity.key),
+                Decide(card, $"{emoji}[{i + 1}]  {name}. {Loc.T(activity.description)}", "evening:" + activity.key,
                     primary: false, height: 60f, align: TextAnchor.MiddleLeft);
             }
             if (gm.Garage.Open)
-                card.Button(Loc.F("🔧 [{0}]  К Саньку в гараж. Чехол сегодня по {1} ₽, у вас {2}. Палево {3}%",
-                        activities.Count + 1, gm.Garage.Price, gm.CasesInventory, gm.Garage.Heat), gm.GoToGarage,
+                Decide(card, Loc.F("🔧 [{0}]  К Саньку в гараж. Чехол сегодня по {1} ₽, у вас {2}. Палево {3}%",
+                        activities.Count + 1, gm.Garage.Price, gm.CasesInventory, gm.Garage.Heat), "garage",
                     primary: false, height: 60f, align: TextAnchor.MiddleLeft);
             // Мечта: пока не хватает — видно, сколько ещё, хватает — кнопка в концовку.
             string goal = gm.Character.goal;
             card.Space(4f).Text(Loc.F("💰 {0}: {1} из {2} ₽", goal, Mathf.FloorToInt(gm.Money), Mathf.RoundToInt(GameManager.DreamPrice)),
-                    24f, 17, UiKit.Ink)
-                .Button(Loc.F("🎁 {0} — {1} ₽", goal, Mathf.RoundToInt(GameManager.DreamPrice)), () => gm.BuyDream(),
-                    height: 44f, enabled: gm.Money >= GameManager.DreamPrice);
-            screen = card.Root;
+                    24f, 17, UiKit.Ink);
+            Decide(card, Loc.F("🎁 {0} — {1} ₽", goal, Mathf.RoundToInt(GameManager.DreamPrice)), "dream", height: 44f, enabled: gm.Money >= GameManager.DreamPrice);
+            screen = Finish(card);
         }
 
         /// <summary>Карточка события: утром до открытия или ночью после камер.</summary>
@@ -603,32 +645,30 @@ namespace Gazon.UI
             var current = gm.Events.Card;
             var options = ContentDatabase.GetEventOptions(current.key);
             string title = EmojiText.Split(current.title, out string icon);
-            var card = new ScreenCard(canvas, 720f, dim: 0.6f)
+            var card = DecisionCard(720f, 0.6f)
                 .Icon(icon, 56f)
                 .Title(title, 24)
                 .Text(current.text, 104f, 18, UiKit.Ink);
             for (int i = 0; i < options.Count; i++)
             {
                 var option = options[i];
-                card.Button($"[{i + 1}]  {Loc.T(option.label)}", () => gm.Events.Choose(option), primary: options.Count == 1,
+                Decide(card, $"[{i + 1}]  {Loc.T(option.label)}", "option:" + option.key, primary: options.Count == 1,
                     height: 54f, enabled: ShiftEvents.CanChoose(option));
             }
-            screen = card.Root;
+            screen = Finish(card);
         }
 
-        private void ShowGarage() => ShowGarage(true);
-
-        private void ShowGarage(bool animate)
+        private void ShowGarage()
         {
             var gm = GameManager.Instance;
             var garage = gm.Garage;
             var deals = ContentDatabase.GarageDeals;
-            var card = new ScreenCard(canvas, 760f, dim: 0.7f, animate: animate)
+            var card = DecisionCard(760f, 0.7f)
                 .Title("гараж санька")
                 .Text(garage.Quote, 28f, 18, UiKit.Ink)
                 .Text(Loc.F("На счету {0} ₽, чехлов {1}. Палево {2}%: с 50% по залу ходит проверяющий, на 100% обыск.",
                     Mathf.FloorToInt(gm.Money), gm.CasesInventory, garage.Heat), 46f)
-                .Button(Loc.F("[1]  Продать чехол: +{0} ₽", garage.Price), SellInGarage, height: 50f, enabled: gm.CasesInventory > 0)
+                .Button(Loc.F("[1]  Продать чехол: +{0} ₽", garage.Price), () => Council.Choose("sell"), height: 50f, enabled: gm.CasesInventory > 0)
                 .Text(garage.DealDone ? "Сделка на сегодня была. Санёк устал считать." : "И одна сделка за вечер:", 24f, 16);
             for (int i = 0; i < deals.Count; i++)
             {
@@ -638,29 +678,11 @@ namespace Gazon.UI
                 string emoji = caption.Substring(0, caption.Length - name.Length);
                 bool owned = (deal.key == "scanner" && garage.HotScanner) || (deal.key == "alibi" && garage.Alibi);
                 string price = owned ? Loc.T("Уже есть") : deal.price + " ₽";
-                card.Button($"{emoji}[{i + 2}]  {name}. {Loc.T(deal.description)} {price}", () => BuyInGarage(deal),
+                Decide(card, $"{emoji}[{i + 2}]  {name}. {Loc.T(deal.description)} {price}", "deal:" + deal.key,
                     primary: false, height: 56f, align: TextAnchor.MiddleLeft, enabled: garage.CanBuy(deal));
             }
-            card.Button("Домой, пока не приехали →", () => gm.SpendEvening(""), height: 46f);
-            screen = card.Root;
-        }
-
-        private void SellInGarage()
-        {
-            GameManager.Instance.Garage.SellCase();
-            RedrawGarage();
-        }
-
-        private void BuyInGarage(GarageDealData deal)
-        {
-            GameManager.Instance.Garage.Buy(deal);
-            RedrawGarage();
-        }
-
-        private void RedrawGarage()
-        {
-            Remove(ref screen);
-            ShowGarage(false);
+            Decide(card, "Домой, пока не приехали →", "leave", height: 46f);
+            screen = Finish(card);
         }
 
         private void ShowDreamEnding()
@@ -685,13 +707,12 @@ namespace Gazon.UI
 
         private void ShowFired()
         {
-            screen = new ScreenCard(canvas, 600f, dim: 0.7f)
+            var card = DecisionCard(600f, 0.7f)
                 .Title("вы уволены")
                 .Text(firedReason, 52f, 19, UiKit.Ink)
-                .Text("Единственная вакансия в городе — VILBERIS. Ваш опыт оценили в 50% денег. Чехлы и апгрейды изъяты.", 52f)
-                .Button("Устроиться в Vilberis", GameManager.Instance.RehireAtVilberis)
-                .Root;
-            primaryAction = GameManager.Instance.RehireAtVilberis;
+                .Text("Единственная вакансия в городе — VILBERIS. Ваш опыт оценили в 50% денег. Чехлы и апгрейды изъяты.", 52f);
+            screen = Finish(Decide(card, "Устроиться в Vilberis", "rehire"));
+            primaryAction = () => Council.Choose("rehire");
         }
 
         private void ShowIrlEnding()
@@ -743,10 +764,7 @@ namespace Gazon.UI
             Tab(display, 2, "Донат", PhoneTab.Shop);
             Tab(display, 3, "Сканер", PhoneTab.Scanner);
             Tab(display, 4, "Ремонт", PhoneTab.Premises);
-            if (Coop.IsGuest && phoneTab != PhoneTab.Reels)
-                UiKit.Label(UiKit.Rect("Host", display, UiKit.Center, 0f, 0f, 290f, 90f),
-                    "Кошелёк общий, а карта — у того, кто создал смену. Просите вслух.", 17, UiKit.Muted, TextAnchor.MiddleCenter);
-            else if (phoneTab == PhoneTab.Shop) BuildShop(display);
+            if (phoneTab == PhoneTab.Shop) BuildShop(display);
             else if (phoneTab == PhoneTab.Scanner) BuildScanner(display);
             else if (phoneTab == PhoneTab.Premises) BuildPremises(display);
             else if (phoneTab == PhoneTab.Food) BuildFood(display);
@@ -796,7 +814,7 @@ namespace Gazon.UI
                 UiKit.Label(UiKit.Rect("About", row, UiKit.TopLeft, 12f, -56f, 288f, 44f), item.description, 14,
                     UiKit.Muted, TextAnchor.UpperLeft);
                 UiKit.Button(UiKit.Rect("Buy", row, UiKit.Bottom, 0f, 8f, 290f, 36f), Loc.F("Употребить — {0} ₽", item.price), 15,
-                    UiKit.Accent, Color.white, () => { gm.BuyConsumable(item); BuildPhone(); }, enabled: gm.Money >= item.price);
+                    UiKit.Accent, Color.white, () => Council.Choose("food:" + item.key), enabled: gm.Money >= item.price);
                 y -= 162f;
             }
         }
@@ -815,7 +833,7 @@ namespace Gazon.UI
             var next = gm.NextScanner;
             ScannerCard(display, -252f, "Следующий", next, next.returnSeconds * gm.ReturnSeconds / gm.Scanner.returnSeconds);
             UiKit.Button(UiKit.Rect("Buy", display, UiKit.Top, 0f, -442f, 310f, 46f), Loc.F("Купить — {0} ₽", next.price), 17,
-                UiKit.Accent, Color.white, () => { gm.BuyScanner(); BuildPhone(); }, enabled: gm.Money >= next.price);
+                UiKit.Accent, Color.white, () => Council.Choose("scanner"), enabled: gm.Money >= next.price);
         }
 
         private void BuildPremises(RectTransform display)
@@ -833,7 +851,7 @@ namespace Gazon.UI
             PremisesCard(display, -252f, gm.RepairPending ? "Откроется утром" : "Следующий ремонт", next);
             UiKit.Button(UiKit.Rect("Buy", display, UiKit.Top, 0f, -442f, 310f, 46f),
                 gm.RepairPending ? "Бригада уже едет" : Loc.F("Нанять бригаду — {0} ₽", next.price), 17, UiKit.Accent, Color.white,
-                () => { gm.BuyPremises(); BuildPhone(); }, enabled: !gm.RepairPending && gm.Money >= next.price);
+                () => Council.Choose("premises"), enabled: !gm.RepairPending && gm.Money >= next.price);
         }
 
         private static void PremisesCard(RectTransform display, float y, string caption, PremisesData premises) =>
@@ -874,16 +892,16 @@ namespace Gazon.UI
                     UiKit.Muted, TextAnchor.UpperLeft);
                 UiKit.Button(UiKit.Rect("Buy", row, UiKit.TopRight, -8f, -6f, 96f, 30f),
                     bought ? "Куплено" : upgrade.price + " ₽", 15, UiKit.Accent, Color.white,
-                    () => { gm.BuyUpgrade(key); BuildPhone(); }, enabled: !bought && gm.Money >= upgrade.price);
+                    () => Council.Choose("upgrade:" + key), enabled: !bought && gm.Money >= upgrade.price);
                 y -= 118f;
             }
 
             UiKit.Button(UiKit.Rect("Case", display, UiKit.Top, 0f, y, 310f, 42f),
                 Loc.F("📱 Продать чехол +150 ₽ ({0} шт.)", gm.CasesInventory), 15, UiKit.GoodFill, Color.white,
-                () => { gm.SellCase(); BuildPhone(); }, enabled: gm.CasesInventory > 0);
+                () => Council.Choose("case"), enabled: gm.CasesInventory > 0);
             UiKit.Button(UiKit.Rect("Irl", display, UiKit.Top, 0f, y - 48f, 310f, 42f),
                 "🏪 Точка ПВЗ ирл — 400 000 ₽", 15, UiKit.Pink, Color.white,
-                () => gm.BuyIrlEnding(), enabled: gm.Money >= GameManager.IrlEndingPrice);
+                () => Council.Choose("irl"), enabled: gm.Money >= GameManager.IrlEndingPrice);
         }
 
         // ==================== МИНИ-ИГРЫ ====================

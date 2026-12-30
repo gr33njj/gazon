@@ -68,25 +68,6 @@ namespace Gazon.UI
             card.Button("Выйти", leave, primary: false, height: 42f);
             return card.Root;
         }
-
-        /// <summary>Гость между сменами: решает тот, кто создал смену, а мы смотрим ему в затылок.</summary>
-        public static RectTransform WaitForHost(Transform parent, GameState state, Action leave) =>
-            new ScreenCard(parent, Width)
-                .Title(state == GameState.Fired ? "уволены" : "ждём")
-                .Text(Reason(state), 52f)
-                .Button("Уйти со смены", leave, primary: false, height: 42f)
-                .Root;
-
-        private static string Reason(GameState state) => state switch
-        {
-            GameState.Event => "Напарник читает уведомление от приложения. По лицу видно: не премия.",
-            GameState.NightInventory => "Смена окончена. Напарник смотрит камеры и старается не смотреть на тебя.",
-            GameState.DaySummary => "Напарник считает деньги. Общие. Шевелит губами.",
-            GameState.Home => "Вечер. Напарник решает, как отдохнуть за двоих.",
-            GameState.Garage => "Напарник зашёл в гараж к Саньку. Ты ничего не видел.",
-            GameState.Fired => "Уволили всех сразу: рейтинг тоже был общий. Напарник ищет новую вывеску.",
-            _ => "Напарник дошёл до конца. Титры у него, пакеты у тебя."
-        };
     }
 
     /// <summary>Строка для адреса: цифры, точки и Ctrl+V. Обычное поле ввода Unity не нужно, букв здесь не бывает.</summary>

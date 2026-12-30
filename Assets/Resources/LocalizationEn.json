@@ -3821,10 +3821,6 @@
    "en": "Your partners will finish without you. And talk about it."
   },
   {
-   "ru": "Кошелёк общий, а карта — у того, кто создал смену. Просите вслух.",
-   "en": "The wallet is shared, but the card is with whoever created the shift. Ask out loud."
-  },
-  {
    "ru": "мультиплеер",
    "en": "multiplayer"
   },
@@ -3905,46 +3901,6 @@
    "en": "Leave"
   },
   {
-   "ru": "уволены",
-   "en": "fired"
-  },
-  {
-   "ru": "ждём",
-   "en": "waiting"
-  },
-  {
-   "ru": "Уйти со смены",
-   "en": "Leave the shift"
-  },
-  {
-   "ru": "Напарник читает уведомление от приложения. По лицу видно: не премия.",
-   "en": "Your partner is reading a notification from the app. Judging by the face, it is not a bonus."
-  },
-  {
-   "ru": "Смена окончена. Напарник смотрит камеры и старается не смотреть на тебя.",
-   "en": "The shift is over. Your partner is watching the cameras and trying not to watch you."
-  },
-  {
-   "ru": "Напарник считает деньги. Общие. Шевелит губами.",
-   "en": "Your partner is counting the money. The shared money. Lips are moving."
-  },
-  {
-   "ru": "Вечер. Напарник решает, как отдохнуть за двоих.",
-   "en": "Evening. Your partner is deciding how to rest for two."
-  },
-  {
-   "ru": "Напарник зашёл в гараж к Саньку. Ты ничего не видел.",
-   "en": "Your partner went to Sanyok's garage. You saw nothing."
-  },
-  {
-   "ru": "Уволили всех сразу: рейтинг тоже был общий. Напарник ищет новую вывеску.",
-   "en": "Everyone got fired at once: the rating was shared too. Your partner is looking for a new sign to stand under."
-  },
-  {
-   "ru": "Напарник дошёл до конца. Титры у него, пакеты у тебя.",
-   "en": "Your partner made it to the end. They get the credits, you get the bags."
-  },
-  {
    "ru": "🚪 Порт {0} занят. Закройте вторую копию игры, если она уже ждёт напарников",
    "en": "🚪 Port {0} is taken. Close the other copy of the game if it is already waiting for partners"
   },
@@ -3975,6 +3931,42 @@
   {
    "ru": "🚪 У напарника другая версия игры. Обновитесь оба",
    "en": "🚪 Your partner has a different version of the game. Update both"
+  },
+  {
+   "ru": "🪙 Голоса поровну. Монетка решила за вас, как и всегда",
+   "en": "🪙 A tie. The coin decided for you, as always"
+  },
+  {
+   "ru": "🙅 Коллектив против: {0}",
+   "en": "🙅 The team says no: {0}"
+  },
+  {
+   "ru": "💸 Пока голосовали, денег не осталось. Демократия",
+   "en": "💸 The money ran out while you were voting. Democracy"
+  },
+  {
+   "ru": "Точка ПВЗ ирл",
+   "en": "Pickup point IRL"
+  },
+  {
+   "ru": "Решаем вместе: как большинство, так и будет.",
+   "en": "We decide together: the majority wins."
+  },
+  {
+   "ru": "Проголосовали {0} из {1}. Ждём ещё {2} с",
+   "en": "Voted: {0} of {1}. {2} s left"
+  },
+  {
+   "ru": "{0} просит: {1}, {2} ₽",
+   "en": "{0} wants: {1}, {2} ₽"
+  },
+  {
+   "ru": "{0}. Ждём остальных, {1} с",
+   "en": "{0}. Waiting for the others, {1} s"
+  },
+  {
+   "ru": "{0} [Y] за [N] против, {1} с",
+   "en": "{0} [Y] yes [N] no, {1} s"
   }
  ]
 }

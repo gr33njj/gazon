@@ -157,8 +157,10 @@ namespace Gazon.Core
             OnStateChanged?.Invoke(s);
         }
 
-        public void Toast(string message, string kind = "")
+        /// <param name="shared">Касается всех: напарники увидят то же самое.</param>
+        public void Toast(string message, string kind = "", bool shared = false)
         {
+            if (shared || Council.Applying) Coop.PassOn(message, kind);
             OnToast?.Invoke(Loc.T(message), kind);
         }
 
@@ -215,7 +217,7 @@ namespace Gazon.Core
             OnMoneyChanged?.Invoke(money);
             Sfx.Play(Sound.Fine);
             string text = Loc.T(reason);
-            Toast($"⚠ {text}{(text.EndsWith(".") ? "" : ".")} −{amount:0} ₽", "bad");
+            Toast($"⚠ {text}{(text.EndsWith(".") ? "" : ".")} −{amount:0} ₽", "bad", shared: true);
         }
 
         public void AddRating(float delta)
@@ -275,11 +277,12 @@ namespace Gazon.Core
         }
 
         /// <summary>Еда и расходники: действуют сразу, купить можно сколько угодно раз.</summary>
-        public bool BuyConsumable(ConsumableData item)
+        /// <param name="eatHere">false — заказал напарник, ему и употреблять.</param>
+        public bool BuyConsumable(ConsumableData item, bool eatHere = true)
         {
             if (money < item.price || PlayerBuffs.Instance == null) return false;
             Spend(item.price);
-            PlayerBuffs.Instance.Consume(item);
+            if (eatHere) PlayerBuffs.Instance.Consume(item);
             Toast(Loc.F("{0}. Пошло!", item.name), "good");
             return true;
         }
@@ -384,6 +387,7 @@ namespace Gazon.Core
         /// <summary>Мир на этом компьютере живёт своей жизнью: идёт смена, и мы не в гостях.</summary>
         public static bool RunsWorld => Instance != null && Instance.state == GameState.Play && !Coop.IsGuest;
 
+        private string firedFor = "";
         private int shift; // номер смены с запуска игры; у гостя — какую смену хоста уже начали
 
         public ShiftNews News => new ShiftNews
@@ -403,8 +407,7 @@ namespace Gazon.Core
                 day = news.day;
                 purple = news.purple;
                 character = ContentDatabase.GetCharacter(Coop.MyCharacter);
-                home = ContentDatabase.GetHomeActivity("");
-                premisesBuilt = premisesLevel = Mathf.Clamp(news.premises, 0, ContentDatabase.Premises.Count - 1);
+                premisesBuilt = Mathf.Clamp(news.premises, 0, ContentDatabase.Premises.Count - 1);
                 ShiftReset.Run(keepShelves: false);
                 if (PremisesController.Instance != null) PremisesController.Instance.Apply(premisesBuilt);
                 Events.Follow(news.eventKey);
@@ -425,6 +428,47 @@ namespace Gazon.Core
             if (news.state != GameState.Play) ShiftReset.CancelModals();
             else if (state != GameState.Play) Sfx.Play(Sound.Bell);
             SetState(news.state);
+        }
+
+        public ShiftSheet Sheet
+        {
+            get
+            {
+                var sheet = new ShiftSheet
+                {
+                    save = Snapshot(day), card = Events.Card.key, garagePrice = Garage.Price, dealDone = Garage.DealDone, garageQuote = Garage.Quote,
+                    served = servedCount, angry = angryCount, returns = returnsDone, stolen = stolenCount, earned = dayEarned, fines = finesTotal,
+                    firedFor = firedFor
+                };
+                if (state == GameState.NightInventory) NightInventoryController.Instance.Store(sheet);
+                return sheet;
+            }
+        }
+
+        /// <summary>Гость: то, что видно на карточках и в магазине. Деньги и время приходят чаще, в Follow.</summary>
+        public void Follow(ShiftSheet sheet)
+        {
+            var data = sheet.save;
+            casesInventory = data.cases;
+            matUpgrade = data.mat;
+            micUpgrade = data.mic;
+            troikaUpgrade = data.troika;
+            scannerLevel = Mathf.Clamp(data.scanner, 0, ContentDatabase.Scanners.Count - 1);
+            premisesLevel = data.premises;
+            home = ContentDatabase.GetHomeActivity(data.home);
+            Events.Load(data);
+            Events.ShowNight(sheet.card);
+            Garage.Load(data);
+            Garage.Follow(sheet);
+            NightInventoryController.Instance.Follow(sheet);
+            servedCount = sheet.served;
+            angryCount = sheet.angry;
+            returnsDone = sheet.returns;
+            stolenCount = sheet.stolen;
+            dayEarned = sheet.earned;
+            finesTotal = sheet.fines;
+            if (sheet.firedFor != firedFor) OnFired?.Invoke(firedFor = sheet.firedFor);
+            Council.Refresh();
         }
 
         private void StartFrom(SaveData data)
@@ -731,6 +775,7 @@ namespace Gazon.Core
             Events.Store(data);
             data.eventKey = ""; // день тот же, но событие в нём уже было
             SaveSystem.Write(data);
+            firedFor = reason;
             OnFired?.Invoke(reason); // до смены состояния: экран увольнения сразу рисует причину
             SetState(GameState.Fired);
         }

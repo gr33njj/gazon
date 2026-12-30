@@ -85,11 +85,19 @@ namespace Gazon.UI
             return this;
         }
 
+        /// <param name="voters">Кто из напарников уже выбрал этот вариант: бирка в углу.</param>
         public ScreenCard Button(string text, Action onClick, bool primary = true, float height = 48f,
-            TextAnchor align = TextAnchor.MiddleCenter, bool enabled = true)
+            TextAnchor align = TextAnchor.MiddleCenter, bool enabled = true, string voters = null)
         {
-            UiKit.Button(Next("Button", height, 8f), text, primary ? 19 : 16, primary ? UiKit.Accent : UiKit.Soft,
+            var rect = Next("Button", height, 8f);
+            UiKit.Button(rect, text, primary ? 19 : 16, primary ? UiKit.Accent : UiKit.Soft,
                 primary ? Color.white : UiKit.Ink, onClick, enabled: enabled, align: align);
+            if (voters != null)
+            {
+                var tag = new KeyLine("Voters", rect, UiKit.TopRight, 6f, 7f, 22f, 13, UiKit.Night, 9f);
+                UiKit.Fill(tag.Root, UiKit.Good, 8f);
+                tag.Set(voters);
+            }
             return this;
         }
     }

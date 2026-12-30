@@ -117,8 +117,7 @@ namespace Gazon.Core
         /// <summary>У гостя то же событие, что у хоста: свет, скорость, особые правила. Выбирает и ведёт его хост.</summary>
         public void Follow(string key)
         {
-            log.Clear();
-            Current = Card = ContentDatabase.GetEvent(key);
+            Current = ContentDatabase.GetEvent(key);
         }
 
         /// <summary>Обыск важнее всего, потом акт, потом пропущенные события по дням (по одному в смену), потом случайное
@@ -157,6 +156,7 @@ namespace Gazon.Core
             return fresh[Random.Range(0, fresh.Count)];
         }
 
+        /// <summary>Открыть не утреннюю карточку. Гость так открывает любую: какую именно, говорит хост.</summary>
         public void ShowNight(string key) => Card = ContentDatabase.GetEvent(key);
 
         // ---------- Записки Саши ----------

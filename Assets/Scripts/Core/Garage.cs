@@ -1,3 +1,4 @@
+using Gazon.Net;
 using UnityEngine;
 
 namespace Gazon.Core
@@ -14,6 +15,7 @@ namespace Gazon.Core
 
         private readonly GameManager gm;
         private int basePrice = 150, sold;
+        private int followedPrice; // курс, который прислал хост; сами не считаем
         private bool favor, alibi, alibiUsed, tookShare;
 
         public Garage(GameManager gm) => this.gm = gm;
@@ -29,7 +31,7 @@ namespace Gazon.Core
         public bool DealDone { get; private set; }
         public string Quote { get; private set; } = "";
         /// <summary>Рынок не резиновый: после пятого чехла за вечер каждый следующий дешевле.</summary>
-        public int Price => Mathf.Max(MinPrice, basePrice - PriceStep * Mathf.Max(0, sold - FreeSales + 1));
+        public int Price => followedPrice > 0 ? followedPrice : Mathf.Max(MinPrice, basePrice - PriceStep * Mathf.Max(0, sold - FreeSales + 1));
 
         public void Load(SaveData data)
         {
@@ -38,6 +40,15 @@ namespace Gazon.Core
             alibi = data.alibi;
             HotScanner = data.hotScanner;
             alibiUsed = tookShare = false;
+            followedPrice = 0;
+        }
+
+        /// <summary>Гость: вечер в гараже ведёт хост.</summary>
+        public void Follow(ShiftSheet sheet)
+        {
+            followedPrice = sheet.garagePrice;
+            DealDone = sheet.dealDone;
+            Quote = sheet.garageQuote;
         }
 
         public void Store(SaveData data)
