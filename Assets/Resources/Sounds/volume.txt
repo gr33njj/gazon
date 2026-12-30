@@ -22,4 +22,5 @@ GateOpen = 1
 GateClose = 1
 Slip = 1
 Splat = 1
+FallVoice = 0.9
 Dizzy = 0.7

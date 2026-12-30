@@ -713,6 +713,11 @@
       "text": "Кто пол помыл?! А, никто"
     },
     {
+      "category": "slip",
+      "archetype": "",
+      "text": "Блять, что у вас здесь происходит"
+    },
+    {
       "category": "relative_happy",
       "archetype": "",
       "text": "Похудел. Чем вы его тут кормили?"

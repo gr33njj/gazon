@@ -1215,6 +1215,7 @@ EN = {
     "Девочка мёрзнет! Дайте ей котлету": "The girl is freezing! Give her a meatball",
     "Клёш! У меня такой в шкафу с 74-го": "Flares! Mine have hung in the closet since '74",
     "Я в порядке. А вот гордость — вызывайте": "I'm fine. My pride needs an ambulance",
+    "Блять, что у вас здесь происходит": "What the hell kind of place is this",
     "Кто пол помыл?! А, никто": "Who mopped this floor?! Oh. Nobody",
     "Похудел. Чем вы его тут кормили?": "He lost weight. What did you feed him?",
     "«Криптовалюта — воздух. А чехол можно потрогать»": "“Crypto is air. A phone case you can touch”",

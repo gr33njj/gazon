@@ -8,12 +8,12 @@ namespace Gazon.Core
     public enum Sound
     {
         Click, PickUp, Place, Cash, Fine, Good, Warn, Angry, Bell, Step, Jump, Land, Truck, Swipe, QteStart, ShiftEnd, Beam,
-        DoorOpen, DoorClose, GateOpen, GateClose, Slip, Splat, Dizzy
+        DoorOpen, DoorClose, GateOpen, GateClose, Slip, Splat, Dizzy, FallVoice
     }
 
     /// <summary>
     /// Звуки — обычные файлы в Assets/Resources/Sounds, имя файла = имя из enum Sound: заменил файл — заменился звук.
-    /// Step_1, Step_2, … — варианты, играет случайный. Громкость каждого — в volume.txt там же. Подробно: Docs/Sounds.md.
+    /// FallVoice_en — запись для английской версии. Step_1, Step_2, … — варианты, играет случайный. Громкость каждого — в volume.txt там же. Подробно: Docs/Sounds.md.
     /// </summary>
     public static class Sfx
     {
@@ -22,17 +22,39 @@ namespace Gazon.Core
         private class Entry
         {
             public readonly List<AudioClip> Clips = new List<AudioClip>();
+            public readonly List<AudioClip> English = new List<AudioClip>(); // только у голосов
             public float Volume = 1f;
             public int Last = -1;
         }
 
         private static Dictionary<Sound, Entry> entries;
         private static AudioSource source;
+        private static float speaksUntil;
 
         public static void Play(Sound sound, float volume = 1f)
         {
+            var entry = Find(sound);
+            Play(entry, entry.Clips, volume);
+        }
+
+        /// <summary>Голос на языке игры. Нет записи на этом языке или прошлый ещё говорит — вместо него звук otherwise.</summary>
+        public static void Speak(Sound voice, Sound otherwise)
+        {
+            var entry = Find(voice);
+            var clips = Loc.English ? entry.English : entry.Clips;
+            if (clips.Count == 0 || Time.unscaledTime < speaksUntil)
+            {
+                Play(otherwise);
+                return;
+            }
+            speaksUntil = Time.unscaledTime + Play(entry, clips, 1f).length;
+        }
+
+        private static Entry Find(Sound sound)
+        {
             if (source == null)
             {
+                speaksUntil = 0f;
                 var go = new GameObject("Sfx");
                 source = go.AddComponent<AudioSource>();
                 source.playOnAwake = false;
@@ -40,14 +62,19 @@ namespace Gazon.Core
                 GameSettings.ApplyVolume();
                 entries = Load();
             }
-            var entry = entries[sound];
-            int count = entry.Clips.Count;
-            if (count == 0) return;
+            return entries[sound];
+        }
+
+        private static AudioClip Play(Entry entry, List<AudioClip> clips, float volume)
+        {
+            int count = clips.Count;
+            if (count == 0) return null;
             // Один и тот же вариант два раза подряд не играем: шаги иначе звучат как пулемёт.
-            int next = entry.Last < 0 || count == 1 ? UnityEngine.Random.Range(0, count)
+            int next = entry.Last < 0 || entry.Last >= count || count == 1 ? UnityEngine.Random.Range(0, count)
                 : (entry.Last + UnityEngine.Random.Range(1, count)) % count;
             entry.Last = next;
-            source.PlayOneShot(entry.Clips[next], volume * entry.Volume);
+            source.PlayOneShot(clips[next], volume * entry.Volume);
+            return clips[next];
         }
 
         private static Dictionary<Sound, Entry> Load()
@@ -56,7 +83,7 @@ namespace Gazon.Core
             foreach (Sound sound in Enum.GetValues(typeof(Sound))) result[sound] = new Entry();
 
             foreach (var clip in Resources.LoadAll<AudioClip>(Folder))
-                if (TryParse(clip.name.Split('_')[0], out var sound)) result[sound].Clips.Add(clip);
+                if (TryParse(clip.name.Split('_')[0], out var sound)) (clip.name.Contains("_en") ? result[sound].English : result[sound].Clips).Add(clip);
                 else Debug.LogWarning($"Звук '{clip.name}': такого имени игра не знает, список — Docs/Sounds.md.");
             foreach (var pair in result)
                 if (pair.Value.Clips.Count == 0) Debug.LogWarning($"Нет звука Resources/{Folder}/{pair.Key} — в игре будет тишина.");

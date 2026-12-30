@@ -371,7 +371,7 @@ namespace Gazon.Customers
             fallTimer -= Time.deltaTime;
             float now = CharacterAnimator.FallSeconds - fallTimer;
             const float splat = CharacterAnimator.SplatAt, dizzy = splat + 0.35f;
-            if (before < splat && now >= splat) Sfx.Play(Sound.Splat);
+            if (before < splat && now >= splat) Sfx.Speak(Sound.FallVoice, Sound.Splat); // удар есть в самой записи
             if (before >= dizzy || now < dizzy) return;
             Sfx.Play(Sound.Dizzy);
             DizzyStars.Show(animator.Head, CharacterAnimator.RiseAt + 0.3f - now);
