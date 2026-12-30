@@ -45,7 +45,7 @@ namespace Gazon.Net
                     if (signal == ShiftSignal.Smiled || signal == ShiftSignal.ToiletUsed || signal == ShiftSignal.SmokeBreak
                         || signal == ShiftSignal.Lifted || signal == ShiftSignal.LiftFailed || signal == ShiftSignal.Spoke) gm.Events.Signal(signal);
                     break;
-                case Verb.Mishap: gm.PayForMishap((Mishap)id); break;
+                case Verb.Mishap: gm.PayForMishap((Mishap)id, who.Id); break;
                 case Verb.Dent: who.CarriedBox?.Dent(); break;
                 case Verb.ScanBox: MondeoScanner.ScanBox(Box.Find(id), who); break;
                 case Verb.ScanHuman:

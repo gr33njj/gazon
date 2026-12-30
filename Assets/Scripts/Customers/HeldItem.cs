@@ -10,14 +10,29 @@ namespace Gazon.Customers
 
         private Transform owner, hand;
 
-        public static void Give(Customer customer, EventGuest guest)
+        private static HeldItem Attach(Transform owner)
         {
             var item = new GameObject("HeldItem");
-            item.transform.SetParent(customer.transform, false);
+            item.transform.SetParent(owner, false);
             var held = item.AddComponent<HeldItem>();
-            held.owner = customer.transform;
-            foreach (var bone in customer.GetComponentsInChildren<Transform>())
+            held.owner = owner;
+            foreach (var bone in owner.GetComponentsInChildren<Transform>())
                 if (bone.name == "hand_r") held.hand = bone;
+            return held;
+        }
+
+        /// <summary>Телефон в руке напарника.</summary>
+        public static GameObject GivePhone(Transform owner)
+        {
+            var held = Attach(owner);
+            held.Part(PrimitiveType.Cube, new Vector3(0f, 0.05f, 0f), new Vector3(0.09f, 0.17f, 0.014f), new Color(0.08f, 0.08f, 0.1f), 25f);
+            held.Part(PrimitiveType.Cube, new Vector3(0f, 0.052f, -0.009f), new Vector3(0.08f, 0.15f, 0.004f), new Color(0.55f, 0.75f, 1f), 25f);
+            return held.gameObject;
+        }
+
+        public static void Give(Customer customer, EventGuest guest)
+        {
+            var held = Attach(customer.transform);
 
             switch (guest)
             {

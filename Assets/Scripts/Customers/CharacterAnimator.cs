@@ -58,6 +58,7 @@ namespace Gazon.Customers
         private readonly Limbs[] limbs = new Limbs[2];
         private Bone hips, spine1, spine2, spine3, neck, head;
         private Vector3 lastPosition;
+        private bool posed;
         private float phase;
         private float walk; // 0 — стоит, 1 — идёт
         private float sit;  // 0 — стоит, 1 — сидит
@@ -118,7 +119,14 @@ namespace Gazon.Customers
         private void LateUpdate()
         {
             float dt = Time.deltaTime;
-            if (dt <= 0f) return;
+            if (dt <= 0f)
+            {
+                // Время стоит, а человек только появился: пусть хотя бы опустит руки.
+                if (!posed) Pose();
+                posed = true;
+                return;
+            }
+            posed = true;
 
             float distance = Vector3.Distance(transform.position, lastPosition);
             lastPosition = transform.position;

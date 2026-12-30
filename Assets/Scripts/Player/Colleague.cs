@@ -25,6 +25,10 @@ namespace Gazon.Player
         private float fromYaw, progress = 1f;
 
         private Transform hands;
+        private GameObject phone;
+
+        /// <summary>Над чем висит имя.</summary>
+        public Vector3 HeadPosition => animator.Head.position;
 
         public string Name { get; set; }
         /// <summary>Место в смене, см. Coop.MyPlace.</summary>
@@ -65,6 +69,8 @@ namespace Gazon.Player
             pose = next;
             animator.Seated = next.Sitting;
             animator.Holding = next.OnPhone || CarriedBox != null;
+            if (next.OnPhone && phone == null) phone = HeldItem.GivePhone(transform);
+            if (phone != null) phone.SetActive(next.OnPhone);
             from = transform.position;
             fromYaw = transform.eulerAngles.y;
             progress = 0f;

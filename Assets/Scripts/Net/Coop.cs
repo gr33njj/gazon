@@ -157,6 +157,7 @@ namespace Gazon.Net
             instance.host = null;
             instance.listener?.Close();
             instance.listener = null;
+            Council.Reset(); // заявка на покупку и голоса остались там же, где напарники
             Application.runInBackground = false;
             Changed?.Invoke();
         }
@@ -552,8 +553,12 @@ namespace Gazon.Net
             if (mate?.link != null) instance.Send(mate.link, kind, write);
         }
 
-        /// <summary>Хост говорит с одним напарником, см. IWorker.</summary>
-        public static void Tell(byte player, string text, string kind) => SendTo(player, Message.Toast, w => WriteToast(w, text, kind));
+        /// <summary>Хост говорит с одним человеком, хоть с собой.</summary>
+        public static void Tell(byte player, string text, string kind)
+        {
+            if (player == MyPlace) GameManager.Instance.Toast(text, kind);
+            else SendTo(player, Message.Toast, w => WriteToast(w, text, kind));
+        }
 
         public static void Grant(byte player, bool speed, float seconds) => SendTo(player, Message.Buff, w =>
         {

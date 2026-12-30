@@ -127,7 +127,11 @@ namespace Gazon.Net
 
         private static void Propose(int player, string choice)
         {
-            if (purchase.Open) return; // по одной: на экране у всех уже висит вопрос
+            if (purchase.Open) // по одной: на экране у всех уже висит вопрос
+            {
+                Coop.Tell((byte)player, "🙅 Сначала решим с прошлой покупкой. Касса одна, совесть общая", "warn");
+                return;
+            }
             purchase = new Purchase { number = ++purchases, author = player, choice = choice, yes = (byte)(1 << player), left = PurchaseSeconds };
             Announce();
         }

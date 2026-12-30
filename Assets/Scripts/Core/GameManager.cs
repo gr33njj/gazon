@@ -209,7 +209,8 @@ namespace Gazon.Core
             if (amount > 0f) Sfx.Play(Sound.Cash);
         }
 
-        public void Fine(float amount, string reason)
+        /// <param name="who">Чей это личный позор; пусто — общий.</param>
+        public void Fine(float amount, string reason, string who = "")
         {
             if (Coop.IsGuest) return;
             amount = Mathf.Round(amount * Events.FineMultiplier);
@@ -222,31 +223,34 @@ namespace Gazon.Core
             finesTotal += amount;
             OnMoneyChanged?.Invoke(money);
             Sfx.Play(Sound.Fine);
-            string text = Loc.T(reason);
+            string text = who.Length > 0 ? $"{who}: {Loc.T(reason)}" : Loc.T(reason);
             Announce($"⚠ {text}{(text.EndsWith(".") ? "" : ".")} −{amount:0} ₽", "bad");
         }
 
         /// <summary>Личный позор сотрудника. Платят из общих, поэтому гость просит хоста.</summary>
-        public void PayForMishap(Mishap mishap)
+        public void PayForMishap(Mishap mishap) => PayForMishap(mishap, Coop.MyPlace);
+
+        public void PayForMishap(Mishap mishap, int player)
         {
             if (Coop.IsGuest)
             {
                 Errand.Ask(Errand.Verb.Mishap, (int)mishap);
                 return;
             }
+            string who = Coop.PlayerCount > 1 ? Coop.NameAt(player) : ""; // иначе каждый думает, что это про него
             switch (mishap)
             {
                 case Mishap.Accident:
                     AddRating(-0.3f);
-                    Fine(50f, "Не дотерпел. Химчистка формы за ваш счёт");
+                    Fine(50f, "Не дотерпел. Химчистка формы за ваш счёт", who);
                     break;
                 case Mishap.CaughtInToilet:
                     AddRating(-0.1f);
-                    Fine(60f, "Спалили: ПВЗ закрыт, сотрудник «на складе». Жалоба");
+                    Fine(60f, "Спалили: ПВЗ закрыт, сотрудник «на складе». Жалоба", who);
                     break;
                 case Mishap.CaughtSmoking:
                     AddRating(-0.2f);
-                    Fine(60f, "Спалили на перекуре. Жалоба в поддержку");
+                    Fine(60f, "Спалили на перекуре. Жалоба в поддержку", who);
                     break;
             }
         }
@@ -419,6 +423,7 @@ namespace Gazon.Core
         public static bool RunsWorld => Instance != null && Instance.state == GameState.Play && !Coop.IsGuest;
 
         private string firedFor = "";
+        private float shownMoney; // гость: с какой суммой рисовали экран
         private bool thirdWindow; // на троих и четверых открывают третье окно, даже если его не купили
         private int shift; // номер смены с запуска игры; у гостя — какую смену хоста уже начали
 
@@ -453,11 +458,14 @@ namespace Gazon.Core
                 money = news.money;
                 OnMoneyChanged?.Invoke(money);
             }
+            bool stale = money != shownMoney && news.state == state && !started; // на открытой карточке цены и сумма старые
+            shownMoney = money;
             if (rating != news.rating)
             {
                 rating = news.rating;
                 OnRatingChanged?.Invoke(rating);
             }
+            if (stale) Council.Refresh();
             if (news.state == state && !started) return;
             if (news.state != GameState.Play) ShiftReset.CancelModals();
             else if (state != GameState.Play) Sfx.Play(Sound.Bell);
