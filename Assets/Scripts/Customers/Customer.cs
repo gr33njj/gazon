@@ -360,9 +360,15 @@ namespace Gazon.Customers
             slipRest = SlipRest;
             animator.Seated = false;
             animator.Fall();
-            Sfx.Play(Sound.Slip);
+            FallSound(Sound.Slip);
             if (State != CustomerState.Leaving) Patience = Mathf.Max(3f, Patience - SlipPatience);
             followUp = "";
+        }
+
+        /// <summary>Обычные звуки падения — только там, где нет голоса: рядом с ним они лишние.</summary>
+        private static void FallSound(Sound sound)
+        {
+            if (!Sfx.HasVoice(Sound.FallVoice)) Sfx.Play(sound);
         }
 
         private void Lie()
@@ -371,9 +377,13 @@ namespace Gazon.Customers
             fallTimer -= Time.deltaTime;
             float now = CharacterAnimator.FallSeconds - fallTimer;
             const float splat = CharacterAnimator.SplatAt, dizzy = splat + 0.35f;
-            if (before < splat && now >= splat) Sfx.Speak(Sound.FallVoice, Sound.Splat); // удар есть в самой записи
+            if (before < splat && now >= splat)
+            {
+                Sfx.Speak(Sound.FallVoice); // удар есть в самой записи
+                FallSound(Sound.Splat);
+            }
             if (before >= dizzy || now < dizzy) return;
-            Sfx.Play(Sound.Dizzy);
+            FallSound(Sound.Dizzy);
             DizzyStars.Show(animator.Head, CharacterAnimator.RiseAt + 0.3f - now);
             if (!mirror) SetPhrase(ContentDatabase.RandomDialogueLine("slip"), 3f);
         }
@@ -749,7 +759,7 @@ namespace Gazon.Customers
             {
                 fallTimer = CharacterAnimator.FallSeconds;
                 animator.Fall();
-                Sfx.Play(Sound.Slip);
+                FallSound(Sound.Slip);
             }
 
             path.Place(transform, WorldSync.Clock.Now); // только что созданный не должен мелькнуть посреди зала

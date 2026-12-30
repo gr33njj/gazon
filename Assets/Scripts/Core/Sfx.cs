@@ -37,18 +37,18 @@ namespace Gazon.Core
             Play(entry, entry.Clips, volume);
         }
 
-        /// <summary>Голос на языке игры. Нет записи на этом языке или прошлый ещё говорит — вместо него звук otherwise.</summary>
-        public static void Speak(Sound voice, Sound otherwise)
+        /// <summary>Есть ли запись голоса на языке игры.</summary>
+        public static bool HasVoice(Sound voice) => Voices(Find(voice)).Count > 0;
+
+        /// <summary>Голос на языке игры. Пока прошлый говорит, новый молчит: хором ничего не разобрать.</summary>
+        public static void Speak(Sound voice)
         {
             var entry = Find(voice);
-            var clips = Loc.English ? entry.English : entry.Clips;
-            if (clips.Count == 0 || Time.unscaledTime < speaksUntil)
-            {
-                Play(otherwise);
-                return;
-            }
-            speaksUntil = Time.unscaledTime + Play(entry, clips, 1f).length;
+            if (Voices(entry).Count == 0 || Time.unscaledTime < speaksUntil) return;
+            speaksUntil = Time.unscaledTime + Play(entry, Voices(entry), 1f).length;
         }
+
+        private static List<AudioClip> Voices(Entry entry) => Loc.English ? entry.English : entry.Clips;
 
         private static Entry Find(Sound sound)
         {
