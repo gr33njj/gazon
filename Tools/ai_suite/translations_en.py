@@ -9,6 +9,7 @@ EN = {
     "Симулятор ПВЗ. Клиент всегда прав. К сожалению.": "Pickup point simulator. The customer is always right. Sadly.",
     "Прыгать с 16 кг? Спина проголосовала против.": "Jump with 16 kg? Your back voted against it.",
     "Чувствительность мыши": "Mouse sensitivity",
+    "Музыка в меню": "Menu music",
     "Громкость": "Volume",
     "пауза": "paused",
     "Очередь не рассасывается даже на обеде.": "The queue does not take lunch breaks.",

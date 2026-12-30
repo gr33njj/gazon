@@ -26,18 +26,19 @@ namespace Gazon.UI
             UiKit.Label(UiKit.Rect("Title", card, UiKit.TopLeft, 36f, -26f, 460f, 42f), "настройки", 30, UiKit.Ink, TextAnchor.MiddleLeft,
                 UiKit.Style.Title);
 
-            Level(card, -92f, "Чувствительность мыши", 1, 20, () => GameSettings.Sensitivity, v =>
+            Level(card, -84f, "Чувствительность мыши", 1, 20, () => GameSettings.Sensitivity, v =>
             {
                 GameSettings.Sensitivity = v;
                 if (PlayerController.Instance != null) PlayerController.Instance.ReloadSettings();
             });
-            Level(card, -176f, "Громкость", 0, 10, () => GameSettings.Volume, v => GameSettings.Volume = v);
-            Choice(card, -260f, "Графика", "Быстро", "Красиво", GameSettings.Graphics == 2, second =>
+            Level(card, -157f, "Громкость", 0, 10, () => GameSettings.Volume, v => GameSettings.Volume = v);
+            Level(card, -230f, "Музыка в меню", 0, 10, () => GameSettings.Music, v => GameSettings.Music = v);
+            Choice(card, -303f, "Графика", "Быстро", "Красиво", GameSettings.Graphics == 2, second =>
             {
                 GameSettings.Graphics = second ? 2 : 1;
                 redraw();
             });
-            Choice(card, -344f, "Язык / Language", "Русский", "English", Loc.English, second =>
+            Choice(card, -376f, "Язык / Language", "Русский", "English", Loc.English, second =>
             {
                 if (Loc.English != second) Loc.English = second; // интерфейс соберётся заново сам
             });

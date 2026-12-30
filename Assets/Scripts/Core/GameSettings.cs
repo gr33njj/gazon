@@ -7,6 +7,7 @@ namespace Gazon.Core
     {
         private const string SensitivityKey = "gazon.sensitivity";
         private const string VolumeKey = "gazon.volume";
+        private const string MusicKey = "gazon.music";
         private const string GraphicsKey = "gazon.graphics";
 
         /// <summary>1..20, по умолчанию 10.</summary>
@@ -26,6 +27,13 @@ namespace Gazon.Core
                 PlayerPrefs.Save();
                 ApplyVolume();
             }
+        }
+
+        /// <summary>Музыка меню, 0..10 от общей громкости; 0 — выключена.</summary>
+        public static int Music
+        {
+            get => PlayerPrefs.GetInt(MusicKey, 6);
+            set { PlayerPrefs.SetInt(MusicKey, Mathf.Clamp(value, 0, 10)); PlayerPrefs.Save(); }
         }
 
         /// <summary>1 — быстро, 2 — красиво. До первого выбора встроенной графике Intel ставим «быстро»:

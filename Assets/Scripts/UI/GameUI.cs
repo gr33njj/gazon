@@ -58,6 +58,7 @@ namespace Gazon.UI
 
             BuildCanvas();
             GameSettings.ApplyVolume();
+            MenuMusic.Create();
 
             gm.OnToast.AddListener(AddToast);
             gm.OnFired.AddListener(reason => firedReason = reason);

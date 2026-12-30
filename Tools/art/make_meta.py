@@ -44,7 +44,10 @@ SOUNDS = (".wav", ".ogg", ".mp3")
 
 def importer(path):
     if path.suffix in SOUNDS:
-        return AUDIO
+        if "Music" not in path.parts:
+            return AUDIO
+        # Три минуты музыки целиком в памяти — 30 МБ; сжатая распаковывается на ходу и грузится в фоне.
+        return AUDIO.replace("loadType: 0", "loadType: 1").replace("quality: 1", "quality: 0.7").replace("loadInBackground: 0", "loadInBackground: 1")
     if path.suffix == ".txt":
         return TEXT
     template = (PNG if path.suffix == ".png" else TTF).read_text(encoding="utf-8")
