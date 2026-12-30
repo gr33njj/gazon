@@ -1,16 +1,20 @@
 using System.Collections.Generic;
+using Gazon.Core;
 using Gazon.Customers;
 using Gazon.Net;
+using Gazon.World;
 using UnityEngine;
 
 namespace Gazon.Player
 {
     /// <summary>Напарник за другим компьютером: тело, которое повторяет присланное. Столкнуться с ним нельзя: в проходе за стойкой не разойтись.</summary>
-    public class Colleague : MonoBehaviour, ICrewMember
+    public class Colleague : MonoBehaviour, ICrewMember, IWorker
     {
         private const float CatchUp = 0.1f;      // чуть длиннее паузы между пакетами: движение ровное, отставание незаметно
         private const float TeleportFrom = 4f;   // начало смены, а не бег
         private const float TooClose = 0.45f;    // прошли сквозь друг друга: изнутри напарника ничего не видно
+
+        private static readonly Vector3 HandsAt = new Vector3(0f, 1.05f, 0.45f);
 
         public static readonly List<Colleague> All = new List<Colleague>();
 
@@ -20,7 +24,15 @@ namespace Gazon.Player
         private Vector3 from;
         private float fromYaw, progress = 1f;
 
+        private Transform hands;
+
         public string Name { get; set; }
+        /// <summary>Место в смене, см. Coop.MyPlace.</summary>
+        public byte Id { get; set; }
+        public Box CarriedBox { get; private set; }
+        /// <summary>У какого окна он сейчас ловит клавишу (знает только хост).</summary>
+        public WindowStation QteWindow { get; set; }
+        public CharacterData Character => ContentDatabase.Characters[pose.role];
         public bool IsAway => pose.Away;
         public bool IsOnPhone => pose.OnPhone;
         public bool IsSmiling => pose.Smiling;
@@ -30,6 +42,9 @@ namespace Gazon.Player
         {
             animator = GetComponent<CharacterAnimator>();
             body = GetComponentInChildren<SkinnedMeshRenderer>();
+            hands = new GameObject("Hands").transform;
+            hands.SetParent(transform, false);
+            hands.localPosition = HandsAt;
         }
 
         private void OnEnable()
@@ -49,7 +64,7 @@ namespace Gazon.Player
             if (next.Fallen && !pose.Fallen) animator.Fall();
             pose = next;
             animator.Seated = next.Sitting;
-            animator.Holding = next.OnPhone;
+            animator.Holding = next.OnPhone || CarriedBox != null;
             from = transform.position;
             fromYaw = transform.eulerAngles.y;
             progress = 0f;
@@ -72,6 +87,37 @@ namespace Gazon.Player
         {
             transform.position = Vector3.Lerp(from, pose.position, progress);
             transform.rotation = Quaternion.Euler(0f, Mathf.LerpAngle(fromYaw, pose.yaw, progress), 0f);
+        }
+
+        // ---------- Руки ----------
+
+        public void PickUpBox(Box box)
+        {
+            CarriedBox = box;
+            box.SetCollider(false);
+            box.transform.SetParent(hands);
+            box.transform.localPosition = Vector3.zero;
+            box.transform.localRotation = Quaternion.identity;
+        }
+
+        public void DropCarriedBox(bool destroyBox = false)
+        {
+            var box = CarriedBox;
+            CarriedBox = null;
+            if (box == null) return;
+            box.transform.SetParent(null);
+            box.SetCollider(true);
+            if (destroyBox) Destroy(box.gameObject);
+        }
+
+        public void Tell(string message, string kind = "") => Coop.Tell(Id, message, kind);
+        public void GrantSpeedBuff(float seconds) => Coop.Grant(Id, speed: true, seconds);
+        public void GrantDopamine(float seconds) => Coop.Grant(Id, speed: false, seconds);
+
+        public void StartQte(WindowStation window)
+        {
+            QteWindow = window;
+            Coop.OfferQte(Id, window.Number);
         }
     }
 }

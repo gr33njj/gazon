@@ -1,5 +1,6 @@
 using Gazon.Core;
 using Gazon.Customers;
+using Gazon.Net;
 using Gazon.World;
 using UnityEngine;
 
@@ -142,37 +143,52 @@ namespace Gazon.Player
             cooldown = Cooldown;
             flash = FlashSeconds;
             Sfx.Play(Sound.Beam);
-            if (Aim == AimKind.Human) ScanHuman();
-            else ScanBox(aimedBox);
+            if (Aim == AimKind.Goods)
+            {
+                if (Coop.IsGuest) Errand.Ask(Errand.Verb.ScanBox, aimedBox.Id);
+                else ScanBox(aimedBox, PlayerInteraction.Instance);
+                return;
+            }
+            bool human = aimedCourier || aimedCustomer.Archetype != CustomerArchetype.Babka;
+            if (human) humansScanned++;
+            if (Coop.IsGuest) Errand.Ask(Errand.Verb.ScanHuman, aimedCourier ? 0 : aimedCustomer.Id, humansScanned);
+            else ScanHuman(aimedCourier ? null : aimedCustomer, PlayerInteraction.Instance, humansScanned);
         }
 
-        private static void ScanBox(Box box)
+        public static void ScanBox(Box box, IWorker who)
         {
+            if (box == null || box.IsHeavy || (box.State != BoxState.Dock && box.State != BoxState.CounterReturn)) return;
             if (box.State == BoxState.CounterReturn)
             {
                 Destroy(box.gameObject);
-                ReturnsTable.PayForReturn();
+                ReturnsTable.PayForReturn(who);
                 return;
             }
-            ShelfCell.FindFreeCell().Accept(box);
+            var cell = ShelfCell.FindFreeCell();
+            if (cell != null) cell.Accept(box);
         }
 
-        private void ScanHuman()
+        /// <param name="customer">null — под луч попал курьер.</param>
+        /// <param name="count">Какой по счёту человек за смену у этого сотрудника.</param>
+        public static void ScanHuman(Customer customer, IWorker who, int count)
         {
             var gm = GameManager.Instance;
-            if (aimedCustomer != null && aimedCustomer.Archetype == CustomerArchetype.Babka)
+            bool courier = customer == null;
+            if (courier && CourierSpawner.Instance.Current == null) return; // уже ушёл
+            if (!courier && (customer.Outside || customer.State == CustomerState.Leaving)) return;
+            if (!courier && customer.Archetype == CustomerArchetype.Babka)
             {
-                gm.Toast("🧓 MONDEO: «Товар снят с производства в 1941 году». Бабушка погрозила сканеру пальцем.", "warn");
+                who.Tell("🧓 MONDEO: «Товар снят с производства в 1941 году». Бабушка погрозила сканеру пальцем.", "warn");
                 return;
             }
 
-            string kind = aimedCourier ? "КУРЬЕР" : aimedCustomer.Archetype == CustomerArchetype.Baddie ? "ГРЯЗНУЛЬКА"
-                : aimedCustomer.Female ? "ЖЕНЩИНА" : "МУЖЧИНА";
+            string kind = courier ? "КУРЬЕР" : customer.Archetype == CustomerArchetype.Baddie ? "ГРЯЗНУЛЬКА"
+                : customer.Female ? "ЖЕНЩИНА" : "МУЖЧИНА";
             int age = kind == "ГРЯЗНУЛЬКА" ? Random.Range(19, 30) : Random.Range(19, 68);
-            var feet = aimedCourier ? CourierSpawner.Instance.Current.position : aimedCustomer.transform.position;
+            var feet = courier ? CourierSpawner.Instance.Current.position : customer.transform.position;
             LeaveSlippers(feet);
-            if (aimedCourier) CourierSpawner.Instance.ResolveCourier();
-            else aimedCustomer.Vanish();
+            if (courier) CourierSpawner.Instance.ResolveCourier();
+            else customer.Vanish();
 
             var cell = ShelfCell.FindFreeCell();
             if (cell != null)
@@ -180,16 +196,15 @@ namespace Gazon.Player
                 var box = ReturnSpawner.Instance.CreateBox(cell.transform.position);
                 box.PutPersonInside();
                 cell.Accept(box);
-                gm.Toast(Loc.F("📦 Товар принят: {0}, {1} г., б/у, без упаковки. Ячейка {2}", kind, age, cell.Label), "warn");
+                gm.Announce(Loc.F("📦 Товар принят: {0}, {1} г., б/у, без упаковки. Ячейка {2}", kind, age, cell.Label), "warn");
             }
             else
             {
-                gm.Toast(Loc.F("📦 Товар принят: {0}, {1} г., б/у. Ячеек нет, отправлен в сортировочный центр", kind, age), "warn");
+                gm.Announce(Loc.F("📦 Товар принят: {0}, {1} г., б/у. Ячеек нет, отправлен в сортировочный центр", kind, age), "warn");
             }
 
-            humansScanned++;
             gm.AddRating(-0.3f);
-            if (humansScanned == 1) gm.Fine(500f, "Приёмка клиента без накладной");
+            if (count <= 1) gm.Fine(500f, "Приёмка клиента без накладной");
             else gm.Fine(1000f, "Оптовая приёмка людей требует лицензии");
         }
 

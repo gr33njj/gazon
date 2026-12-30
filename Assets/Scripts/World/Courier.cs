@@ -1,5 +1,6 @@
 using Gazon.Core;
 using Gazon.Interaction;
+using Gazon.Net;
 using Gazon.Player;
 using UnityEngine;
 
@@ -18,18 +19,8 @@ namespace Gazon.World
 
         public void Interact(PlayerInteraction player)
         {
-            if (Random.value < GameManager.Instance.Character.courierChance)
-            {
-                GameManager.Instance.Earn(100f);
-                GameManager.Instance.Toast("🤝 «Извини, брат, спешил». Компенсация +100 ₽", "good");
-            }
-            else
-            {
-                GameManager.Instance.Fine(150f, "У курьера кенты в Яндекс.Доставке. Стрелка не задалась");
-                GameManager.Instance.AddRating(-0.1f);
-            }
-
-            CourierSpawner.Instance?.ResolveCourier();
+            if (Coop.IsGuest) Errand.Ask(Errand.Verb.Courier);
+            else CourierSpawner.Instance.Settle(player);
         }
     }
 }

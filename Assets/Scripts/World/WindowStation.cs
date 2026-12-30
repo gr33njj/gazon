@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Gazon.Core;
 using Gazon.Customers;
 using Gazon.Interaction;
+using Gazon.Net;
 using Gazon.Player;
 using UnityEngine;
 
@@ -27,6 +28,25 @@ namespace Gazon.World
 
         private void OnEnable() => AllWindows.Add(this);
         private void OnDisable() => AllWindows.Remove(this);
+
+        /// <summary>Номер окна по его месту: порядок в списке на разных компьютерах может отличаться.</summary>
+        public int Number
+        {
+            get
+            {
+                int nearest = 0;
+                for (int i = 1; i < RoomLayout.WindowZ.Length; i++)
+                    if (Mathf.Abs(transform.position.z - RoomLayout.WindowZ[i]) < Mathf.Abs(transform.position.z - RoomLayout.WindowZ[nearest])) nearest = i;
+                return nearest;
+            }
+        }
+
+        public static WindowStation ByNumber(int number)
+        {
+            foreach (var window in AllWindows)
+                if (window.Number == number) return window;
+            return null;
+        }
 
         public static WindowStation FindFreeWindow()
         {
@@ -98,37 +118,58 @@ namespace Gazon.World
                 return;
             }
 
-            // MVP: attemptHandOver — 30% шанс QTE перед выдачей.
-            // При блогере — всегда: он за этим и пришёл. Со сломанным сканером — первые три.
-            if (events.TakeManualHandOver() || CurrentCustomer.Guest == EventGuest.Blogger || Random.value < 0.3f)
-                MinigameController.Instance.StartQte(this, CurrentCustomer, box, player);
-            else
-                CompleteHandOver(box, player);
+            if (Coop.IsGuest) Errand.Ask(Errand.Verb.Serve, Number);
+            else Serve(player);
         }
 
-        /// <summary>
-        /// Вызывается напрямую (мгновенная выдача) либо из MinigameController после QTE
-        /// (штраф за помятость при провале QTE уже применён вызывающей стороной).
-        /// </summary>
-        public void CompleteHandOver(Box box, PlayerInteraction player)
+        /// <summary>Сотрудник стоит у окна с нужной коробкой.</summary>
+        public void Serve(IWorker who)
+        {
+            if (!CanServe(who)) return;
+            // MVP: attemptHandOver — 30% шанс QTE перед выдачей.
+            // При блогере — всегда: он за этим и пришёл. Со сломанным сканером — первые три.
+            if (GameManager.Instance.Events.TakeManualHandOver() || CurrentCustomer.Guest == EventGuest.Blogger || Random.value < 0.3f)
+                who.StartQte(this);
+            else
+                CompleteHandOver(who);
+        }
+
+        private bool CanServe(IWorker who) => CurrentCustomer != null && who.CarriedBox != null && CurrentCustomer.OrderBox == who.CarriedBox
+            && (!CurrentCustomer.NeedsCode || CurrentCustomer.CodeFixed);
+
+        /// <summary>Сотрудник нажал клавишу вовремя (или нет).</summary>
+        public void FinishQte(IWorker who, bool ok)
+        {
+            if (!CanServe(who)) return;
+            if (ok) who.Tell("🎯 Идеальная выдача!", "good");
+            else
+            {
+                CurrentCustomer.SawMistake = true;
+                GameManager.Instance.Fine(30f * who.Character.mistakeMultiplier, "Помятая коробка при выдаче");
+            }
+            CompleteHandOver(who);
+        }
+
+        private void CompleteHandOver(IWorker who)
         {
             var customer = CurrentCustomer;
+            var box = who.CarriedBox;
             bool noticedEmpty = box.IsEmptied && Random.value < 0.15f;
             box.HandOver();
-            if (customer != null) customer.TipFor(player.GetComponent<PlayerBuffs>());
-            player.DropCarriedBox(destroyBox: true);
+            customer.TipFor(who);
+            who.DropCarriedBox(destroyBox: true);
             float pay = GameManager.Instance.EarnPay(50f);
             GameManager.Instance.RecordServed();
-            GameManager.Instance.Toast(Loc.F("✅ Выдано! +{0} ₽", pay));
-            customer?.CompleteOrderAndLeave();
+            who.Tell(Loc.F("✅ Выдано! +{0} ₽", pay));
+            customer.CompleteOrderAndLeave();
             if (box.IsPerson)
             {
                 GameManager.Instance.Earn(200f);
-                GameManager.Instance.Toast(Loc.F("🎁 Посетитель выдан родным. Благодарность +{0} ₽", 200), "good");
+                GameManager.Instance.Announce(Loc.F("🎁 Посетитель выдан родным. Благодарность +{0} ₽", 200), "good");
             }
             if (!noticedEmpty) return;
             ReturnSpawner.Instance.SpawnReturn();
-            GameManager.Instance.Toast("📦 Клиент открыл коробку, а там пусто. Возврат. «Шо, уже не подарок?»", "warn");
+            GameManager.Instance.Announce("📦 Клиент открыл коробку, а там пусто. Возврат. «Шо, уже не подарок?»", "warn");
         }
     }
 }

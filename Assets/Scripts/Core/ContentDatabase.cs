@@ -413,6 +413,22 @@ namespace Gazon.Core
             return list[UnityEngine.Random.Range(0, list.Count)];
         }
 
+        public static BabkaItemData GetBabkaItem(string name)
+        {
+            EnsureLoaded();
+            foreach (var item in data.babkaItems)
+                if (item.name == name) return item;
+            return default;
+        }
+
+        /// <summary>Номер персонажа в Characters.</summary>
+        public static int CharacterIndex(string key)
+        {
+            for (int i = 0; i < Characters.Count; i++)
+                if (Characters[i].key == key) return i;
+            return 0;
+        }
+
         public static List<BabkaItemData> RandomBabkaItems(int count, BabkaItemData exclude)
         {
             EnsureLoaded();

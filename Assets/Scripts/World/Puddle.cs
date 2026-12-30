@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using Gazon.Core;
 using Gazon.Interaction;
+using Gazon.Net;
 using Gazon.Player;
+using System.IO;
 using UnityEngine;
 
 namespace Gazon.World
@@ -17,6 +19,32 @@ namespace Gazon.World
 
         private static readonly List<Puddle> All = new List<Puddle>();
         private static float nextFine;
+        private static int lastId;
+
+        public static IReadOnlyList<Puddle> Everywhere => All;
+        public int Id { get; private set; }
+
+        public static Puddle Find(int id)
+        {
+            foreach (var puddle in All)
+                if (puddle.Id == id) return puddle;
+            return null;
+        }
+
+        public void Store(BinaryWriter writer)
+        {
+            writer.Write(transform.position.x);
+            writer.Write(transform.position.y);
+            writer.Write(transform.position.z);
+            writer.Write(transform.eulerAngles.y);
+        }
+
+        /// <summary>Гость: лужа там же, где у хоста.</summary>
+        public static void Follow(int id, BinaryReader reader)
+        {
+            var at = new Vector3(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
+            Create(at, reader.ReadSingle()).Id = id;
+        }
 
         private float age;
         private bool fined;
@@ -46,9 +74,14 @@ namespace Gazon.World
         public static void Drop(Vector3 at, float height = 0f)
         {
             if (All.Count >= Max) return;
+            Create(new Vector3(at.x, height, at.z), Random.Range(0f, 360f)).Id = ++lastId;
+        }
+
+        private static Puddle Create(Vector3 at, float yaw)
+        {
             var go = new GameObject("Puddle");
-            go.transform.position = new Vector3(at.x, height, at.z);
-            go.transform.rotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
+            go.transform.position = at;
+            go.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
             var box = go.AddComponent<BoxCollider>();
             box.isTrigger = true; // луч видит, ходить не мешает
             box.center = new Vector3(0f, 0.05f, 0f);
@@ -56,7 +89,7 @@ namespace Gazon.World
             Blob(go.transform, 0f, 0f, 0.62f, 0.5f);
             Blob(go.transform, 0.26f, 0.12f, 0.4f, 0.34f);
             Blob(go.transform, -0.24f, -0.14f, 0.36f, 0.3f);
-            go.AddComponent<Puddle>();
+            return go.AddComponent<Puddle>();
         }
 
         private static void Blob(Transform parent, float x, float z, float width, float depth)
@@ -70,7 +103,14 @@ namespace Gazon.World
         public static void ClearAll()
         {
             nextFine = 0f;
-            foreach (var puddle in All.ToArray()) Destroy(puddle.gameObject);
+            foreach (var puddle in All.ToArray()) puddle.Dry();
+        }
+
+        /// <summary>Убрать без оплаты.</summary>
+        public void Dry()
+        {
+            Id = 0;
+            Destroy(gameObject);
         }
 
         private void Update()
@@ -78,7 +118,7 @@ namespace Gazon.World
             // Пока трут, лужа тает на глазах.
             var player = PlayerInteraction.Instance;
             transform.localScale = Vector3.one * (player != null && player.IsHolding && ReferenceEquals(player.Target, this) ? 1f - 0.8f * player.HoldProgress01 : 1f);
-            if (fined) return;
+            if (fined || Coop.IsGuest) return;
             age += Time.deltaTime;
             if (age < SecondsToFine) return;
             fined = true;
@@ -92,8 +132,14 @@ namespace Gazon.World
 
         public void Interact(PlayerInteraction player)
         {
+            if (Coop.IsGuest) Errand.Ask(Errand.Verb.Wipe, Id);
+            else Wipe(player);
+        }
+
+        public void Wipe(IWorker who)
+        {
             float pay = GameManager.Instance.EarnPay(8f);
-            GameManager.Instance.Toast(Loc.F("🧻 Пол снова похож на пол. +{0} ₽", pay));
+            who.Tell(Loc.F("🧻 Пол снова похож на пол. +{0} ₽", pay));
             Destroy(gameObject);
         }
     }

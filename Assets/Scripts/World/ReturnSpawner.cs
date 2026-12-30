@@ -26,7 +26,7 @@ namespace Gazon.World
 
         /// <summary>Свободное место на столешнице сбоку от окна (само окно ±0.6 м не занимаем),
         /// когда ряд заполнен — следующим ярусом.</summary>
-        private static Vector3 FindSpot()
+        public static Vector3 FindSpot()
         {
             const float step = 0.46f;
             var spot = Vector3.zero;

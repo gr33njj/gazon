@@ -1,4 +1,5 @@
 using Gazon.Core;
+using Gazon.Net;
 using UnityEngine;
 
 namespace Gazon.World
@@ -51,25 +52,37 @@ namespace Gazon.World
             if (!lateDelivered && left <= LateDeliverySeconds)
             {
                 lateDelivered = true;
-                Sfx.Play(Sound.Truck);
-                if (van != null) van.Deliver(SpawnLateBatch); else SpawnLateBatch();
+                SendVan(SpawnLateBatch);
             }
             if (left < LateDeliverySeconds + 15f) return; // перед поздней поставкой обычных уже нет
 
             truckTimer -= Time.deltaTime;
             if (truckTimer <= 0f)
             {
-                Sfx.Play(Sound.Truck);
-                if (van != null) van.Deliver(SpawnBatch); else SpawnBatch();
+                SendVan(SpawnBatch);
                 truckTimer = GameManager.TruckIntervalForDay(GameManager.Instance.Day);
             }
         }
 
-        private static Vector3 GatePosition =>
+        private void SendVan(System.Action unload)
+        {
+            Coop.SendVan();
+            ShowVan(unload);
+        }
+
+        /// <param name="unload">null — у гостя: коробки придут от хоста.</param>
+        public void ShowVan(System.Action unload)
+        {
+            Sfx.Play(Sound.Truck);
+            if (van != null) van.Deliver(unload);
+            else unload?.Invoke();
+        }
+
+        public static Vector3 GatePosition =>
             new Vector3(-0.6f, 1.2f, (RoomLayout.DoorZ0 + RoomLayout.DoorZ1) / 2f);
 
         /// <summary>Случайное место на приёмке, где ещё нет коробки; если занято — ярусом выше.</summary>
-        private Vector3 FindLandingSpot()
+        public Vector3 FindLandingSpot()
         {
             const float margin = 0.5f;
             var spot = Vector3.zero;
@@ -92,17 +105,17 @@ namespace Gazon.World
             int room = ShelfCell.Total - Box.CountInStock() - MaxLateBoxes;
             if (room <= 0)
             {
-                GameManager.Instance.Toast("🚚 Склад забит. Водитель посмотрел, вздохнул и уехал с коробками.", "warn");
+                GameManager.Instance.Announce("🚚 Склад забит. Водитель посмотрел, вздохнул и уехал с коробками.", "warn");
                 return;
             }
             var events = GameManager.Instance.Events;
-            int count = Mathf.Min(Mathf.RoundToInt(GameManager.BoxesPerTruckForDay(GameManager.Instance.Day) * events.Current.boxesMultiplier), room);
+            int count = Mathf.Min(Mathf.RoundToInt(GameManager.BoxesPerTruckForDay(GameManager.Instance.Day) * events.Current.boxesMultiplier * Coop.Load), room);
             if (!Unload(count, late: false)) return;
-            if (events.Driverless) GameManager.Instance.Toast("👻 Коробки выгрузились сами. Хрупкое тоже. Виноватых нет.");
+            if (events.Driverless) GameManager.Instance.Announce("👻 Коробки выгрузились сами. Хрупкое тоже. Виноватых нет.");
             else if (courierSpawner != null)
             {
                 courierSpawner.SpawnCourier();
-                GameManager.Instance.Toast("📦🔥 Кажется, «хрупкое» летело особенно красиво. Курьер с вопросом.", "warn");
+                GameManager.Instance.Announce("📦🔥 Кажется, «хрупкое» летело особенно красиво. Курьер с вопросом.", "warn");
             }
         }
 
@@ -113,7 +126,7 @@ namespace Gazon.World
             Unload(count, late: true);
             Box.MakeAllLate();
             LateCount = count;
-            GameManager.Instance.Toast(Loc.F("🚚 Поздняя поставка, {0} шт.! Разложи всю приёмку до конца смены, иначе −{1:0} ₽ за коробку.", count, GameManager.LateBoxFine), "warn");
+            GameManager.Instance.Announce(Loc.F("🚚 Поздняя поставка, {0} шт.! Разложи всю приёмку до конца смены, иначе −{1:0} ₽ за коробку.", count, GameManager.LateBoxFine), "warn");
         }
 
         /// <returns>true — в партии было хрупкое.</returns>
@@ -135,7 +148,7 @@ namespace Gazon.World
                     personDelivered = true;
                     fragile = dented = heavy = false;
                     box.PutPersonInside();
-                    GameManager.Instance.Toast("🖤 Одна коробка дышит. Поставьте на полку, за ней придут.", "warn");
+                    GameManager.Instance.Announce("🖤 Одна коробка дышит. Поставьте на полку, за ней придут.", "warn");
                 }
                 box.ConfigureDelivery(fragile, dented, heavy, late);
                 if (fragile) hadFragile = true;

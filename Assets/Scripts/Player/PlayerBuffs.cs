@@ -29,6 +29,7 @@ namespace Gazon.Player
 
         public bool IsAway => InputLock.SmokeActive || InputLock.ToiletActive;
         public bool IsOnPhone => InputLock.PhoneOpen;
+        public CharacterData Character => GameManager.Instance.Character;
 
         public float Dopamine => dopamine;
         public float SpeedBuff => speedBuff;

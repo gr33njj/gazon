@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System;
+using Gazon.Core;
 using UnityEngine;
 
 namespace Gazon.Player
@@ -12,6 +14,8 @@ namespace Gazon.Player
         bool IsSmiling { get; }
         /// <summary>Множитель скорости, с которой тает терпение (чача: меньше 1).</summary>
         float PatienceMultiplier { get; }
+        /// <summary>Чьи умения действуют.</summary>
+        CharacterData Character { get; }
     }
 
     /// <summary>
@@ -39,6 +43,14 @@ namespace Gazon.Player
                     if (!m.IsAway) return false;
                 return Members.Count > 0;
             }
+        }
+
+        /// <summary>Умение самого способного в смене.</summary>
+        public static float Best(Func<CharacterData, float> skill)
+        {
+            float best = 0f;
+            foreach (var m in Members) best = Mathf.Max(best, skill(m.Character));
+            return best;
         }
 
         public static bool AnyOnPhone

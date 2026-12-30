@@ -1242,7 +1242,7 @@ EN = {
     "Напарники доработают без тебя. И обсудят.": "Your partners will finish without you. And talk about it.",
     "мультиплеер": "multiplayer",
     "До четырёх человек, деньги и рейтинг общие, увольняют тоже всех. Один создаёт смену, остальные подключаются по адресу.": "Up to four people, shared money and rating, and everyone gets fired together. One creates the shift, the rest join by address.",
-    "Пока это проба: видно друг друга, общие часы и деньги. Коробки и клиенты есть только у того, кто создал смену.": "This is a beta: you see each other, the clock and money are shared. Only the shift creator has boxes and customers.",
+    "Зал один на всех: кто первый взял коробку, тот и несёт. Чем больше вас, тем больше клиентов. Начальство считает, что это справедливо.": "One hall for everyone: whoever grabs a box first carries it. The more of you, the more customers. Management considers this fair.",
     "Создать смену": "Create a shift",
     "Подключиться": "Join",
     "подключиться": "join",

@@ -18,8 +18,9 @@ namespace Gazon.Core
             CancelModals();
 
             if (PlayerInteraction.Instance != null) PlayerInteraction.Instance.DropCarriedBox(destroyBox: true);
+            foreach (var colleague in Colleague.All) colleague.DropCarriedBox(destroyBox: true);
             // Копия списка: Destroy сразу вызывает OnDisable, и клиент убирает себя из Active прямо во время обхода.
-            foreach (var customer in Customer.Active.ToArray()) Object.Destroy(customer.gameObject);
+            foreach (var customer in Customer.Active.ToArray()) customer.Dissolve();
             foreach (var window in WindowStation.All) window.ClearCustomer(window.CurrentCustomer);
             Box.ResetForShift(keepShelves);
             ShelfCell.ResetForShift(keepShelves);

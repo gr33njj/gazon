@@ -1,4 +1,5 @@
 using Gazon.Core;
+using Gazon.Net;
 using Gazon.World;
 using UnityEngine;
 
@@ -21,6 +22,7 @@ namespace Gazon.Customers
         [SerializeField] private int maxActiveCustomers = 8;
 
         private const int BaddieFromDay = 3;
+        private const int MorePerPlayer = 3; // народу в зале на каждого напарника
         private float spawnTimer;
 
         /// <summary>Обычный непрозрачный материал из сцены — образец для RuntimeProps.</summary>
@@ -46,13 +48,13 @@ namespace Gazon.Customers
             {
                 TrySpawn();
                 spawnTimer = GameManager.CustomerSpawnIntervalForDay(GameManager.Instance.Day)
-                    * GameManager.Instance.Events.SpawnIntervalMultiplier;
+                    * GameManager.Instance.Events.SpawnIntervalMultiplier / Coop.Load;
             }
         }
 
         private void TrySpawn()
         {
-            if (Customer.ActiveCount >= maxActiveCustomers) return;
+            if (Customer.ActiveCount >= maxActiveCustomers + MorePerPlayer * (Coop.PlayerCount - 1)) return;
 
             // За человеком из ячейки приходят в первую очередь, но дают ему посидеть.
             var person = Box.FindWaitingPerson();
@@ -68,8 +70,7 @@ namespace Gazon.Customers
             float basePatience = ArchetypeBasePatience(archetype) - Mathf.Min(GameManager.Instance.Day * 1.5f, 10f);
 
             bool female = archetype != CustomerArchetype.Normal || (guest != EventGuest.Grandpa && Random.value < 0.5f);
-            var customer = Instantiate(guest == EventGuest.Grandpa ? GrandpaPrefab() : PickPrefab(archetype, female), RoomLayout.StreetEnd,
-                Quaternion.Euler(0f, -90f, 0f));
+            var customer = Create(ModelOf(guest == EventGuest.Grandpa ? GrandpaPrefab() : PickPrefab(archetype, female)));
 
             int queueIndex = 0;
             foreach (var c in Customer.Active)
@@ -77,6 +78,26 @@ namespace Gazon.Customers
 
             customer.Initialize(box, archetype, basePatience, color, needsCode, item, queueIndex, female);
             if (guest != EventGuest.None) customer.BecomeGuest(guest);
+        }
+
+        // Номер модели, одинаковый на всех компьютерах: мужчины с нуля, женщины с сотни.
+        private const int FirstFemale = 100, BabkaModel = 200, BaddieModel = 201;
+
+        private int ModelOf(Customer prefab)
+        {
+            if (prefab == babkaPrefab) return BabkaModel;
+            if (prefab == baddiePrefab) return BaddieModel;
+            int male = System.Array.IndexOf(malePrefabs, prefab);
+            return male >= 0 ? male : FirstFemale + System.Array.IndexOf(femalePrefabs, prefab);
+        }
+
+        public Customer Create(int model)
+        {
+            var prefab = model == BabkaModel ? babkaPrefab : model == BaddieModel ? baddiePrefab
+                : model >= FirstFemale ? femalePrefabs[(model - FirstFemale) % femalePrefabs.Length] : malePrefabs[model % malePrefabs.Length];
+            var customer = Instantiate(prefab, RoomLayout.StreetEnd, Quaternion.Euler(0f, -90f, 0f));
+            customer.Model = model;
+            return customer;
         }
 
         private int lastMale = -1, lastFemale = -1;

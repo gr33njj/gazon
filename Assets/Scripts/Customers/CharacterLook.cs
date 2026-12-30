@@ -45,18 +45,20 @@ namespace Gazon.Customers
         }
 
         /// <summary>Обычный посетитель: кофта названного цвета, остальное — как повезло с генами и получкой.</summary>
-        public void Dress(int outfit)
+        /// <param name="seed">Одинаковый у хоста и гостей: человек один и тот же.</param>
+        public void Dress(int outfit, int seed)
         {
+            var luck = new System.Random(seed);
             this[Slot.Top] = CustomerColors.Tints[outfit];
-            var skin = Skins[Random.Range(0, Skins.Length)];
+            var skin = Skins[luck.Next(Skins.Length)];
             this[Slot.Skin] = skin;
             this[Slot.Lips] = new Color(skin.r * 0.82f, skin.g * 0.66f, skin.b * 0.64f);
-            var hair = Hairs[Random.Range(0, Hairs.Length)];
+            var hair = Hairs[luck.Next(Hairs.Length)];
             this[Slot.Hair] = hair;
             this[Slot.Brow] = hair * 0.7f;
-            this[Slot.Pants] = Trousers[Random.Range(0, Trousers.Length)];
+            this[Slot.Pants] = Trousers[luck.Next(Trousers.Length)];
             Paint();
-            transform.localScale = Vector3.one * Random.Range(0.96f, 1.03f);
+            transform.localScale = Vector3.one * Mathf.Lerp(0.96f, 1.03f, (float)luck.NextDouble());
         }
 
         /// <summary>Бабушка и грязнулька узнаются по своей одежде: меняем только кофту (у бабушки ещё и платок).</summary>

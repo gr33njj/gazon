@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.IO;
 using Gazon.Customers;
+using Gazon.Net;
 using Gazon.Player;
 using Gazon.UI;
 using Gazon.World;
@@ -118,6 +120,30 @@ namespace Gazon.Core
         public void Follow(string key)
         {
             Current = ContentDatabase.GetEvent(key);
+            badge = default;
+        }
+
+        /// <summary>Гость: двери открылись. Бейджи перепутали всем, у каждого свой чужой.</summary>
+        public void OpenAsGuest()
+        {
+            if (Current.key == "badges" && string.IsNullOrEmpty(badge.key)) SwapBadge();
+        }
+
+        /// <summary>Что сейчас идёт: для плашек у гостей.</summary>
+        public void StoreProgress(BinaryWriter writer)
+        {
+            writer.Write(task.Key);
+            writer.Write((byte)Mathf.Min(task.Done, 255));
+            writer.Write((byte)Mathf.CeilToInt(Mathf.Max(0f, silenceLeft)));
+            writer.Write((byte)manualLeft);
+        }
+
+        public void FollowProgress(BinaryReader reader)
+        {
+            string key = reader.ReadString();
+            task.Follow(key, reader.ReadByte());
+            silenceLeft = reader.ReadByte();
+            manualLeft = reader.ReadByte();
         }
 
         /// <summary>Обыск важнее всего, потом акт, потом пропущенные события по дням (по одному в смену), потом случайное
@@ -272,22 +298,22 @@ namespace Gazon.Core
             switch (customer.Guest)
             {
                 case EventGuest.SecretShopper:
-                    if (!smiled) gm.Toast("📝 Блокнот закрылся. Вы записаны как «серая масса, слева».", "warn");
+                    if (!smiled) gm.Announce("📝 Блокнот закрылся. Вы записаны как «серая масса, слева».", "warn");
                     break;
                 case EventGuest.Blogger when served && !customer.SawMistake:
                     gm.AddRating(0.2f);
-                    gm.Toast("📱 Ролик «ПВЗ без жертв» набрал 12 просмотров. Скучно. +0.2 ★", "good");
+                    gm.Announce("📱 Ролик «ПВЗ без жертв» набрал 12 просмотров. Скучно. +0.2 ★", "good");
                     break;
                 case EventGuest.Blogger:
                     viral = true;
-                    gm.Toast("📱 Ролик «ПВЗ АД» завирусился. Клиентов вдвое больше: всем интересно.", "bad");
+                    gm.Announce("📱 Ролик «ПВЗ АД» завирусился. Клиентов вдвое больше: всем интересно.", "bad");
                     break;
                 case EventGuest.Grandpa when served:
                     gm.Earn(100f);
-                    gm.Toast("👴 Дед доплатил монетами. Монеты холодные, две штуки. С глаз. +100 ₽", "good");
+                    gm.Announce("👴 Дед доплатил монетами. Монеты холодные, две штуки. С глаз. +100 ₽", "good");
                     break;
                 case EventGuest.Grandpa:
-                    gm.Toast("👴 Дед не дождался. Сказал, теперь он вас подождёт. Там.", "warn");
+                    gm.Announce("👴 Дед не дождался. Сказал, теперь он вас подождёт. Там.", "warn");
                     break;
             }
         }
@@ -304,7 +330,7 @@ namespace Gazon.Core
             if (smiled || guest == null || guest.Guest != EventGuest.SecretShopper || !guest.IsWaiting || !Crew.AnySmiling) return;
             smiled = true;
             GameManager.Instance.Earn(200f);
-            GameManager.Instance.Toast("📝 Записал: «улыбался до последнего». Он пишет некрологи, но платят одинаково. +200 ₽", "good");
+            GameManager.Instance.Announce("📝 Записал: «улыбался до последнего». Он пишет некрологи, но платят одинаково. +200 ₽", "good");
         }
 
         private void UpdateCat()
@@ -334,25 +360,30 @@ namespace Gazon.Core
                 if (silenceIn > 0f) return;
                 silenceLeft = SilenceSeconds;
                 silenceKept = true;
-                GameManager.Instance.Toast("🪦 Минута молчания. Не выдавать, не говорить, не вздыхать.", "warn");
+                GameManager.Instance.Announce("🪦 Минута молчания. Не выдавать, не говорить, не вздыхать.", "warn");
                 return;
             }
             if (!Silence) return;
             silenceLeft -= Time.deltaTime;
             if (Silence || !silenceKept) return;
             GameManager.Instance.AddRating(0.2f);
-            GameManager.Instance.Toast("🪦 Дотерпели. Кулер молчал дольше всех. +0.2 ★", "good");
+            GameManager.Instance.Announce("🪦 Дотерпели. Кулер молчал дольше всех. +0.2 ★", "good");
         }
 
         /// <summary>Мир сообщает, что случилось, — смотрим, касается ли это сегодняшнего события или задания.</summary>
         public void Signal(ShiftSignal signal)
         {
+            if (Coop.IsGuest)
+            {
+                Errand.Ask(Errand.Verb.Signal, (int)signal);
+                return;
+            }
             task.Signal(signal);
             if (signal == ShiftSignal.Spoke && Silence)
             {
                 silenceKept = false;
                 silenceLeft = 0f;
-                GameManager.Instance.Toast("🪦 Вы заговорили. Кулер бы промолчал.", "warn");
+                GameManager.Instance.Announce("🪦 Вы заговорили. Кулер бы промолчал.", "warn");
             }
             if (Current.key == "alarm" && (signal == ShiftSignal.ToiletUsed || signal == ShiftSignal.SmokeBreak))
                 GameManager.Instance.Fine(AlarmFine, "Оставили пост во время учебной тревоги");
@@ -368,7 +399,7 @@ namespace Gazon.Core
                 customer.LeaveWithoutOrder("livequeue_leave");
                 someone = true;
             }
-            if (someone) GameManager.Instance.Toast("🚶 Чат проголосовал: уходят все. Один был против, но он бот.", "bad");
+            if (someone) GameManager.Instance.Announce("🚶 Чат проголосовал: уходят все. Один был против, но он бот.", "bad");
         }
 
         /// <summary>Сканер сломан: первые выдачи только вручную, через QTE.</summary>
@@ -394,13 +425,13 @@ namespace Gazon.Core
             if (Current.key == "sick")
             {
                 GameManager.Instance.Receive(amount);
-                GameManager.Instance.Toast(Loc.F("🤒 Вам чужая благодарность: «{0}». +{1} ₽", reason, amount), "good");
+                GameManager.Instance.Announce(Loc.F("🤒 Вам чужая благодарность: «{0}». +{1} ₽", reason, amount), "good");
                 return true;
             }
             if (FineMultiplier == 0f) return false; // платит и так не игрок, см. GameManager.Fine
             if (sashaPaid || ChoiceIn("urn") != "keep") return false;
             sashaPaid = true;
-            GameManager.Instance.Toast(Loc.F("⚱ {0}. Штраф выписали Саше. Ему всё равно.", reason), "good");
+            GameManager.Instance.Announce(Loc.F("⚱ {0}. Штраф выписали Саше. Ему всё равно.", reason), "good");
             return true;
         }
 
@@ -414,11 +445,11 @@ namespace Gazon.Core
             if (Current.key != "baddie_day") return;
             if (Puddle.Count > 0)
             {
-                GameManager.Instance.Toast("👖 Праздник прошёл. Пол остался. Премии за чистоту нет.", "warn");
+                GameManager.Instance.Announce("👖 Праздник прошёл. Пол остался. Премии за чистоту нет.", "warn");
                 return;
             }
             GameManager.Instance.Receive(1000f);
-            GameManager.Instance.Toast("👖 Пол сухой, парни влюблены. Премия +1000 ₽", "good");
+            GameManager.Instance.Announce("👖 Пол сухой, парни влюблены. Премия +1000 ₽", "good");
         }
     }
 }

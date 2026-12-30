@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Gazon.Core;
 using Gazon.Customers;
+using Gazon.Net;
 using Gazon.Player;
 using UnityEngine;
 
@@ -30,7 +31,11 @@ namespace Gazon.World
         public static void Arrive()
         {
             var target = FindBox(ordered: true) ?? FindBox(ordered: false);
-            if (target == null || CustomerSpawner.Instance.CatPrefab == null) return;
+            if (target != null && CustomerSpawner.Instance.CatPrefab != null) Enter(target);
+        }
+
+        private static void Enter(Box target)
+        {
             instance = Instantiate(CustomerSpawner.Instance.CatPrefab).GetComponent<Cat>();
             instance.transform.position = FloorBy(target.transform.position);
             instance.HopTo(target);
@@ -42,13 +47,39 @@ namespace Gazon.World
             instance = null;
         }
 
-        public static void Pet(PlayerBuffs who)
+        public static int BoxId => instance != null && instance.box != null ? instance.box.Id : 0;
+        public static bool Petted => instance != null && instance.petted;
+
+        /// <summary>Гость: кот там же, где у хоста. Сам он ничего не решает, только прыгает.</summary>
+        public static void Follow(bool here, int boxId, bool isPetted)
+        {
+            if (!here)
+            {
+                Remove();
+                return;
+            }
+            var target = Box.Find(boxId);
+            if (instance == null)
+            {
+                if (target == null) return; // коробка под ним ещё не приехала, спросим в следующий раз
+                Enter(target);
+            }
+            else if (instance.box != target) instance.HopTo(target);
+            instance.petted = isPetted;
+        }
+
+        public static void Pet(IWorker who)
         {
             if (instance.petted) return;
+            if (Coop.IsGuest)
+            {
+                Errand.Ask(Errand.Verb.Pet);
+                return;
+            }
             instance.petted = true;
             instance.timer = ThinkSeconds;
-            if (who != null) who.GrantDopamine(PetDopamine);
-            GameManager.Instance.Toast("🐈 Мурчит. Дофамин на 45 секунд. Уйдёт, когда закончит думать.", "good");
+            who.GrantDopamine(PetDopamine);
+            who.Tell("🐈 Мурчит. Дофамин на 45 секунд. Уйдёт, когда закончит думать.", "good");
         }
 
         private static Box FindBox(bool ordered)
@@ -84,6 +115,7 @@ namespace Gazon.World
                 return;
             }
 
+            if (Coop.IsGuest) return;
             timer -= Time.deltaTime;
             bool gone = box != null ? box.State != BoxState.OnShelf : !napping; // коробку из-под него забрали
             if (petted || gone)

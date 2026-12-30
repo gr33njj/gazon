@@ -19,9 +19,10 @@ namespace Gazon.World
             Apply(SaveSystem.Load()?.premisesBuilt ?? 0); // в меню за спиной — своё помещение, а не чужое
         }
 
-        public void Apply(int level)
+        /// <param name="thirdWindow">Открыть третье окно, даже если до него ещё не доросли.</param>
+        public void Apply(int level, bool thirdWindow = false)
         {
-            foreach (var part in parts) part.Apply(level);
+            foreach (var part in parts) part.Apply(thirdWindow && part.IsWindow ? Mathf.Max(level, RoomLayout.WindowLevel) : level);
         }
     }
 }

@@ -23,6 +23,9 @@ namespace Gazon.Core
         Garage
     }
 
+    /// <summary>За что сотруднику прилетает лично.</summary>
+    public enum Mishap { Accident, CaughtInToilet, CaughtSmoking }
+
     // UnityEvent<T> сам по себе не показывается в инспекторе — нужен конкретный сериализуемый подкласс.
     [Serializable] public class FloatEvent : UnityEvent<float> { }
     [Serializable] public class IntEvent : UnityEvent<int> { }
@@ -164,6 +167,9 @@ namespace Gazon.Core
             OnToast?.Invoke(Loc.T(message), kind);
         }
 
+        /// <summary>Случилось в зале: видят все, кто на смене.</summary>
+        public void Announce(string message, string kind = "") => Toast(message, kind, shared: true);
+
         // ---------- Экономика ----------
 
         // У гостя кошелёк только на экране: деньги, штрафы и рейтинг считает хост (Follow).
@@ -209,7 +215,7 @@ namespace Gazon.Core
             amount = Mathf.Round(amount * Events.FineMultiplier);
             if (amount <= 0f)
             {
-                Toast(Events.FreeFineToast(reason), "good");
+                Announce(Events.FreeFineToast(reason), "good");
                 return;
             }
             money -= amount;
@@ -217,7 +223,32 @@ namespace Gazon.Core
             OnMoneyChanged?.Invoke(money);
             Sfx.Play(Sound.Fine);
             string text = Loc.T(reason);
-            Toast($"⚠ {text}{(text.EndsWith(".") ? "" : ".")} −{amount:0} ₽", "bad", shared: true);
+            Announce($"⚠ {text}{(text.EndsWith(".") ? "" : ".")} −{amount:0} ₽", "bad");
+        }
+
+        /// <summary>Личный позор сотрудника. Платят из общих, поэтому гость просит хоста.</summary>
+        public void PayForMishap(Mishap mishap)
+        {
+            if (Coop.IsGuest)
+            {
+                Errand.Ask(Errand.Verb.Mishap, (int)mishap);
+                return;
+            }
+            switch (mishap)
+            {
+                case Mishap.Accident:
+                    AddRating(-0.3f);
+                    Fine(50f, "Не дотерпел. Химчистка формы за ваш счёт");
+                    break;
+                case Mishap.CaughtInToilet:
+                    AddRating(-0.1f);
+                    Fine(60f, "Спалили: ПВЗ закрыт, сотрудник «на складе». Жалоба");
+                    break;
+                case Mishap.CaughtSmoking:
+                    AddRating(-0.2f);
+                    Fine(60f, "Спалили на перекуре. Жалоба в поддержку");
+                    break;
+            }
         }
 
         public void AddRating(float delta)
@@ -320,7 +351,7 @@ namespace Gazon.Core
         {
             if (dentForgiven || !Scanner.forgivesDent) return false;
             dentForgiven = true;
-            Toast("📦 МЕРТВЕХ заметил вмятину раньше вас. Штрафа нет.", "good");
+            Announce("📦 МЕРТВЕХ заметил вмятину раньше вас. Штрафа нет.", "good");
             return true;
         }
 
@@ -388,12 +419,14 @@ namespace Gazon.Core
         public static bool RunsWorld => Instance != null && Instance.state == GameState.Play && !Coop.IsGuest;
 
         private string firedFor = "";
+        private bool thirdWindow; // на троих и четверых открывают третье окно, даже если его не купили
         private int shift; // номер смены с запуска игры; у гостя — какую смену хоста уже начали
 
         public ShiftNews News => new ShiftNews
         {
             shift = state == GameState.Menu ? 0 : shift, state = state, day = day, premises = premisesBuilt, money = money, rating = rating,
-            timeLeft = shiftTimeRemaining, purple = purple, eventKey = Events.Current.key
+            timeLeft = shiftTimeRemaining, purple = purple, thirdWindow = thirdWindow,
+            eventKey = Events.Current.key
         };
 
         /// <summary>Гость повторяет за хостом: число, деньги, время и какой сейчас экран.</summary>
@@ -409,13 +442,14 @@ namespace Gazon.Core
                 character = ContentDatabase.GetCharacter(Coop.MyCharacter);
                 premisesBuilt = Mathf.Clamp(news.premises, 0, ContentDatabase.Premises.Count - 1);
                 ShiftReset.Run(keepShelves: false);
-                if (PremisesController.Instance != null) PremisesController.Instance.Apply(premisesBuilt);
+                if (PremisesController.Instance != null) PremisesController.Instance.Apply(premisesBuilt, thirdWindow = news.thirdWindow);
                 Events.Follow(news.eventKey);
                 OnDayChanged?.Invoke(day);
             }
             shiftTimeRemaining = news.timeLeft;
             if (money != news.money)
             {
+                if (news.money > money && !started && state == GameState.Play) Sfx.Play(Sound.Cash);
                 money = news.money;
                 OnMoneyChanged?.Invoke(money);
             }
@@ -428,6 +462,7 @@ namespace Gazon.Core
             if (news.state != GameState.Play) ShiftReset.CancelModals();
             else if (state != GameState.Play) Sfx.Play(Sound.Bell);
             SetState(news.state);
+            if (state == GameState.Play) Events.OpenAsGuest();
         }
 
         public ShiftSheet Sheet
@@ -515,7 +550,8 @@ namespace Gazon.Core
             day = startDay;
             renovated = RepairPending;
             premisesBuilt = premisesLevel;
-            if (PremisesController.Instance != null) PremisesController.Instance.Apply(premisesBuilt);
+            thirdWindow = Coop.PlayerCount > 2;
+            if (PremisesController.Instance != null) PremisesController.Instance.Apply(premisesBuilt, thirdWindow);
             Events.StartShift(day);
             SaveSystem.Write(Snapshot(day));
             shiftTimeRemaining = ShiftDurationForDay(day) + (troikaUpgrade ? 20f : 0f) + home.shiftDeltaSeconds;
@@ -548,16 +584,16 @@ namespace Gazon.Core
             SetState(GameState.Play);
             Sfx.Play(Sound.Bell);
 
-            if (!string.IsNullOrEmpty(home.morning)) Toast(home.morning);
+            if (!string.IsNullOrEmpty(home.morning)) Announce(home.morning);
             if (renovated)
             {
-                Toast(Premises.morning, "good");
-                Toast("📱 GAZON: «Поздравляем с ростом! Аренда выросла вместе с вами»", "warn");
+                Announce(Premises.morning, "good");
+                Announce("📱 GAZON: «Поздравляем с ростом! Аренда выросла вместе с вами»", "warn");
             }
             if (troikaUpgrade)
-                Toast("🚌 Приехал на автобусе. +20 секунд к смене.", "good");
+                Announce("🚌 Приехал на автобусе. +20 секунд к смене.", "good");
             if (Garage.Inspected)
-                Toast("🕵 По залу ходит проверяющий в штатском. Воровать вдвое опаснее.", "warn");
+                Announce("🕵 По залу ходит проверяющий в штатском. Воровать вдвое опаснее.", "warn");
         }
 
         /// <summary>Находка посреди смены: карточка открыта — время стоит.</summary>
@@ -604,7 +640,7 @@ namespace Gazon.Core
             storiesTimer = StoriesInterval;
             if (UnityEngine.Random.value >= 0.25f) return;
             Earn(20f);
-            Toast("🎤 Ваш фристайл попал в сторис. +20 ₽", "good");
+            Announce("🎤 Ваш фристайл попал в сторис. +20 ₽", "good");
         }
 
         /// <summary>MVP: каждые 16-30 сек, 35% шанс случайного абсурдного штрафа.</summary>

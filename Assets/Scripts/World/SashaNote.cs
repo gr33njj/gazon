@@ -1,5 +1,6 @@
 using Gazon.Core;
 using Gazon.Interaction;
+using Gazon.Net;
 using Gazon.Player;
 using UnityEngine;
 
@@ -15,15 +16,28 @@ namespace Gazon.World
         private static SashaNote instance;
 
         public static bool Exists => instance != null;
+        public static Vector3 Position => instance != null ? instance.transform.position : Vector3.zero;
+
+        /// <summary>Гость: записка там же, где у хоста.</summary>
+        public static void Follow(bool exists, Vector3 at)
+        {
+            if (!exists) Remove();
+            else if (instance == null) PlaceAt(at);
+        }
 
         public static void Place()
         {
             if (instance != null) return;
             var rack = RoomLayout.Racks[Random.Range(0, HallRacks)];
             int cell = Random.Range(0, RoomLayout.CellsPerRack);
-            var note = new GameObject("SashaNote");
             // С торца полки, лицом в проход.
-            note.transform.position = new Vector3(rack.X0 + RoomLayout.CellWidth * (cell + 0.5f), Y, rack.Z - 0.05f);
+            PlaceAt(new Vector3(rack.X0 + RoomLayout.CellWidth * (cell + 0.5f), Y, rack.Z - 0.05f));
+        }
+
+        private static void PlaceAt(Vector3 at)
+        {
+            var note = new GameObject("SashaNote");
+            note.transform.position = at;
             note.transform.rotation = Quaternion.Euler(Tilt, 0f, 0f);
             var collider = note.AddComponent<BoxCollider>();
             collider.isTrigger = true;
@@ -57,6 +71,13 @@ namespace Gazon.World
 
         public void Interact(PlayerInteraction player)
         {
+            if (Coop.IsGuest) Errand.Ask(Errand.Verb.Note);
+            else Read();
+        }
+
+        public static void Read()
+        {
+            if (instance == null) return;
             Remove();
             Sfx.Play(Sound.Click);
             GameManager.Instance.Events.ReadNote();
