@@ -12,8 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "Assets"
 # Образцы — .meta, которые записала сама Unity.
-PNG = ASSETS / ("ThirdPatry/Universal Base Characters[Standard]/Universal Base Characters[Standard]/"
-                "Base Characters/Textures/T_Eye_Brown.png.meta")
+PNG = ASSETS / "Art/Textures/wood.png.meta"
 TTF = ASSETS / "TextMesh Pro/Fonts/LiberationSans.ttf.meta"
 TEXT = ("TextScriptImporter:\n  externalObjects: {}\n  userData: \n  assetBundleName: \n"
         "  assetBundleVariant: \n")
