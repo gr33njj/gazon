@@ -51,6 +51,8 @@ namespace Gazon.UI
         private PhoneTab phoneTab;
         private MemeData currentReel;
         private readonly JobSearch jobs = new JobSearch();
+        private readonly PersonalPhone personal = new PersonalPhone();
+        private bool seated; // на унитазе: телефон в руке личный
 
         private void Start()
         {
@@ -239,7 +241,13 @@ namespace Gazon.UI
 
             if (InputLock.PhoneOpen)
             {
-                if (Input.GetKeyDown(KeyCode.F) && phoneTab == PhoneTab.Reels) SwipeReel();
+                if (!Input.GetKeyDown(KeyCode.F)) return;
+                if (seated)
+                {
+                    personal.Next();
+                    Scrolled("personal");
+                }
+                else if (phoneTab == PhoneTab.Reels) SwipeReel();
                 return;
             }
 
@@ -263,6 +271,14 @@ namespace Gazon.UI
             Show(hud.Root, playing && !InputLock.CoopPause);
             if (playing) hud.Refresh(InputLock.AnyOpen ? "" : currentPrompt);
 
+            if (seated != InputLock.ToiletActive)
+            {
+                // Сел — телефон достаётся сам, встал — убирается.
+                seated = InputLock.ToiletActive;
+                Remove(ref phone);
+                if (seated) OpenPhone();
+                else InputLock.PhoneOpen = false;
+            }
             if (InputLock.PhoneOpen && phone == null) BuildPhone();
             if (!InputLock.PhoneOpen && phone != null) Remove(ref phone);
 
@@ -750,6 +766,11 @@ namespace Gazon.UI
         private void OpenPhone()
         {
             InputLock.PhoneOpen = true;
+            if (seated)
+            {
+                personal.Next();
+                return;
+            }
             phoneTab = PhoneTab.Reels;
             currentReel = ContentDatabase.RandomMeme();
             jobs.Refresh();
@@ -784,6 +805,12 @@ namespace Gazon.UI
             var display = UiKit.Stretch("Display", phone, 5f);
             UiKit.Fill(display, new Color32(16, 18, 27, 255), 22f);
 
+            if (seated)
+            {
+                personal.Build(display);
+                PhoneFooter(display, "Личное. За перегородкой никто не осудит.");
+                return;
+            }
             Tab(display, 0, "Рилсы", PhoneTab.Reels);
             Tab(display, 1, "haha.ru", PhoneTab.Jobs);
             Tab(display, 2, "Хавчик", PhoneTab.Food);
@@ -796,9 +823,13 @@ namespace Gazon.UI
             else if (phoneTab == PhoneTab.Food) BuildFood(display);
             else if (phoneTab == PhoneTab.Jobs) jobs.Build(display, PhoneRow, () => Scrolled("haha"));
             else BuildReels(display);
+            PhoneFooter(display, "ПВЗ тем временем живёт своей жизнью.");
+        }
+
+        private static void PhoneFooter(RectTransform display, string joke)
+        {
             new KeyLine("Hint", display, UiKit.Bottom, 0f, 28f, 22f, 13, UiKit.Muted).Set("[Q] убрать телефон");
-            UiKit.Label(UiKit.Rect("Joke", display, UiKit.Bottom, 0f, 8f, 320f, 18f), "ПВЗ тем временем живёт своей жизнью.", 12, UiKit.Muted,
-                TextAnchor.MiddleCenter);
+            UiKit.Label(UiKit.Rect("Joke", display, UiKit.Bottom, 0f, 8f, 320f, 18f), joke, 12, UiKit.Muted, TextAnchor.MiddleCenter);
         }
 
         private void Tab(RectTransform display, int index, string caption, PhoneTab tab)

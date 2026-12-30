@@ -219,6 +219,15 @@ namespace Gazon.Core
     }
 
     [Serializable]
+    public struct PersonalFeedData
+    {
+        public string characterKey;
+        public string app;
+        public string emoji;
+        public string text;
+    }
+
+    [Serializable]
     public struct RejectionData
     {
         public string text;
@@ -234,6 +243,7 @@ namespace Gazon.Core
         public MemeData[] memes;
         public PhoneAppData[] phoneApps;
         public VacancyData[] vacancies;
+        public PersonalFeedData[] personalFeed;
         public RejectionData[] rejections;
         public BabkaItemData[] babkaItems;
         public RankData[] ranks;
@@ -275,6 +285,7 @@ namespace Gazon.Core
                     memes = Array.Empty<MemeData>(),
                     phoneApps = Array.Empty<PhoneAppData>(),
                     vacancies = Array.Empty<VacancyData>(),
+                    personalFeed = Array.Empty<PersonalFeedData>(),
                     rejections = Array.Empty<RejectionData>(),
                     babkaItems = Array.Empty<BabkaItemData>(),
                     ranks = Array.Empty<RankData>(),
@@ -458,6 +469,13 @@ namespace Gazon.Core
         public static IReadOnlyList<VacancyData> Vacancies
         {
             get { EnsureLoaded(); return data.vacancies; }
+        }
+
+        /// <summary>Что в личном телефоне персонажа.</summary>
+        public static List<PersonalFeedData> PersonalFeed(string characterKey)
+        {
+            EnsureLoaded();
+            return data.personalFeed.Where(f => f.characterKey == characterKey).ToList();
         }
 
         public static IReadOnlyList<RejectionData> Rejections

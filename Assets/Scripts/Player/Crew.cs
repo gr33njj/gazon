@@ -53,12 +53,13 @@ namespace Gazon.Player
             return best;
         }
 
+        /// <summary>На работе. Телефон в туалете — личное дело: он достаётся сам, штрафовать за него нечестно.</summary>
         public static bool AnyOnPhone
         {
             get
             {
                 foreach (var m in Members)
-                    if (m.IsOnPhone) return true;
+                    if (m.IsOnPhone && !m.IsAway) return true;
                 return false;
             }
         }

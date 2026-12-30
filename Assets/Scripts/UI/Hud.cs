@@ -426,7 +426,7 @@ namespace Gazon.UI
             if (mc.EyeTarget != null) return "«Глаз Бога»: жми [1–3]";
             if (mc.QteTarget != null) return "Жми показанную клавишу!";
             if (mc.LiftBox != null) return "Тяжёлая! Долби пробел";
-            if (InputLock.ToiletActive) return "Туалет. Рилсы — [Q]";
+            if (InputLock.ToiletActive) return "Туалет. Телефон — [Q]";
             if (InputLock.SmokeActive) return "Перекур. Очередь копит ненависть.";
 
             var carried = PlayerInteraction.Instance != null ? PlayerInteraction.Instance.CarriedBox : null;

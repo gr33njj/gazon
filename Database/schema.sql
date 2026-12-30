@@ -73,6 +73,14 @@ CREATE TABLE rejections (
   text TEXT NOT NULL
 );
 
+CREATE TABLE personal_feed (                -- личный телефон в туалете: у каждого персонажа своё
+  uuid          TEXT PRIMARY KEY REFERENCES entities(uuid),
+  character_key TEXT NOT NULL,               -- characters.key
+  app           TEXT NOT NULL,
+  emoji         TEXT NOT NULL,
+  text          TEXT NOT NULL
+);
+
 CREATE TABLE babka_items (
   uuid          TEXT PRIMARY KEY REFERENCES entities(uuid),
   name          TEXT NOT NULL,

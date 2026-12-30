@@ -56,6 +56,7 @@ def main():
             for r in rows(con, "SELECT emoji, text FROM memes")
         ],
         "phoneApps": [camel(r) for r in rows(con, "SELECT * FROM phone_apps")],
+        "personalFeed": [camel(r) for r in rows(con, "SELECT * FROM personal_feed")],
         "vacancies": [camel(r) for r in rows(con, "SELECT * FROM vacancies")],
         "rejections": [camel(r) for r in rows(con, "SELECT * FROM rejections")],
         "babkaItems": [

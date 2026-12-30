@@ -22,7 +22,7 @@ namespace Gazon.Core
         public static bool AnyOpen => PhoneOpen || BabkaOpen || EyeOpen || QteOpen || SmokeActive || LiftOpen || ToiletActive || Fallen || CoopPause;
 
         /// <summary>Панели с кнопками — на них нужен свободный курсор (см. PlayerController).</summary>
-        public static bool NeedsCursor => PhoneOpen || BabkaOpen || EyeOpen || CoopPause;
+        public static bool NeedsCursor => (PhoneOpen && !ToiletActive) || BabkaOpen || EyeOpen || CoopPause;
 
         public static void ResetAll()
         {

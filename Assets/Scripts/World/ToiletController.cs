@@ -9,7 +9,7 @@ namespace Gazon.World
     /// <summary>
     /// Потребность, с которой не поспоришь: шкала растёт всю смену, на 100% — позор при всех.
     /// Поход в туалет занимает 5 сек, ПВЗ «закрыт», терпение у окон тает вдвое быстрее. Исход: могут
-    /// спалить и пожаловаться, а может повезти с энергетиком и ашкудэ. Сидя можно листать рилсы [Q].
+    /// спалить и пожаловаться, а может повезти с энергетиком и ашкудэ. Сидя листают личный телефон (PersonalPhone).
     /// </summary>
     public class ToiletController : MonoBehaviour
     {
@@ -46,7 +46,7 @@ namespace Gazon.World
             elapsed = 0f;
             InputLock.ToiletActive = true;
             PlayerController.Instance.Sit(RoomLayout.ToiletSeat, 0f, RoomLayout.ToiletEyeHeight);
-            GameManager.Instance.Toast("🚽 ПВЗ «закрыт по техническим причинам». Можно полистать рилсы [Q].", "warn");
+            GameManager.Instance.Toast("🚽 ПВЗ «закрыт по техническим причинам». Телефон сам оказался в руке.", "warn");
         }
 
         /// <summary>Смена кончилась или началась новая.</summary>
