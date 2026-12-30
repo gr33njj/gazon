@@ -805,7 +805,7 @@ namespace Gazon.EditorTools
             ceiling.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
 
             Sign(root, "toilet", new Vector3(cx, 2.55f, 0.03f), Vector3.forward, 1.2f, 0.3f);
-            // Квадратный постер — заглушка: замените файл Assets/Art/Signs/toilet_poster.png своим (квадрат, например 1024×1024).
+            // Квадратный постер — заглушка, как заменить: Docs/Posters.md.
             // Висит на двери изнутри: сидя игрок смотрит прямо на него.
             float leaf = RoomLayout.ToiletDoorX1 - RoomLayout.ToiletDoorX0;
             var door = Group("ToiletDoor", root);
@@ -1116,7 +1116,7 @@ namespace Gazon.EditorTools
                 SetPrivateField(box, "rivalSkins", new[] { Skin(3), Skin(1), Skin(4) });
             }
 
-            foreach (var (field, image) in new[] { ("fragileSticker", "poster_fragile"), ("heavySticker", "heavy") })
+            foreach (var (field, image) in new[] { ("fragileSticker", "fragile"), ("heavySticker", "heavy") })
             {
                 float side = RoomLayout.BoxSize.x / 2f + 0.004f;
                 var sticker = Group(field, root.transform);

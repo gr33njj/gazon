@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Рисует вывески, плакаты, ценники ячеек и плитку пола в Assets/Art/Signs.
 
-Запуск: python3 Tools/art/make_signs.py   (нужен pillow). Стороны — степени двойки,
-чтобы Unity не пережимала текстуры при импорте.
+Запуск: python3 Tools/art/make_signs.py   (нужен pillow). Рисует только то, чего нет: постеры и вывески команда
+меняет на свои (Docs/Posters.md). Перерисовать старое: python3 Tools/art/make_signs.py poster_team dock
+Стороны — степени двойки, чтобы Unity не пережимала текстуры при импорте.
 """
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -13,6 +15,16 @@ OUT = ROOT / "Assets/Art/Signs"
 FONTS = ROOT / "Assets/Resources/Fonts"
 BLUE, PINK, WHITE, DARK = (0, 91, 255), (255, 59, 141), (255, 255, 255), (28, 32, 44)
 ORANGE, PURPLE = (255, 160, 20), (140, 40, 190)
+
+
+REDRAW = set(sys.argv[1:])
+
+
+def save(im, path):
+    if path.exists() and path.stem not in REDRAW:
+        return
+    im.save(path, optimize=True)
+    print("нарисовано:", path.relative_to(ROOT))
 
 
 def font(size, title=True):
@@ -40,7 +52,7 @@ def save_sign(out, name, size, bg, s, fs, fg=WHITE, sub=None, border=None):
     text(d, (w / 2, h * (0.42 if sub else 0.5)), s, fs, fg, w * 0.88)
     if sub:
         text(d, (w / 2, h * 0.8), sub, int(fs * 0.36), fg, w * 0.88, title=False)
-    im.save(out / f"{name}.png", optimize=True)
+    save(im, out / f"{name}.png")
 
 
 EN = {
@@ -109,7 +121,7 @@ def draw_texts(out, racks, tr):
             for c, number in enumerate(order):
                 d.rounded_rectangle((c * 256 + 58, 3, c * 256 + 198, 61), 8, fill=WHITE)
                 text(d, (c * 256 + 128, 32), f"{letter}{number}", 54, BLUE, 130)
-            strip.save(out / f"cells_{i}_{side}.png", optimize=True)
+            save(strip, out / f"cells_{i}_{side}.png")
 
 
     sign("dock", (512, 128), (30, 140, 70), tr("ПРИЁМКА"), 84)
@@ -138,6 +150,7 @@ def draw_texts(out, racks, tr):
     sign("heavy", (256, 256), DARK, tr("16 КГ"), 84, (255, 214, 60), tr("тяжёлое. как жизнь"), (255, 214, 60))
     sign("poster_smile", (512, 512), (255, 214, 60), tr("УЛЫБАЙСЯ!"), 90, DARK, tr("это в брендбуке, п. 14.8"), DARK)
     sign("poster_fine", (512, 512), WHITE, tr("ШТРАФОВ\nНЕТ?"), 100, (215, 40, 40), tr("Штраф."), (215, 40, 40))
+    sign("fragile", (512, 512), (240, 235, 225), tr("ХРУПКОЕ"), 96, (190, 60, 30), tr("бросать нежно"), (190, 60, 30))
     sign("poster_fragile", (512, 512), (240, 235, 225), tr("ХРУПКОЕ"), 96, (190, 60, 30), tr("бросать нежно"), (190, 60, 30))
     sign("poster_team", (512, 512), BLUE, tr("МЫ — СЕМЬЯ"), 80, WHITE, tr("поэтому без отпускных"), WHITE)
     sign("poster_wanted", (512, 512), (232, 214, 170), tr("РОЗЫСК"), 110, DARK, tr("чехол Poco X7 Pro Max 48px"), DARK)
@@ -149,9 +162,7 @@ def main():
     draw_texts(OUT / "en", "ABCDEF", lambda s: EN[s])
     save_sign(OUT, "vilberis", (1024, 128), PURPLE, "VILBERIS", 108)
     save_sign(OUT, "logo", (1024, 256), BLUE, "gazon", 200)
-    # Заглушка: команда заменит на свой постер, поэтому готовый файл не перезаписываем.
-    if not (OUT / "toilet_poster.png").exists():
-        save_sign(OUT, "toilet_poster", (1024, 1024), (232, 120, 60), "МЕСТО\nДЛЯ ПОСТЕРА", 130, WHITE, "замени toilet_poster.png", WHITE)
+    save_sign(OUT, "toilet_poster", (1024, 1024), (232, 120, 60), "МЕСТО\nДЛЯ ПОСТЕРА", 130, WHITE, "замени toilet_poster.png", WHITE)
 
     tile = Image.new("RGB", (256, 256), (226, 220, 206))
     d = ImageDraw.Draw(tile)
@@ -160,13 +171,13 @@ def main():
     for p in (0, 128):
         d.line((p, 0, p, 255), fill=(188, 181, 166), width=2)
         d.line((0, p, 255, p), fill=(188, 181, 166), width=2)
-    tile.save(OUT / "floor.png", optimize=True)
+    save(tile, OUT / "floor.png")
 
     stripes = Image.new("RGB", (128, 128), (250, 205, 20))
     d = ImageDraw.Draw(stripes)
     for k in range(-128, 256, 64):
         d.polygon([(k, 128), (k + 32, 128), (k + 160, 0), (k + 128, 0)], fill=DARK)
-    stripes.save(OUT / "hazard.png", optimize=True)
+    save(stripes, OUT / "hazard.png")
 
 
 if __name__ == "__main__":
