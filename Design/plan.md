@@ -54,9 +54,8 @@
 3. Клиенты после обеда. Предложение из 43: ждут, но в первые секунды теряют терпение быстрее.
 4. Голод — вторая шкала рядом с туалетом. Предложение: растёт медленнее туалета, чтобы не бегать туда-сюда всю смену.
 
-## Старые Issues: сделано, но не закрыто
-Закрываем с согласия команды. В 34 город замедлил вид из-за стойки на 1,5–2 мс, в зале скорость прежняя.
-- Механики и требования: [24](https://github.com/gr33njj/gazon/issues/24) тяжёлый заказ, [25](https://github.com/gr33njj/gazon/issues/25) поздняя поставка, [26](https://github.com/gr33njj/gazon/issues/26) дом после смены (дальше его меняет 39), [27](https://github.com/gr33njj/gazon/issues/27) туалет,
-  [28](https://github.com/gr33njj/gazon/issues/28) еда и расходники, [29](https://github.com/gr33njj/gazon/issues/29) английский.
-- Картинка и интерфейс: [15](https://github.com/gr33njj/gazon/issues/15), [16](https://github.com/gr33njj/gazon/issues/16), [17](https://github.com/gr33njj/gazon/issues/17), [18](https://github.com/gr33njj/gazon/issues/18), [19](https://github.com/gr33njj/gazon/issues/19), [20](https://github.com/gr33njj/gazon/issues/20), [34](https://github.com/gr33njj/gazon/issues/34), [35](https://github.com/gr33njj/gazon/issues/35), [36](https://github.com/gr33njj/gazon/issues/36).
-- Остаются открытыми: [30](https://github.com/gr33njj/gazon/issues/30) мультиплеер, [31](https://github.com/gr33njj/gazon/issues/31) интерфейс, [32](https://github.com/gr33njj/gazon/issues/32) вылеты, [33](https://github.com/gr33njj/gazon/issues/33) лужи, [37](https://github.com/gr33njj/gazon/issues/37) старые модели.
+## Старые Issues
+30.12 закрыты как сделанные: 15–20, 24–29, 34–36. Дом после смены (26) дальше меняет 39. По 34: город замедлил вид из-за стойки
+на 1,5–2 мс, в зале скорость прежняя.
+
+Остаются открытыми: [30](https://github.com/gr33njj/gazon/issues/30) мультиплеер, [31](https://github.com/gr33njj/gazon/issues/31) интерфейс, [32](https://github.com/gr33njj/gazon/issues/32) вылеты, [33](https://github.com/gr33njj/gazon/issues/33) лужи, [37](https://github.com/gr33njj/gazon/issues/37) старые модели.
