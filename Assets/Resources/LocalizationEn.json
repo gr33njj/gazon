@@ -133,6 +133,290 @@
    "en": "Reels"
   },
   {
+   "ru": "haha.ru",
+   "en": "haha.ru"
+  },
+  {
+   "ru": "К сожалению, мы не готовы пригласить вас на следующий этап. На этот тоже.",
+   "en": "Unfortunately, we cannot invite you to the next stage. Or to this one."
+  },
+  {
+   "ru": "Отклик просмотрен. На этом хорошие новости закончились.",
+   "en": "Application viewed. That was the end of the good news."
+  },
+  {
+   "ru": "Резюме поднято в поиске. Теперь вас не берут чаще.",
+   "en": "Your resume was boosted. Now more people turn you down."
+  },
+  {
+   "ru": "Вакансии рядом с вами. Работы рядом нет",
+   "en": "Jobs near you. No work near you"
+  },
+  {
+   "ru": "Ваше резюме видят все. Всем всё равно.",
+   "en": "Everyone can see your resume. Nobody cares."
+  },
+  {
+   "ru": "Отклик просмотрен: отказ",
+   "en": "Application viewed: rejected"
+  },
+  {
+   "ru": "Откликов: {0}   Приглашений: 0",
+   "en": "Applied: {0}   Invited: 0"
+  },
+  {
+   "ru": "Откликнуться",
+   "en": "Apply"
+  },
+  {
+   "ru": "Грузчик-аналитик",
+   "en": "Loader-Analyst"
+  },
+  {
+   "ru": "ООО «Рога и логистика»",
+   "en": "Hooves & Logistics Ltd."
+  },
+  {
+   "ru": "от 0 до 200 000 ₽",
+   "en": "from 0 to 200,000 ₽"
+  },
+  {
+   "ru": "Вы подняли 40 кг, но не подняли вопрос.",
+   "en": "You lifted 40 kg but never raised a question."
+  },
+  {
+   "ru": "Менеджер без опыта",
+   "en": "Entry-Level Manager"
+  },
+  {
+   "ru": "Опыт работы от 6 лет",
+   "en": "6+ years required"
+  },
+  {
+   "ru": "45 000 ₽",
+   "en": "45,000 ₽"
+  },
+  {
+   "ru": "Опыта у вас нет. А нам нужно, чтобы его не было уже шесть лет.",
+   "en": "You have no experience. We need someone who has had none for six years."
+  },
+  {
+   "ru": "Джун-разработчик",
+   "en": "Junior Developer"
+  },
+  {
+   "ru": "Стартап в подвале",
+   "en": "A startup in a basement"
+  },
+  {
+   "ru": "печеньки",
+   "en": "paid in cookies"
+  },
+  {
+   "ru": "Ищем джуна с опытом синьора и запросами стажёра.",
+   "en": "We want a junior with a senior's experience and an intern's demands."
+  },
+  {
+   "ru": "Тайный покупатель",
+   "en": "Mystery Shopper"
+  },
+  {
+   "ru": "Сеть «Пятачок»",
+   "en": "Piglet Stores"
+  },
+  {
+   "ru": "30 000 ₽",
+   "en": "30,000 ₽"
+  },
+  {
+   "ru": "Вас раскрыли: вы откликнулись под своим именем.",
+   "en": "Your cover is blown: you applied under your real name."
+  },
+  {
+   "ru": "Водитель погрузчика",
+   "en": "Forklift Driver"
+  },
+  {
+   "ru": "Склад, три часа пешком",
+   "en": "Warehouse, a three-hour walk"
+  },
+  {
+   "ru": "60 000 ₽ на руки",
+   "en": "60,000 ₽ take-home"
+  },
+  {
+   "ru": "Погрузчик выбрал другого кандидата.",
+   "en": "The forklift chose another candidate."
+  },
+  {
+   "ru": "Оператор колл-центра",
+   "en": "Call Center Agent"
+  },
+  {
+   "ru": "Банк «Надёжный, честно»",
+   "en": "Reliable Bank, Honestly"
+  },
+  {
+   "ru": "оклад + крики",
+   "en": "salary + yelling"
+  },
+  {
+   "ru": "Ваш отклик очень важен для нас. Оставайтесь на линии.",
+   "en": "Your application is very important to us. Please stay on the line."
+  },
+  {
+   "ru": "Директор по счастью",
+   "en": "Chief Happiness Officer"
+  },
+  {
+   "ru": "Офис без окон",
+   "en": "An office with no windows"
+  },
+  {
+   "ru": "платим счастьем",
+   "en": "paid in happiness"
+  },
+  {
+   "ru": "Мы искали кого-то счастливее. Не нашли, но и вас не возьмём.",
+   "en": "We wanted someone happier. Found nobody, and still not you."
+  },
+  {
+   "ru": "Сотрудник ПВЗ",
+   "en": "Pickup Point Clerk"
+  },
+  {
+   "ru": "ПВЗ через дорогу",
+   "en": "Pickup point across the road"
+  },
+  {
+   "ru": "на 500 ₽ больше",
+   "en": "500 ₽ more"
+  },
+  {
+   "ru": "Позвонили вашему начальнику. Говорит, вы сейчас в телефоне.",
+   "en": "We called your boss. Apparently you are on your phone right now."
+  },
+  {
+   "ru": "Курьер мечты",
+   "en": "Dream Courier"
+  },
+  {
+   "ru": "Доставка «Ещё вчера»",
+   "en": "Yesterday Delivery"
+  },
+  {
+   "ru": "за каждый целый заказ",
+   "en": "per box that survives"
+  },
+  {
+   "ru": "Курьер с вашим отказом уже выехал.",
+   "en": "The courier with your rejection is already on the way."
+  },
+  {
+   "ru": "Блогер на окладе",
+   "en": "Salaried Influencer"
+  },
+  {
+   "ru": "Агентство «Охваты»",
+   "en": "Big Reach Agency"
+  },
+  {
+   "ru": "бартер: носки",
+   "en": "barter: socks"
+  },
+  {
+   "ru": "Ваш охват — три человека, и один из них мама.",
+   "en": "Your reach is three people, and one of them is your mom."
+  },
+  {
+   "ru": "Охранник склада",
+   "en": "Warehouse Guard"
+  },
+  {
+   "ru": "ЧОП «Сон»",
+   "en": "Deep Sleep Security"
+  },
+  {
+   "ru": "сутки через сутки",
+   "en": "24 on, 24 off"
+  },
+  {
+   "ru": "Проспали ваш отклик. Вы бы вписались.",
+   "en": "We slept through your application. You would have fit right in."
+  },
+  {
+   "ru": "Спец на все руки",
+   "en": "Generalist"
+  },
+  {
+   "ru": "Фирма «Сами не знаем»",
+   "en": "We're Not Sure Either Inc."
+  },
+  {
+   "ru": "договорная",
+   "en": "negotiable"
+  },
+  {
+   "ru": "Договориться не удалось. Мы даже не начинали.",
+   "en": "Negotiations failed. We never started them."
+  },
+  {
+   "ru": "Выбрали другого кандидата. Его не существует, но он сильнее.",
+   "en": "We went with another candidate. He does not exist, but he is stronger."
+  },
+  {
+   "ru": "Ваше резюме прочитал робот. Роботу не понравилось.",
+   "en": "A robot read your resume. The robot did not like it."
+  },
+  {
+   "ru": "Мы вам перезвоним. Это не обещание, это жанр.",
+   "en": "We will call you back. Not a promise, just a genre."
+  },
+  {
+   "ru": "Вакансия закрыта в 2019 году. Висит для красоты.",
+   "en": "This job closed in 2019. We keep it up for decoration."
+  },
+  {
+   "ru": "Спасибо за интерес к нашей компании! Он не взаимный.",
+   "en": "Thank you for your interest in our company! It is not mutual."
+  },
+  {
+   "ru": "Отказ отправлен раньше отклика. Работаем на опережение.",
+   "en": "The rejection went out before you applied. We are proactive."
+  },
+  {
+   "ru": "Для отказа нужен опыт отказов от трёх лет. Копите.",
+   "en": "A rejection requires three years of rejections. Keep going."
+  },
+  {
+   "ru": "Дружный коллектив проголосовал. Дружно против.",
+   "en": "Our friendly team took a vote. A friendly no."
+  },
+  {
+   "ru": "Вы не сдали тестовое на 40 часов. Мы его ещё не присылали.",
+   "en": "You failed the 40-hour test task. We have not sent it yet."
+  },
+  {
+   "ru": "Место занял племянник директора. Он тоже не рад.",
+   "en": "The director's nephew got it. He is not happy either."
+  },
+  {
+   "ru": "Работодатель открыл ваше резюме и закрыл глаза.",
+   "en": "The employer opened your resume and closed his eyes."
+  },
+  {
+   "ru": "Мы сохраним ваше резюме в базе. База у нас под столом.",
+   "en": "We will keep your resume on file. The file is under the desk."
+  },
+  {
+   "ru": "Вы слишком хороши, чтобы столько не получать.",
+   "en": "You are too qualified to be paid this little."
+  },
+  {
+   "ru": "Ищем стрессоустойчивых. Вы открыли это письмо и вздохнули.",
+   "en": "We need people who handle stress. You opened this and sighed."
+  },
+  {
    "ru": "Хавчик",
    "en": "Snacks"
   },
@@ -1025,8 +1309,8 @@
    "en": "😴 Nothing left to smile with. Scroll some reels [Q]"
   },
   {
-   "ru": "💊 Дофамин! Улыбка доступна по [R] (45с)",
-   "en": "💊 Dopamine! Smile unlocked on [R] (45s)"
+   "ru": "💊 Дофамин! Улыбка доступна по [R] ({0}с)",
+   "en": "💊 Dopamine! Smile unlocked on [R] ({0}s)"
   },
   {
    "ru": "📦 Клиент ушёл без заказа. Верни в ячейку {0}",

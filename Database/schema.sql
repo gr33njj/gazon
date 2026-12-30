@@ -52,6 +52,27 @@ CREATE TABLE memes (
   text          TEXT NOT NULL
 );
 
+CREATE TABLE phone_apps (                   -- что листают в телефоне ради дофамина
+  uuid             TEXT PRIMARY KEY REFERENCES entities(uuid),
+  key              TEXT NOT NULL UNIQUE,
+  dopamine_chance  REAL NOT NULL,            -- за один свайп или отклик
+  dopamine_seconds INTEGER NOT NULL
+);
+
+CREATE TABLE vacancies (                    -- haha.ru: на первый отклик отвечают rejection, дальше — случайным из rejections
+  uuid      TEXT PRIMARY KEY REFERENCES entities(uuid),
+  emoji     TEXT NOT NULL,
+  title     TEXT NOT NULL,
+  company   TEXT NOT NULL,
+  salary    TEXT NOT NULL,
+  rejection TEXT NOT NULL
+);
+
+CREATE TABLE rejections (
+  uuid TEXT PRIMARY KEY REFERENCES entities(uuid),
+  text TEXT NOT NULL
+);
+
 CREATE TABLE babka_items (
   uuid          TEXT PRIMARY KEY REFERENCES entities(uuid),
   name          TEXT NOT NULL,

@@ -201,6 +201,30 @@ namespace Gazon.Core
     }
 
     [Serializable]
+    public struct PhoneAppData
+    {
+        public string key;
+        public float dopamineChance;
+        public int dopamineSeconds;
+    }
+
+    [Serializable]
+    public struct VacancyData
+    {
+        public string emoji;
+        public string title;
+        public string company;
+        public string salary;
+        public string rejection;
+    }
+
+    [Serializable]
+    public struct RejectionData
+    {
+        public string text;
+    }
+
+    [Serializable]
     internal class GameContentFile
     {
         public CustomerArchetypeData[] customerArchetypes;
@@ -208,6 +232,9 @@ namespace Gazon.Core
         public ShopUpgradeData[] shopUpgrades;
         public FineData[] fines;
         public MemeData[] memes;
+        public PhoneAppData[] phoneApps;
+        public VacancyData[] vacancies;
+        public RejectionData[] rejections;
         public BabkaItemData[] babkaItems;
         public RankData[] ranks;
         public CameraFrameData[] cameraFrames;
@@ -246,6 +273,9 @@ namespace Gazon.Core
                     shopUpgrades = Array.Empty<ShopUpgradeData>(),
                     fines = Array.Empty<FineData>(),
                     memes = Array.Empty<MemeData>(),
+                    phoneApps = Array.Empty<PhoneAppData>(),
+                    vacancies = Array.Empty<VacancyData>(),
+                    rejections = Array.Empty<RejectionData>(),
                     babkaItems = Array.Empty<BabkaItemData>(),
                     ranks = Array.Empty<RankData>(),
                     cameraFrames = Array.Empty<CameraFrameData>(),
@@ -416,6 +446,23 @@ namespace Gazon.Core
             EnsureLoaded();
             if (data.memes.Length == 0) return default;
             return data.memes[UnityEngine.Random.Range(0, data.memes.Length)];
+        }
+
+        /// <summary>Нет такого приложения — без дофамина.</summary>
+        public static PhoneAppData GetPhoneApp(string key)
+        {
+            EnsureLoaded();
+            return Array.Find(data.phoneApps, a => a.key == key);
+        }
+
+        public static IReadOnlyList<VacancyData> Vacancies
+        {
+            get { EnsureLoaded(); return data.vacancies; }
+        }
+
+        public static IReadOnlyList<RejectionData> Rejections
+        {
+            get { EnsureLoaded(); return data.rejections; }
         }
 
         public static BabkaItemData RandomBabkaItem(BabkaItemData? exclude = null)

@@ -47,9 +47,10 @@ namespace Gazon.UI
 
         private string currentPrompt = "";
         private string firedReason = "";
-        private enum PhoneTab { Reels, Food, Shop, Scanner, Premises }
+        private enum PhoneTab { Reels, Jobs, Food, Shop, Scanner, Premises }
         private PhoneTab phoneTab;
         private MemeData currentReel;
+        private readonly JobSearch jobs = new JobSearch();
 
         private void Start()
         {
@@ -751,16 +752,24 @@ namespace Gazon.UI
             InputLock.PhoneOpen = true;
             phoneTab = PhoneTab.Reels;
             currentReel = ContentDatabase.RandomMeme();
+            jobs.Refresh();
         }
 
         private void SwipeReel()
         {
             currentReel = ContentDatabase.RandomMeme();
+            Scrolled("reels");
+        }
+
+        /// <summary>Свайп или отклик: иногда даёт дофамин, у каждого приложения свой шанс (таблица phone_apps).</summary>
+        private void Scrolled(string appKey)
+        {
             Sfx.Play(Sound.Swipe);
-            if (UnityEngine.Random.value < 0.2f)
+            var app = ContentDatabase.GetPhoneApp(appKey);
+            if (UnityEngine.Random.value < app.dopamineChance)
             {
-                PlayerBuffs.Instance.GrantDopamine(45f);
-                GameManager.Instance.Toast("💊 Дофамин! Улыбка доступна по [R] (45с)", "good");
+                PlayerBuffs.Instance.GrantDopamine(app.dopamineSeconds);
+                GameManager.Instance.Toast(Phrase.F("💊 Дофамин! Улыбка доступна по [R] ({0}с)", app.dopamineSeconds), "good");
             }
             BuildPhone();
         }
@@ -776,14 +785,16 @@ namespace Gazon.UI
             UiKit.Fill(display, new Color32(16, 18, 27, 255), 22f);
 
             Tab(display, 0, "Рилсы", PhoneTab.Reels);
-            Tab(display, 1, "Хавчик", PhoneTab.Food);
-            Tab(display, 2, "Донат", PhoneTab.Shop);
-            Tab(display, 3, "Сканер", PhoneTab.Scanner);
-            Tab(display, 4, "Ремонт", PhoneTab.Premises);
+            Tab(display, 1, "haha.ru", PhoneTab.Jobs);
+            Tab(display, 2, "Хавчик", PhoneTab.Food);
+            Tab(display, 3, "Донат", PhoneTab.Shop);
+            Tab(display, 4, "Сканер", PhoneTab.Scanner);
+            Tab(display, 5, "Ремонт", PhoneTab.Premises);
             if (phoneTab == PhoneTab.Shop) BuildShop(display);
             else if (phoneTab == PhoneTab.Scanner) BuildScanner(display);
             else if (phoneTab == PhoneTab.Premises) BuildPremises(display);
             else if (phoneTab == PhoneTab.Food) BuildFood(display);
+            else if (phoneTab == PhoneTab.Jobs) jobs.Build(display, PhoneRow, () => Scrolled("haha"));
             else BuildReels(display);
             new KeyLine("Hint", display, UiKit.Bottom, 0f, 28f, 22f, 13, UiKit.Muted).Set("[Q] убрать телефон");
             UiKit.Label(UiKit.Rect("Joke", display, UiKit.Bottom, 0f, 8f, 320f, 18f), "ПВЗ тем временем живёт своей жизнью.", 12, UiKit.Muted,
@@ -793,7 +804,7 @@ namespace Gazon.UI
         private void Tab(RectTransform display, int index, string caption, PhoneTab tab)
         {
             bool active = phoneTab == tab;
-            UiKit.Button(UiKit.Rect("Tab", display, UiKit.TopLeft, 9f + index * 65f, -12f, 62f, 38f), caption, 12,
+            UiKit.Button(UiKit.Rect("Tab", display, UiKit.TopLeft, 8f + index * 54.5f, -12f, 52f, 38f), caption, 11,
                 active ? UiKit.Accent : UiKit.Soft, active ? Color.white : UiKit.Ink, () =>
                 {
                     phoneTab = tab;

@@ -26,7 +26,7 @@
 
 | Очередь | Issue | Что | Размер | Зависит от |
 |---|---|---|---|---|
-| 1 | [40](https://github.com/gr33njj/gazon/issues/40) | Вкладка телефона haha.ru: отклики без ответа | маленькая | — |
+| 1 | [40](https://github.com/gr33njj/gazon/issues/40) | Вкладка телефона haha.ru: отклики без ответа — **сделано, в Unity не проверено** | маленькая | — |
 | 2 | [42](https://github.com/gr33njj/gazon/issues/42) | В туалете — личный телефон персонажа | маленькая | — |
 | 3 | [41](https://github.com/gr33njj/gazon/issues/41) | Два сервиса с рилсами, платный за VPN | средняя | — |
 | 4 | [44](https://github.com/gr33njj/gazon/issues/44) + [45](https://github.com/gr33njj/gazon/issues/45) | Тиктокеры снимают в зале, работает одно окно; приходят только к тем, у кого есть VPN | средняя | 41 |
