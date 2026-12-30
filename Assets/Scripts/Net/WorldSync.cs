@@ -14,7 +14,7 @@ namespace Gazon.Net
     /// </summary>
     public static class WorldSync
     {
-        private enum Thing : byte { Box, Customer, Steps, Puddle, Hall }
+        private enum Thing : byte { Box, Customer, Steps, Puddle, Hall, Clock }
 
         private const float Every = 0.08f;
 
@@ -25,6 +25,11 @@ namespace Gazon.Net
         private static readonly BinaryWriter Writer = new BinaryWriter(Buffer);
         private static readonly byte[] Nothing = new byte[0];
         private static float timer;
+
+        /// <summary>Гость: по этим часам идут клиенты.</summary>
+        public static RemoteClock Clock { get; } = new RemoteClock();
+        /// <summary>Гость: когда у хоста было то, что приходит сейчас.</summary>
+        public static float HeardTime { get; private set; }
 
         /// <summary>Началась смена: у гостей зал уже пуст.</summary>
         public static void Reset()
@@ -45,9 +50,10 @@ namespace Gazon.Net
         {
             timer -= dt;
             if (timer > 0f) return;
-            timer = Every;
+            timer = Mathf.Max(0f, timer + Every); // остаток не теряем: пакеты уходят ровнее
 
             Seen.Clear();
+            Tell(Thing.Clock, 0, StoreClock); // первым: остальное — на это время
             // Порядок важен: клиент ссылается на свою коробку.
             foreach (var box in Box.All)
                 if (box.Id != 0 && box.State != BoxState.HandedOver) Tell(Thing.Box, box.Id, box.Store);
@@ -70,6 +76,8 @@ namespace Gazon.Net
                 if (key.Item1 != Thing.Steps) Coop.SendThing((byte)key.Item1, key.Item2, null);
             }
         }
+
+        private static void StoreClock(BinaryWriter writer) => writer.Write(Time.time);
 
         /// <summary>Чего в зале по одному: курьер, урна, записка, кот — и что сейчас идёт.</summary>
         private static void StoreHall(BinaryWriter writer)
@@ -156,6 +164,12 @@ namespace Gazon.Net
                         if (puddle != null) puddle.Dry();
                     }
                     else if (puddle == null) Puddle.Follow(id, reader);
+                    break;
+                case Thing.Clock:
+                    float time = reader.ReadSingle();
+                    if (float.IsNaN(time) || float.IsInfinity(time)) throw new FormatException("не время");
+                    HeardTime = time;
+                    Clock.Hear(time);
                     break;
                 case Thing.Hall:
                     FollowHall(reader);

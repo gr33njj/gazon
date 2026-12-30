@@ -320,7 +320,7 @@ namespace Gazon.UI
                 var root = nameTags[i].Root;
                 var view = camera != null && i < Colleague.All.Count
                     ? camera.WorldToViewportPoint(Colleague.All[i].HeadPosition + Vector3.up * 0.4f) : Vector3.zero;
-                bool visible = view.z > 0.3f && view.x > 0f && view.x < 1f && view.y > 0f && view.y < 1f;
+                bool visible = view.z > 0.3f && !Colleague.All[i].Hidden && view.x > 0f && view.x < 1f && view.y > 0f && view.y < 1f;
                 root.gameObject.SetActive(visible);
                 if (!visible) continue;
                 nameTags[i].Set(Colleague.All[i].Name);

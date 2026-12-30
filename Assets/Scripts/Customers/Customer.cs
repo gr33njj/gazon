@@ -644,15 +644,12 @@ namespace Gazon.Customers
         // ---------- Кооператив ----------
 
         private const byte NoWindow = 255;
-        private const float CatchUp = 0.12f;     // чуть длиннее паузы между пакетами
-        private const float TeleportFrom = 4f;
 
         [System.Flags]
         private enum Doing : byte { Outside = 1, Seated = 2, Fallen = 4 }
 
         private bool mirror; // копия клиента хоста, сама ничего не решает
-        private Vector3 stepFrom, stepTo;
-        private float yawFrom, yawTo, stepProgress = 1f;
+        private readonly SmoothPath path = new SmoothPath();
 
         /// <summary>Кто это и что ему нужно: меняется редко.</summary>
         public void Store(BinaryWriter writer)
@@ -739,8 +736,8 @@ namespace Gazon.Customers
 
         public void FollowSteps(BinaryReader reader)
         {
-            stepTo = new Vector3(reader.ReadInt16(), reader.ReadInt16(), reader.ReadInt16()) / 100f;
-            yawTo = reader.ReadByte() / 256f * 360f;
+            var position = new Vector3(reader.ReadInt16(), reader.ReadInt16(), reader.ReadInt16()) / 100f;
+            path.Add(WorldSync.HeardTime, position, reader.ReadByte() / 256f * 360f);
             Patience = reader.ReadByte() / 255f * MaxPatience;
             var doing = (Doing)reader.ReadByte();
 
@@ -755,24 +752,13 @@ namespace Gazon.Customers
                 Sfx.Play(Sound.Slip);
             }
 
-            stepFrom = transform.position;
-            yawFrom = transform.eulerAngles.y;
-            stepProgress = (stepTo - stepFrom).sqrMagnitude < TeleportFrom * TeleportFrom ? 0f : 1f;
-            if (stepProgress >= 1f) PlaceStep();
+            path.Place(transform, WorldSync.Clock.Now); // только что созданный не должен мелькнуть посреди зала
         }
 
         private void Mirror()
         {
             if (Fallen) Lie();
-            if (stepProgress >= 1f) return;
-            stepProgress = Mathf.Min(1f, stepProgress + Time.unscaledDeltaTime / CatchUp);
-            PlaceStep();
-        }
-
-        private void PlaceStep()
-        {
-            transform.position = Vector3.Lerp(stepFrom, stepTo, stepProgress);
-            transform.rotation = Quaternion.Euler(0f, Mathf.LerpAngle(yawFrom, yawTo, stepProgress), 0f);
+            path.Place(transform, WorldSync.Clock.Now);
         }
 
         /// <summary>Убрать без последствий: у хоста его больше нет или началась новая смена.</summary>

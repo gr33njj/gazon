@@ -28,9 +28,9 @@ namespace Gazon.Net
     public class Coop : MonoBehaviour
     {
         public const int MaxPlayers = 4, DefaultPort = 7777;
-        private const int Protocol = 3; // менять при любой правке пакетов: разные версии друг друга не поймут
+        private const int Protocol = 4; // менять при любой правке пакетов: разные версии друг друга не поймут
         private const float PoseEvery = 1f / 15f, NewsEvery = 0.25f;
-        private const float SilenceLimit = 15f, ConnectLimit = 8f, HelloLimit = 5f;
+        private const float SilenceLimit = 30f, ConnectLimit = 8f, HelloLimit = 5f;
         private const float LoadPerMate = 0.6f; // настолько чаще клиенты и больше коробок за каждого напарника
         private const byte HostId = 0;
 
@@ -225,7 +225,7 @@ namespace Gazon.Net
             poseTimer -= Time.unscaledDeltaTime;
             if (poseTimer <= 0f)
             {
-                poseTimer = PoseEvery;
+                poseTimer = Mathf.Max(0f, poseTimer + PoseEvery);
                 SendMyPose();
             }
             host?.Flush();
