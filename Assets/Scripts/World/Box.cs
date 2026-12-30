@@ -2,7 +2,9 @@ using System.Collections.Generic;
 using Gazon.Core;
 using Gazon.Customers;
 using Gazon.Interaction;
+using Gazon.Net;
 using Gazon.Player;
+using System.IO;
 using UnityEngine;
 
 namespace Gazon.World
@@ -24,6 +26,18 @@ namespace Gazon.World
     public class Box : MonoBehaviour, IInteractable
     {
         private static readonly List<Box> AllBoxes = new List<Box>();
+        private static int lastId;
+
+        public static IReadOnlyList<Box> All => AllBoxes;
+        /// <summary>Номер один и тот же на всех компьютерах, выдаёт хост. 0 — уже исчезла.</summary>
+        public int Id { get; private set; }
+
+        public static Box Find(int id)
+        {
+            foreach (var box in AllBoxes)
+                if (box.Id == id) return box;
+            return null;
+        }
 
         [SerializeField] private BoxState state = BoxState.Dock;
         [SerializeField] private ShelfCell assignedCell;
@@ -42,6 +56,7 @@ namespace Gazon.World
         private Vector3 flightFrom;
         private Vector3 flightTo;
         private float flightTime = 1f;
+        private float flightDelay;
         private float dockTimer;
         private bool dockFined;
 
@@ -64,12 +79,21 @@ namespace Gazon.World
         private float personTimer;
         private Quaternion visualRotation;
 
+        private int skin;
+
         private void Awake()
+        {
+            Id = ++lastId;
+            WearSkin(-1);
+        }
+
+        /// <param name="wanted">-1 — любой.</param>
+        private void WearSkin(int wanted)
         {
             // Чужих посылок на пункте не бывает: у каждого пункта свои.
             var own = GameManager.Instance != null && GameManager.Instance.Purple ? rivalSkins : skins;
             if (own == null || own.Length == 0 || visual == null) return;
-            visual.GetComponentInChildren<Renderer>().sharedMaterial = own[Random.Range(0, own.Length)];
+            visual.GetComponentInChildren<Renderer>().sharedMaterial = own[skin = wanted < 0 ? Random.Range(0, own.Length) : wanted % own.Length];
         }
 
         private void OnEnable() => AllBoxes.Add(this);
@@ -84,15 +108,22 @@ namespace Gazon.World
             foreach (var box in AllBoxes.ToArray()) // копия: Destroy сразу убирает коробку из AllBoxes (OnDisable)
             {
                 box.OrderedBy = null;
-                if (!keepShelves || box.state != BoxState.OnShelf) Destroy(box.gameObject);
+                if (keepShelves && box.state == BoxState.OnShelf) continue;
+                box.Id = 0;
+                Destroy(box.gameObject);
             }
         }
 
         private void Update()
         {
             UpdateFlight();
-            UpdateCancelledOrder();
             UpdatePerson();
+            if (mirror)
+            {
+                FollowHands(); // напарник мог появиться позже коробки у него в руках
+                return;
+            }
+            UpdateCancelledOrder();
 
             // «Просрочена приёмка»: в MVP 35 сек и штраф за каждую коробку, из-за чего с 7–10-го дня смена шла в минус.
             // Теперь 60 сек (у Лёхи 75), не чаще штрафа в 20 сек, а пока полки забиты, время стоит.
@@ -100,7 +131,7 @@ namespace Gazon.World
             if (state != BoxState.Dock || isLate) return;
             if (dockFined || ShelfCell.FindFreeCell() == null) return;
             dockTimer += Time.deltaTime;
-            if (dockTimer > GameManager.Instance.Character.dockSeconds)
+            if (dockTimer > Crew.Best(c => c.dockSeconds))
             {
                 dockFined = true;
                 if (Time.time < nextDockFine) return;
@@ -115,6 +146,7 @@ namespace Gazon.World
             flightFrom = from;
             flightTo = to;
             flightTime = -delay;
+            flightDelay = delay;
             transform.position = from;
         }
 
@@ -140,7 +172,7 @@ namespace Gazon.World
             if (cell == null) return;
             cell.Reserve();
             assignedCell = cell;
-            GameManager.Instance.Toast(Loc.F("📦 Клиент ушёл без заказа. Верни в ячейку {0}", cell.Label), "warn");
+            holder?.Tell(Loc.F("📦 Клиент ушёл без заказа. Верни в ячейку {0}", cell.Label), "warn");
         }
 
         public void PutPersonInside()
@@ -244,6 +276,7 @@ namespace Gazon.World
         public void Dent()
         {
             if (isDented) return;
+            if (Coop.IsGuest) Errand.Ask(Errand.Verb.Dent);
             isDented = true;
             Squash();
         }
@@ -329,7 +362,7 @@ namespace Gazon.World
         {
             if (Cat.IsOn(this))
             {
-                Cat.Pet(player.GetComponent<PlayerBuffs>());
+                Cat.Pet(player);
                 return;
             }
             if (!CanBeTaken)
@@ -338,14 +371,19 @@ namespace Gazon.World
                     GameManager.Instance.Toast("Стеллажи забиты! Освободи ячейки.", "warn");
                 return;
             }
-            if (isHeavy) MinigameController.Instance.StartLift(this, player);
+            if (isHeavy) MinigameController.Instance.StartLift(this);
             else Take(player);
         }
 
         /// <summary>Коробка уходит в руки. Для тяжёлой вызывается после удачного подъёма (MinigameController).</summary>
-        public void Take(PlayerInteraction player)
+        public void Take(IWorker who)
         {
-            if (!CanBeTaken) return;
+            if (!CanBeTaken || who.CarriedBox != null) return;
+            if (Coop.IsGuest)
+            {
+                Errand.Ask(Errand.Verb.Take, Id);
+                return;
+            }
             ShelfCell target = null;
             if (state == BoxState.Dock)
             {
@@ -357,7 +395,155 @@ namespace Gazon.World
                 assignedCell.Release();
             }
             PickUp(target);
-            player.PickUpBox(this);
+            holder = who;
+            who.PickUpBox(this);
+        }
+
+        /// <summary>Напарник вышел из игры с коробкой в руках: она возвращается туда, откуда берут.</summary>
+        public void LeaveBehind()
+        {
+            holder.DropCarriedBox();
+            holder = null;
+            transform.rotation = Quaternion.identity;
+            if (isReturn)
+            {
+                transform.position = ReturnSpawner.FindSpot();
+                PlaceAsCounterReturn();
+                return;
+            }
+            if (assignedCell != null) assignedCell.Release();
+            transform.position = DockSpawner.Instance.FindLandingSpot();
+            PlaceOnDock();
+        }
+
+        /// <summary>Клавиша X. Шанс поймать: 0.18 + 0.06 за каждого клиента. Поймали — увольнение, нет — чехол в инвентарь.</summary>
+        public void Steal(IWorker who)
+        {
+            if (!CanBeStolen || Cat.IsOn(this) || IsPerson || IsEmptied) return;
+            if (Coop.IsGuest)
+            {
+                Errand.Ask(Errand.Verb.Steal, Id);
+                return;
+            }
+            var gm = GameManager.Instance;
+            float catchChance = (0.18f + 0.06f * Customer.ActiveCount) * who.Character.stealRisk * (gm.Garage.Inspected ? 2f : 1f);
+            if (Random.value < catchChance)
+            {
+                gm.Fire("Служба безопасности видела, как вы «переставляли» коробку себе в рюкзак.");
+                return;
+            }
+
+            gm.RecordStolenItem();
+            if (who.Character.unpacks)
+            {
+                IsEmptied = true; // коробка остаётся на полке, её ещё можно выдать
+                who.Tell("📱 Вскрыто и заклеено. Скотч ровнее заводского.", "good");
+                return;
+            }
+
+            assignedCell?.Release();
+            Destroy(gameObject);
+            who.Tell("🤫 Внутри был чехол на Poco X7 Pro Max 48px. Классика.", "good");
+        }
+
+        public bool CanBeStolen => state == BoxState.OnShelf && OrderedBy == null && !isReturn;
+
+        // ---------- Кооператив ----------
+
+        private const byte Nobody = 255;
+        private bool mirror;     // копия коробки хоста, сама ничего не решает
+        private IWorker holder;  // у кого в руках
+        private byte holderId = Nobody;
+
+        [System.Flags]
+        private enum Marks : ushort { Fragile = 1, Dented = 2, Heavy = 4, Late = 8, Return = 16, Person = 32, Emptied = 64, Accepted = 128, Flying = 256 }
+
+        public void Store(BinaryWriter writer)
+        {
+            bool flying = flightTime < 1f && state == BoxState.Dock;
+            var marks = (isFragile ? Marks.Fragile : 0) | (isDented ? Marks.Dented : 0) | (isHeavy ? Marks.Heavy : 0) | (isLate ? Marks.Late : 0)
+                | (isReturn ? Marks.Return : 0) | (IsPerson ? Marks.Person : 0) | (IsEmptied ? Marks.Emptied : 0) | (accepted ? Marks.Accepted : 0)
+                | (flying ? Marks.Flying : 0);
+            writer.Write((byte)skin);
+            writer.Write((ushort)marks);
+            writer.Write((byte)state);
+            writer.Write(assignedCell != null ? assignedCell.Key : "");
+            writer.Write(state == BoxState.Carried ? Coop.IdOf(holder) : Nobody);
+            if (state == BoxState.Carried) return;
+            var at = flying ? flightTo : transform.position;
+            writer.Write(at.x);
+            writer.Write(at.y);
+            writer.Write(at.z);
+            if (flying) writer.Write(flightDelay);
+        }
+
+        public void Follow(int id, BinaryReader reader)
+        {
+            bool fresh = !mirror;
+            mirror = true;
+            Id = id;
+            int wantedSkin = reader.ReadByte();
+            var marks = (Marks)reader.ReadUInt16();
+            if (fresh)
+            {
+                WearSkin(wantedSkin);
+                isReturn = (marks & Marks.Return) != 0;
+                if ((marks & Marks.Person) != 0) PutPersonInside();
+                ConfigureDelivery((marks & Marks.Fragile) != 0, (marks & Marks.Dented) != 0, (marks & Marks.Heavy) != 0, false);
+            }
+            else if (!isDented && (marks & Marks.Dented) != 0)
+            {
+                isDented = true;
+                Squash();
+            }
+            isLate = (marks & Marks.Late) != 0;
+            IsEmptied = (marks & Marks.Emptied) != 0;
+            accepted = (marks & Marks.Accepted) != 0;
+
+            LeaveCell();
+            state = (BoxState)reader.ReadByte();
+            assignedCell = ShelfCell.Find(reader.ReadString());
+            if (assignedCell != null) assignedCell.Follow(this, onShelf: state == BoxState.OnShelf);
+            holderId = reader.ReadByte();
+            FollowHands();
+            if (state == BoxState.Carried) return;
+
+            var at = new Vector3(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
+            if ((marks & Marks.Flying) != 0)
+            {
+                if (fresh) ThrowTo(DockSpawner.GatePosition, at, reader.ReadSingle());
+                return;
+            }
+            if (!fresh && flightTime < 1f && state == BoxState.Dock) return; // долетит сама
+            flightTime = 1f;
+            transform.position = at;
+            transform.rotation = Quaternion.identity;
+        }
+
+        private void FollowHands()
+        {
+            var wanted = holderId == Nobody ? null : Coop.WorkerAt(holderId);
+            var current = holder as Object != null ? holder : null; // напарник мог уйти вместе с телом
+            if (wanted == current && current?.CarriedBox == (current == null ? null : this)) return;
+            if (current != null && current.CarriedBox == this) current.DropCarriedBox();
+            holder = wanted;
+            wanted?.PickUpBox(this);
+        }
+
+        /// <summary>У хоста этой коробки больше нет.</summary>
+        public void Vanish()
+        {
+            holderId = Nobody;
+            FollowHands();
+            LeaveCell();
+            Id = 0;
+            Destroy(gameObject);
+        }
+
+        /// <summary>В ячейке уже может лежать другая коробка: новости приходят по одной.</summary>
+        private void LeaveCell()
+        {
+            if (assignedCell != null && (assignedCell.CurrentBox == null || assignedCell.CurrentBox == this)) assignedCell.Release();
         }
     }
 }

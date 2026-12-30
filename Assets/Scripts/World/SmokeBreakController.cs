@@ -65,8 +65,7 @@ namespace Gazon.World
             }
             else
             {
-                GameManager.Instance.Fine(60f, "Спалили на перекуре. Жалоба в поддержку");
-                GameManager.Instance.AddRating(-0.2f);
+                GameManager.Instance.PayForMishap(Mishap.CaughtSmoking);
             }
         }
     }

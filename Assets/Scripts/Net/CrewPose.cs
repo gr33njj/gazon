@@ -16,6 +16,7 @@ namespace Gazon.Net
 
         public Vector3 position;
         public float yaw, patience;
+        public byte role; // чьи умения: свои или с чужого бейджа
         private Doing doing;
 
         public bool OnPhone => (doing & Doing.OnPhone) != 0;
@@ -31,6 +32,7 @@ namespace Gazon.Net
             return new CrewPose
             {
                 position = body.position, yaw = body.eulerAngles.y, patience = buffs.PatienceMultiplier,
+                role = (byte)ContentDatabase.CharacterIndex(buffs.Character.key),
                 doing = (buffs.IsOnPhone ? Doing.OnPhone : 0) | (buffs.IsAway ? Doing.Away : 0) | (buffs.IsSmiling ? Doing.Smiling : 0)
                     | (InputLock.ToiletActive ? Doing.Sitting : 0) | (InputLock.Fallen ? Doing.Fallen : 0)
             };
@@ -44,13 +46,17 @@ namespace Gazon.Net
             writer.Write(yaw);
             writer.Write(patience);
             writer.Write((byte)doing);
+            writer.Write(role);
         }
 
         public static CrewPose Read(BinaryReader reader) => new CrewPose
         {
             position = new Vector3(Number(reader, FarAway), Number(reader, FarAway), Number(reader, FarAway)),
-            yaw = Number(reader, 360f), patience = Mathf.Clamp(Number(reader, 1f), 0.25f, 1f), doing = (Doing)reader.ReadByte()
+            yaw = Number(reader, 360f), patience = Mathf.Clamp(Number(reader, 1f), 0.25f, 1f), doing = (Doing)reader.ReadByte(),
+            role = Role(reader.ReadByte())
         };
+
+        private static byte Role(byte role) => role < ContentDatabase.Characters.Count ? role : throw new FormatException("нет такого персонажа");
 
         private static float Number(BinaryReader reader, float limit)
         {

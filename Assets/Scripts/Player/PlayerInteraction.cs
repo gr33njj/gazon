@@ -15,7 +15,7 @@ namespace Gazon.Player
     /// Raycast вперёд из камеры, поиск IInteractable, E — интеракция (мгновенная либо удержание
     /// для IHoldInteractable — см. стол возвратов), перенос коробки в руках, кража (X).
     /// </summary>
-    public class PlayerInteraction : MonoBehaviour
+    public class PlayerInteraction : MonoBehaviour, IWorker
     {
         public static PlayerInteraction Instance { get; private set; }
 
@@ -141,6 +141,16 @@ namespace Gazon.Player
             return best;
         }
 
+        public CharacterData Character => GameManager.Instance.Character;
+        public void Tell(string message, string kind = "") => GameManager.Instance.Toast(message, kind);
+        public void GrantSpeedBuff(float seconds) => PlayerBuffs.Instance.GrantSpeedBuff(seconds);
+        public void GrantDopamine(float seconds) => PlayerBuffs.Instance.GrantDopamine(seconds);
+        public void StartQte(WindowStation window)
+        {
+            // К гостю приглашение идёт по сети: клиент мог уже уйти.
+            if (window.CurrentCustomer != null) MinigameController.Instance.StartQte(window, window.CurrentCustomer, CarriedBox);
+        }
+
         public void PickUpBox(Box box)
         {
             if (MopBucket.InHands) MopBucket.Instance.PutBack(byItself: true);
@@ -163,10 +173,7 @@ namespace Gazon.Player
             if (destroyBox) Destroy(box.gameObject);
         }
 
-        /// <summary>
-        /// MVP: клавиша X — целится в незаказанную коробку на полке. Шанс поймать:
-        /// 0.18 + 0.06 * (клиентов в зале). Поимка = мгновенное увольнение, успех = +1 чехол в инвентарь.
-        /// </summary>
+        /// <summary>MVP: клавиша X — целится в незаказанную коробку на полке. Что из этого выйдет — Box.Steal.</summary>
         public void TrySteal()
         {
             if (!CanAct || CarriedBox != null) return;
@@ -175,13 +182,12 @@ namespace Gazon.Player
             if (target is ShelfCell cell && cell.CurrentBox != null)
                 target = cell.CurrentBox;
 
-            if (target is not Box box || box.State != BoxState.OnShelf || box.OrderedBy != null || box.IsReturn)
+            if (target is not Box box || !box.CanBeStolen)
             {
                 GameManager.Instance.Toast("Это спиздить не получится. Пока.", "warn");
                 return;
             }
 
-            var character = GameManager.Instance.Character;
             if (box.IsPerson)
             {
                 GameManager.Instance.Toast("Он сопротивляется. И матом.", "warn");
@@ -199,25 +205,7 @@ namespace Gazon.Player
                 return;
             }
 
-            int inHall = Customer.ActiveCount;
-            float catchChance = (0.18f + 0.06f * inHall) * character.stealRisk * (GameManager.Instance.Garage.Inspected ? 2f : 1f);
-            if (UnityEngine.Random.value < catchChance)
-            {
-                GameManager.Instance.Fire("Служба безопасности видела, как вы «переставляли» коробку себе в рюкзак.");
-                return;
-            }
-
-            GameManager.Instance.RecordStolenItem();
-            if (character.unpacks)
-            {
-                box.IsEmptied = true; // коробка остаётся на полке, её ещё можно выдать
-                GameManager.Instance.Toast("📱 Вскрыто и заклеено. Скотч ровнее заводского.", "good");
-                return;
-            }
-
-            box.AssignedCell?.Release();
-            Destroy(box.gameObject);
-            GameManager.Instance.Toast("🤫 Внутри был чехол на Poco X7 Pro Max 48px. Классика.", "good");
+            box.Steal(this);
         }
     }
 }

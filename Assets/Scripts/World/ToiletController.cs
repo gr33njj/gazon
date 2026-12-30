@@ -81,8 +81,7 @@ namespace Gazon.World
         private void Accident()
         {
             Relieve();
-            GameManager.Instance.AddRating(-0.3f);
-            GameManager.Instance.Fine(50f, "Не дотерпел. Химчистка формы за ваш счёт");
+            GameManager.Instance.PayForMishap(Mishap.Accident);
         }
 
         private void Finish()
@@ -97,8 +96,7 @@ namespace Gazon.World
 
             if (Random.value < 0.1f + 0.15f * waiting)
             {
-                GameManager.Instance.Fine(60f, "Спалили: ПВЗ закрыт, сотрудник «на складе». Жалоба");
-                GameManager.Instance.AddRating(-0.1f);
+                GameManager.Instance.PayForMishap(Mishap.CaughtInToilet);
             }
             else if (Random.value < 0.35f)
             {

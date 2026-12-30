@@ -37,6 +37,19 @@ namespace Gazon.Core
             Active = true;
         }
 
+        /// <summary>Пусто — задания нет.</summary>
+        public string Key => Active ? task.key : "";
+        public int Done => done;
+
+        /// <summary>Гость: считает хост, здесь только показать.</summary>
+        public void Follow(string key, int already)
+        {
+            Active = key.Length > 0;
+            if (!Active) return;
+            task = ContentDatabase.GetEvent(key);
+            done = already;
+        }
+
         public void Signal(ShiftSignal signal)
         {
             if (!Active) return;
@@ -81,13 +94,13 @@ namespace Gazon.Core
             var gm = GameManager.Instance;
             float reward = Mathf.Round(task.reward * GameManager.PayMultiplierForDay(gm.Day) / 10f) * 10f;
             gm.Receive(reward);
-            gm.Toast(Loc.F("📱 Задание выполнено. Премия +{0} ₽. Приложение гордится. Собой.", reward), "good");
+            gm.Announce(Loc.F("📱 Задание выполнено. Премия +{0} ₽. Приложение гордится. Собой.", reward), "good");
         }
 
         private void Fail()
         {
             Active = false;
-            GameManager.Instance.Toast("📱 Задание провалено. Приложение не злится. Оно записало.", "warn");
+            GameManager.Instance.Announce("📱 Задание провалено. Приложение не злится. Оно записало.", "warn");
         }
     }
 }

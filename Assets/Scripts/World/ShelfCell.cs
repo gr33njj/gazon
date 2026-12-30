@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Gazon.Core;
 using Gazon.Interaction;
+using Gazon.Net;
 using Gazon.Player;
 using UnityEngine;
 
@@ -24,6 +25,40 @@ namespace Gazon.World
         private static GameObject urn;
 
         public string Label => Loc.Cell(label);
+        /// <summary>Название без перевода: по нему ячейку находят на другом компьютере.</summary>
+        public string Key => label;
+
+        public static ShelfCell Find(string key)
+        {
+            foreach (var cell in AllCells)
+                if (cell.label == key) return cell;
+            return null;
+        }
+
+        /// <summary>Гость: на полке коробка или к ней её ещё несут.</summary>
+        public void Follow(Box box, bool onShelf)
+        {
+            currentBox = onShelf ? box : null;
+            reserved = !onShelf;
+        }
+
+        public static string UrnKey => urnCell != null ? urnCell.label : "";
+
+        /// <summary>Гость: Саша стоит там же, где у хоста.</summary>
+        public static void FollowUrn(string key)
+        {
+            if (key == UrnKey) return;
+            RemoveUrn();
+            var cell = Find(key);
+            if (cell != null) PutUrn(cell);
+        }
+
+        private static void PutUrn(ShelfCell cell)
+        {
+            urnCell = cell;
+            cell.reserved = true;
+            urn = Urn.Create(cell.transform.position);
+        }
         public Box CurrentBox => currentBox;
 
         private void OnEnable() => AllCells.Add(this);
@@ -57,9 +92,7 @@ namespace Gazon.World
             foreach (var cell in AllCells)
             {
                 if (cell.InStorage || cell.currentBox != null || cell.reserved) continue;
-                urnCell = cell;
-                cell.reserved = true;
-                urn = Urn.Create(cell.transform.position);
+                PutUrn(cell);
                 return true;
             }
             return false;
@@ -137,8 +170,17 @@ namespace Gazon.World
             }
             if (box.AssignedCell != this) return;
 
-            player.DropCarriedBox();
-            Accept(box); // вернул на место отменённый заказ — второй раз за приёмку не платят
+            if (Coop.IsGuest) Errand.Ask(Errand.Verb.Shelve);
+            else Shelve(player);
+        }
+
+        /// <summary>Положить то, что в руках, туда, куда оно едет.</summary>
+        public static void Shelve(IWorker who)
+        {
+            var box = who.CarriedBox;
+            if (box == null || box.AssignedCell == null) return;
+            who.DropCarriedBox();
+            box.AssignedCell.Accept(box); // вернул на место отменённый заказ — второй раз за приёмку не платят
         }
     }
 }

@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.IO;
 using Gazon.Core;
+using Gazon.Net;
 using Gazon.Player;
 using Gazon.World;
 using UnityEngine;
@@ -14,6 +16,20 @@ namespace Gazon.Customers
     {
         private static readonly List<Customer> ActiveList = new List<Customer>();
         public static List<Customer> Active => ActiveList;
+
+        private static int lastId;
+        /// <summary>Номер один и тот же на всех компьютерах, выдаёт хост. 0 — уже исчез.</summary>
+        public int Id { get; private set; }
+        /// <summary>Какая это модель, см. CustomerSpawner.Create.</summary>
+        public int Model { get; set; }
+
+        public static Customer Find(int id)
+        {
+            foreach (var customer in ActiveList)
+                if (customer.Id == id) return customer;
+            return null;
+        }
+
         /// <summary>Сколько клиентов в зале или на подходе. Кто вышел и идёт домой — уже не наш.</summary>
         public static int ActiveCount
         {
@@ -87,6 +103,10 @@ namespace Gazon.Customers
         private string noCodePhrase = "";
         private string babkaPhrase = "";
 
+        private int outfit, lookSeed;
+
+        private void Awake() => Id = ++lastId;
+
         private void OnEnable() => ActiveList.Add(this);
         private void OnDisable() => ActiveList.Remove(this);
 
@@ -118,15 +138,33 @@ namespace Gazon.Customers
                 SetPhrase(ContentDatabase.RandomDialogueLine("calm"), 5f);
             else SetPhrase(ContentDatabase.RandomDialogueLine(spawnCategory, archetype.ToDbName()), 4f);
 
+            outfit = color;
+            lookSeed = Random.Range(0, int.MaxValue);
+            Dress();
+            if (archetype == CustomerArchetype.Baddie) puddlesLeft = GameManager.Instance.Premises.puddles;
+        }
+
+        private void Dress()
+        {
             animator = GetComponent<CharacterAnimator>();
             var look = GetComponent<CharacterLook>();
             if (look != null)
             {
-                if (archetype == CustomerArchetype.Babka || archetype == CustomerArchetype.Baddie) look.DressTop(color);
-                else look.Dress(color);
+                if (Archetype == CustomerArchetype.Babka || Archetype == CustomerArchetype.Baddie) look.DressTop(outfit);
+                else look.Dress(outfit, lookSeed);
             }
-            if (animator != null && archetype == CustomerArchetype.Babka) animator.Stoop = 26f;
-            if (archetype == CustomerArchetype.Baddie) puddlesLeft = GameManager.Instance.Premises.puddles;
+            if (animator != null && Archetype == CustomerArchetype.Babka) animator.Stoop = 26f;
+        }
+
+        private void DressAsGuest()
+        {
+            if (Guest == EventGuest.Grandpa)
+            {
+                GetComponent<CharacterLook>().TurnGrey();
+                animator.Stoop = 16f;
+            }
+            animator.Holding = true;
+            HeldItem.Give(this, Guest);
         }
 
         public void BecomeGuest(EventGuest guest)
@@ -141,13 +179,7 @@ namespace Gazon.Customers
                 _ => "grandpa"
             };
             SetPhrase(ContentDatabase.RandomDialogueLine("guest_" + kind), 6f);
-            if (guest == EventGuest.Grandpa)
-            {
-                GetComponent<CharacterLook>().TurnGrey();
-                animator.Stoop = 16f;
-            }
-            animator.Holding = true;
-            HeldItem.Give(this, guest);
+            DressAsGuest();
             GameManager.Instance.Events.GuestArrived(this);
         }
 
@@ -159,6 +191,11 @@ namespace Gazon.Customers
 
         private void Update()
         {
+            if (mirror)
+            {
+                Mirror();
+                return;
+            }
             if (overridePhraseTimer > 0f && !Outside)
             {
                 overridePhraseTimer -= Time.deltaTime;
@@ -338,7 +375,7 @@ namespace Gazon.Customers
             if (before >= dizzy || now < dizzy) return;
             Sfx.Play(Sound.Dizzy);
             DizzyStars.Show(animator.Head, CharacterAnimator.RiseAt + 0.3f - now);
-            SetPhrase(ContentDatabase.RandomDialogueLine("slip"), 3f);
+            if (!mirror) SetPhrase(ContentDatabase.RandomDialogueLine("slip"), 3f);
         }
 
         // ---------- Грязнулька ----------
@@ -356,7 +393,7 @@ namespace Gazon.Customers
 
         private void EnterAsBaddie()
         {
-            GameManager.Instance.Toast("👖 Обнаружена грязнулька. Вызван клининг. Клининг попросил её номер.");
+            GameManager.Instance.Announce("👖 Обнаружена грязнулька. Вызван клининг. Клининг попросил её номер.");
             // Первая — прямо на коврик: вход пачкается раньше всего.
             Puddle.Drop(RoomLayout.DoormatCenter, GameManager.Instance.PremisesBuilt < RoomLayout.RepairLevel ? 0.042f : 0.018f);
             puddlesLeft--;
@@ -396,15 +433,15 @@ namespace Gazon.Customers
                 c.Patience = Mathf.Max(3f, c.Patience - 5f);
                 noticed = true;
             }
-            if (noticed) GameManager.Instance.Toast("💔 Она ушла. Парни вспомнили, что злятся.", "warn");
+            if (noticed) GameManager.Instance.Announce("💔 Она ушла. Парни вспомнили, что злятся.", "warn");
         }
 
         /// <summary>Чаевые за скорость получает тот, кто выдал.</summary>
-        public void TipFor(PlayerBuffs employee)
+        public void TipFor(IWorker employee)
         {
-            if (Archetype != CustomerArchetype.Baddie || windowTimer > TipSeconds || employee == null) return;
+            if (Archetype != CustomerArchetype.Baddie || windowTimer > TipSeconds) return;
             employee.GrantSpeedBuff(20f);
-            GameManager.Instance.Toast("⚡ Грязнулька оставила энергетик за скорость.", "good");
+            employee.Tell("⚡ Грязнулька оставила энергетик за скорость.", "good");
         }
 
         /// <summary>Попал под луч MONDEO: был клиент — стал товар.</summary>
@@ -417,8 +454,42 @@ namespace Gazon.Customers
             Destroy(gameObject);
         }
 
-        /// <summary>Для мини-игр (крокодил/глаз бога) — неверный ответ подъедает терпение.</summary>
-        public void ApplyPatiencePenalty(float amount)
+        public const int MaxWrongs = 2;
+
+        /// <summary>Крокодил: сотрудник назвал товар.</summary>
+        public void HearGuess(IWorker who, bool correct)
+        {
+            if (State != CustomerState.AtWindow || Guessed) return; // ушла или уже угадал напарник
+            if (correct)
+            {
+                Guessed = true;
+                who.Tell("🧓 Угадал! Бабушка довольна.", "good");
+                return;
+            }
+            Wrongs++;
+            ApplyPatiencePenalty(6f * who.Character.mistakeMultiplier);
+            if (Wrongs < MaxWrongs) return;
+            GameManager.Instance.AddRating(-0.1f);
+            GameManager.Instance.Announce("🧓 Бабушка ушла вспоминать. −0.1 ★", "bad");
+            LeaveWithoutOrder();
+        }
+
+        /// <summary>Глаз Бога: сотрудник выбрал профиль.</summary>
+        public void HearProfile(IWorker who, bool correct)
+        {
+            if (State != CustomerState.AtWindow || !NeedsCode || CodeFixed) return;
+            if (correct)
+            {
+                CodeFixed = true;
+                who.Tell("👁 Пробит. Код восстановлен. Как в старые добрые.", "good");
+                return;
+            }
+            ApplyPatiencePenalty(5f * who.Character.mistakeMultiplier);
+            who.Tell("Не тот профиль. Очередь агрится.", "warn");
+        }
+
+        /// <summary>Неверный ответ подъедает терпение.</summary>
+        private void ApplyPatiencePenalty(float amount)
         {
             Patience -= amount;
             SawMistake = true;
@@ -472,7 +543,7 @@ namespace Gazon.Customers
             if (Archetype == CustomerArchetype.Shopaholic)
             {
                 SetPhrase(ContentDatabase.RandomDialogueLine("shopaholic_fitting", "shopaholic"), 3f);
-                GameManager.Instance.Toast("👗 Она пошла ВСЁ перемерять. Улыбайся [R], пока не поздно!", "warn");
+                GameManager.Instance.Announce("👗 Она пошла ВСЁ перемерять. Улыбайся [R], пока не поздно!", "warn");
             }
             else
             {
@@ -492,18 +563,18 @@ namespace Gazon.Customers
 
                 SetPhrase(ContentDatabase.RandomDialogueLine("shopaholic_return", "shopaholic"), 2.5f);
                 if (playerSmiling)
-                    GameManager.Instance.Toast(Loc.F("😁 Вскрыла {0} коробок. Но вы улыбались — рейтинг спасён!", n), "good");
+                    GameManager.Instance.Announce(Loc.F("😁 Вскрыла {0} коробок. Но вы улыбались — рейтинг спасён!", n), "good");
                 else
                 {
                     GameManager.Instance.AddRating(-0.3f);
-                    GameManager.Instance.Toast(Loc.F("📦×{0} Вскрыла всё, вернула всё. Вы не улыбались. −0.3 ★", n), "bad");
+                    GameManager.Instance.Announce(Loc.F("📦×{0} Вскрыла всё, вернула всё. Вы не улыбались. −0.3 ★", n), "bad");
                 }
             }
             else
             {
                 ReturnSpawner.Instance.SpawnReturn();
                 SetPhrase(ContentDatabase.RandomDialogueLine("fitting_return"), 2f);
-                GameManager.Instance.Toast("📦 Возврат на стойке. Кто-то «просто глянул».", "warn");
+                GameManager.Instance.Announce("📦 Возврат на стойке. Кто-то «просто глянул».", "warn");
             }
 
             Leave();
@@ -519,14 +590,14 @@ namespace Gazon.Customers
             if (GameManager.Instance.MatUpgrade && Random.value < 0.5f)
             {
                 GameManager.Instance.AddRating(0.05f);
-                GameManager.Instance.Toast("🗣 Вы ответили. [цензура]. Клиент проникся уважением. +0.05 ★", "good");
+                GameManager.Instance.Announce("🗣 Вы ответили. [цензура]. Клиент проникся уважением. +0.05 ★", "good");
             }
             else
             {
                 GameManager.Instance.AddRating(-0.2f);
                 if (GameManager.Instance.MatUpgrade)
                     GameManager.Instance.Fine(40f, "Жалоба на лексику сотрудника");
-                GameManager.Instance.Toast("😡 Клиент ушёл злой. Рейтинг падает.", "bad");
+                GameManager.Instance.Announce("😡 Клиент ушёл злой. Рейтинг падает.", "bad");
             }
 
             AssignedWindow?.ClearCustomer(this);
@@ -568,6 +639,149 @@ namespace Gazon.Customers
         public bool BubbleIsAlert()
         {
             return (NeedsCode && !CodeFixed) || (Archetype == CustomerArchetype.Babka && !Guessed);
+        }
+
+        // ---------- Кооператив ----------
+
+        private const byte NoWindow = 255;
+        private const float CatchUp = 0.12f;     // чуть длиннее паузы между пакетами
+        private const float TeleportFrom = 4f;
+
+        [System.Flags]
+        private enum Doing : byte { Outside = 1, Seated = 2, Fallen = 4 }
+
+        private bool mirror; // копия клиента хоста, сама ничего не решает
+        private Vector3 stepFrom, stepTo;
+        private float yawFrom, yawTo, stepProgress = 1f;
+
+        /// <summary>Кто это и что ему нужно: меняется редко.</summary>
+        public void Store(BinaryWriter writer)
+        {
+            writer.Write((byte)Model);
+            writer.Write((byte)outfit);
+            writer.Write(lookSeed);
+            writer.Write(Female);
+            writer.Write((byte)Archetype);
+            writer.Write((byte)Guest);
+            writer.Write(IsRelative);
+            writer.Write(NeedsCode);
+            writer.Write(Item.name ?? "");
+            writer.Write(noCodePhrase);
+            writer.Write(babkaPhrase);
+            writer.Write(MaxPatience);
+
+            writer.Write((byte)State);
+            writer.Write(AssignedWindow != null && AssignedWindow.CurrentCustomer == this ? (byte)AssignedWindow.Number : NoWindow);
+            writer.Write(OrderBox != null && OrderBox.OrderedBy == this ? OrderBox.Id : 0); // ушёл ни с чем — коробку мог заказать уже другой
+            writer.Write(Guessed);
+            writer.Write(CodeFixed);
+            writer.Write((byte)Wrongs);
+            writer.Write(IsTalking ? overridePhrase : "");
+        }
+
+        /// <summary>Номер модели прочитан раньше: по нему клиента создали.</summary>
+        public void Follow(int id, BinaryReader reader)
+        {
+            bool fresh = !mirror;
+            mirror = true;
+            Id = id;
+            outfit = reader.ReadByte() % CustomerColors.Names.Length;
+            ColorName = CustomerColors.Names[outfit];
+            lookSeed = reader.ReadInt32();
+            Female = reader.ReadBoolean();
+            Archetype = (CustomerArchetype)reader.ReadByte();
+            Guest = (EventGuest)reader.ReadByte();
+            IsRelative = reader.ReadBoolean();
+            NeedsCode = reader.ReadBoolean();
+            Item = ContentDatabase.GetBabkaItem(reader.ReadString());
+            noCodePhrase = reader.ReadString();
+            babkaPhrase = reader.ReadString();
+            MaxPatience = Mathf.Max(1f, reader.ReadSingle());
+            if (fresh)
+            {
+                Patience = MaxPatience;
+                Dress();
+                if (Guest != EventGuest.None) DressAsGuest();
+            }
+
+            State = (CustomerState)reader.ReadByte();
+            var window = WindowStation.ByNumber(reader.ReadByte());
+            if (window != AssignedWindow)
+            {
+                if (AssignedWindow != null) AssignedWindow.ClearCustomer(this);
+                AssignedWindow = window;
+            }
+            if (window != null) window.AssignCustomer(this);
+
+            var order = Box.Find(reader.ReadInt32());
+            if (order != OrderBox && OrderBox != null && OrderBox.OrderedBy == this) OrderBox.OrderedBy = null;
+            OrderBox = order;
+            if (order != null) order.OrderedBy = this;
+
+            Guessed = reader.ReadBoolean();
+            CodeFixed = reader.ReadBoolean();
+            Wrongs = reader.ReadByte();
+            overridePhrase = reader.ReadString();
+            overridePhraseTimer = overridePhrase.Length > 0 ? 1f : 0f; // замолчит, когда скажет хост
+        }
+
+        /// <summary>Где он сейчас и сколько ещё терпит: меняется постоянно, поэтому коротко.</summary>
+        public void StoreSteps(BinaryWriter writer)
+        {
+            var at = transform.position;
+            writer.Write((short)Mathf.RoundToInt(at.x * 100f));
+            writer.Write((short)Mathf.RoundToInt(at.y * 100f));
+            writer.Write((short)Mathf.RoundToInt(at.z * 100f));
+            writer.Write((byte)(Mathf.RoundToInt(transform.eulerAngles.y / 360f * 256f) & 255));
+            writer.Write((byte)Mathf.RoundToInt(Mathf.Clamp01(Patience / MaxPatience) * 255f));
+            writer.Write((byte)((Outside ? Doing.Outside : 0) | (animator != null && animator.Seated ? Doing.Seated : 0) | (Fallen ? Doing.Fallen : 0)));
+        }
+
+        public void FollowSteps(BinaryReader reader)
+        {
+            stepTo = new Vector3(reader.ReadInt16(), reader.ReadInt16(), reader.ReadInt16()) / 100f;
+            yawTo = reader.ReadByte() / 256f * 360f;
+            Patience = reader.ReadByte() / 255f * MaxPatience;
+            var doing = (Doing)reader.ReadByte();
+
+            bool outside = (doing & Doing.Outside) != 0;
+            if (Outside && !outside) Sfx.Play(Sound.Bell, 0.5f);
+            Outside = outside;
+            if (animator != null) animator.Seated = (doing & Doing.Seated) != 0;
+            if ((doing & Doing.Fallen) != 0 && !Fallen && animator != null)
+            {
+                fallTimer = CharacterAnimator.FallSeconds;
+                animator.Fall();
+                Sfx.Play(Sound.Slip);
+            }
+
+            stepFrom = transform.position;
+            yawFrom = transform.eulerAngles.y;
+            stepProgress = (stepTo - stepFrom).sqrMagnitude < TeleportFrom * TeleportFrom ? 0f : 1f;
+            if (stepProgress >= 1f) PlaceStep();
+        }
+
+        private void Mirror()
+        {
+            if (Fallen) Lie();
+            if (stepProgress >= 1f) return;
+            stepProgress = Mathf.Min(1f, stepProgress + Time.unscaledDeltaTime / CatchUp);
+            PlaceStep();
+        }
+
+        private void PlaceStep()
+        {
+            transform.position = Vector3.Lerp(stepFrom, stepTo, stepProgress);
+            transform.rotation = Quaternion.Euler(0f, Mathf.LerpAngle(yawFrom, yawTo, stepProgress), 0f);
+        }
+
+        /// <summary>Убрать без последствий: у хоста его больше нет или началась новая смена.</summary>
+        public void Dissolve()
+        {
+            if (AssignedWindow != null) AssignedWindow.ClearCustomer(this);
+            if (OrderBox != null && OrderBox.OrderedBy == this) OrderBox.OrderedBy = null;
+            Id = 0;
+            Destroy(gameObject);
         }
     }
 }

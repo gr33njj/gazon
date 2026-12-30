@@ -5,6 +5,7 @@ using System.Net;
 using System.Net.Sockets;
 using Gazon.Core;
 using Gazon.Player;
+using Gazon.World;
 using UnityEngine;
 
 namespace Gazon.Net
@@ -16,7 +17,7 @@ namespace Gazon.Net
         public GameState state;
         public int day, premises;
         public float money, rating, timeLeft;
-        public bool purple;
+        public bool purple, thirdWindow;
         public string eventKey;
     }
 
@@ -27,12 +28,13 @@ namespace Gazon.Net
     public class Coop : MonoBehaviour
     {
         public const int MaxPlayers = 4, DefaultPort = 7777;
-        private const int Protocol = 2; // менять при любой правке пакетов: разные версии друг друга не поймут
+        private const int Protocol = 3; // менять при любой правке пакетов: разные версии друг друга не поймут
         private const float PoseEvery = 1f / 15f, NewsEvery = 0.25f;
         private const float SilenceLimit = 15f, ConnectLimit = 8f, HelloLimit = 5f;
+        private const float LoadPerMate = 0.6f; // настолько чаще клиенты и больше коробок за каждого напарника
         private const byte HostId = 0;
 
-        private enum Message : byte { Hello, Pick, Pose, Welcome, Refuse, Roster, News, Sheet, Votes, Toast, Food, Choice, Answer }
+        private enum Message : byte { Hello, Pick, Pose, Welcome, Refuse, Roster, News, Sheet, Votes, Toast, Food, Choice, Answer, Errand, Thing, Van, Buff, Qte }
         private enum Refusal : byte { Full, Version }
 
         /// <summary>Кто в смене. character — номер в ContentDatabase.Characters.</summary>
@@ -56,6 +58,7 @@ namespace Gazon.Net
         private byte myId;
         private float poseTimer, newsTimer, heardHostAt, startedAt;
         private GameState sentState;
+        private int sentShift;
         private string sentSheet = "";
         private readonly List<(string text, string kind)> toasts = new List<(string, string)>();
 
@@ -67,6 +70,9 @@ namespace Gazon.Net
         /// <summary>0…3, у каждого своё; хост и одиночный игрок — 0.</summary>
         public static int MyPlace => IsGuest ? instance.myId : HostId;
         public static int PlayerCount => Active ? instance.mates.Count : 1;
+
+        /// <summary>Во сколько раз больше работы, чем у одного.</summary>
+        public static float Load => 1f + LoadPerMate * (PlayerCount - 1);
 
         /// <summary>В браузере сокетов нет.</summary>
         public static bool Supported => Application.platform != RuntimePlatform.WebGLPlayer;
@@ -130,6 +136,8 @@ namespace Gazon.Net
             startedAt = heardHostAt = Time.unscaledTime;
             poseTimer = newsTimer = 0f;
             sentSheet = "";
+            sentShift = 0;
+            WorldSync.Reset();
             toasts.Clear();
             Council.Reset();
             Application.runInBackground = true; // свернул окно — у остальных мир не должен встать
@@ -252,20 +260,24 @@ namespace Gazon.Net
                 Council.Forget(mate.id);
             }
 
+            TellNews();
+            if (mates.Count > 1 && GameManager.Instance.State != GameState.Menu) WorldSync.Tick(Time.unscaledDeltaTime);
+        }
+
+        private void TellNews()
+        {
             newsTimer -= Time.unscaledDeltaTime;
             var state = GameManager.Instance.State;
-            if (newsTimer > 0f && state == sentState && toasts.Count == 0) return;
+            int shift = GameManager.Instance.News.shift;
+            if (newsTimer > 0f && state == sentState && shift == sentShift && toasts.Count == 0) return;
             newsTimer = NewsEvery;
             sentState = state;
             // Порядок важен: сначала что нарисовать, потом какой экран, потом сообщения — новый экран стирает старые.
             SendSheet(onlyIfChanged: true);
             SendNews();
-            foreach (var (text, kind) in toasts)
-                SendToGuests(Message.Toast, w =>
-                {
-                    w.Write(text);
-                    w.Write(kind);
-                });
+            if (shift != sentShift) WorldSync.Reset(); // услышав о новой смене, гости прибрались в зале
+            sentShift = shift;
+            foreach (var (text, kind) in toasts) SendToGuests(Message.Toast, w => WriteToast(w, text, kind));
             toasts.Clear();
         }
 
@@ -330,6 +342,7 @@ namespace Gazon.Net
             SendSheet(onlyIfChanged: false);
             SendNews();
             SendVotes();
+            WorldSync.Repeat();
             GameManager.Instance.Toast(Loc.F("🪪 {0} выходит на смену. Стажировка — сразу", NameOf(mate.character)), "good");
         }
 
@@ -353,6 +366,11 @@ namespace Gazon.Net
                 case Message.Answer:
                     int number = reader.ReadInt32();
                     Council.Hear(mate.id, number, reader.ReadBoolean());
+                    break;
+                case Message.Errand:
+                    var verb = (Errand.Verb)reader.ReadByte();
+                    int id = reader.ReadInt32();
+                    Errand.Do(mate.avatar, verb, id, reader.ReadInt32());
                     break;
                 default:
                     throw new FormatException("гость прислал то, что присылает только хост");
@@ -388,7 +406,7 @@ namespace Gazon.Net
                     {
                         shift = reader.ReadInt32(), state = (GameState)reader.ReadByte(), day = reader.ReadInt32(), premises = reader.ReadByte(),
                         money = reader.ReadSingle(), rating = reader.ReadSingle(), timeLeft = reader.ReadSingle(),
-                        purple = reader.ReadBoolean(), eventKey = reader.ReadString()
+                        purple = reader.ReadBoolean(), thirdWindow = reader.ReadBoolean(), eventKey = reader.ReadString()
                     };
                     if (!Joining) GameManager.Instance.Follow(news);
                     break;
@@ -404,6 +422,23 @@ namespace Gazon.Net
                     break;
                 case Message.Food:
                     if (Council.FindFood(reader.ReadString(), out var food)) PlayerBuffs.Instance.Consume(food);
+                    break;
+                case Message.Thing:
+                    byte kind = reader.ReadByte();
+                    int thing = reader.ReadInt32();
+                    bool exists = reader.ReadBoolean();
+                    if (GameManager.Instance.State != GameState.Menu) WorldSync.Hear(kind, thing, exists, reader);
+                    break;
+                case Message.Van:
+                    DockSpawner.Instance.ShowVan(null);
+                    break;
+                case Message.Buff:
+                    if (reader.ReadBoolean()) PlayerBuffs.Instance.GrantSpeedBuff(reader.ReadSingle());
+                    else PlayerBuffs.Instance.GrantDopamine(reader.ReadSingle());
+                    break;
+                case Message.Qte:
+                    var window = WindowStation.ByNumber(reader.ReadByte());
+                    if (window != null && GameManager.Instance.State == GameState.Play) PlayerInteraction.Instance.StartQte(window);
                     break;
                 default:
                     throw new FormatException("хост прислал то, что присылает только гость");
@@ -503,6 +538,65 @@ namespace Gazon.Net
             if (mate?.link != null) instance.Send(mate.link, Message.Food, w => w.Write(food));
         }
 
+        // ---------- Общий зал ----------
+
+        private static void WriteToast(BinaryWriter writer, string text, string kind)
+        {
+            writer.Write(text);
+            writer.Write(kind);
+        }
+
+        private static void SendTo(byte player, Message kind, Action<BinaryWriter> write)
+        {
+            var mate = instance.mates.Find(m => m.id == player);
+            if (mate?.link != null) instance.Send(mate.link, kind, write);
+        }
+
+        /// <summary>Хост говорит с одним напарником, см. IWorker.</summary>
+        public static void Tell(byte player, string text, string kind) => SendTo(player, Message.Toast, w => WriteToast(w, text, kind));
+
+        public static void Grant(byte player, bool speed, float seconds) => SendTo(player, Message.Buff, w =>
+        {
+            w.Write(speed);
+            w.Write(seconds);
+        });
+
+        public static void OfferQte(byte player, int window) => SendTo(player, Message.Qte, w => w.Write((byte)window));
+
+        public static void SendErrand(Errand.Verb verb, int id, int detail)
+        {
+            if (IsGuest) instance.Send(instance.host, Message.Errand, w =>
+            {
+                w.Write((byte)verb);
+                w.Write(id);
+                w.Write(detail);
+            });
+        }
+
+        /// <param name="content">null — предмета больше нет.</param>
+        public static void SendThing(byte kind, int id, byte[] content) => instance.SendToGuests(Message.Thing, w =>
+        {
+            w.Write(kind);
+            w.Write(id);
+            w.Write(content != null);
+            if (content != null) w.Write(content);
+        });
+
+        public static void SendVan()
+        {
+            if (IsHost) instance.SendToGuests(Message.Van, _ => { });
+        }
+
+        /// <summary>Место в смене того, чьими руками это делается.</summary>
+        public static byte IdOf(IWorker worker) => worker is Colleague colleague ? colleague.Id : (byte)MyPlace;
+
+        public static IWorker WorkerAt(byte place)
+        {
+            if (place == MyPlace) return PlayerInteraction.Instance;
+            var avatar = instance.mates.Find(m => m.id == place)?.avatar;
+            return avatar != null ? avatar : null;
+        }
+
         private void SendNews()
         {
             var news = GameManager.Instance.News;
@@ -516,6 +610,7 @@ namespace Gazon.Net
                 w.Write(news.rating);
                 w.Write(news.timeLeft);
                 w.Write(news.purple);
+                w.Write(news.thirdWindow);
                 w.Write(news.eventKey);
             });
         }
@@ -550,13 +645,20 @@ namespace Gazon.Net
                 if (GameManager.Instance.State == GameState.Menu) return; // в меню ещё можно переодеться
                 mate.avatar = ColleagueSpawner.Spawn(mate.character, pose);
                 if (mate.avatar == null) return;
+                mate.avatar.Id = mate.id;
             }
             mate.avatar.MoveTo(pose);
         }
 
         private void Drop(Mate mate)
         {
-            if (mate.avatar != null) Destroy(mate.avatar.gameObject);
+            if (mate.avatar != null)
+            {
+                // Коробка в руках — дочерний предмет: ушла бы вместе с ним.
+                if (IsHost && mate.avatar.CarriedBox != null) mate.avatar.CarriedBox.LeaveBehind();
+                else mate.avatar.DropCarriedBox();
+                Destroy(mate.avatar.gameObject);
+            }
             mate.avatar = null;
             mate.link?.Close();
         }

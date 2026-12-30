@@ -1,5 +1,6 @@
 using Gazon.Core;
 using Gazon.Interaction;
+using Gazon.Net;
 using Gazon.Player;
 using UnityEngine;
 
@@ -23,17 +24,24 @@ namespace Gazon.World
             var box = player.CarriedBox;
             if (box == null || !box.IsReturn) return;
 
-            player.DropCarriedBox(destroyBox: true);
-            PayForReturn();
+            if (Coop.IsGuest) Errand.Ask(Errand.Verb.Return);
+            else Process(player);
         }
 
-        public static void PayForReturn()
+        public static void Process(IWorker who)
+        {
+            if (who.CarriedBox == null || !who.CarriedBox.IsReturn) return;
+            who.DropCarriedBox(destroyBox: true);
+            PayForReturn(who);
+        }
+
+        public static void PayForReturn(IWorker who)
         {
             float pay = GameManager.Instance.EarnPay(15f);
             GameManager.Instance.RecordReturnProcessed();
-            GameManager.Instance.Toast(Loc.F("↩️ Возврат обработан. +{0} ₽", pay));
+            who.Tell(Loc.F("↩️ Возврат обработан. +{0} ₽", pay));
             string sound = GameManager.Instance.Scanner.sound;
-            if (!string.IsNullOrEmpty(sound) && Random.value < 0.35f) GameManager.Instance.Toast(sound);
+            if (!string.IsNullOrEmpty(sound) && Random.value < 0.35f) who.Tell(sound);
         }
     }
 }
