@@ -31,6 +31,8 @@ sudo nginx -t && sudo systemctl reload nginx
 curl https://ai.gr33njj.dev/play/health
 ```
 
+Если вместо этого `401 Authorization Required`, блок не попал в нужный `server` или в нём потеряли строку `auth_basic off`.
+
 Снова `ok 0`, без запроса пароля, — готово, код в игре появится сам в течение 10 секунд.
 
 Если перед nginx стоит ещё один прокси (Cloudflare и подобные), он может не пропустить `Upgrade: gazon`; тогда для игры нужен поддомен

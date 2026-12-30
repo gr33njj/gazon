@@ -415,6 +415,7 @@ namespace Gazon.UI
 
         private bool redrawing;
         private Text voteStatus;
+        private Text pauseCode; // только у хоста
 
         /// <summary>Проголосовали, купили или изменились числа: та же карточка, но без выезда.</summary>
         private void RedrawDecision()
@@ -488,6 +489,7 @@ namespace Gazon.UI
 
         private void RefreshLobby()
         {
+            RefreshPauseCode();
             if (canvas != null && Coop.Active && GameManager.Instance.State == GameState.Menu) ShowLobby(false);
         }
 
@@ -567,11 +569,24 @@ namespace Gazon.UI
             var motto = UiKit.Rect("Motto", screen, UiKit.TopLeft, 64f, -238f, 560f, 26f);
             UiKit.Label(motto, Coop.Active ? "Пауза только у тебя. Напарники и очередь продолжают." : "Очередь не рассасывается даже на обеде.", 17, UiKit.Muted);
             UiMotion.Enter(motto, Vector2.zero, 0.1f);
-            menu = MenuList.Create(screen, 64f, -290f, 3)
+            pauseCode = null;
+            if (Coop.IsHost)
+            {
+                pauseCode = UiKit.Label(UiKit.Rect("Code", screen, UiKit.TopLeft, 64f, -268f, 560f, 26f), "", 17, UiKit.AccentText, style: UiKit.Style.Bold);
+                RefreshPauseCode();
+            }
+            menu = MenuList.Create(screen, 64f, Coop.IsHost ? -310f : -290f, Coop.IsHost ? 4 : 3)
                 .Add("Продолжить", Loc.F("День {0}, на счету {1} ₽.", gm.Day, Mathf.RoundToInt(gm.Money)), gm.TogglePause)
-                .Add("Настройки", "Мышь, звук, графика, язык и управление.", ShowSettings)
-                .Add("В главное меню", Coop.IsHost ? "Смена закроется у всех. Напарники запомнят." : Coop.IsGuest ? "Напарники доработают без тебя. И обсудят."
+                .Add("Настройки", "Мышь, звук, графика, язык и управление.", ShowSettings);
+            if (Coop.IsHost) menu.Add("Скопировать код", "Напарник может зайти и посреди смены.", LobbyScreen.CopyCode);
+            menu.Add("В главное меню", Coop.IsHost ? "Смена закроется у всех. Напарники запомнят." : Coop.IsGuest ? "Напарники доработают без тебя. И обсудят."
                     : "День начнётся заново. Клиенты этого не заметят.", gm.GoToMenu);
+        }
+
+        /// <summary>Код меняется, если сервер встреч пропадал, поэтому хост видит его и во время смены.</summary>
+        private void RefreshPauseCode()
+        {
+            if (pauseCode != null) pauseCode.text = LobbyScreen.CodeLine();
         }
 
         private void ShowNightInventory()

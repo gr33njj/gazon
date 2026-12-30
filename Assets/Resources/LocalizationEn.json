@@ -3881,6 +3881,10 @@
    "en": "Copy the code"
   },
   {
+   "ru": "Напарник может зайти и посреди смены.",
+   "en": "A partner can join in the middle of a shift too."
+  },
+  {
    "ru": "В одной сети можно и по адресу: {0}",
    "en": "On the same network, the address works too: {0}"
   },

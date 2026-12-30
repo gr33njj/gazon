@@ -1255,6 +1255,7 @@ EN = {
     "Кода нет: сервер встреч не отвечает. Пробуем ещё": "No code: the meeting server is not answering. Still trying",
     "Получаем код…": "Getting a code…",
     "Скопировать код": "Copy the code",
+    "Напарник может зайти и посреди смены.": "A partner can join in the middle of a shift too.",
     "В одной сети можно и по адресу: {0}": "On the same network, the address works too: {0}",
 
     "Ты в деле. Смену начнёт тот, кто её создал.": "You are in. Whoever created the shift will start it.",

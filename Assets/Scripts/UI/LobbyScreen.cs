@@ -39,6 +39,14 @@ namespace Gazon.UI
                 .Button("Отмена", cancel, primary: false, height: 42f)
                 .Root;
 
+        public static string CodeLine() => Coop.Code != "" ? Loc.F("Код для напарников: {0}", Coop.Code)
+            : Loc.T(Coop.CodeFailed ? "Кода нет: сервер встреч не отвечает. Пробуем ещё" : "Получаем код…");
+
+        public static void CopyCode()
+        {
+            if (Coop.Code != "") GUIUtility.systemCopyBuffer = Coop.Code;
+        }
+
         public static RectTransform Lobby(Transform parent, bool animate, Action<bool> start, Action leave)
         {
             var card = new ScreenCard(parent, Width, animate: animate).Title("кто сегодня на смене?");
@@ -47,10 +55,8 @@ namespace Gazon.UI
                 var addresses = Coop.MyAddresses();
                 int shown = Mathf.Min(addresses.Count, 3); // у кого стоят VPN, адресов бывает много
                 string code = Coop.Code;
-                card.Text(code != "" ? Loc.F("Код для напарников: {0}", code) : Loc.T(Coop.CodeFailed
-                        ? "Кода нет: сервер встреч не отвечает. Пробуем ещё" : "Получаем код…"),
-                    34f, 24, code != "" ? UiKit.Ink : UiKit.Warn, UiKit.Style.Bold);
-                if (code != "") card.Button("Скопировать код", () => GUIUtility.systemCopyBuffer = code, primary: false, height: 36f);
+                card.Text(CodeLine(), 34f, 24, code != "" ? UiKit.Ink : UiKit.Warn, UiKit.Style.Bold);
+                if (code != "") card.Button("Скопировать код", CopyCode, primary: false, height: 36f);
                 card.Text(Loc.F("В одной сети можно и по адресу: {0}", string.Join("  ·  ", addresses.GetRange(0, shown))), 24f, 15);
             }
             else card.Text("Ты в деле. Смену начнёт тот, кто её создал.", 28f);
@@ -84,6 +90,7 @@ namespace Gazon.UI
         private string typed;
         private Action<string> connect;
         private bool cursorShown;
+        private bool remembered; // в строке прошлый адрес: новый ввод заменяет его целиком
 
         public static AddressField Create(RectTransform root, Action<string> connect)
         {
@@ -91,6 +98,7 @@ namespace Gazon.UI
             var field = root.gameObject.AddComponent<AddressField>();
             field.connect = connect;
             field.typed = PlayerPrefs.GetString(LastKey, "");
+            field.remembered = field.typed != "";
             field.label = UiKit.Label(UiKit.Stretch("Text", root, 14f), "", 24, UiKit.Ink, TextAnchor.MiddleLeft, UiKit.Style.Bold);
             field.Draw();
             return field;
@@ -106,7 +114,13 @@ namespace Gazon.UI
         {
             string before = typed;
             bool control = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
-            if (control && Input.GetKeyDown(KeyCode.V)) Type(GUIUtility.systemCopyBuffer);
+            if (control && Input.GetKeyDown(KeyCode.V))
+            {
+                string old = typed;
+                typed = ""; // вставляют всегда целиком
+                Type(GUIUtility.systemCopyBuffer);
+                if (typed == "") typed = old;
+            }
             else Type(Input.inputString);
             bool blink = Time.unscaledTime % 1f < 0.5f;
             if (typed != before || blink != cursorShown)
@@ -121,6 +135,8 @@ namespace Gazon.UI
         {
             foreach (char c in text ?? "")
             {
+                if (remembered && (c >= '0' && c <= '9')) typed = "";
+                remembered = false;
                 if (c == '\b') typed = typed.Substring(0, Mathf.Max(0, typed.Length - 1));
                 else if (typed.Length >= MaxLength) continue;
                 else if (c >= '0' && c <= '9' || c == ':') typed += c;
