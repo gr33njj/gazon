@@ -32,7 +32,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 2172101758875635140}
+  - {fileID: 2415073301616508670}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &3566562109618868923
@@ -91,7 +91,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d013682b0cff4c248eb9fd1e007826e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Gazon.Player.Colleague
---- !u!1 &5745774914318802634
+--- !u!1 &5955718870622984227
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -99,7 +99,7 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 2172101758875635140}
+  - component: {fileID: 2415073301616508670}
   m_Layer: 0
   m_Name: M_gop
   m_TagString: Untagged
@@ -107,20 +107,20 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &2172101758875635140
+--- !u!4 &2415073301616508670
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5745774914318802634}
+  m_GameObject: {fileID: 5955718870622984227}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 2415073301616508670}
+  - {fileID: 1431586254564611409}
   m_Father: {fileID: 166103441537048698}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1431586254564611408
@@ -129,7 +129,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 2172101758875635140}
+    m_TransformParent: {fileID: 2415073301616508670}
     m_Modifications:
     - target: {fileID: -5595137311982064722, guid: 84d95b56ff794b46bcfa8878fc3afd3b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -200,7 +200,7 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: -3940486730128872174, guid: 84d95b56ff794b46bcfa8878fc3afd3b, type: 3}
---- !u!4 &2415073301616508670 stripped
+--- !u!4 &1431586254564611409 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -5595137311982064722, guid: 84d95b56ff794b46bcfa8878fc3afd3b, type: 3}
   m_PrefabInstance: {fileID: 1431586254564611408}
