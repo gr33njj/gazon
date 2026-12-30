@@ -1353,4 +1353,6 @@ EN = {
     "Приём.": "Over.",
     "Занято. {0} думает": "Occupied. {0} is thinking",
     "Швабра занята: {0}": "Mop taken: {0}",
+    "🧹 Потянули вдвоём. Швабра выбрала: {0}": "🧹 You both grabbed it. The mop chose: {0}",
+    "🚽 Сели вдвоём. Уступили по старшинству: {0}": "🚽 You both sat down. Seniority wins: {0}",
 }

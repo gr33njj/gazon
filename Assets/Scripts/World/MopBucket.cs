@@ -1,5 +1,6 @@
 using Gazon.Core;
 using Gazon.Interaction;
+using Gazon.Net;
 using Gazon.Player;
 using UnityEngine;
 
@@ -11,7 +12,7 @@ namespace Gazon.World
     {
         public static MopBucket Instance { get; private set; }
         public static bool InHands => Instance != null && Instance.taken;
-        public static bool Scrubbing => PlayerInteraction.Instance.IsHolding && PlayerInteraction.Instance.Target is Puddle;
+        public static bool Scrubbing => PlayerInteraction.Instance.IsHolding && PlayerInteraction.Instance.Target is Puddle puddle && puddle != null;
         /// <summary>Швабра на смене одна: у кого из напарников она сейчас.</summary>
         private static Colleague Mate => Colleague.All.Find(mate => mate.HasMop);
 
@@ -47,6 +48,14 @@ namespace Gazon.World
                 else if (lent) Rest();
                 return;
             }
+            // Схватили в один миг: остаётся у того, кто раньше в списке смены. Так же решит и его компьютер.
+            var rival = Mate;
+            if (rival != null && rival.Id < Coop.MyPlace)
+            {
+                Rest();
+                GameManager.Instance.Toast(Phrase.F("🧹 Потянули вдвоём. Швабра выбрала: {0}", rival.Name), "warn");
+                return;
+            }
             // На паузе швабра ждёт в руках, а после смены она уже никому не нужна.
             var state = GameManager.Instance.State;
             if (state != GameState.Play && state != GameState.Paused) Rest();
@@ -59,7 +68,7 @@ namespace Gazon.World
             var player = PlayerInteraction.Instance;
             var eyes = player.HandAnchor.parent;
             Vector3 toHead = eyes.TransformPoint(CarryHead), toGrip = eyes.TransformPoint(CarryGrip);
-            if (player.Target is Puddle puddle)
+            if (player.Target is Puddle puddle && puddle != null) // её мог вытереть напарник
             {
                 toHead = puddle.transform.position + Vector3.up * 0.02f;
                 if (player.IsHolding) toHead += eyes.right * (Mathf.Sin(Time.time * 16f) * 0.22f);

@@ -10,7 +10,7 @@ namespace Gazon.World
     public class Toilet : MonoBehaviour, IInteractable
     {
         /// <summary>Унитаз один на всю смену.</summary>
-        private static Colleague Sitter => Colleague.All.Find(mate => mate.IsSitting);
+        public static Colleague Sitter => Colleague.All.Find(mate => mate.IsSitting);
 
         public string GetPrompt(PlayerInteraction player)
         {

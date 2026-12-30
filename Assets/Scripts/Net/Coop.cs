@@ -221,7 +221,18 @@ namespace Gazon.Net
             Council.Tick(Time.unscaledDeltaTime);
             if (IsHost) UpdateHost();
             else UpdateGuest();
+        }
+
+        /// <summary>Рассказываем в конце кадра, когда все уже шагнули: иначе прошлое место уйдёт с нынешним временем и у напарников все задёргаются.</summary>
+        private void LateUpdate()
+        {
             if (!Active) return;
+            if (IsHost)
+            {
+                TellNews();
+                Banter.Tick(Time.deltaTime);
+                if (mates.Count > 1 && GameManager.Instance.State != GameState.Menu) WorldSync.Tick(Time.unscaledDeltaTime);
+            }
 
             poseTimer -= Time.unscaledDeltaTime;
             if (poseTimer <= 0f)
@@ -261,10 +272,6 @@ namespace Gazon.Net
                 SendRoster();
                 Council.Forget(mate.id);
             }
-
-            TellNews();
-            Banter.Tick(Time.deltaTime);
-            if (mates.Count > 1 && GameManager.Instance.State != GameState.Menu) WorldSync.Tick(Time.unscaledDeltaTime);
         }
 
         private void TellNews()
@@ -346,7 +353,7 @@ namespace Gazon.Net
             SendNews();
             SendVotes();
             WorldSync.Repeat();
-            GameManager.Instance.Toast(Phrase.F("🪪 {0} выходит на смену. Стажировка — сразу", Called(mate.character)), "good");
+            GameManager.Instance.Toast(Phrase.F("🪪 {0} выходит на смену. Стажировка — сразу", Called(mate.character)), "good", shared: true);
         }
 
         private void FromGuest(Mate mate, BinaryReader reader)

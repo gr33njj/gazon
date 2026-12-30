@@ -1,5 +1,6 @@
 using Gazon.Core;
 using Gazon.Customers;
+using Gazon.Net;
 using Gazon.Player;
 using UnityEngine;
 
@@ -62,6 +63,14 @@ namespace Gazon.World
 
             if (IsActive)
             {
+                // Сели в один миг: остаётся тот, кто раньше в списке смены. Так же решит и его компьютер.
+                var rival = Toilet.Sitter;
+                if (rival != null && rival.Id < Coop.MyPlace)
+                {
+                    Cancel();
+                    GameManager.Instance.Toast(Phrase.F("🚽 Сели вдвоём. Уступили по старшинству: {0}", rival.Name), "warn");
+                    return;
+                }
                 elapsed += Time.deltaTime;
                 if (elapsed >= Duration) Finish();
                 return;

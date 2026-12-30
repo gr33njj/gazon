@@ -26,7 +26,7 @@ namespace Gazon.Net
         private static List<Dialog> dialogs;
         private static readonly HashSet<Dialog> Said = new HashSet<Dialog>();
         private static readonly List<Dialog> Ready = new List<Dialog>();
-        private static Dialog current;
+        private static Dialog current, last;
         private static int line, farewellDay;
         private static float timer;
         private static float shownUntil;
@@ -92,13 +92,14 @@ namespace Gazon.Net
             if (Ready.Count == 0) return false;
             if (Ready.TrueForAll(Said.Contains)) Said.ExceptWith(Ready); // всё сказано — можно и повторить
             Ready.RemoveAll(Said.Contains);
+            if (Ready.Count > 1) Ready.Remove(last); // но не то же самое сразу
             Begin(Ready[Random.Range(0, Ready.Count)]);
             return true;
         }
 
         private static void Begin(Dialog dialog)
         {
-            current = dialog;
+            current = last = dialog;
             line = 0;
             timer = 0f;
             Said.Add(dialog);

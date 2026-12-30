@@ -103,7 +103,7 @@ namespace Gazon.UI
             prompt = Pill("Prompt", UiKit.Center, 0f, -58f, 42f, 18);
             holdBar = Bar(Root, UiKit.Center, 0f, -92f, 200f, 8f, UiKit.Good, out holdFill);
 
-            banter = Pill("Banter", UiKit.Center, 0f, -138f, 36f, 17);
+            banter = Pill("Banter", UiKit.Center, 0f, -116f, 34f, 17);
             purchase = Pill("Purchase", UiKit.Top, 0f, -124f, 38f, 16);
             smile = UiKit.Rect("Smile", Root, UiKit.Top, 0f, -128f, 72f, 72f);
             UiKit.Icon(smile, "1f601");
@@ -189,7 +189,9 @@ namespace Gazon.UI
 
             string said = Banter.Line;
             banter.Root.gameObject.SetActive(said.Length > 0);
-            if (said.Length > 0) banter.Set(said);
+            if (said.Length == 0) return;
+            banter.Set(said);
+            banter.Root.anchoredPosition = new Vector2(InputLock.PhoneOpen ? -187f : 0f, banter.Root.anchoredPosition.y); // телефон справа
         }
 
         private void RefreshTexts(GameManager gm)
